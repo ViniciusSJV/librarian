@@ -1,6 +1,6 @@
 # Spec do passo 8: o front simples
 
-**Estado:** Parada 4 da sessão de documentação, a validar pelo usuário (30/11/2026).
+**Estado:** Parada 4 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Desenho: [desenho.md](desenho.md), seção 9b. Classificação: [classificacao.md](classificacao.md), parte E (EF3, E-muda 5 e 7, EFa4). Relatório citado: [08](../reports/mapeamento/08-percurso-envelope.md) seção C (as rotas) e MAP-O107.
 

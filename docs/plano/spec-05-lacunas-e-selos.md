@@ -1,6 +1,6 @@
 # Spec do passo 5: lacunas declaradas e selos
 
-**Estado:** Parada 4 da sessão de documentação, a validar pelo usuário (30/11/2026).
+**Estado:** Parada 4 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Relatório [09](../reports/mapeamento/09-inventario-mensagens.md) (o catálogo de partida, com os nomes fechados no passo 2). Classificação: [classificacao.md](classificacao.md), partes C (C-muda 2, CF1) e D (D-muda 1 a 9). Desenho: [desenho.md](desenho.md), seções 8 e 10. Relatórios citados: [06](../reports/mapeamento/06-extrator.md) seções A, F e "Ajuste 3", [07](../reports/mapeamento/07-envio.md) seções E e F, [08](../reports/mapeamento/08-percurso-envelope.md) seção H.
 

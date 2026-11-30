@@ -1,6 +1,6 @@
 # Spec do passo 1: remoção
 
-**Estado:** Parada 3 da sessão de documentação, a validar pelo usuário (30/11/2026).
+**Estado:** Parada 3 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Classificação: [classificacao.md](classificacao.md), partes B1 (LS1), D (DS1 a DS4) e E (ES1 a ES10, EF6). Relatórios citados: [07](../reports/mapeamento/07-envio.md) seções C1 e G, [08](../reports/mapeamento/08-percurso-envelope.md) seções C, E, F e G.
 

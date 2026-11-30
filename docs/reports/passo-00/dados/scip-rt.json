@@ -1,0 +1,199 @@
+{
+ "velho": "C:/Users/beatl/librarian-gabaritos/saida/renderer.scip",
+ "novo": "C:/Users/beatl/librarian-gabaritos/passo-00/saida/renderer.scip",
+ "indices": {
+  "velho": {
+   "metadata_encoding": 1,
+   "position_encoding_por_documento": {
+    "1": 45
+   },
+   "documentos": 45,
+   "ocorrencias": 21230,
+   "definicoes": 2911,
+   "definicoes_com_enclosing_range": 2911,
+   "definicoes_de_funcao": 500,
+   "definicoes_de_funcao_com_enclosing_range": 500,
+   "symbol_information": 2985,
+   "symbol_information_com_enclosing_symbol": 2116
+  },
+  "novo": {
+   "metadata_encoding": 1,
+   "position_encoding_por_documento": {
+    "1": 45
+   },
+   "documentos": 45,
+   "ocorrencias": 21230,
+   "definicoes": 2911,
+   "definicoes_com_enclosing_range": 2911,
+   "definicoes_de_funcao": 500,
+   "definicoes_de_funcao_com_enclosing_range": 500,
+   "symbol_information": 2985,
+   "symbol_information_com_enclosing_symbol": 2116
+  }
+ },
+ "diff": {
+  "so_no_velho": 0,
+  "so_no_novo": 0,
+  "exemplos_so_no_velho": [],
+  "exemplos_so_no_novo": [],
+  "documentos_so_no_velho": [],
+  "documentos_so_no_novo": []
+ },
+ "condicao": {
+  "ocorrencias_do_librarian": 2545,
+  "por_resultado": {
+   "mesmo_dono": 2512,
+   "sem_funcao_envolvente": 33
+  },
+  "exemplos": {
+   "mesmo_dono": [
+    {
+     "ocorrencia": "src/bin/bench_render.rs@74-90",
+     "texto": "render_benchmark",
+     "dono": "function main (src/bin/bench_render.rs:3)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 main()."
+    },
+    {
+     "ocorrencia": "src/bin/bench_render.rs@388-410",
+     "texto": "summary.samples.iter()",
+     "dono": "function main (src/bin/bench_render.rs:3)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 main()."
+    },
+    {
+     "ocorrencia": "src/bin/bench_render.rs@388-422",
+     "texto": "summary.samples.iter().enumerate()",
+     "dono": "function main (src/bin/bench_render.rs:3)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 main()."
+    },
+    {
+     "ocorrencia": "src/patterns.rs@10109-10123",
+     "texto": "Patterns::from",
+     "dono": "function tests_patterns::a_stripe_pattern_is_constant_in_y (src/patterns.rs:361)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 patterns/tests_patterns/a_stripe_pattern_is_constant_in_y()."
+    },
+    {
+     "ocorrencia": "src/patterns.rs@10124-10135",
+     "texto": "Stripe::new",
+     "dono": "function tests_patterns::a_stripe_pattern_is_constant_in_y (src/patterns.rs:361)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 patterns/tests_patterns/a_stripe_pattern_is_constant_in_y()."
+    },
+    {
+     "ocorrencia": "src/patterns.rs@10136-10148",
+     "texto": "Color::white",
+     "dono": "function tests_patterns::a_stripe_pattern_is_constant_in_y (src/patterns.rs:361)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 patterns/tests_patterns/a_stripe_pattern_is_constant_in_y()."
+    },
+    {
+     "ocorrencia": "src/patterns.rs@10152-10164",
+     "texto": "Color::black",
+     "dono": "function tests_patterns::a_stripe_pattern_is_constant_in_y (src/patterns.rs:361)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 patterns/tests_patterns/a_stripe_pattern_is_constant_in_y()."
+    },
+    {
+     "ocorrencia": "src/patterns.rs@10480-10494",
+     "texto": "Patterns::from",
+     "dono": "function tests_patterns::a_stripe_pattern_is_constant_in_z (src/patterns.rs:369)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 patterns/tests_patterns/a_stripe_pattern_is_constant_in_z()."
+    },
+    {
+     "ocorrencia": "src/patterns.rs@10495-10506",
+     "texto": "Stripe::new",
+     "dono": "function tests_patterns::a_stripe_pattern_is_constant_in_z (src/patterns.rs:369)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 patterns/tests_patterns/a_stripe_pattern_is_constant_in_z()."
+    },
+    {
+     "ocorrencia": "src/patterns.rs@10507-10519",
+     "texto": "Color::white",
+     "dono": "function tests_patterns::a_stripe_pattern_is_constant_in_z (src/patterns.rs:369)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 patterns/tests_patterns/a_stripe_pattern_is_constant_in_z()."
+    },
+    {
+     "ocorrencia": "src/patterns.rs@10523-10535",
+     "texto": "Color::black",
+     "dono": "function tests_patterns::a_stripe_pattern_is_constant_in_z (src/patterns.rs:369)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 patterns/tests_patterns/a_stripe_pattern_is_constant_in_z()."
+    },
+    {
+     "ocorrencia": "src/patterns.rs@10851-10865",
+     "texto": "Patterns::from",
+     "dono": "function tests_patterns::a_stripe_pattern_is_constant_in_x (src/patterns.rs:377)",
+     "simbolo": "rust-analyzer cargo renderer 0.1.0 patterns/tests_patterns/a_stripe_pattern_is_constant_in_x()."
+    }
+   ],
+   "sem_funcao_envolvente": [
+    {
+     "ocorrencia": "src/count.rs@4389-4396",
+     "texto": "counted",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4465-4477",
+     "texto": "super::lines",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4597-4609",
+     "texto": "lines.iter()",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4597-4713",
+     "texto": "lines.iter().find(|l| l.starts_with(\"librarian-measure cpu_ms=\") && l.ends_with(&format!(\"at=src/count.rs:{line}\")))",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4597-4722",
+     "texto": "lines.iter().find(|l| l.starts_with(\"librarian-measure cpu_ms=\") && l.ends_with(&format!(\"at=src/count.rs:{line}\"))).unwrap()",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4619-4661",
+     "texto": "l.starts_with(\"librarian-measure cpu_ms=\")",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4665-4712",
+     "texto": "l.ends_with(&format!(\"at=src/count.rs:{line}\"))",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4747-4799",
+     "texto": "time[\"librarian-measure cpu_ms=\".len()..].split(' ')",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4747-4806",
+     "texto": "time[\"librarian-measure cpu_ms=\".len()..].split(' ').next()",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4747-4815",
+     "texto": "time[\"librarian-measure cpu_ms=\".len()..].split(' ').next().unwrap()",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4747-4823",
+     "texto": "time[\"librarian-measure cpu_ms=\".len()..].split(' ').next().unwrap().parse()",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    },
+    {
+     "ocorrencia": "src/count.rs@4747-4832",
+     "texto": "time[\"librarian-measure cpu_ms=\".len()..].split(' ').next().unwrap().parse().unwrap()",
+     "dono": "function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long (src/count.rs:120)",
+     "simbolo": null
+    }
+   ]
+  }
+ }
+}

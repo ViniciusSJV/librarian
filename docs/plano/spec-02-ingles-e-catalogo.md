@@ -1,6 +1,6 @@
 # Spec do passo 2: inglês e catálogo
 
-**Estado:** Parada 3 da sessão de documentação, a validar pelo usuário (30/11/2026).
+**Estado:** Parada 3 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Relatório [09](../reports/mapeamento/09-inventario-mensagens.md) inteiro (é a lista de trabalho deste passo). Desenho: [desenho.md](desenho.md), seções 8 e 10.
 

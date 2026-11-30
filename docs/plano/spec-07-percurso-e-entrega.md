@@ -1,6 +1,6 @@
 # Spec do passo 7: percorrer e entregar por contrato
 
-**Estado:** Parada 4 da sessão de documentação, a validar pelo usuário (30/11/2026).
+**Estado:** Parada 4 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Desenho: [desenho.md](desenho.md), seções 7 e 10. O contrato: [contrato/delivery-v0.schema.json](contrato/delivery-v0.schema.json). Classificação: [classificacao.md](classificacao.md), parte E (E-muda 1 a 3, EF1, EF4, EFa2, ES1). Relatórios citados: [08](../reports/mapeamento/08-percurso-envelope.md) seções A e E, [09](../reports/mapeamento/09-inventario-mensagens.md) MAP-O120 e O125.
 

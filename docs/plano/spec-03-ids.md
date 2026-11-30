@@ -1,6 +1,6 @@
 # Spec do passo 3: ids
 
-**Estado:** Parada 3 da sessão de documentação, a validar pelo usuário (30/11/2026).
+**Estado:** Parada 3 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Desenho: [desenho.md](desenho.md), seções 1 a 4 e 9c (a fonte principal). Relatórios citados: [06](../reports/mapeamento/06-extrator.md) seção E, [08](../reports/mapeamento/08-percurso-envelope.md) seção B. As respostas das conferências do passo 0 (descritores, lambda e closure, trait do `impl`, unidade de coluna).
 

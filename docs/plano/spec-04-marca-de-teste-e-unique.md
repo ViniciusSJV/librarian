@@ -1,6 +1,6 @@
 # Spec do passo 4: marca de teste e `unique` tracejada (o 2.4f)
 
-**Estado:** Parada 3 da sessão de documentação, a validar pelo usuário (30/11/2026).
+**Estado:** Parada 3 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Classificação: [classificacao.md](classificacao.md), parte A (A-muda 1, 2, 7, 9; F1, F3) e C (C-muda 1). Relatórios citados: [03](../reports/mapeamento/03-ligacoes.md) seções C, E e H, [04](../reports/mapeamento/04-gabarito-2.4e.md) J5, [06](../reports/mapeamento/06-extrator.md) D1.
 

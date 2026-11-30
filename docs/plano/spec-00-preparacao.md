@@ -1,6 +1,6 @@
 # Spec do passo 0: preparação
 
-**Estado:** Parada 3 da sessão de documentação, a validar pelo usuário (30/11/2026).
+**Estado:** Parada 3 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Relatórios citados: [04](../reports/mapeamento/04-gabarito-2.4e.md) (o gabarito), [08](../reports/mapeamento/08-percurso-envelope.md) seção B (as fixtures). Desenho: [desenho.md](desenho.md), seções 1, 3, 4 e 9a.
 

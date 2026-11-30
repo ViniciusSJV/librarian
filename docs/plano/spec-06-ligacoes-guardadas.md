@@ -1,6 +1,6 @@
 # Spec do passo 6: guardar as ligações e os vistos
 
-**Estado:** Parada 4 da sessão de documentação, a validar pelo usuário (30/11/2026).
+**Estado:** Parada 4 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Desenho: [desenho.md](desenho.md), seções 4, 5, 6, 9a e 9c (a fonte principal). Classificação: [classificacao.md](classificacao.md), parte A (A-muda 3, 4, 6, 8) e E (EFa1, EFa3, EFa4, EFa6). Relatórios citados: [03](../reports/mapeamento/03-ligacoes.md) seções C e D, [06](../reports/mapeamento/06-extrator.md) seção E, [08](../reports/mapeamento/08-percurso-envelope.md) seções B e C.
 
