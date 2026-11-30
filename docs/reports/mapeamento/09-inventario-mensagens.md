@@ -1,6 +1,6 @@
 # Mapeamento do repositório — parte 9: inventário das mensagens
 
-**Estado:** Parada 1 da sessão de documentação, a validar pelo usuário.
+**Estado:** Validado pelo usuário em 30/11/2026 (Parada 1 da sessão de documentação); perguntas MAP-Q39 a Q43 respondidas pelas RD-60 a RD-64.
 
 **Data:** 30/11/2026. **Base:** `main` em `22f81bf`. **Só leitura**: nenhum código, teste, fixture, `.studio`, Healthchecks ou ray tracer foi alterado. Nenhum LLM foi chamado. Nada foi executado além da leitura dos fontes (o script do método só lê).
 
@@ -341,7 +341,12 @@ Todas as mensagens destes arquivos e trechos saem com eles; nenhuma recebe ident
 ## Perguntas
 
 - **MAP-Q39.** Os erros de entrada e de integridade (`error`, seções C a L) e os ajustes da conferência (`adjustment`, RD-26, seção J) não cabem nos três tipos da RD-54. Proposta: os erros ficam num catálogo próprio, das respostas de erro das rotas (mesma forma: id, frase curta em inglês, detalhes), fora do contrato de entrega; os ajustes vão no resultado da conferência de claims, como lista de correções, não como aviso. Ou entram como `refusal`?
+  - Resposta do usuário (30/11/2026): RD-60. Um catálogo só, com cinco tipos (`gap`, `cut`, `refusal`, `error`, `adjustment`); a entrega usa `gap` e `cut`, o portão de claims `refusal` e `adjustment`, a resposta de erro das rotas `error`.
 - **MAP-Q40.** O passo 2 (back-end em inglês, RD-20 e RD-22) traduz também as partes congeladas até o passo 8 (léxico, busca, acervo; RD-27), ou só as que ficam ativas? Proposta: traduz tudo o que fica (é mecânico e não muda o comportamento); o que sai no passo 1 não é traduzido.
+  - Resposta do usuário (30/11/2026): RD-61. O passo 2 traduz tudo o que fica, inclusive o congelado; o que sai no passo 1 não é traduzido.
 - **MAP-Q41.** `OUT_OF_PROJECT_DISCARDED`: a classificação A (A-muda 7) diz que o descarte "é uma afirmação ('não é do projeto'), não lacuna". O veredito do v0 só tem `full` com um alvo do projeto, `dashed` e `gap`. Proposta para o v0: `gap` com esse motivo; num contrato seguinte, um veredito próprio ("fora do projeto, por regra"). De acordo?
+  - Resposta do usuário (30/11/2026): RD-62. O descarte "fora do projeto, por regra" é linha cheia com o alvo `OUT_OF_PROJECT`, não lacuna.
 - **MAP-Q42.** Os textos de escopo de hoje (seções E, F, I, J) viram **selos novos** (12 propostos; fora da lista fechada do v0, o que pede versão nova do contrato, RD-54), viram **lacunas da entrega inteira**, ou **saem** (o agente lê o que o Librarian não vê no próprio schema)? Proposta: entram como selos só os que qualificam toda a evidência (`NOT_ATOMIC_SNAPSHOT`, `NOT_SIGNED`, `MECHANICAL_CHECK_ONLY`, `WRITTEN_NAMES_ONLY`, `WRITTEN_TYPES_ONLY`); o resto sai ou vira lacuna, como nas tabelas.
+  - Resposta do usuário (30/11/2026): RD-63. Só cinco viram selos, no próprio v0 (`NOT_ATOMIC_SNAPSHOT`, `NOT_SIGNED`, `MECHANICAL_CHECK_ONLY`, `WRITTEN_NAMES_ONLY`, `WRITTEN_TYPES_ONLY`); os outros textos de escopo saem ou viram lacuna local.
 - **MAP-Q43.** A captura de execução do dossiê no graph-engine (`capture.rs`, `filesystem.rs:18-87`, a validação de `test_run` em `graph_engine.rs:428-470`) não é escrita pelo ingest (relatório 02, `:171`). Sai no passo 1, junto com a Régua, ou fica sem uso (RD-23: "na dúvida, o código fica")?
+  - Resposta do usuário (30/11/2026): RD-64. A captura fica, congelada e sem uso, como candidata à conferência do registro de execução da RD-43.

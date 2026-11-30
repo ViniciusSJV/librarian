@@ -1,13 +1,14 @@
-# Decisões da reestruturação (RD-1 a RD-58)
+# Decisões da reestruturação (RD-1 a RD-64)
 
-**Estado:** proposta de registro, a validar pelo usuário (Parada 1 da sessão de documentação, 30/11/2026).
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 na Parada 1 da sessão de documentação; RD-59 a RD-64 transcritas no ajuste da Parada 1, a validar).
 
-**O que é.** As 58 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
+**O que é.** As 64 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
 **Como foi transcrito.**
-- O texto de cada decisão é o da caixa, sem mudança: a sessão só reordenou de 1 a 58 (na caixa, a 22 vem entre a 27 e a 26) e tirou o recuo do corpo. Nada foi reinterpretado.
+- O texto de cada decisão é o da caixa, sem mudança: a sessão só reordenou de 1 a 64 (na caixa, a 22 vem entre a 27 e a 26, e as mais novas vêm primeiro) e tirou o recuo do corpo. Nada foi reinterpretado.
+- Única troca, pela RD-59: os caminhos `claude/passo-1-classificacao.md`, `claude/visao-e-metodo.md` e `claude/desenho-ligacoes-e-contrato.md` passaram a [docs/plano/classificacao.md](classificacao.md), [docs/plano/visao-e-metodo.md](visao-e-metodo.md) e [docs/plano/desenho.md](desenho.md), cópias sem mudança. O texto da própria RD-59 ficou como na caixa.
 - Dentro do texto, "decisão N" quer dizer RD-N. "DEC-nn" são as decisões antigas, do `DECISOES.md` (tabela no fim).
-- Os caminhos `claude/…` são arquivos do Project, fora do repositório: `claude/visao-e-metodo.md` (visão e método), `claude/passo-1-classificacao.md` (a classificação A a E), `claude/desenho-ligacoes-e-contrato.md` (o desenho das RD-47 a RD-58, que vai para as specs dos passos 3, 5, 6, 7 e 8 e para o contrato), `claude/uso-atual-studio.md` e `claude/passagem-de-sessao*.md`.
+- Os outros caminhos `claude/…` são arquivos do Project que não vêm ao repositório: `claude/uso-atual-studio.md` e `claude/passagem-de-sessao*.md`.
 - As linhas citadas de `PLANO`, `ARQ`, `ESTADO` e `README` são de antes e se referem aos `.md` antigos, que não são fonte (RD-6).
 - A linha **"Onde entra"** que já vem no texto é a da caixa. A linha **"Onde entra no repositório"** é proposta desta sessão: diz em que arquivo novo a decisão vai (o `CLAUDE.md` da raiz, o `docs/plano/PLANO.md`, a spec de cada passo, o contrato). Os passos são os do PLANO: 0 preparação; 1 remoção; 2 inglês e catálogo; 3 ids; 4 marca de teste e `unique` tracejada (o 2.4f); 5 lacunas declaradas e selos; 6 guardar as ligações e os vistos; 7 percorrer e entregar por contrato; 8 o front simples.
 
@@ -57,7 +58,7 @@
   - Tudo verificado e rastreado, para a auditoria e para melhorar o próprio agente.
   - Os problemas de ligação achados (sobretudo no Python) continuam: o objetivo não descarta a Fase 2.
   - O "conhecimento preso numa pessoa" não é o objetivo central: é um dos usos (agente de workflows e de documentação).
-  - **Entregas ao agente (usuário, 26/11/2026; detalhe em `claude/visao-e-metodo.md`):** as fichas sem acervo (para um LLM mais simples criar o acervo); as fichas com o acervo verificado por humanos; o workflow inteiro (talvez sem o limite de hoje); ou só os nós relevantes à pergunta. "Só os nós relevantes" é um dos pedidos, não o único. (Decisão 15: o agente do acervo e o recorte por relevância. Decisão 20: o contrato é em claims.)
+  - **Entregas ao agente (usuário, 26/11/2026; detalhe em `docs/plano/visao-e-metodo.md`):** as fichas sem acervo (para um LLM mais simples criar o acervo); as fichas com o acervo verificado por humanos; o workflow inteiro (talvez sem o limite de hoje); ou só os nós relevantes à pergunta. "Só os nós relevantes" é um dos pedidos, não o único. (Decisão 15: o agente do acervo e o recorte por relevância. Decisão 20: o contrato é em claims.)
   - **Fronteiras entre sistemas ficam (usuário, 26/11/2026):** um dos usos é um agente de impacto geral. Ex.: muda um microsserviço que conversa com outro, ou um campo do banco que outro fluxo lê; o agente pede ao Librarian (que sabe ler o IaC e os contratos) qual MS aquele workflow chama, repete o pedido no outro projeto pelo Librarian e diz se a mudança afeta outro workflow de outro MS ou qualquer outra coisa. O Librarian entrega as ligações entre projetos com selo; a conclusão de impacto é do agente. (Ids próprios por projeto: decisão 17.)
     - Notas do Claude (leitura, a validar): liga a trilha "Fronteiras entre sistemas" (PLANO:622-628, depois da Fase 7), a proposta de ids únicos entre projetos (Fases 4 e 6), a relação mediada pelo banco (2B; aqui, entre projetos) e o GE-G7 (IaC, trilha congelada). Uma ligação lida do IaC ou de um contrato (OpenAPI, fila, URL em configuração) é declarada, não observada no código que chama: precisa de selo próprio e de lacuna quando a configuração é montada em tempo de execução (variável de ambiente, secret).
 - Muda (lista do Claude, a conferir pelo mapeamento): instruções do Project (feito em 26/11/2026); PLANO:622-628 (a trilha deixa de ser só proposta); ARQ:9-13 (fica) e ARQ:35, :37, :107, :134-135; README (centro no Studio, Medir, Escada; tabela de atomização com "Medição"); ESTADO:37 e PLANO:22-24 (critério de pronto só com workflows); PLANO:572 (Fase 4: "primeiro consumidor de referência: o agente de workflows"). As linhas são de antes do commit `6ac1865`; conferir de novo.
@@ -71,7 +72,7 @@
 - Nada muda no código nem na estrutura antes de a estrutura central estar 100% mapeada e registrada. Depois, as etapas do plano mostram os gargalos e as lacunas, e a mudança vai passo a passo, validada.
 - O mapeamento é parte a parte (um crate, uma pasta por vez), validado pelo usuário em cada parte; não se manda tudo de uma vez. **(Substituído pela decisão 5: pelo fluxo, a partir de um ponto inicial.)**
 - Direção para os documentos: pode-se eliminar quase tudo e deixar principalmente o que está em `crates/`; a documentação nova é criada um a um, com MDs novos do que o usuário quer daqui para frente; o que se aproveitar dos atuais é condensado depois.
-- Depois: conferir o contexto do Project (instruções, memória e arquivos sincronizados) contra a estrutura nova. **(Feito em 26/11/2026: memória, `claude/visao-e-metodo.md`, instruções novas coladas pelo usuário; o Project sincroniza só `docs/reports/mapeamento/`.)**
+- Depois: conferir o contexto do Project (instruções, memória e arquivos sincronizados) contra a estrutura nova. **(Feito em 26/11/2026: memória, `docs/plano/visao-e-metodo.md`, instruções novas coladas pelo usuário; o Project sincroniza só `docs/reports/mapeamento/`.)**
 - A skill "elementary school teacher" do usuário pode ser usada para explicar o código em nível não detalhado. **(Decidido: o mapeamento segue sem ela; decisão 5.)**
 - **Como o Librarian nasceu (registro do usuário, 26/11/2026), o fluxo que será automatizado:**
   - No Studio, pelo fluxograma: a partir de uma entrada (ex.: um planejador de rotas na API), "quem ele chama"; juntava as fichas num pacote.
@@ -103,7 +104,7 @@
 
 - "Esquecer por hora os md que temos e partir do pressuposto que a verdade é o que o Librarian tem no código."
 - O mapeamento começa pela construção das ligações (como o grafo nasce, no `librarian-ingest`). As partes mais importantes são as dos passos 2.4, principalmente do 2.4e, porque foram elas que identificaram em parte os links falsos.
-- A visão-alvo, nas palavras do usuário (ligação como compilador: linha cheia por tipo, tracejada "A ou B", lacuna; as quatro entregas ao agente; o ciclo da lacuna; o léxico por agente): `claude/visao-e-metodo.md`.
+- A visão-alvo, nas palavras do usuário (ligação como compilador: linha cheia por tipo, tracejada "A ou B", lacuna; as quatro entregas ao agente; o ciclo da lacuna; o léxico por agente): `docs/plano/visao-e-metodo.md`.
 - Exceção pontual autorizada pelo usuário (26/11/2026): `docs/reports/fase-2/2.4e-parada-2.md`, só para as MAP-Q12 a Q15, como "diz ser".
 - Nota do Claude (leitura, a validar): o código diz o que o sistema faz, não se a ligação está certa; a verdade de cada ligação está nos dados validados pelo usuário (fixtures do portão, gabarito do 2.4e), que não são `.md` e continuam valendo. **(Confirmado pela decisão 21.)**
 
@@ -133,7 +134,7 @@
 - **MAP-Q9:** o `unique` sai da linha cheia e vira tracejada, com "fora do projeto" como uma das opções. Motivo (medições conferidas por execução): é a origem de todos os links falsos de linha cheia, nas amostras validadas (4 de 4) e no gabarito do 2.4e (42 de 42 candidatos, fora de testes).
 - **MAP-Q11:** "dublê de teste não conta como alvo de código de produção" é uma regra do sistema que falta, e não só um critério da medição: uma chamada de código de produção não pode ser ligada com certeza a um símbolo que só existe nos testes. (FM-1: 17 dos 42 candidatos.) **Como saber o que é teste: decisão 16.**
 - Ficam linha cheia: `import`, `scope`, `receiver`, `type` e `trait_default` (nenhum falso nas duas medições).
-- Onde entra: `claude/passo-1-classificacao.md`, itens A-muda 1 e F1. A mudança reescreve os 3 testes que fixam resultado falso (A-muda 9).
+- Onde entra: `docs/plano/classificacao.md`, itens A-muda 1 e F1. A mudança reescreve os 3 testes que fixam resultado falso (A-muda 9).
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 4; PLANO (passo 4).
 
@@ -141,7 +142,7 @@
 
 **Parte A do passo 1 fechada (usuário, 26/11/2026: "para fechar a A, fico com suas recomendações"):**
 
-- A classificação da geração do grafo e das ligações em `claude/passo-1-classificacao.md` (fica A1 a A8; muda 1 a 11; falta F1 a F4; sai S1) está validada, com A1 "a confirmar" até o extrator inteiro ser mapeado. **(A1 confirmada pela decisão 18, parte C.)**
+- A classificação da geração do grafo e das ligações em `docs/plano/classificacao.md` (fica A1 a A8; muda 1 a 11; falta F1 a F4; sai S1) está validada, com A1 "a confirmar" até o extrator inteiro ser mapeado. **(A1 confirmada pela decisão 18, parte C.)**
 - **A tracejada por nome (`homonym`, `graph_edge`)** ganha "fora do projeto" como opção, como o `unique` (decisão 8); as candidatas continuam visíveis para o agente investigar, sem afirmar que uma delas é a certa. Não vira lacuna declarada.
 - **Guardar as ligações:** as decisões da regra passam a ser guardadas junto da edition (imutável), para a auditoria e para o acervo apontar para uma decisão fixa; hoje são recalculadas a cada pedido (MAP-O16). (A parte 6 mostra que a extração inteira também é refeita a cada `/api/calls` e `prepare`, MAP-O58. Pela decisão 18, a ligação guardada aponta para o id de identidade, com o id de prova junto.)
 - Nada muda no código agora; cada mudança vem num passo de implementação, com o portão.
@@ -152,7 +153,7 @@
 
 **O léxico (usuário, 26/11/2026; passo 1, parte B1):**
 
-- A classificação proposta pelo Claude (fica, muda, falta, sai) foi aceita: "concordo com o que você propôs". Deve ficar "exatamente no plano", para não se perder ao voltar nisso: `claude/passo-1-classificacao.md`, seção B1.
+- A classificação proposta pelo Claude (fica, muda, falta, sai) foi aceita: "concordo com o que você propôs". Deve ficar "exatamente no plano", para não se perder ao voltar nisso: `docs/plano/classificacao.md`, seção B1.
 - **O fluxo, nas palavras do usuário (sintetizado pelo Claude e ajustado pelas decisões 11 e 12):**
   1. depois de montar o grafo, o Librarian aplica as regras mecânicas (as de hoje, como o corte em 80, e as propostas) e monta os insumos;
   2. os insumos vão ao agente do léxico, **incluindo as fichas conferidas** (fatos já aprovados), para que a pergunta sobre um conceito chegue ao link do fato aprovado daquele nó (ex.: a conta da média de saturação de mercadoria);
@@ -172,7 +173,7 @@
 - **O formato da proposta é claims** ("tem que ser em claims"), para o portão conferir.
 - **O portão fica entre o agente e o Librarian;** por isso o `librarian-llm-engine` será refeito: a conferência de claims vira o portão; o transporte (mandar ao Ollama ou ao Claude) sai para os agentes. (Confirmado pelo usuário: "a gente vai ter que refazer a parte do librarian LLM Engine".) Antes, mapear o crate. **(Parte 7, MAP-O88: as duas metades se separam; só o studio depende do crate; sem o transporte, a colagem e a conferência continuam de pé.)**
 - **"Palavra natural" (correção do usuário):** ele quis dizer **a pergunta em linguagem natural**, que é a pergunta que usa o léxico. Não é um conceito novo.
-- Onde entra: `claude/passo-1-classificacao.md`, seção B1 (fluxo, L-muda 8, LF2 e a nota do `librarian-llm-engine`).
+- Onde entra: `docs/plano/classificacao.md`, seção B1 (fluxo, L-muda 8, LF2 e a nota do `librarian-llm-engine`).
 
 **Onde entra no repositório (proposta desta sessão):** PLANO (o portão de claims; depois do passo 8: o léxico em claims); spec do passo 1 (o transporte sai do `librarian-llm-engine`).
 
@@ -184,7 +185,7 @@
 - O primeiro léxico do projeto é o mais importante; depois de validado, "fica fechado". As atualizações seguintes (quando outro agente muda o código) tendem a ser menores e a já vir com os fatos no código, o que facilita; também passam pela pessoa.
 - **As três coisas continuam no fluxo** ("vamos deixar essas 3 coisas ainda nesse fluxo"): cada versão do léxico guardada (quem propôs, o que o portão aceitou e recusou, quem validou, quando); voltar a uma versão anterior; saber quais perguntas usaram cada versão.
 - **Onde o léxico mora fica como está, por ora.** Pelo mapeamento (05), o léxico em uso fica no `project.json` do projeto, na `.studio`, e pode ser importado do `librarian.json` do projeto analisado. No futuro, com vários agentes, pode valer persistir em outro lugar para recuperação; a decidir depois.
-- Onde entra: `claude/passo-1-classificacao.md`, seção B1 (fluxo, L3, L6, L-muda 5, LF5).
+- Onde entra: `docs/plano/classificacao.md`, seção B1 (fluxo, L3, L6, L-muda 5, LF5).
 
 **Onde entra no repositório (proposta desta sessão):** PLANO (depois do passo 8: o léxico).
 
@@ -192,7 +193,7 @@
 
 **A busca (usuário, 26/11/2026; passo 1, parte B2):**
 
-- A classificação e o fluxo propostos pelo Claude foram validados ("pode registrar do jeito que está"): `claude/passo-1-classificacao.md`, seção B2. Em resumo: a busca mecânica fica; o que ficou de fora passa a ser declarado ao agente, com motivo; cada termo sem hit vira lacuna e vai ao agente do léxico; cada ficha é um nó de entrada; o percurso usa as ligações resolvidas, sem acender homônimos; o `radius` fica, como forma de o agente pedir mais evidência; o `depth` e a vizinhança acesa no mapa saem.
+- A classificação e o fluxo propostos pelo Claude foram validados ("pode registrar do jeito que está"): `docs/plano/classificacao.md`, seção B2. Em resumo: a busca mecânica fica; o que ficou de fora passa a ser declarado ao agente, com motivo; cada termo sem hit vira lacuna e vai ao agente do léxico; cada ficha é um nó de entrada; o percurso usa as ligações resolvidas, sem acender homônimos; o `radius` fica, como forma de o agente pedir mais evidência; o `depth` e a vizinhança acesa no mapa saem.
 - **MAP-Q18:** a busca pelo léxico nunca foi testada no Healthchecks, só no ray tracer (as 14 perguntas de lá foram reunidas à mão). Entra como "falta": exercitar a busca no Healthchecks.
 - **MAP-Q19:** "quanto dos vizinhos acende no mapa" é o `depth`; o `radius` são as linhas a mais acima e abaixo da ficha.
 - **Ideia para o agente do léxico (depois, sem data):** busca por sentido (embeddings, "Hybrid Search") dentro do agente do léxico, não na busca do Librarian: ela acha o termo do código mais próximo das palavras que não acharam nada e propõe como sinônimo, em claims; o portão confere, a pessoa valida, e a busca do Librarian continua mecânica e explicável. Se um dia entrar no Librarian: lista separada, selo próprio, nunca linha cheia, modelo e versão gravados, fusão pela posição.
@@ -233,7 +234,7 @@
 
 - **MAP-Q20:** para o mapeamento, "o Librarian de hoje" é o perfil **v9**, que o código gera e o portão mede. Os runs de 18/11 da `.studio` (perfil v8, sem `receiver_type` no Python e sem `type_rule`) são dado antigo. Item para a classificação: a página abre runs de um perfil e o portão mede outro. Regerar os runs fica para um passo de implementação, não agora.
 - **Marca de teste (F1 da decisão 8):** além da marca de hoje (Rust `#[test]`; Python nome `test*`/`Test*`), passa a contar o lugar: pastas `tests/`, arquivos `test_*.py`, `*_test.py`, `*_tests.py` e `conftest.py`; no Rust, o que está dentro de `#[cfg(test)]`. Cada símbolo marcado guarda **o critério que o marcou** (pelo nome, pelo atributo, pela pasta, pelo arquivo), para conferência, porque um projeto pode ter código de produção numa pasta `tests/`. A regra de ligação passa a ler a marca (hoje não lê; MAP-O64). Caso que motivou: o `FakeCurl` (`hc/lib/tests/test_curl.py:13-43`) sai hoje com `is_test: false`, e o Healthchecks tem 469 símbolos de teste sem marca.
-- Onde entra: `claude/passo-1-classificacao.md`, parte A (F1) e parte C (C-muda 1).
+- Onde entra: `docs/plano/classificacao.md`, parte A (F1) e parte C (C-muda 1).
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 4; PLANO (passo 4).
 
@@ -266,7 +267,7 @@
 - **Rota → view (resposta "2.4 dividir"):**
   - **antes, a parte da linguagem:** uma função citada como valor, sem ser chamada (`views.ping`, callbacks, `signal.connect(handler)`, tarefas), passa a poder ligar a funções, como tracejada ou lacuna, e não só a campos (`python.rs:102`);
   - **no perfil do Django (Fase 2B, como já decidido):** ler `path()` e seguir o `include("hc.api.urls")` escrito como texto até o `urls.py` do app (MAP-O74).
-- **A classificação do extrator** proposta pelo Claude foi aceita ("de acordo"): `claude/passo-1-classificacao.md`, parte C. Com ela, a A1 deixa de estar "a confirmar". Inclui as propostas da Parada 1: o que o extrator não vê vira lacuna declarada (falta); no Python, o tipo de fora do projeto passa a descartar como no Rust (falta, FM-2). A proposta "o `construtor` só vale para classe do projeto" **já é o comportamento da regra** (MAP-O75); muda só o que fica gravado como `type_rule` (MAP-O66).
+- **A classificação do extrator** proposta pelo Claude foi aceita ("de acordo"): `docs/plano/classificacao.md`, parte C. Com ela, a A1 deixa de estar "a confirmar". Inclui as propostas da Parada 1: o que o extrator não vê vira lacuna declarada (falta); no Python, o tipo de fora do projeto passa a descartar como no Rust (falta, FM-2). A proposta "o `construtor` só vale para classe do projeto" **já é o comportamento da regra** (MAP-O75); muda só o que fica gravado como `type_rule` (MAP-O66).
 - **Decisão 17, quanto a hoje:** os ids não levam o projeto (`lib.rs:271`, conferido pelo usuário). Leitura do Claude, não verificada: se o caminho que entra no hash for relativo, dois projetos com o mesmo arquivo no mesmo lugar e com o mesmo conteúdo (ex.: um `tests/__init__.py` vazio) dão o mesmo id.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 3 (id de identidade e id de prova); spec do passo 5 (arquivo não lido como lacuna); PLANO (depois do passo 8: o corte de 60% na busca, a rota → view no perfil do Django).
@@ -292,7 +293,7 @@
   - no Rust não há rastreador de execução pronto como o `sys.monitoring` do Python; o Medir do ray tracer (`src/count.rs`, feature `librarian-count`, binários `librarian_measure*`) já instrumenta o código e já serve de driver ao gabarito do 2.4e. **Antes de apagar o código do Medir** (`instrument.rs` no studio e o do ray tracer), mapear o que ele instrumenta: pode ser a base do executor;
   - quando o valor não está escrito no código (vem do banco, de configuração, de `handlers[x]()`, de `getattr`), o agente precisa montar o cenário; ferramentas possíveis, nada decidido: Hypothesis (gera entradas), CrossHair (execução simbólica para Python). O que não for alcançado continua lacuna;
   - o gabarito do 2.4e já usa réguas de execução e mostra o limite: a execução do Rust não viu os 12 casos da FM-2 (só os caminhos que rodam).
-- Onde entra: PLANO (fase dos agentes; Fase 8 se a medição for tratada lá); `claude/passo-1-classificacao.md`, A-muda 3 (a origem "observada") e o acervo, quando for mapeado.
+- Onde entra: PLANO (fase dos agentes; Fase 8 se a medição for tratada lá); `docs/plano/classificacao.md`, A-muda 3 (a origem "observada") e o acervo, quando for mapeado.
 
 **Onde entra no repositório (proposta desta sessão):** PLANO (fase dos agentes: o agente de experimentos); spec do passo 6 (a origem "observada" é anotação na tracejada, nunca visto).
 
@@ -329,7 +330,7 @@
   - **As instruções ao modelo saem do Librarian** (decisões 5 e 11): hoje o query leva instruções (as 4 padrão em português do bundle, as 15 do query de claims) e há o SYSTEM `analista.pt.txt`; com os agentes, cada agente monta o próprio prompt, na língua que quiser. O Librarian entrega os dados e o schema da resposta, em inglês. O campo `language` sai do back-end.
   - Fora da regra: os docs do projeto, os relatórios do mapeamento e os commits continuam em português.
   - **Na implementação:** trocar os textos muda os bytes do query e dos registros; os testes que fixam esses bytes (as fixtures do graph-engine, MAP-O14, e a conferência byte a byte do query, `claims::verify`) mudam junto, num passo próprio, com o portão de precisão mostrando que as ligações não mudaram. A verdade validada pelo usuário (fixtures do portão, gabarito do 2.4e) é sobre as ligações, não sobre o texto (decisão 21).
-- Onde entra: a classificação do envio e da conferência (`claude/passo-1-classificacao.md`, parte D, quando a parte 7 fechar); PLANO (Fase 4, o contrato).
+- Onde entra: a classificação do envio e da conferência (`docs/plano/classificacao.md`, parte D, quando a parte 7 fechar); PLANO (Fase 4, o contrato).
 
 **Onde entra no repositório (proposta desta sessão):** `CLAUDE.md` (back-end em inglês); spec do passo 1 (prosa, skills, SYSTEM e `language` saem); spec do passo 2 (inglês e identificadores fixos); spec do passo 5 (contrato em claims, permissões no pedido, modelo e versão gravados); PLANO.
 
@@ -342,7 +343,7 @@
 - **Ela pode ser ajustada quando o código mudar** (ex.: os ids mudam pela decisão 18; o formato e a língua mudam pela decisão 20), mas com cuidado: cada ajuste num passo próprio, validado pelo usuário, sem perder a verdade.
 - **O impacto ainda não foi medido** (usuário: "não sei a complexidade disso, o impacto disso ainda").
 - Nota do Claude (leitura, a conferir): as fixtures acham cada chamada pela chave `ocorrencia` (caminho e bytes da ocorrência; parte 3, a sonda e `occKey`). Mudanças no extrator ou nos ids podem exigir remapear essa chave; mapear como as fixtures casam com o grafo antes de mudar o extrator.
-- Onde entra: `claude/passo-1-classificacao.md` (A6, as fixtures; C, os testes do extrator), e cada passo de implementação que tocar o formato.
+- Onde entra: `docs/plano/classificacao.md` (A6, as fixtures; C, os testes do extrator), e cada passo de implementação que tocar o formato.
 
 **Onde entra no repositório (proposta desta sessão):** `CLAUDE.md` (o passado é laboratório; a verdade validada fica); spec do passo 0 (backup); toda spec que tocar o formato.
 
@@ -368,7 +369,7 @@
 - **As quatro peças saem do escopo do Librarian como um bloco:** a Escada (`POST /api/ladder`, `main.rs:359-473`) envia ao modelo e lê as propostas; a Régua (`execution.rs`) aplica o diff numa cópia e roda comandos; o portão de mudanças são esses comandos; o Medir (decisão 1). Motivo: executam, medem, propõem e falam com LLM, o que vai contra as decisões 3 e 11; as recusas da Escada estão em português (`LADDER_NOTHING`, `main.rs:352`), contra a decisão 20. A Escada depende da Régua e a Régua usa o diff da conferência (`execution.rs:423-431`); separá-las não traz ganho.
 - **Antes de qualquer remoção, mapear** (sessão da volta às ligações, item 2 da pauta de 30/11): onde o Medir é lido e o que ele instrumenta (decisão 19); o que a Escada, a Régua e o portão de mudanças fazem; se o portão de precisão, as fixtures ou as baterias de tela usam algum dos quatro. Cada pedaço é classificado: **vai para um agente** (ex.: base do executor do agente de experimentos, decisão 19; a Régua já aplica numa cópia, roda comandos e registra), **já existe em outro lugar**, ou **sobra**.
 - **Apagar só se necessário.** Na dúvida, o código fica no repositório, sem uso e sem melhora (congelado), por precaução.
-- Onde entra: prompt da sessão de mapeamento (item 2 da pauta); PLANO (o passo de remoção, depois do mapeamento); `claude/passo-1-classificacao.md` (S1 e a classificação E).
+- Onde entra: prompt da sessão de mapeamento (item 2 da pauta); PLANO (o passo de remoção, depois do mapeamento); `docs/plano/classificacao.md` (S1 e a classificação E).
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 1; PLANO (passo 1).
 
@@ -406,7 +407,7 @@
 - **Falta:** a entrada própria para a pessoa gravar um fato, marcado com a origem "pessoa" (decisão 25; detalhe quando o acervo for mapeado); o fato observado em execução como tipo próprio (decisão 19); o fato apontando para o id de identidade, com o id de prova junto (decisões 18 e 25).
 - **Sai (já decidido):** a prosa no contrato; as skills; o transporte ao LLM; o SYSTEM e as instruções ao modelo dentro do Librarian; o campo `language` (decisões 5, 11 e 20). A Escada e a Régua, que cruzam o envio, seguem a decisão 23.
 - **Risco conhecido, sem mudança proposta agora:** nada assina o `facts.jsonl` (`facts.rs:296-301`; MAP-O96); um processo de fora pode reescrevê-lo. O pacote de cada pergunta guarda os bytes das linhas de fato que usou.
-- Onde entra: `claude/passo-1-classificacao.md`, parte D (a acrescentar); o dossiê, seção D (passa de "a fechar" para validada); PLANO (Fase 3 e Fase 4).
+- Onde entra: `docs/plano/classificacao.md`, parte D (a acrescentar); o dossiê, seção D (passa de "a fechar" para validada); PLANO (Fase 3 e Fase 4).
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 2 (recusas em inglês, com identificador); spec do passo 5 (textos de escopo e selos no contrato; ajuste declarado; registro imutável; conferência na hora de entregar); PLANO.
 
@@ -524,7 +525,7 @@
   - `crates/librarian-ingest/src/envelope.rs:283-284`: `graph.used_by(id, 1, 64)` (o `used_by` antigo, por aresta de nome, `v2.rs:186`) com o filtro `candidates == 1`. O código bateu, mas **a leitura da MAP-O100 foi refutada por execução na Parada 2 (MAP-O110):** as 4 chamadas `check.ping` têm 2 arestas de nome (`views.ping` e `Check.ping`, `python.rs:101`), o filtro as tira, e o envelope de `Check.ping` sai sem nenhum "quem chama"; o de `views.ping` perde `ping_by_slug`.
 - **Achado da conferência:** neste caso o tipo está escrito (a anotação `Check | None`), e a ligação deveria sair **cheia por tipo**; a falha é da regra. Nota do usuário (leitura dele): o tipo do `get` vem do Django, de fora do projeto, mas a anotação basta. **Proposta do Claude para a classificação E (a validar):** muda — a regra passa a usar o tipo anotado de parâmetro e de variável, inclusive `X | None` e `Optional[X]`, como linha cheia; muda — o envelope deixa o `used_by` antigo por nome e passa a usar as ligações resolvidas. Assim, a decisão 35 vale para os homônimos **sem** tipo escrito (ex.: os outros usos do UB-8, `smtpd.py:91`, `test_ping_details.py:130` e `:133`, a conferir).
 - **Decorre da B:** seguir ou não as tracejadas sem visto (decisão 36).
-- Onde entra: o desenho da ligação guardada (item 3 da pauta de 30/11); PLANO (passos 6 a 8); `claude/passo-1-classificacao.md`, classificação E.
+- Onde entra: o desenho da ligação guardada (item 3 da pauta de 30/11); PLANO (passos 6 a 8); `docs/plano/classificacao.md`, classificação E.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 6 (o visto); spec do passo 7 (o percurso segue a tracejada com visto); spec do passo 8 (validar no front); spec do passo 0 (conferências).
 
@@ -650,9 +651,9 @@
 
 ## RD-46
 
-**A classificação E (parte 8) está validada (usuário, 30/11/2026: "sim"):** a tabela I do relatório 08 com os ajustes das decisões 40 a 45 e o campo `measure_at_question` como "sai" (decisão 21). Texto final em `claude/passo-1-classificacao.md`, parte E. Com ela, o passo 1 (classificação A a E) está fechado. A marcação do 08 como validado e a correção `owner.rs:174-226` vão no começo da sessão de documentação.
+**A classificação E (parte 8) está validada (usuário, 30/11/2026: "sim"):** a tabela I do relatório 08 com os ajustes das decisões 40 a 45 e o campo `measure_at_question` como "sai" (decisão 21). Texto final em `docs/plano/classificacao.md`, parte E. Com ela, o passo 1 (classificação A a E) está fechado. A marcação do 08 como validado e a correção `owner.rs:174-226` vão no começo da sessão de documentação.
 
-- Onde entra: `claude/passo-1-classificacao.md`, parte E; PLANO.
+- Onde entra: `docs/plano/classificacao.md`, parte E; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** PLANO (o passo 1 de classificação está fechado); a classificação E entra nas specs dos passos 1, 6 e 7.
 
@@ -666,7 +667,7 @@
 - **O que muda a identidade:** renomear o símbolo, movê-lo de arquivo ou de módulo → identidade nova; os fatos e os vistos da antiga ficam "a revisar", não somem. Mudar o corpo ou as linhas acima → só o id de prova muda.
 - Se o tamanho incomodar: um hash da forma legível só como chave interna; a identidade é a forma legível.
 - **A decidir no desenho:** a chave do projeto; nomes repetidos no mesmo arquivo e símbolos sem nome.
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; a spec do passo 3; PLANO.
+- Onde entra: `docs/plano/desenho.md`; a spec do passo 3; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 3; spec do passo 0 (conferir os descritores).
 
@@ -679,7 +680,7 @@
 - Mudar o nome é migração explícita, com registro, nunca efeito colateral.
 - Motivo: é a única forma que fica igual em qualquer máquina e que existe para qualquer projeto (o hash da pasta muda de máquina para máquina; a URL do Git nem sempre existe).
 - A `.studio` passa a usar o mesmo nome como chave (detalhe na spec do passo 3).
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; a spec do passo 3; PLANO.
+- Onde entra: `docs/plano/desenho.md`; a spec do passo 3; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 3.
 
@@ -691,7 +692,7 @@
 - **Ordem só sem papel** (ex.: `def f()` no `if` e no `else`, redefinição), no estilo do SCIP (`x().`, `x(+1).`). A identidade que depende da ordem leva uma marca; se a ordem mudar, os fatos e os vistos dela ficam "a revisar".
 - **Sem nome (lambda, closure):** sem identidade própria; ficam dentro da identidade da função que as contém, só com o id de prova. A chamada feita dentro de uma lambda aparece como chamada da função de fora, com a marca "dentro de lambda".
 - **A conferir no passo 0** (proposta do Claude, não verificada): como o extrator de hoje trata lambda e closure; como o rust-analyzer escreve o trait do `impl` no descritor.
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; a spec do passo 3; PLANO.
+- Onde entra: `docs/plano/desenho.md`; a spec do passo 3; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 3; spec do passo 0 (lambda, closure e o trait do `impl`).
 
@@ -704,7 +705,7 @@
 - **MAP-Q28 respondida:** a prova é em bytes; as fixtures casam por ela direto no commit congelado (Healthchecks `6c05a7a`), sem conversão na remapeação.
 - **Efeito na decisão 35:** o visto cai só quando a própria função muda (outro candidato, ou o trecho do dono com outro hash), não por edição em outro lugar do arquivo. Nova chamada igual acima da validada, na mesma função, muda a ordem: o visto fica "a revisar", com a marca da decisão 49.
 - **A conferir no passo 0:** a unidade de coluna do índice SCIP (UTF-8, UTF-16 ou UTF-32), que pesa só em linhas com caracteres fora do ASCII.
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; as specs dos passos 3 e 6; PLANO.
+- Onde entra: `docs/plano/desenho.md`; as specs dos passos 3 e 6; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 3; spec do passo 6; spec do passo 0 (a unidade de coluna do SCIP).
 
@@ -716,7 +717,7 @@
 - **Dentro dela, o veredito da regra:** linha cheia (1 alvo); tracejada (as candidatas, mais "fora do projeto" como opção, decisões 8 e 9); lacuna (nenhum alvo, com o motivo).
 - **O visto** diz qual candidata a pessoa confirmou, ou "fora do projeto" (decisão 35).
 - **"Quem chama X"** sai de um índice montado a partir das ligações guardadas (cada alvo e cada candidata aponta de volta para a chamada): o mesmo percurso único (decisão 40), lido ao contrário; não é um segundo registro.
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; a spec do passo 6; PLANO.
+- Onde entra: `docs/plano/desenho.md`; a spec do passo 6; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 6.
 
@@ -729,7 +730,7 @@
 - **Validade calculada ao ler:** o Librarian junta o veredito da edição atual com os vistos; prova e candidatas iguais → válido; diferentes → "a revisar" (decisões 35 e 50). Nada é apagado.
 - **Desfazer** é um novo registro de "visto retirado", com quem e por quê.
 - **O visto é só de pessoa (usuário, 30/11/2026: "sim"):** o registro de vistos aceita só pessoa; o portão recusa visto vindo de agente (DEC-22). O que um agente observa em execução é a origem "observada" (decisão 19), anotada na tracejada, nunca visto (decisão 41).
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; a spec do passo 6; PLANO.
+- Onde entra: `docs/plano/desenho.md`; a spec do passo 6; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 6.
 
@@ -742,7 +743,7 @@
 - **"Seguir todas" existe como opção do pedido, desligada por padrão:** ligada, o percurso segue todas as candidatas de todas as tracejadas; cada nó alcançado assim leva o selo "por tracejada sem visto"; os limites (profundidade, 120 nós) continuam; o que for cortado vai declarado, com o ponto de onde continuar (decisão 2).
 - **Recusadas:** não ter a opção (B); a opção só para tracejadas de 1 candidata (C), porque 15 das 32 chamadas `homonym` das amostras têm todas as candidatas falsas (MAP-O26).
 - A medição das tracejadas por causa (decisão 36, passo 0) não muda esta escolha; muda quanto o "seguir todas" pesa na prática.
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; a spec do passo 7; o contrato; PLANO.
+- Onde entra: `docs/plano/desenho.md`; a spec do passo 7; o contrato; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 7; contrato.
 
@@ -755,7 +756,7 @@
 - **Catálogo único e versionado:** o JSON Schema do contrato lista os identificadores válidos de cada versão; identificador novo só por spec, com nova versão do contrato. O agente que receber um identificador que não conhece trata como "lacuna desconhecida", nunca como "nada a declarar".
 - **Lista inicial (proposta do Claude, a completar):** `NO_CANDIDATE_IN_PROJECT`; `OUT_OF_PROJECT_DISCARDED` (separado do anterior; hoje os dois dizem o mesmo, parte 3); `ABOVE_CANDIDATE_LIMIT`; `FILE_NOT_READ` (18); `FIELD_WRITE_NOT_DISTINGUISHED` (45); `DYNAMIC_ACCESS` (15); `DASHED_NOT_FOLLOWED` (36); `DEPTH_LIMIT`, `NODE_LIMIT` (2); `QUERY_MISMATCH`; `REVIEWER_MISSING` (24); `REVIEW_BY_AGENT` (52); `PERMISSION_NOT_GRANTED` (20). **O inventário completo** das mensagens de hoje (português e inglês) fica para a sessão de documentação, lendo o código; os nomes finais, para o passo 2.
 - **Recusadas:** códigos numerados (B); lista aberta (C), que volta à mistura de hoje (MAP-O86).
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; as specs dos passos 2 e 5; o contrato; PLANO.
+- Onde entra: `docs/plano/desenho.md`; as specs dos passos 2 e 5; o contrato; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 2 (catálogo fechado, nomes finais); spec do passo 5 (lacunas declaradas); contrato; relatório 09 (o inventário).
 
@@ -768,7 +769,7 @@
 - **No percurso:** a ligação continua tracejada (descarte não confirma ninguém); a candidata aparece marcada "descartada por pessoa"; o "seguir todas" (decisão 53) não a segue e declara que deixou de seguir e por quê.
 - Os 4 pares "pode rodar" não viram visto ("pode rodar" não é "é esta"); ficam só na régua.
 - **Ressalva:** o Claude não leu a fixture (descrição pelos relatórios 03 e 08). A sessão de documentação ou o passo 0 confere se os pares têm a chamada e a candidata identificáveis; se não tiverem, vale só a régua.
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; as specs dos passos 0, 6 e 7; PLANO.
+- Onde entra: `docs/plano/desenho.md`; as specs dos passos 0, 6 e 7; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 0 (conferir os 40 pares); spec do passo 6 (a carga); spec do passo 7 (o percurso); o portão de precisão (a régua).
 
@@ -780,7 +781,7 @@
 - **Índice navegável:** pastas → arquivos → símbolos de cada arquivo, cada nível pedido ao servidor em páginas, quando aberto. Cumpre o "abrir o projeto e navegar" da decisão 27 sem saber o nome.
 - **O `/api/graph` inteiro sai da página** (153 MB no Healthchecks, MAP-O107). Se uma ferramenta de fora precisar do grafo completo, vira exportação pedida de propósito.
 - Atende ao critério de pronto (decisão 37): as cerca de 20 chamadas sorteadas são achadas pela busca.
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; a spec do passo 8; PLANO.
+- Onde entra: `docs/plano/desenho.md`; a spec do passo 8; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 8.
 
@@ -793,7 +794,7 @@
 - **No passo 3:** o portão ganha uma conferência: cada `occKey` das fixtures vira uma identidade de ocorrência, sem repetição; uma colisão acusa furo na regra da decisão 50 antes de existir qualquer visto. O `amostra.js` passa a sortear pela `occKey`, como o `estrato-unique.js` (MAP-O105).
 - **No passo 6:** a carga dos vistos (decisões 35 e 55) é gerada por script a partir das fixtures; a saída, com o que entra e o que não casou, é validada pelo usuário antes de gravar.
 - O portão mede sem interrupção do passo 3 ao 8: a chave dele nunca muda.
-- Onde entra: `claude/desenho-ligacoes-e-contrato.md`; as specs dos passos 3 e 6; PLANO.
+- Onde entra: `docs/plano/desenho.md`; as specs dos passos 3 e 6; PLANO.
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 3 (a conferência das `occKey`; o sorteio do `amostra.js`); spec do passo 6 (a carga gerada por script).
 
@@ -801,7 +802,7 @@
 
 **O contrato de entrega v0 está validado, com dois ajustes (usuário, 30/11/2026: "sim"; desenho, ponto 10):**
 
-- **O contrato:** `claude/desenho-ligacoes-e-contrato.md`, seção 10 (resumo e JSON Schema 2020-12). Só a entrega (Librarian → agente) e o pedido que a provoca; a resposta em claims segue as decisões 20 e 26 (spec do passo 5).
+- **O contrato:** `docs/plano/desenho.md`, seção 10 (resumo e JSON Schema 2020-12). Só a entrega (Librarian → agente) e o pedido que a provoca; a resposta em claims segue as decisões 20 e 26 (spec do passo 5).
 - **Ajuste 1, completa a decisão 50:** a chamada fora de função (nível do módulo) tem o **módulo** como dono (descritor de módulo do SCIP, ex.: `hc.api.urls/`).
 - **Ajuste 2:** o `reason` do veredito é obrigatório só na tracejada e na lacuna; na linha cheia, o `basis` basta.
 - **Validadas junto, propostas do Claude:** os nomes das entregas (`cards_without_facts`, `cards_with_person_facts`, `whole_path`) e das direções (`callees`, `callers`, `both`); a lista fechada de selos (`REVIEWED_BY_PERSON`, `VIA_DASHED_AGENT_CHOICE`, `VIA_DASHED_FOLLOW_ALL`, `INSIDE_LAMBDA`, `ORDER_DEPENDENT_IDENTITY`, `SOURCE_DESCRIBES_CODE_NOT_EXECUTION`, `NO_RELEVANCE_SELECTION`, `FACTS_APPROVED_BY_AGENT`); o estado do fato (`current`, `stale`); o `traversal` `not_followed_discarded`; o pedido devolvido inteiro com o hash; o teto de 6 níveis e 120 nós mantido no pedido.
@@ -810,6 +811,90 @@
 - Onde entra: as specs dos passos 3, 5, 6, 7 e 8; PLANO (Fase 4, o contrato).
 
 **Onde entra no repositório (proposta desta sessão):** specs dos passos 3, 5, 6, 7 e 8; `docs/plano/contrato/delivery-v0.schema.json`; PLANO.
+
+## RD-59
+
+**A classificação, a visão e o desenho ficam no repositório, sem mudança (usuário, 30/11/2026: alternativa A; pergunta da sessão de documentação, Parada 1):**
+
+- `docs/plano/classificacao.md` (de `claude/passo-1-classificacao.md`), `docs/plano/visao-e-metodo.md` e `docs/plano/desenho.md` (de `claude/desenho-ligacoes-e-contrato.md`), copiados sem mudança.
+- O `docs/plano/decisoes.md` passa a apontar para eles no lugar dos caminhos `claude/…`.
+- Motivo: as specs citam ids da classificação (EF4, ES9, CF2…) e seções do desenho; sem as cópias, citariam o que não existe no repositório depois de apagar `docs/plano/entrada/`.
+- Com o sync de `docs/plano/` (feito pelo usuário em 30/11/2026, RD-28), o Claude do Project lê as cópias versionadas; os docs do Project ficam como rascunho de origem.
+- Onde entra: `docs/plano/`; o `decisoes.md`; o `CLAUDE.md` (lista do que é fonte).
+
+**Onde entra no repositório (proposta desta sessão):** `docs/plano/classificacao.md`, `docs/plano/visao-e-metodo.md` e `docs/plano/desenho.md` (copiados nesta sessão); este arquivo (os caminhos `claude/…` trocados); `CLAUDE.md` (a lista do que é fonte).
+
+## RD-60
+
+**Um catálogo só, com cinco tipos; cada lugar usa só os seus (usuário, 30/11/2026: alternativa B; responde à MAP-Q39; amplia a RD-54):**
+
+- **Tipos:** `gap`, `cut`, `refusal`, `error` (pedido malformado ou registro ilegível) e `adjustment` (correção feita pela conferência antes de conferir, RD-26).
+- **Onde aparece cada um:** a entrega usa `gap` e `cut`; o resultado do portão de claims usa `refusal` e `adjustment` (lista de correções); a resposta de erro de uma rota usa `error` (hoje toda rota que falha devolve 400 com texto, sem código, MAP-O121).
+- **No schema do v0:** o `kind` dos avisos da entrega passa a aceitar só `gap` e `cut` (aplicado em `docs/plano/desenho.md`, seção 10).
+- Mantém o resto da RD-54: identificadores de uma lista só, frase fixa em inglês, detalhes estruturados, versionado; o front traduz de um lugar só.
+- **Recusadas:** dois catálogos (A); encaixar o erro em `refusal` (C), porque o agente reage diferente a "corrija o pedido" e a "revise a resposta".
+- Onde entra: as specs dos passos 2 e 5; o contrato; o catálogo.
+
+**Onde entra no repositório (proposta desta sessão):** spec do passo 2 (o catálogo com cinco tipos; o `error` nas respostas das rotas); spec do passo 5 (a entrega leva `gap` e `cut`; o resultado do portão de claims leva `refusal` e `adjustment`); contrato (`docs/plano/contrato/delivery-v0.schema.json`).
+
+## RD-61
+
+**O passo 2 traduz tudo o que fica, inclusive o congelado; o que sai no passo 1 não é traduzido (usuário, 30/11/2026: alternativa A; responde à MAP-Q40):**
+
+- Uma passada só; o catálogo fechado no passo 2 já nasce completo.
+- **Condição (proposta do Claude, aceita junto), para manter a RD-27:** a spec do passo 2 lista os arquivos congelados que a tradução toca; os testes deles só mudam nos textos fixados; o portão de precisão mostra que as ligações não mudaram.
+- **Recusadas:** só o ativo (B), que deixaria o back-end misturado até depois do passo 8 e pediria outra versão do catálogo; traduzir também o que sai (C).
+- Onde entra: a spec do passo 2; PLANO.
+
+**Onde entra no repositório (proposta desta sessão):** spec do passo 2 (a lista dos arquivos congelados que a tradução toca; o portão mostra que as ligações não mudaram); PLANO (passo 2).
+
+## RD-62
+
+**O descarte "fora do projeto, por regra" é linha cheia com o alvo `OUT_OF_PROJECT` (usuário, 30/11/2026: alternativa C; responde à MAP-Q41; ajusta o contrato v0 da RD-58):**
+
+- Quando a regra sabe que a chamada vai para fora (ex.: receptor de tipo de fora, `Vec::len`), o veredito é `full` com `target: "OUT_OF_PROJECT"`; o `basis` e a evidência dizem por quê. A certeza diz quanto se sabe; o alvo, para onde vai.
+- Estende ao veredito o vocabulário que o v0 já usa (`OUT_OF_PROJECT` no visto; `out_of_project_possible` na tracejada). Separa de "não achei nada" (`NO_CANDIDATE_IN_PROJECT`, lacuna), que hoje sai com o mesmo motivo (MAP-O18; A-muda 7).
+- O percurso não segue (não há nó); a ligação aparece como ponta "fora do projeto".
+- O portão de precisão compara a linha cheia para fora com a verdade `externo` das fixtures.
+- **Schema:** o `target` do veredito aceita uma identidade ou `OUT_OF_PROJECT` (aplicado em `docs/plano/desenho.md`, seção 10; conferido: válido, e o exemplo `Vec::len` passa).
+- **Recusadas:** `gap` com motivo (A), que sinaliza "não sei" onde a regra sabe e gasta tentativas do ciclo da lacuna; um quarto veredito (B).
+- Onde entra: o contrato; as specs dos passos 4, 5 e 7; o catálogo (`OUT_OF_PROJECT_DISCARDED` deixa de ser lacuna e vira o `basis` ou o motivo da linha cheia para fora, a nomear no passo 2).
+
+**Onde entra no repositório (proposta desta sessão):** contrato (`target` aceita `OUT_OF_PROJECT`); spec do passo 4 (o descarte por regra vira linha cheia para fora); spec do passo 5 (o catálogo); spec do passo 7 (a ponta "fora do projeto"); o portão de precisão (compara com a verdade `externo`).
+
+## RD-63
+
+**Dos textos de escopo de hoje, só os que valem para a evidência inteira viram selos: cinco, no próprio v0 (usuário, 30/11/2026: alternativa B; responde à MAP-Q42; ajusta a RD-58):**
+
+- **Selos novos:** `NOT_ATOMIC_SNAPSHOT` (as fontes não foram lidas num instante único); `NOT_SIGNED` (os hashes conferem consistência, não autenticidade); `MECHANICAL_CHECK_ONLY` (a conferência é mecânica, não de sentido); `WRITTEN_NAMES_ONLY` (só se veem nomes escritos; `getattr` e nome em texto, não); `WRITTEN_TYPES_ONLY` (só se veem tipos escritos, sem inferência).
+- Entram no **v0** (nada implementado ainda); a lista fechada passa a 13 selos (aplicado em `docs/plano/desenho.md`, seção 10; schema conferido).
+- **Os outros textos de escopo** saem (instrução ou o schema já diz) ou viram lacuna local, como nas tabelas do relatório 09.
+- **Recusadas:** os 12 selos propostos (A); nenhum selo novo (C).
+- Onde entra: o contrato; as specs dos passos 2 e 5.
+
+**Onde entra no repositório (proposta desta sessão):** contrato (13 selos); specs dos passos 2 e 5.
+
+## RD-64
+
+**A captura de execução do graph-engine fica, congelada e sem uso, como candidata à conferência do registro de execução da RD-43 (usuário, 30/11/2026: alternativa B; responde à MAP-Q43):**
+
+- **A peça:** `capture.rs`, `filesystem.rs:18-87` e a validação de `test_run` em `graph_engine.rs:428-470`; confere se a saída gravada bate com o tamanho e o hash registrados e se as fontes não mudaram; 8 testes próprios (relatório 02); o ingest não a usa (relatório 02, `:171`).
+- **Fica** pela RD-23 ("na dúvida, o código fica"): não sai no passo 1; não roda; os testes continuam passando. Pela RD-61, o passo 2 traduz os textos dela.
+- **Candidata** (leitura do Claude, não conferida): a RD-43 exige que o Librarian confira o registro de execução do agente de experimentos sem executar; a captura já faz uma conferência desse tipo, mecânica e sem LLM. Avaliar se o formato serve na fase dos agentes. Mesmo raciocínio da RD-42.
+- **Recusadas:** sair no passo 1 (A); entrar já no portão de claims (C), prematuro, porque até o passo 8 nenhum fato de mudança é aprovado (RD-43).
+- Onde entra: a spec do passo 1 (o que não sai, e por quê); a spec do passo 2; PLANO (fase dos agentes).
+
+**Onde entra no repositório (proposta desta sessão):** spec do passo 1 (o que não sai, e por quê); spec do passo 2 (a tradução); PLANO (fase dos agentes).
+
+---
+
+## Notas para as specs
+
+Achados do relatório 09 que as specs das Paradas 3 e 4 tratam. Só registro: nada decidido aqui.
+
+- **MAP-O125 (limite de nós):** o código aceita até 300 nós no percurso (`graph/v2.rs:188`, `:452`; `graph/uses.rs:312`), e o contrato v0 fixa 120. Pela RD-58, o contrato manda; a spec do passo 7 alinha.
+- **MAP-O126 (selo de revisão por pessoa):** o texto que diz "revisado por uma pessoa" (`facts.rs:22`; `prepare.rs:383`) sai também nos 26 fatos aprovados por agente. A spec do passo 5 corrige (RD-24, selo `FACTS_APPROVED_BY_AGENT`).
+- **MAP-O120 (corte por profundidade):** o corte por profundidade é silencioso em todo percurso (`graph/v2.rs:231`, `:498-603`; `graph/uses.rs:334-366`). A spec do passo 7 o declara (`DEPTH_LIMIT`).
 
 ---
 
@@ -835,7 +920,7 @@ Só as DEC citadas no texto das decisões ou nas notas da caixa. O texto das DEC
 As seções da caixa que não são decisões, copiadas sem mudança, para não se perderem quando a caixa for esvaziada. Não são decisões: são perguntas em aberto, histórico e achados.
 
 ### Em aberto (perguntas ao usuário, 26/11/2026)
-
+ 
 - **O `fatos.json` do portão** (anotado em 30/11/2026, para quando o acervo for mapeado): confere os 26 fatos do Healthchecks aprovados por agente, que são laboratório (decisão 24); pode virar lixo. Não decidir agora.
 - **Parte 8, seção C, destinos das rotas** (proposta da sessão, a validar): leitura do Claude: o destino "Agente" mistura "sai para um agente" com "fica no back-end como contrato, chamado por agentes" (`ask`, `gathered-question`, `lexicon/check`); falta um quarto destino. (Pedido à sessão na Parada 2.)
 - **MAP-Q10 (parte 3):** "acervo" é a edition ou a coleção de fatos? Leitura do Claude: a coleção de fatos aprovados por uma pessoa (as decisões 10 a 12 e 15, "fichas conferidas" e "agente do acervo", vão nesse sentido; o vídeo também: "o acervo terminou com 8 fatos"). (Pela parte 7, Parada 2, MAP-O96: no código, acervo = `projects/<key>/facts.jsonl`, nunca a edition.)
@@ -852,15 +937,13 @@ As seções da caixa que não são decisões, copiadas sem mudança, para não s
 - Fronteiras: a trilha continua depois da Fase 7, ou parte dela (ids únicos entre projetos, decisão 17; campo do banco lido por outro projeto) precisa entrar antes, no contrato da Fase 4?
 - Do 2.4e, para depois do mapeamento: o X, o teto das "ligadas pelo nome", os valores da cobertura baixa e o teto do caminho.
 - **Respondidas:** MAP-Q1 (a `.studio` foi apagada e restaurada pelo usuário; integridade conferida); MAP-Q7 e MAP-Q8 (parte 7, Parada 1: duas formas de query, as duas já como contrato; os textos de escopo vão só em prosa); MAP-Q9 e MAP-Q11 (decisão 8); MAP-Q12 a Q15 (pelo relatório do 2.4e, como "diz ser", e conferência no disco); forma da tracejada por nome, guardar as ligações e campos separados de origem, certeza e validação humana (decisão 9); MAP-Q16 e MAP-Q17 (decisão 10); formato claims, portão entre agente e Librarian, "palavra natural" (decisão 11); validação humana antes de salvar e onde o léxico mora (decisão 12); MAP-Q18 e MAP-Q19 (decisão 13); stop words e pergunta com mais de um assunto (decisão 14); onde entram o "o que chama" ficha a ficha e o "sugerir envelope" (decisão 15); MAP-Q20 e o critério da marca de teste (decisão 16); ids próprios por projeto, quanto ao princípio (decisão 17); as propostas da Parada 1 da parte 6 (o que o extrator não vê, o `construtor`, o tipo de fora no Python), o id de identidade, o arquivo não lido, o corte de 60% e a rota → view (decisão 18); a observação em execução como capacidade de um agente (decisão 19); MAP-Q21 a Q23, a prosa, o modelo e a versão, o registro imutável, as skills e o back-end todo em inglês (decisão 20); o passado como laboratório e a verdade validada que fica (decisão 21); a Escada, a Régua e o portão de mudanças saem com o Medir, depois de mapeados (decisão 23); MAP-Q24, os 26 fatos aprovados por agente e o campo de quem revisou (decisão 24); MAP-Q25 (pela decisão 18) e MAP-Q26, a entrada própria da pessoa (decisão 25); a classificação D, com o ajuste antes de conferir declarado (decisão 26); os passos 6 a 8 e o que fica congelado (decisão 27); onde ficam as especificações (decisão 28); as ferramentas externas: gramática SCIP, indexadores SCIP como régua, program slicing, CodeQL e parser do Ruff (decisões 29 a 33); MAP-Q29, o homônimo de 1 candidata com verdade validada (decisão 35); seguir as tracejadas sem visto (decisão 36); o critério de pronto do passo 8 (decisão 37); o texto novo da decisão 1 (30/11/2026); papéis das peças (decisão 38); nomes dos portões (decisão 39); a forma do id de identidade (decisão 47); a chave do projeto (decisão 48); nomes repetidos e símbolos sem nome (decisão 49); MAP-Q28, a ocorrência (decisão 50); MAP-Q27, a identidade da ligação (decisão 51); onde mora o visto (decisão 52); a ponta "não seguida" e o "seguir todas" (decisão 53); o catálogo de lacunas, cortes e recusas (decisão 54); MAP-Q30, os 40 `pares` (decisão 55); MAP-Q31, o front sem o grafo inteiro (decisão 56); MAP-Q32, as fixtures não mudam (decisão 57); o contrato de entrega v0 (decisão 58).
-
 ### Histórico de lotes registrados
-
+ 
 - **Passo 2.4e** (Paradas 1 e 2, verdade dos 10 candidatos da FM-2 validada como link falso, FM-6, CTX seção 37, ESTADO com o mapeamento antes do 2.4f): commits `aead3eb`, `038f058` e `6ac1865`, com push; conferido pelo Claude no repositório sincronizado em 26/11/2026 (FM-6 em `docs/IDS.md:35`, "Próximo passo" em ESTADO:36, CTX:1288). O CI é informação do usuário.
 - **Lote de 25/11/2026** (DEC-48, DEC-49, direção do 2.4f, contrato de evidência, aprovação de fatos na Fase 3, item da Fase 4 e os 8 ajustes da parada): registrado no commit `7766045`, com push e CI verde, conferido no repositório sincronizado.
 - **Lote de 25/11/2026, segundo** (reconciliação do envelope com a DEC-49; família calibrada; cobertura do gabarito no 2.4e; estratos como passo próprio entre o 2.5 e a 2B; complemento à DEC-48, item 9; CTX seção 36; e a linha 41 do README do portão): commit `cc4265c`, com push; conferido pelo Claude no repositório sincronizado em 25/11/2026. O CI verde é informação do usuário.
-
 ### Achados a decidir (próxima sessão de documentação)
-
+ 
 - **"Verificado" e "prova" fora do vocabulário das DEC-46/DEC-49 e do item 2a da família calibrada.**
   - `docs/ARQUITETURA-EVIDENCIAS-MULTIAGENTE.md:104`: "fatos verificados", na lista do que o Librarian fornece (linhas 100 a 105). Proposta do Claude: "fatos aprovados por uma pessoa (no acervo)". Leitura do Claude, a validar pelo usuário. (Mesmo arquivo da decisão 1, linha 107: dá para tratar junto.)
   - Imagem de arquitetura (fora do repositório): "o núcleo prova" e, pela leitura do Claude, a documentação chega às pessoas sem passar pela validação humana. O usuário decide se ajusta.
@@ -874,9 +957,8 @@ As seções da caixa que não são decisões, copiadas sem mudança, para não s
 - **Do mapeamento, parte 6 (26/11/2026; verificado pela sessão):** os runs da `.studio` são do perfil v8 e o código gera o v9 (MAP-O69; decisão 16); a geração não tem limite de tamanho e o tempo cresce cerca de 4 vezes quando o arquivo dobra (MAP-O60; a causa em `line_at` é leitura da sessão); o `.gitignore` não é lido e pastas ocultas são percorridas; a extração inteira é refeita a cada `/api/calls` e `prepare` (MAP-O58). Os scripts de leitura e de contagem (`d1.js`, `d2*.js`, `campos.js`, `rotas.js`, `construtor.js`) ficaram só no scratchpad.
 - **Do mapeamento, parte 7, Parada 1 (26/11/2026):** o `declaration_line` dos alvos mudou entre 18/11 e hoje para as mesmas declarações (`ping` 196 → 198), porque a regra passou a pular decoradores; o bundle saiu igual, o pacote não (`request_sha256` e o commit do Librarian; MAP-O87). Os scripts (`b-manual.js`, `d-modes.js`, `variant.sh`) ficaram só no scratchpad. Para rodar o studio numa cópia, a sessão copiou `modelfiles/` para a raiz dos dados (`main.rs:66`).
 - **Do mapeamento, parte 8, Parada 1 (30/11/2026; leitura do Claude, a confirmar):** o percurso de hoje (`/api/calls`, `/api/used-by`) não segue nenhuma tracejada; o envelope e o Medir tudo usam o `used_by` antigo por nome (MAP-O100); a página carrega o grafo inteiro (153 MB no Healthchecks, MAP-O107); não há rota nem id estável para gravar a validação de uma ligação (MAP-O109).
-
 ### Fora dos lotes (depois, sem data)
-
+ 
 - As lições para o extrator de Java (estão nas notas do projeto; o usuário decidiu tratar depois).
 - A busca por sentido (embeddings, "Hybrid Search") como ferramenta do agente do léxico (decisão 13).
 - O agente de experimentos (decisão 19): detalhar na fase dos agentes; piloto no ray tracer.
