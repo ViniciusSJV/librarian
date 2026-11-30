@@ -1,6 +1,6 @@
 # Mapeamento do repositório — parte 7: envio e conferência
 
-**Estado:** Parada 1 respondida em 26/11/2026; Pendente de validação do usuário: Parada 2.
+**Estado:** Validado pelo usuário em 30/11/2026 (Paradas 1 e 2).
 
 **Data:** 26/11/2026. **Base:** `main` em `44a694e` (worktree limpa no início). **Só leitura**: nenhum código, documento, `.studio`, Healthchecks ou ray tracer foi alterado. **Nenhum LLM foi chamado** (nem Ollama, nem Claude): nenhum pedido chegou a `/api/generate` do Ollama nem à CLI do Claude. A execução foi feita só sobre uma **cópia** da `.studio`, no scratchpad da sessão. No fim, o original foi conferido e a cópia, apagada (seção "Execução").
 
