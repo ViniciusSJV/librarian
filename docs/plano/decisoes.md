@@ -1,14 +1,14 @@
 # Decisões da reestruturação (RD-1 a RD-64)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 na Parada 1 da sessão de documentação; RD-59 a RD-64 transcritas no ajuste da Parada 1, a validar).
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`).
 
 **O que é.** As 64 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
 **Como foi transcrito.**
 - O texto de cada decisão é o da caixa, sem mudança: a sessão só reordenou de 1 a 64 (na caixa, a 22 vem entre a 27 e a 26, e as mais novas vêm primeiro) e tirou o recuo do corpo. Nada foi reinterpretado.
-- Única troca, pela RD-59: os caminhos `claude/passo-1-classificacao.md`, `claude/visao-e-metodo.md` e `claude/desenho-ligacoes-e-contrato.md` passaram a [docs/plano/classificacao.md](classificacao.md), [docs/plano/visao-e-metodo.md](visao-e-metodo.md) e [docs/plano/desenho.md](desenho.md), cópias sem mudança. O texto da própria RD-59 ficou como na caixa.
+- Trocas de caminho (só elas): pela RD-59, os caminhos `claude/passo-1-classificacao.md`, `claude/visao-e-metodo.md` e `claude/desenho-ligacoes-e-contrato.md` passaram a [docs/plano/classificacao.md](classificacao.md), [docs/plano/visao-e-metodo.md](visao-e-metodo.md) e [docs/plano/desenho.md](desenho.md), cópias sem mudança. O texto da própria RD-59 ficou como na caixa.
 - Dentro do texto, "decisão N" quer dizer RD-N. "DEC-nn" são as decisões antigas, do `DECISOES.md` (tabela no fim).
-- Os outros caminhos `claude/…` são arquivos do Project que não vêm ao repositório: `claude/uso-atual-studio.md` e `claude/passagem-de-sessao*.md`.
+- O outro caminho `claude/…` é um arquivo do Project que não vem ao repositório: `claude/passagem-de-sessao*.md`. O `claude/uso-atual-studio.md` passou a [docs/plano/uso-atual-studio.md](uso-atual-studio.md), cópia sem mudança (ajuste da Parada 3).
 - As linhas citadas de `PLANO`, `ARQ`, `ESTADO` e `README` são de antes e se referem aos `.md` antigos, que não são fonte (RD-6).
 - A linha **"Onde entra"** que já vem no texto é a da caixa. A linha **"Onde entra no repositório"** é proposta desta sessão: diz em que arquivo novo a decisão vai (o `CLAUDE.md` da raiz, o `docs/plano/PLANO.md`, a spec de cada passo, o contrato). Os passos são os do PLANO: 0 preparação; 1 remoção; 2 inglês e catálogo; 3 ids; 4 marca de teste e `unique` tracejada (o 2.4f); 5 lacunas declaradas e selos; 6 guardar as ligações e os vistos; 7 percorrer e entregar por contrato; 8 o front simples.
 
@@ -33,7 +33,7 @@
   - O gabarito de execução do 2.4e (`tools/precisao/gabarito/`) é régua de medição, fora do Librarian; não é afetado.
   - A comparação de propostas de mudança (DEC-31, Fase 8) usava as medidas de `execution.json`: passa a ser do agente de Performance, se voltar.
   - O Medir também está no ray tracer (`src/count.rs`, feature `librarian-count`; binários `src/bin/librarian_measure.rs` e `librarian_measure_mesh.rs`). O gabarito de execução do 2.4e usa esses binários como drivers dos caminhos CR-1 e CR-2. A remoção do Medir não pode apagá-los do ray tracer congelado em `e38254b` sem trocar os drivers do gabarito.
-  - **No vídeo do usuário** (`claude/uso-atual-studio.md`), as três suspeitas nasceram da medição, não do grafo. Sem o Medir, o agente de performance mede e chega com o nó suspeito; o recorte parte desse nó.
+  - **No vídeo do usuário** (`docs/plano/uso-atual-studio.md`), as três suspeitas nasceram da medição, não do grafo. Sem o Medir, o agente de performance mede e chega com o nó suspeito; o recorte parte desse nó.
 
 **Onde entra no repositório (proposta desta sessão):** `CLAUDE.md` (o que o Librarian não faz); PLANO (princípios); spec do passo 1 (o Medir sai).
 
@@ -181,7 +181,7 @@
 
 **Léxico: a pessoa sempre valida antes de salvar; onde o léxico mora (usuário, 26/11/2026):**
 
-- **Desfaz o salvamento automático da decisão 11.** "Não vamos fazer automático, não. Vamos sempre, quando for criado o léxico, sempre a gente validar." Motivo: o portão confere a forma, não o sentido (um grupo com duas palavras do código que não têm a ver uma com a outra passa), e uma proposta errada salva sozinha levaria perguntas ao lugar errado até alguém auditar. (O vídeo mostra o caso: o portão passou 69 grupos, e o Qwen ligou "tempo" a `date`; `claude/uso-atual-studio.md`, 02:25.)
+- **Desfaz o salvamento automático da decisão 11.** "Não vamos fazer automático, não. Vamos sempre, quando for criado o léxico, sempre a gente validar." Motivo: o portão confere a forma, não o sentido (um grupo com duas palavras do código que não têm a ver uma com a outra passa), e uma proposta errada salva sozinha levaria perguntas ao lugar errado até alguém auditar. (O vídeo mostra o caso: o portão passou 69 grupos, e o Qwen ligou "tempo" a `date`; `docs/plano/uso-atual-studio.md`, 02:25.)
 - O primeiro léxico do projeto é o mais importante; depois de validado, "fica fechado". As atualizações seguintes (quando outro agente muda o código) tendem a ser menores e a já vir com os fatos no código, o que facilita; também passam pela pessoa.
 - **As três coisas continuam no fluxo** ("vamos deixar essas 3 coisas ainda nesse fluxo"): cada versão do léxico guardada (quem propôs, o que o portão aceitou e recusou, quem validou, quando); voltar a uma versão anterior; saber quais perguntas usaram cada versão.
 - **Onde o léxico mora fica como está, por ora.** Pelo mapeamento (05), o léxico em uso fica no `project.json` do projeto, na `.studio`, e pode ser importado do `librarian.json` do projeto analisado. No futuro, com vários agentes, pode valer persistir em outro lugar para recuperação; a decidir depois.
@@ -223,7 +223,7 @@
 - **O "sugerir envelope" é a base do recorte por relevância.** Hoje, a partir de um trecho escolhido (ex.: a conta pesada), o Librarian propõe as fichas que importam em volta (quem chama, o topo do roteirizador, o que é retornado), sem LLM; o usuário montava o envelope e mandava ao Haiku ou ao Sonnet. É o que existe mais perto da entrega 4 ("só os nós relevantes"). **Ainda não mapeado** (`envelope.rs`, `owner.rs`, `inventory.rs` no ingest) e usa a medição (papel "custo: rodou na medição", decisão 1): vai mudar. Mapear junto com a volta às ligações.
 - **Relevância por campo (o caso do CPF), proposta do Claude aceita como direção:** quando um agente muda, por exemplo, o validador de CPF, o agente de impacto não precisa de todos os nós do fluxo, só dos que tocam o CPF. O Librarian percorre o fluxo, marca os nós onde o campo aparece (lido, escrito, passado adiante; o extrator já registra acessos a atributo), entrega esses e declara os outros como "só transporte, fora do recorte". Onde o acesso não é visível (`getattr(obj, "cpf")`, `dados["cpf"]`, serializer com a lista de campos em texto), vira lacuna declarada, nunca "não usa". A conferir com o que o extrator grava (parte 6: `attribute_access` existe nas duas linguagens; `getattr` e texto não são vistos, `mod.rs:436`; templates não são lidos).
 - **As três camadas (síntese):** o Librarian (mecânico: percurso, recorte, o que ficou de fora); o agente do acervo (LLM local, barato: fatos ficha a ficha, aprovados pela pessoa); os agentes caros (impacto, performance: recebem só o recorte mais os fatos aprovados). Quanto mais o acervo cresce, menos os agentes caros precisam ler.
-- O usuário tem um vídeo, com a narração em texto, do uso de hoje (o "o que chama" e o "sugerir envelope"): guardada em `claude/uso-atual-studio.md`, para comparar com o código quando o envelope for mapeado. O projeto do vídeo (a API da transportadora) não está no repositório; deve estar no Docker Desktop do usuário.
+- O usuário tem um vídeo, com a narração em texto, do uso de hoje (o "o que chama" e o "sugerir envelope"): guardada em `docs/plano/uso-atual-studio.md`, para comparar com o código quando o envelope for mapeado. O projeto do vídeo (a API da transportadora) não está no repositório; deve estar no Docker Desktop do usuário.
 - **Achado do vídeo (confirmado pelo usuário, 26/11/2026):** o fato do `lru_cache` que a pessoa achou depois de o Qwen e o Haiku errarem a linha não entrou no acervo (o acervo terminou com 8 fatos, sem ele). Hoje o acervo só recebe o que um modelo apontou e a pessoa aprovou. Proposta do Claude: **falta** o caminho "a pessoa grava o fato, com arquivo:linha e nota, sem claim de modelo", que é o fim do ciclo da lacuna. A conferir quando o acervo for mapeado.
 
 **Onde entra no repositório (proposta desta sessão):** PLANO (depois do passo 8: o agente do acervo e o recorte por relevância); spec do passo 7 (o envelope, parte mecânica).

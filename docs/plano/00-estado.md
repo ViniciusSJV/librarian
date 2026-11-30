@@ -12,15 +12,15 @@
 |---|---|---|
 | 0 | Relatório 08 marcado como validado; `owner.rs:174-226` | feita (`22f81bf`) |
 | 1 | Relatório 09, `decisoes.md`, cópias da classificação, da visão e do desenho | feita (`6eb0bde`, `75952f8`) |
-| 2 | `CLAUDE.md`, este arquivo, [PLANO.md](PLANO.md) | a validar |
-| 3 | Specs dos passos 0 a 4 | a fazer |
+| 2 | `CLAUDE.md`, este arquivo, [PLANO.md](PLANO.md) | feita (`9bb925e`) |
+| 3 | Specs dos passos 0 a 4 (`spec-00` a `spec-04`) | a validar |
 | 4 | Specs dos passos 5 a 8; `contrato/delivery-v0.schema.json`; apagar `docs/plano/entrada/` | a fazer |
 
 - **Implementação: não começou.** Nenhum código mudou desde o 2.4e (fechado como medição em 26/11/2026). O portão de precisão e a linha de base estão em `tools/precisao/` (`linha-de-base.json`); o passo 0 refaz a linha de base.
 
 ## Próximo passo
 
-1. Validar a Parada 2; depois, as Paradas 3 e 4 (as specs).
+1. Validar a Parada 3; depois, a Parada 4 (specs 05 a 08 e o contrato).
 2. **Passo 0, preparação** ([PLANO.md](PLANO.md)): só depois das specs validadas e com autorização do usuário.
 
 ## Congelado até o passo 8 (RD-27)
