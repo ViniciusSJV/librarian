@@ -1,11 +1,11 @@
-# Decisões da reestruturação (RD-1 a RD-64)
+# Decisões da reestruturação (RD-1 a RD-65)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`).
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4).
 
-**O que é.** As 64 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
+**O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
 **Como foi transcrito.**
-- O texto de cada decisão é o da caixa, sem mudança: a sessão só reordenou de 1 a 64 (na caixa, a 22 vem entre a 27 e a 26, e as mais novas vêm primeiro) e tirou o recuo do corpo. Nada foi reinterpretado.
+- O texto de cada decisão é o da caixa, sem mudança: a sessão só reordenou de 1 a 65 (na caixa, a 22 vem entre a 27 e a 26, e as mais novas vêm primeiro) e tirou o recuo do corpo. A RD-65 foi passada pelo usuário direto na sessão (30/11/2026), não pela caixa, e entra como veio. Nada foi reinterpretado.
 - Trocas de caminho (só elas): pela RD-59, os caminhos `claude/passo-1-classificacao.md`, `claude/visao-e-metodo.md` e `claude/desenho-ligacoes-e-contrato.md` passaram a [docs/plano/classificacao.md](classificacao.md), [docs/plano/visao-e-metodo.md](visao-e-metodo.md) e [docs/plano/desenho.md](desenho.md), cópias sem mudança. O texto da própria RD-59 ficou como na caixa.
 - Dentro do texto, "decisão N" quer dizer RD-N. "DEC-nn" são as decisões antigas, do `DECISOES.md` (tabela no fim).
 - O outro caminho `claude/…` é um arquivo do Project que não vem ao repositório: `claude/passagem-de-sessao*.md`. O `claude/uso-atual-studio.md` passou a [docs/plano/uso-atual-studio.md](uso-atual-studio.md), cópia sem mudança (ajuste da Parada 3).
@@ -885,6 +885,18 @@
 - Onde entra: a spec do passo 1 (o que não sai, e por quê); a spec do passo 2; PLANO (fase dos agentes).
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 1 (o que não sai, e por quê); spec do passo 2 (a tradução); PLANO (fase dos agentes).
+
+## RD-65
+
+Os 26 fatos de agente com o acervo congelado: no passo 5, só a marca no dado e o selo certo na entrega; o campo obrigatório de quem revisou fica para depois do passo 8 (usuário, 30/11/2026: alternativa B; resolve o choque entre a RD-24 e a RD-27, levantado pela spec-05):
+
+- No passo 5: os 26 fatos do Healthchecks são marcados como "aprovados por agente", só no dado (RD-24: marcar, não apagar); a entrega sai com FACTS_APPROVED_BY_AGENT e nunca com REVIEWED_BY_PERSON para eles (MAP-O126).
+- Depois do passo 8, quando o acervo descongelar (RD-27): o campo obrigatório de quem revisou (pessoa ou agente, com modelo e versão) e a recusa do portão sem esse campo (RD-24).
+- Motivo: a entrega honesta é o assunto do passo 5 e o selo falso não pode esperar; o campo novo é melhoria do acervo congelado; até o passo 8 nenhum fato novo é aprovado, então esperar não abre buraco.
+- Recusadas: tudo no passo 5 (A), que mexe no acervo congelado; tudo depois do passo 8 (C), que manteria o selo falso na entrega.
+- Onde entra: a spec-05; PLANO ("depois do passo 8").
+
+**Onde entra no repositório (proposta desta sessão):** spec do passo 5 (a marca nos 26 fatos e o selo `FACTS_APPROVED_BY_AGENT`; o campo de quem revisou e o `REVIEWER_MISSING` saem dela); PLANO (o passo 5 e "Depois do passo 8", os agentes e o acervo).
 
 ---
 

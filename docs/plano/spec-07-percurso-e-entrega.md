@@ -1,0 +1,80 @@
+# Spec do passo 7: percorrer e entregar por contrato
+
+**Estado:** Parada 4 da sessão de documentação, a validar pelo usuário (30/11/2026).
+
+**Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Desenho: [desenho.md](desenho.md), seções 7 e 10. O contrato: [contrato/delivery-v0.schema.json](contrato/delivery-v0.schema.json). Classificação: [classificacao.md](classificacao.md), parte E (E-muda 1 a 3, EF1, EF4, EFa2, ES1). Relatórios citados: [08](../reports/mapeamento/08-percurso-envelope.md) seções A e E, [09](../reports/mapeamento/09-inventario-mensagens.md) MAP-O120 e O125.
+
+## Objetivo
+
+Um percurso só, pelas ligações guardadas: a partir de um ou mais nós de entrada, o Librarian anda pelas linhas cheias e pelas tracejadas com visto, para na tracejada sem visto e a entrega como ponta "não seguida", declara cada corte, e entrega o pacote no formato do contrato v0. O envelope e o inventário passam a ler as mesmas ligações.
+
+## RD que cumpre
+
+RD-2 (corte declarado, com o ponto de onde continuar; o teto do pedido), RD-15 (o envelope, parte mecânica), RD-27 (o passo 7; nós de entrada informados à mão; entregas 1 a 3), RD-35 (a tracejada com visto é seguida, com o selo), RD-36 (a tracejada sem visto é ponta "não seguida"; o agente pede para continuar), RD-40 (um percurso só: o envelope e o inventário leem as ligações guardadas; o `used_by` antigo sai), RD-53 (o pedido de continuar e o "seguir todas"), RD-55 (a candidata descartada não é seguida, e isso é declarado), RD-58 (o contrato v0), RD-62 (a linha cheia para fora é ponta "fora do projeto").
+
+## Como é hoje (relatório 08, A e E)
+
+- **Três respostas para "quem chama"** (RD-40): a rota segue a regra e para nas tracejadas, sem declarar onde parou (`/api/calls` não segue `homonym`, `graph/v2.rs:564-567`; `/api/used-by` só segue `linked`, `graph/uses.rs:337-349`); o envelope liga só pelo nome (`Graph::used_by`, `v2.rs:186-261`, com o filtro `candidates == 1`, `envelope.rs:283-284`) e perde toda chamada com homônimo (MAP-O110); o inventário segue todo alvo `Linked`, inclusive os de vários alvos (`inventory.rs:502-528`; MAP-O117).
+- **O corte por profundidade é silencioso** (MAP-O120): o laço `for layer in 1..=depth` só termina (`graph/v2.rs:231`, `:498-603`; `graph/uses.rs:334-366`); `truncated` liga só no `max_nodes`.
+- **O limite de nós do código não é o do contrato** (MAP-O125): o percurso aceita até 300 nós (`graph/v2.rs:188`, `:452`; `graph/uses.rs:312`); o contrato v0, 120.
+- **No caso real,** o caminho principal de um ping para no primeiro passo: `views.ping` → `Check.ping` (`views.py:255`) é `homonym` de 1 candidata e não é seguido (MAP-O101).
+
+## O que muda
+
+1. **O percurso** (E-muda 1; RD-35, RD-36, RD-53, RD-55, RD-62), sobre as ligações guardadas (passo 6), para `callees`, `callers` ou `both` (o `callers` pelo índice inverso, RD-51):
+   - **linha cheia** para um nó do projeto: segue (`traversal: followed`);
+   - **linha cheia para fora** (`OUT_OF_PROJECT`): não segue (não há nó); aparece como ponta "fora do projeto";
+   - **tracejada com visto válido**: segue a candidata confirmada, com o selo `REVIEWED_BY_PERSON` (`followed`);
+   - **tracejada sem visto** (ou com visto `to_review`): para; a ligação vai com as candidatas e o motivo (`not_followed`) e um aviso `DASHED_NOT_FOLLOWED`;
+   - **pedido de continuar** (`continue_from`: pares ligação, candidata): segue só a partir dali, com o selo `VIA_DASHED_AGENT_CHOICE` (`followed_by_agent_choice`); um pedido conta como uma das 3 tentativas do ciclo da lacuna, mesmo com várias escolhas (RD-53);
+   - **`follow_all_dashed`** (padrão falso): segue todas as candidatas de todas as tracejadas, com o selo `VIA_DASHED_FOLLOW_ALL` em cada nó alcançado assim (`followed_all_dashed`); nunca a candidata descartada por pessoa (`not_followed_discarded`, declarado; RD-55);
+   - **lacuna**: vai com o motivo.
+2. **Os cortes** (RD-2; E-muda 1): `DEPTH_LIMIT` (novo; MAP-O120) e `NODE_LIMIT`, sempre declarados, com o ponto de onde continuar (`continue_from` do aviso). O limite do pedido é o do contrato: profundidade 1 a 6, até 120 nós; o código passa a recusar acima disso (MAP-O125; nota em `decisoes.md`).
+3. **A entrega por contrato** (RD-58): uma rota nova recebe o `Request` do v0 e devolve a entrega, validada contra `docs/plano/contrato/delivery-v0.schema.json`:
+   - os nós de entrada por identidade, informados à mão (o caminho `manual`; a busca fica congelada, RD-27);
+   - as três entregas: `cards_without_facts`, `cards_with_person_facts` (só fatos com `reviewer.type: person`; os 26 de laboratório não entram, RD-24), `whole_path`; o recorte por relevância é depois do passo 8;
+   - os nós (identidade, prova, trecho, marca de teste com o critério, fatos quando pedidos, com o estado `current` ou `stale`, selos);
+   - as ligações (identidade, prova, veredito, visto, `traversal`, selos);
+   - os avisos (`gap` e `cut`, RD-60), os selos da entrega, o estado do ciclo, a referência ao `answer_schema` (passo 5);
+   - o pedido volta inteiro, com o `request_sha256` (registro imutável da pergunta, RD-20).
+4. **O envelope e o inventário** (RD-40; E-muda 2 e 3): o "quem chama" do envelope (`envelope.rs:283-284`) e o "o que é chamado" (`envelope.rs:225-226`, pelo `SETTLED`) passam a ler as ligações guardadas, com as mesmas paradas do percurso; o inventário deixa de seguir todo `Linked` (`inventory.rs:502-528`) e segue o mesmo percurso. A parte do envelope que dependia da medição já saiu no passo 1.
+5. **O `Graph::used_by` antigo** (`graph/v2.rs:186-261`; ES1) sai quando ninguém mais o usar (o Medir tudo saiu no passo 1; o envelope deixa de usar aqui).
+6. **As rotas de hoje** `/api/calls` e `/api/used-by` (`main.rs:130-146`) passam a responder pelo mesmo percurso (as baterias e a página dependem delas até o passo 8).
+
+## O que não muda
+
+- **As ligações guardadas e os vistos** (passo 6): o percurso só lê.
+- **A regra**: nenhum veredito muda.
+- **O teto** (6 e 120): tirar é depois do passo 8 (RD-2).
+- **A busca e o léxico** (congelados): a entrega parte de nós informados.
+
+## Paradas da sessão de implementação
+
+- **Parada 1 (a previsão, só leitura):** para os caminhos conhecidos (o ping do Healthchecks a partir de `views.ping`; os workflows A a D e CR-1 e CR-2 do gabarito, `tools/precisao/gabarito/medir.js:33-51`), o que o percurso novo alcança, onde para (as pontas "não seguidas", com as candidatas) e o que corta; a diferença para o `/api/calls` de hoje; o que muda no envelope de `Check.ping` e de `views.ping` (relatório 08, E: hoje sem nenhum `caller`). Pare para o usuário validar.
+- **Parada 2 (o código):** o percurso, os cortes, a rota da entrega com a validação pelo schema, o envelope e o inventário, a saída do `used_by` antigo; os testes; o portão; as baterias.
+
+## Critério de pronto
+
+- A partir de `views.ping`, com a carga de vistos do passo 6: o percurso segue `views.ping` → `Check.ping` (visto HC-76, selo `REVIEWED_BY_PERSON`) e para nas tracejadas sem visto (ex.: `Check.objects.get`, `views.py:207`, 7 candidatas) com `DASHED_NOT_FOLLOWED`.
+- O envelope de `Check.ping` traz as 4 chamadas `check.ping` como "quem chama" (hoje nenhuma, MAP-O110).
+- Todo corte aparece declarado: um pedido com profundidade 1 a partir de um nó com chamadas traz `DEPTH_LIMIT`; um pedido acima de 120 nós é recusado.
+- Toda entrega de teste passa na validação do schema v0.
+- Um pedido com `continue_from` e outro com `follow_all_dashed` trazem os selos e os `traversal` certos; uma candidata descartada nunca é seguida.
+- O portão de precisão: APROVADO (as ligações não mudam).
+- `docs/plano/00-estado.md` atualizado.
+
+## O que o portão de precisão mede
+
+**As ligações não mudam:** o veredito de cada chamada é o guardado no passo 6; mesmas contagens. O portão continua perguntando por chamada (profundidade 1, `tools/precisao/lib.js:109-125`): se a forma da resposta de `/api/calls` mudar, o leitor do portão muda junto, com a prova de veredito igual. **Novo, proposto:** o portão passa a medir também o percurso (a invariante "toda ligação seguida é cheia, ou tracejada com visto válido, ou escolha do agente"), sem mudar o veredito.
+
+## Riscos
+
+- **O que o percurso alcança cai** em relação ao `/api/calls` de hoje onde a tracejada sem visto era o único caminho (hoje ela já não é seguida, `v2.rs:567`; muda pouco) e sobe onde há visto (a carga). A Parada 1 mostra a diferença.
+- **O envelope muda de saída** (ganha os "quem chama" que perdia, perde o que dependia do nome): o registro de sugestão é imutável por chamada (`store.rs:631-636`; MAP-O119); as sugestões antigas ficam como estão.
+- **O schema v0 pode não bastar** para um caso real: um campo que falta pede versão nova do contrato, por spec (RD-54), não um campo solto.
+
+## Conferências do usuário
+
+- A previsão dos caminhos conhecidos (Parada 1).
+- A invariante nova do portão sobre o percurso.
+- Que `/api/calls` e `/api/used-by` passam a responder pelo percurso novo até o front do passo 8.

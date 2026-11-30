@@ -1,0 +1,303 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "librarian/delivery/v0",
+  "title": "Librarian delivery contract v0",
+  "$defs": {
+    "SymbolId": {
+      "description": "Identity (decision 47): 'librarian <language> <project> . <descriptors>'",
+      "type": "string",
+      "pattern": "^librarian (python|rust) [a-z0-9-]+ \\. .+$"
+    },
+    "ProjectKey": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "Proof": {
+      "description": "Proof of a symbol or occurrence (decisions 18, 50); lines are derived from bytes",
+      "type": "object",
+      "required": ["proof_id", "path", "start_byte", "end_byte", "start_line", "end_line", "excerpt_sha256"],
+      "properties": {
+        "proof_id": { "type": "string" },
+        "path": { "type": "string" },
+        "start_byte": { "type": "integer", "minimum": 0 },
+        "end_byte": { "type": "integer", "minimum": 0 },
+        "start_line": { "type": "integer", "minimum": 1 },
+        "end_line": { "type": "integer", "minimum": 1 },
+        "excerpt_sha256": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "OccurrenceId": {
+      "description": "Occurrence identity = link identity (decisions 50, 51)",
+      "type": "object",
+      "required": ["owner", "callee_text", "order"],
+      "properties": {
+        "owner": { "$ref": "#/$defs/SymbolId" },
+        "callee_text": { "type": "string" },
+        "order": { "type": "integer", "minimum": 1 }
+      },
+      "additionalProperties": false
+    },
+    "Seal": {
+      "description": "Seals (closed list per contract version)",
+      "enum": [
+        "REVIEWED_BY_PERSON",
+        "VIA_DASHED_AGENT_CHOICE",
+        "VIA_DASHED_FOLLOW_ALL",
+        "INSIDE_LAMBDA",
+        "ORDER_DEPENDENT_IDENTITY",
+        "SOURCE_DESCRIBES_CODE_NOT_EXECUTION",
+        "NO_RELEVANCE_SELECTION",
+        "FACTS_APPROVED_BY_AGENT",
+        "NOT_ATOMIC_SNAPSHOT",
+        "NOT_SIGNED",
+        "MECHANICAL_CHECK_ONLY",
+        "WRITTEN_NAMES_ONLY",
+        "WRITTEN_TYPES_ONLY"
+      ]
+    },
+    "CatalogId": {
+      "description": "Gap, cut or refusal identifier (decision 54); unknown ids must be read as an unknown gap",
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "Notice": {
+      "type": "object",
+      "required": ["id", "kind", "message"],
+      "properties": {
+        "id": { "$ref": "#/$defs/CatalogId" },
+        "kind": {
+          "description": "The delivery carries gaps and cuts only; refusal and adjustment go in the claims gate result, error in route error responses (decision 60)",
+          "enum": ["gap", "cut"]
+        },
+        "message": { "type": "string" },
+        "at_node": { "$ref": "#/$defs/SymbolId" },
+        "at_link": { "$ref": "#/$defs/OccurrenceId" },
+        "details": { "type": "object" },
+        "continue_from": {
+          "description": "For cuts: where the agent may continue (decision 2)",
+          "type": "array",
+          "items": { "$ref": "#/$defs/SymbolId" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "Review": {
+      "description": "Person review joined from the append-only log (decisions 52, 55)",
+      "type": "object",
+      "required": ["state"],
+      "properties": {
+        "state": { "enum": ["none", "valid", "to_review"] },
+        "confirmed": {
+          "oneOf": [
+            { "$ref": "#/$defs/SymbolId" },
+            { "const": "OUT_OF_PROJECT" }
+          ]
+        },
+        "by": { "type": "string" },
+        "at": { "type": "string", "format": "date-time" },
+        "project_commit": { "type": "string" },
+        "source": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "Candidate": {
+      "type": "object",
+      "required": ["target"],
+      "properties": {
+        "target": { "$ref": "#/$defs/SymbolId" },
+        "discarded_by_person": {
+          "type": "object",
+          "required": ["by", "at", "source"],
+          "properties": {
+            "by": { "type": "string" },
+            "at": { "type": "string", "format": "date-time" },
+            "source": { "type": "string" },
+            "state": { "enum": ["valid", "to_review"] }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "Link": {
+      "type": "object",
+      "required": ["id", "proof", "verdict", "review", "traversal", "seals"],
+      "properties": {
+        "id": { "$ref": "#/$defs/OccurrenceId" },
+        "proof": { "$ref": "#/$defs/Proof" },
+        "verdict": {
+          "description": "Rule verdict, immutable in the edition (decisions 9, 52)",
+          "type": "object",
+          "required": ["certainty", "basis"],
+          "if": { "properties": { "certainty": { "enum": ["dashed", "gap"] } } },
+          "then": { "required": ["reason"] },
+          "properties": {
+            "certainty": { "enum": ["full", "dashed", "gap"] },
+            "basis": { "type": "string" },
+            "target": {
+              "description": "Full links only; OUT_OF_PROJECT when the rule knows the call goes outside (decision 62)",
+              "oneOf": [
+                { "$ref": "#/$defs/SymbolId" },
+                { "const": "OUT_OF_PROJECT" }
+              ]
+            },
+            "candidates": { "type": "array", "items": { "$ref": "#/$defs/Candidate" } },
+            "out_of_project_possible": { "type": "boolean" },
+            "reason": { "$ref": "#/$defs/CatalogId" },
+            "evidence": { "type": "array", "items": { "$ref": "#/$defs/Proof" } }
+          },
+          "additionalProperties": false
+        },
+        "review": { "$ref": "#/$defs/Review" },
+        "traversal": {
+          "enum": ["followed", "not_followed", "followed_by_agent_choice", "followed_all_dashed", "not_followed_discarded"]
+        },
+        "seals": { "type": "array", "items": { "$ref": "#/$defs/Seal" } }
+      },
+      "additionalProperties": false
+    },
+    "Fact": {
+      "type": "object",
+      "required": ["fact_id", "reviewer", "proof_id_at_approval", "state"],
+      "properties": {
+        "fact_id": { "type": "string" },
+        "reviewer": {
+          "type": "object",
+          "required": ["type", "name"],
+          "properties": {
+            "type": { "enum": ["person", "agent"] },
+            "name": { "type": "string" },
+            "model": { "type": "string" },
+            "model_version": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "proof_id_at_approval": { "type": "string" },
+        "state": { "enum": ["current", "stale"] }
+      },
+      "additionalProperties": false
+    },
+    "Node": {
+      "type": "object",
+      "required": ["id", "kind", "label", "proof", "excerpt", "is_test", "seals"],
+      "properties": {
+        "id": { "$ref": "#/$defs/SymbolId" },
+        "kind": { "type": "string" },
+        "label": { "type": "string" },
+        "proof": { "$ref": "#/$defs/Proof" },
+        "excerpt": { "type": "string" },
+        "is_test": {
+          "type": "object",
+          "required": ["value"],
+          "properties": {
+            "value": { "type": "boolean" },
+            "criterion": { "enum": ["name", "attribute", "folder", "file"] }
+          },
+          "additionalProperties": false
+        },
+        "facts": { "type": "array", "items": { "$ref": "#/$defs/Fact" } },
+        "seals": { "type": "array", "items": { "$ref": "#/$defs/Seal" } }
+      },
+      "additionalProperties": false
+    },
+    "Request": {
+      "type": "object",
+      "required": ["contract_version", "project", "entry_nodes", "delivery", "direction"],
+      "properties": {
+        "contract_version": { "const": "0" },
+        "project": { "$ref": "#/$defs/ProjectKey" },
+        "entry_nodes": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/SymbolId" } },
+        "delivery": {
+          "description": "Deliveries 1-3 of the vision; relevance cut (4) after step 8",
+          "enum": ["cards_without_facts", "cards_with_person_facts", "whole_path"]
+        },
+        "direction": { "enum": ["callees", "callers", "both"] },
+        "limits": {
+          "type": "object",
+          "properties": {
+            "depth": { "type": "integer", "minimum": 1, "maximum": 6 },
+            "max_nodes": { "type": "integer", "minimum": 1, "maximum": 120 }
+          },
+          "additionalProperties": false
+        },
+        "follow_all_dashed": { "type": "boolean", "default": false },
+        "continue_from": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["link", "candidate"],
+            "properties": {
+              "link": { "$ref": "#/$defs/OccurrenceId" },
+              "candidate": { "$ref": "#/$defs/SymbolId" }
+            },
+            "additionalProperties": false
+          }
+        },
+        "cycle": {
+          "type": "object",
+          "required": ["question_id", "attempt"],
+          "properties": {
+            "question_id": { "type": "string" },
+            "attempt": { "type": "integer", "minimum": 1, "maximum": 3 }
+          },
+          "additionalProperties": false
+        },
+        "answer_permissions": {
+          "description": "Decision 20: asked per question, checked by the claims gate",
+          "type": "object",
+          "properties": {
+            "inference": { "type": "boolean", "default": false },
+            "hypothesis": { "type": "boolean", "default": false },
+            "edits": { "type": "boolean", "default": false }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "required": ["contract_version", "request", "request_sha256", "project", "edition", "nodes", "links", "notices", "seals"],
+  "properties": {
+    "contract_version": { "const": "0" },
+    "request": { "$ref": "#/$defs/Request" },
+    "request_sha256": { "type": "string" },
+    "project": {
+      "type": "object",
+      "required": ["key"],
+      "properties": {
+        "key": { "$ref": "#/$defs/ProjectKey" },
+        "origin": {
+          "type": "object",
+          "properties": {
+            "git_url": { "type": "string" },
+            "commit": { "type": "string" }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "edition": { "type": "string" },
+    "nodes": { "type": "array", "items": { "$ref": "#/$defs/Node" } },
+    "links": { "type": "array", "items": { "$ref": "#/$defs/Link" } },
+    "notices": { "type": "array", "items": { "$ref": "#/$defs/Notice" } },
+    "seals": {
+      "description": "Seals that apply to the whole delivery",
+      "type": "array",
+      "items": { "$ref": "#/$defs/Seal" }
+    },
+    "cycle": {
+      "type": "object",
+      "properties": {
+        "question_id": { "type": "string" },
+        "attempt": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "remaining": { "type": "integer", "minimum": 0, "maximum": 2 }
+      },
+      "additionalProperties": false
+    },
+    "answer_schema": {
+      "description": "Reference to the claims answer schema (decisions 20, 26); defined in the step 5 spec",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
