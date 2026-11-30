@@ -1,6 +1,6 @@
 # Mapeamento do repositório — parte 8: percurso, fixtures, envelope, Medir, Escada e Régua
 
-**Estado:** Parada 1 avaliada pelo usuário em 30/11/2026 (com os ajustes pedidos, já feitos); Parada 2 a validar.
+**Estado:** Validado pelo usuário em 30/11/2026 (Paradas 1 e 2).
 
 **Data:** 30/11/2026. **Base:** `main` em `09c950d` (worktree limpa no início); a Parada 2, em `f940539`. **Só leitura**: nenhum código, teste, fixture, `.studio`, Healthchecks ou ray tracer foi alterado. Nenhum LLM foi chamado. O studio rodou só sobre uma **cópia** da `.studio`, no scratchpad da sessão. No fim, o original foi conferido e a cópia, apagada (seção "Execução").
 
@@ -477,7 +477,7 @@ Tudo no Git Bash. `S` é o scratchpad da sessão.
 
 - **A regra não resolve campo** em nenhuma das duas. Uma ocorrência que não é chamada vira uso `name` na vista dos usos (`uses.rs:228-231`). A regra só junta os nomes de atributo do Python como conjunto (`resolve.rs:1577-1583`).
 - **Leitura e escrita separadas:** só no Rust.
-- **Em Python, quem escreve um campo nunca é achado:** sem `write` nem `literal`, o laço de escritores de `owner.rs:176-226` só pula. Ver MAP-O111.
+- **Em Python, quem escreve um campo nunca é achado:** sem `write` nem `literal`, o laço de escritores de `owner.rs:174-226` só pula. Ver MAP-O111.
 
 **O caso `Check.status` no Healthchecks** (verificado na cópia e nos fontes, só leitura):
 - **Há 3 campos `status` no projeto:**
@@ -562,7 +562,7 @@ Hoje, das 159 ocorrências de `.status`, nenhuma é ligada a um campo.
   - as 4 chamadas `check.ping` têm 2 arestas (`views.ping` e `Check.ping`, porque a chamada de método admite funções no Python, `python.rs:101`), e o envelope de `Check.ping` sai sem nenhum `caller`;
   - pelo mesmo motivo, o envelope de `views.ping` não traz `ping_by_slug`, que a rota liga como `unique`.
   - O "quem chama" do envelope e o da rota divergem: o envelope perde o que a regra resolve sempre que o nome tem homônimo no grafo.
-- **MAP-O111.** Em Python, o envelope nunca acha quem escreve um campo. A sintaxe de dono não tem `write` nem `literal` (`python.rs:647-656`), e o laço de `owner.rs:176-226` só pula. Todo campo lido vira a lacuna `field_without_writer`: 10 no envelope de `Check.ping`, inclusive `status`, que tem 8 escritas de produção.
+- **MAP-O111.** Em Python, o envelope nunca acha quem escreve um campo. A sintaxe de dono não tem `write` nem `literal` (`python.rs:647-656`), e o laço de `owner.rs:174-226` só pula. Todo campo lido vira a lacuna `field_without_writer`: 10 no envelope de `Check.ping`, inclusive `status`, que tem 8 escritas de produção.
 - **MAP-O112.** Uma ocorrência `attribute_access` do Python é leitura ou escrita sem distinção (`python.rs:1111-1116`). O "lê" do contexto de dono inclui as escritas do próprio método (`models.py:539`, em `Check.ping`).
 - **MAP-O113.** Há duas regras de "a medição resolveu o homônimo". O envelope aceita quando só uma candidata rodou (`envelope.rs:259-260`). A página exige também que as outras tenham sido contadas sem rodar, ou não tenham corpo (`index.html:7559-7562`). Nos dois casos, a ligação ganha uma origem por execução, que não é a regra nem a pessoa. *Leitura minha:* isso fica fora das decisões 35 e 36.
 - **MAP-O114.** Hoje não há medição nenhuma nos dados:
