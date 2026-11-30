@@ -1,5 +1,7 @@
 # Estado atual do Librarian
 
+> **Histórico desde 30/11/2026.** A entrada de qualquer sessão passou a ser [docs/plano/00-estado.md](docs/plano/00-estado.md); este arquivo não é mais fonte (RD-6, RD-28) e não é atualizado.
+
 **Entrada única de qualquer sessão.** Atualizado em 26/11/2026. Quando este arquivo e outro divergirem, vale este; se este estiver errado, corrija-o antes de seguir.
 
 ## Onde estamos
