@@ -1,6 +1,6 @@
 # Spec do passo 1: remoção
 
-**Estado:** Parada 3 da sessão de documentação, validada pelo usuário em 30/11/2026.
+**Estado:** Parada 3 da sessão de documentação, validada pelo usuário em 30/11/2026. **Passo fechado em 01/12/2026**, com os ajustes das RD-80 a RD-89 (seção "Fechamento", no fim); relatórios em [docs/reports/passo-01/](../reports/passo-01/).
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Classificação: [classificacao.md](classificacao.md), partes B1 (LS1), D (DS1 a DS4) e E (ES1 a ES10, EF6). Relatórios citados: [07](../reports/mapeamento/07-envio.md) seções C1 e G, [08](../reports/mapeamento/08-percurso-envelope.md) seções C, E, F e G; [docs/reports/baterias/parada-2.md](../reports/baterias/parada-2.md) (a nova tentativa por CDN).
 
@@ -45,6 +45,8 @@ RD-1, RD-5 e RD-11 (o transporte sai), RD-20 (prosa, skills, SYSTEM, `language`)
 | As baterias `tela-simplificacao` (47 verificações) e `tela-passo6` (36) | `tools/precisao/telas.js:27-28`; `crates/librarian-studio/tests/tela/` | saem (ES9; RD-44). O relatório da parada lista as 83 verificações que deixam de existir e por quê |
 | A abertura da página na `tela-estado`, que fica: hoje sem a nova tentativa por CDN | `crates/librarian-studio/tests/tela/tela-estado.js` (`page.goto` em `:43` e `:286`; a Parada 1 confere) | muda: ganha a mesma nova tentativa das 9 baterias de `docs/reports/` (só quando todas as falhas da abertura são de `cdn.jsdelivr.net`; até 3 vezes; `NOVA TENTATIVA` na saída), aqui porque o passo já muda o hash das fontes (RD-73) |
 | A cópia de `skills/` e `modelfiles/` pelas baterias | `tools/precisao/telas.js:64` | muda junto, se as pastas saírem |
+| A cidade 3D e o import do three.js (RD-80, RD-86; acrescentada no passo) | `crates/librarian-studio/web/index.html:403-407` (o import map), `:2523-2524` (os imports), `:2540-2569` (a cena), `:6946-7175` (a cidade), `:8274-8317` (rótulos e laço de desenho) | sai; a vista-base do centro vira um painel simples, com o mesmo nome interno. O `/api/graph` fica na página até o passo 8 (RD-56); o ELK, no CDN até o passo 8 (RD-73) |
+| A cópia de `modelfiles/` pelas 9 baterias de `docs/reports/` (RD-89; acrescentada no passo) | `tela-21.js:111` e as equivalentes das outras 8 | sai |
 
 ## O que não muda
 
@@ -63,7 +65,8 @@ RD-1, RD-5 e RD-11 (o transporte sai), RD-20 (prosa, skills, SYSTEM, `language`)
 ## Critério de pronto
 
 - Nenhuma rota da tabela responde; a página não as chama.
-- `cargo test --workspace --locked` passa; as 10 baterias que ficam passam (na forma do `CLAUDE.md`, "Comandos"; RD-71, RD-73), a `tela-estado` já com a nova tentativa por CDN.
+- `cargo test --workspace --locked` passa; as 10 baterias que ficam passam (na forma do `CLAUDE.md`, "Comandos"; RD-71, RD-73). A `tela-estado` **não** ganha a nova tentativa por CDN: com a cidade e o three.js fora (RD-80), a abertura da página não pede nada ao CDN, conferido (RD-87).
+- A página não importa o three.js nem desenha a cidade (RD-80, RD-86).
 - O portão de precisão: APROVADO, igual à linha de base.
 - `grep` de `instrument|hotspots|ladder|execute_instrumented|skills|answer_format|Prose|language_of|transport::` em `crates/` só acha o que a Parada 1 decidiu deixar (dizendo o que o grep não pega).
 - `docs/plano/00-estado.md` atualizado.
@@ -86,3 +89,15 @@ RD-1, RD-5 e RD-11 (o transporte sai), RD-20 (prosa, skills, SYSTEM, `language`)
 - Se as instruções ao modelo saem aqui ou no passo 5.
 - A lista das 83 verificações das duas baterias que deixam de existir.
 - Que as rotas "de agente" que não executam (`continue`, `review`, `facts`, `turns`, `inventory`) ficam por ora.
+
+## Fechamento (01/12/2026)
+
+O que o passo fez diferente da tabela acima, por decisão do usuário nas Paradas 1 e 2 ([parada-1.md](../reports/passo-01/parada-1.md), seção 9; [parada-2.md](../reports/passo-01/parada-2.md)):
+
+- **As peças que "vão para um agente"** ficam compiladas e sem rota (RD-81); a lista do que ficou sem uso, com `ARQUIVO:linha`, está na Parada 2, seção 1.5.
+- **As instruções ao modelo e o campo `language` ficam** até o passo 5 (RD-82). O `grep` do critério de pronto acha `language_of` (`store.rs`, a língua das instruções do claims e do pedido manual do léxico) e `answer_format` (o campo gravado em cada `question.json`, lido para os registros antigos), pelo que esta decisão deixa; a Parada 2, seção 6, diz cada resto.
+- **O campo `measure_at_question` não sai do pacote** (RD-88): o formato não muda; a pergunta e a sugestão novas gravam "sem medida"; o `latest_measure` sai do `/api/evidence`. Tirar o campo é do passo 5.
+- **O `/api/project/export` fica** (RD-85): a página o usa (botão "Exportar"); a classificação ES10 errava.
+- **As três peças do ciclo da lacuna:** `lacuna_names` e `resolve` já estavam no `librarian-evidence`; o que saiu do `ladder` foi `outcome` e `lacuna_room`, para `crates/librarian-studio/src/lacuna.rs` (RD-42).
+- **As 83 verificações** saem com as duas baterias; as 12 que testavam o que fica vão para a spec-08 (RD-83).
+- **A `tela-estado`** não ganhou a nova tentativa por CDN (RD-87); o `ABORTA` dela (Parte B, aposentada) não mudou.

@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 01/12/2026 (fim da documentação 2).
+**Atualizado em:** 01/12/2026 (fim do passo 1).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 79**, em [decisoes.md](decisoes.md) (RD-1 a RD-79; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 91**, em [decisoes.md](decisoes.md) (RD-1 a RD-91; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -28,9 +28,16 @@
   - **RD-79:** o `traversal` ganha `cut` (a ligação em que o percurso parou por limite entra na entrega, apontada pelo `at_link` do aviso); emenda ao v0.
   - **RD-76, o passo 4b** ([spec-04b](spec-04b-tipo-escrito.md)): o tipo escrito nas 26 tracejadas (a), entre o passo 4 e o 5; o passo 6 depende dele.
 
+- **Passo 1, remoção: fechado em 01/12/2026** ([spec-01](spec-01-remocao.md), com a seção "Fechamento"). Relatórios [parada-1.md](../reports/passo-01/parada-1.md) (o mapa e as decisões 1 a 9) e [parada-2.md](../reports/passo-01/parada-2.md) (a remoção); decisões RD-80 a RD-91. Fontes do portão `1d715027…` (239 arquivos).
+  - **Saiu da superfície:** o envio a um modelo (o transporte, o Ollama, a biblioteca de modelos, o SYSTEM, as skills, `modelfiles/` e `skills/`), a prosa, a Escada, a Régua, o Medir tudo, a pergunta de desempenho, o Portão 3 (o fato de mudança é recusado até o passo 8), 12 rotas, a cidade 3D e o three.js (RD-80, RD-86). A página não pede nada ao CDN na abertura (RD-87); o ELK ainda vem de lá na vista Caminho.
+  - **Ficou compilado e sem rota** o que vai para um agente (RD-81; a lista em `parada-2.md`, seção 1.5). **Ficam até o passo 5** as instruções ao modelo, o `language` (RD-82) e o campo da medição no formato do pacote (RD-88: perguntas novas gravam "sem medida").
+  - **O ciclo da lacuna** saiu do `ladder` para `crates/librarian-studio/src/lacuna.rs` (RD-42).
+  - **Conferido:** `cargo test --workspace --locked` saída 0 (524 passam, 1 ignorado); as 10 baterias com uma rodada isolada sem falha; o portão **APROVADO**, igual à linha de base; a `.studio` original inalterada.
+  - **READMEs novos** (pt-BR e inglês) e a capa ajustada (RD-90). A limpeza dos `.md` antigos e a documentação nova ficam para depois do passo 8 (RD-91).
+
 ## Próximo trabalho
 
-1. **Passo 1** ([spec-01](spec-01-remocao.md)), com autorização do usuário.
+1. **Passo 2** ([spec-02](spec-02-ingles-e-catalogo.md)), com autorização do usuário. Atenção à RD-82: o texto de instruções e o `language` ficam fora da tradução.
 
 Ordem dos passos: 1, 2, 3, 4, 4b, 5, 6, 7, 8 ([PLANO](PLANO.md)).
 
@@ -41,6 +48,7 @@ O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff:
 ## Dados fora do Git
 
 - `.studio/` (os runs; `healthchecks-25597e41` e `renderer-9b78f3a9`): toda sessão trabalha sobre cópia.
+- A rodada do passo 1 (as baterias e o portão) em `C:\Users\beatl\librarian-gabaritos\passo-01\`.
 - Backup do passo 0 em `C:\Users\beatl\librarian-backups\2026-11-30\` (a `.studio` e o gabarito do 2.4e; manifestos e `LEIAME.txt` ao lado).
 - O gabarito do 2.4e em `C:\Users\beatl\librarian-gabaritos\saida`; a rodada do passo 0 em `C:\Users\beatl\librarian-gabaritos\passo-00\` (a saída, as cópias e as rodadas das baterias); as rodadas do passo pequeno das baterias em `C:\Users\beatl\librarian-gabaritos\passo-baterias\`.
 - Projetos analisados: Healthchecks em `6c05a7a`, ray tracer em `e38254b`, congelados.

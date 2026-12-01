@@ -1,3 +1,5 @@
+> Desatualizado: descreve o Librarian antes da reestruturação (RD-91). Veja o [README da raiz](../../README.pt-BR.md).
+
 # Librarian LLM Engine
 
 O [contrato experimental de afirmações](CLAIMS.md) acrescenta preparação de query

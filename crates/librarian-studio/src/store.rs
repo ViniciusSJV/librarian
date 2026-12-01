@@ -75,7 +75,7 @@ impl Keeper for RunKeeper<'_> {
     fn lacunas(&self, turn: &str, send: &str) -> std::result::Result<Vec<String>, String> {
         let sent = self.store.turn_dir(self.key, self.run, turn).map_err(|e| e.to_string())?.join("sends").join(safe_id(send).map_err(|e| e.to_string())?).join("send.json");
         let summary: Value = serde_json::from_slice(&fs::read(&sent).map_err(|_| format!("envio {turn}/{send} indisponível"))?).map_err(|e| e.to_string())?;
-        let (_, lacunas, _) = crate::ladder::outcome(&summary);
+        let (_, lacunas, _) = crate::lacuna::outcome(&summary);
         Ok(lacunas)
     }
 }
@@ -199,9 +199,6 @@ pub struct Settings {
     /// Profile the first settings were read from, if any; later edits stay in `.studio`.
     #[serde(default)]
     pub imported_from: Option<String>,
-    /// Fixed with each question. Projects saved before this field keep `prose`.
-    #[serde(default)]
-    pub answer_format: AnswerFormat,
     /// The language of the claims contract: "en" for English; empty or "pt" for Portuguese.
     #[serde(default)]
     pub language: String,
@@ -222,18 +219,8 @@ pub struct Settings {
     pub exclude_tests: bool,
 }
 
-/// `prose` sends the Graph Engine query; `claims` sends a claims query and checks each answer.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum AnswerFormat {
-    #[default]
-    Prose,
-    Claims,
-}
-
 pub struct Store {
     pub dir: PathBuf,
-    pub modelfiles: PathBuf,
 }
 
 /// What a send delivers once its question was re-verified. Only `Store::verify_for_send` makes
@@ -594,9 +581,9 @@ impl Store {
     /// P5: the envelope suggested for the chosen declarations: what was selected, each with its
     /// role and why, what stayed out and why, and the current reviewed facts about each one.
     pub fn suggest_envelope(&self, key: &str, run: &str, nodes: &[String]) -> Result<Value> {
-        // The measure is read once: what the selection uses and the hash the record names come from
-        // the same bytes.
-        self.suggest_with(key, run, nodes, self.latest_measure_read(key, run))
+        // Step 1 (RD-88): a new suggestion reads no measure; the records made with one are still read
+        // as they were written (H4, through the keeper).
+        self.suggest_with(key, run, nodes, self.measure_for_new(key, run))
     }
 
     /// A suggestion over a measure already read, made by the Evidence Builder: the Studio reads the
@@ -676,18 +663,13 @@ impl Store {
         };
         // H4 needs the package read as one; when it cannot be, there is no H4 to tell, and H1 says why.
         let h4 = self.reproduce(key, run, turn).ok().map(serde_json::to_value).transpose()?.unwrap_or(Value::Null);
-        let latest = match self.latest_measure_read(key, run) {
-            Ok(Some(read)) => json!({ "read_status": "ok", "execution": read.record["id"], "execution_sha256": read.sha256 }),
-            Ok(None) => json!({ "read_status": "none" }),
-            Err(_) => json!({ "read_status": "unreadable" }),
-        };
         // What a recorded field does not show although it seems to: a format 1 package's
         // `measure_diverges` was always written false, without comparing anything, so its false
         // proves nothing. Format 2 records `measure_divergence`, worked out, and needs no warning.
         let package = recorded(EVIDENCE);
         let warnings: Vec<&str> = if package.get("format_version") == Some(&json!(1)) { vec!["measure_diverges_not_computed"] } else { vec![] };
         Ok(json!({ "turn": turn, "mark": question.get("evidence").cloned().unwrap_or(Value::Null), "package": package,
-            "selection": recorded(SELECTION), "checks": checks, "h4": h4, "latest_measure": latest, "warnings": warnings }))
+            "selection": recorded(SELECTION), "checks": checks, "h4": h4, "warnings": warnings }))
     }
 
     /// A suggestion's record, if it is what its name says and still fits this run, by the Evidence
@@ -920,11 +902,12 @@ impl Store {
         if search.is_none() && prepare_error.is_none() {
             fs::copy(prepared.join("search.json"), dir.join("search.json"))?;
         }
-        let format = settings.answer_format;
-        let claims_error = match (format, &prepare_error) {
+        // Every question asks for claims: the prose answer left in step 1 (DS1, RD-20).
+        let claims = asks_claims();
+        let claims_error = match &prepare_error {
             // Tests stand a refusal of the claims files in for one that is hard to cause.
-            (AnswerFormat::Claims, None) if failing_at("claims") => Some("claims recusado no teste".to_owned()),
-            (AnswerFormat::Claims, None) => {
+            None if claims && failing_at("claims") => Some("claims recusado no teste".to_owned()),
+            None if claims => {
                 let policy = Policy { allow_inference: settings.allow_inference, allow_hypothesis: settings.allow_hypothesis };
                 let instructions = settings.instructions.clone().unwrap_or_default();
                 crate::claims::write(catalog, &dir, policy, instructions, settings.allow_patch, &settings.language, settings.compact_items).err().map(|e| e.to_string())
@@ -932,7 +915,7 @@ impl Store {
             _ => None,
         };
         let mut record = json!({ "question": question, "created": stamp(), "prepare_error": prepare_error,
-            "criteria_sha256": criteria_sha256, "answer_format": format, "claims_error": claims_error });
+            "criteria_sha256": criteria_sha256, "answer_format": if claims { "claims" } else { "prose" }, "claims_error": claims_error });
         // The selection's record, inside this question's folder only: a refusal before the folder
         // existed left nothing behind.
         let kept = match selection {
@@ -944,7 +927,7 @@ impl Store {
         let package = match (&composition, &claims_error, kept) {
             (_, _, Err(code)) => Some(Err(code)),
             (Some(composition), None, Ok(())) => Some(self.evidence_package(key, run, catalog, &dir, composition, &asked, origin.as_ref(),
-                settings.answer_format == AnswerFormat::Claims, settings.instructions.as_deref(), None, selection.map(|s| (s.sha256(), s.record())), PackageFormat::WRITTEN)
+                claims, settings.instructions.as_deref(), None, selection.map(|s| (s.sha256(), s.record())), PackageFormat::WRITTEN)
                 .and_then(|bytes| publish_package(&dir, &bytes))),
             _ => None,
         };
@@ -989,7 +972,9 @@ impl Store {
         let lines = self.promotion_lines(key);
         let at_question = match at_question {
             Some(recorded) => Ok(recorded),
-            None => package::measure_at_question(match self.latest_measure_read(key, run) {
+            // Step 1 (RD-88): a new question reads no measure and says so; the field stays in the
+            // package's format until step 5.
+            None => package::measure_at_question(match self.measure_for_new(key, run) {
                 Ok(Some(read)) => MeasureRead::Read { execution: read.record["id"].as_str().map(str::to_owned), sha256: read.sha256 },
                 Ok(None) => MeasureRead::None,
                 Err(_) => MeasureRead::Unreadable,
@@ -1088,10 +1073,11 @@ impl Store {
             }
         }
         // A claims question sends its own query, re-derived from the bundle just verified.
-        let context = match question["answer_format"] == "claims" {
-            true => Some(crate::claims::verify(&catalog, &dir).map_err(h3)?),
-            false => None,
-        };
+        // A prose question has nothing left to check its answer by: the prose answer left in step 1.
+        if question["answer_format"] != "claims" {
+            return Err(h3("Pergunta em prosa: a resposta em prosa saiu do Librarian, só claims são conferidos; nada foi enviado".into()));
+        }
+        let context = Some(crate::claims::verify(&catalog, &dir).map_err(h3)?);
         let query_file = match context {
             Some(_) => format!("{}/query.json", crate::claims::DIR),
             None => "prepared/bundle/query.json".to_owned(),
@@ -1170,29 +1156,21 @@ impl Store {
         Ok(serde_json::from_slice(&fs::read(self.project_dir(key)?.join("project.json"))?)?)
     }
 
-    /// Asks an LLM for lexicon groups over the edition's code vocabulary and checks them, in the
-    /// project's language. The profile `manual` only writes and returns the request, for a pasted
-    /// answer later.
-    pub fn suggest_lexicon(&self, key: &str, run: &str, send: crate::llm::Choice) -> Result<Value> {
+    /// Writes the request for lexicon groups over the edition's code vocabulary, in the project's
+    /// language, and returns it for a pasted answer later (`check_lexicon`). No model is called:
+    /// the send left in step 1 (LS1, RD-5).
+    pub fn suggest_lexicon(&self, key: &str, run: &str) -> Result<Value> {
         let settings = self.settings(key)?;
         let language = language_of(&settings)?;
         let catalog = Catalog::load(&self.edition(key, run)?)?;
         let missed = self.missed_terms(key, &settings.lexicon)?;
         let (id, dir) = reserve(&self.project_dir(key)?.join("lexicon"), &stamp())?;
-        let request = crate::lexicon::request(&catalog, &settings.lexicon, language.code(), &missed);
+        let request = crate::lexicon::request(&catalog, &settings.lexicon, language, &missed);
         let mut bytes = serde_json::to_vec_pretty(&request)?;
         bytes.push(b'\n');
         fs::write(dir.join("query.json"), &bytes)?;
         let query = String::from_utf8(bytes)?;
-        if send.profile == "manual" {
-            return Ok(json!({ "id": id, "query": query, "directory": display(&dir) }));
-        }
-        let summary = crate::llm::send_lexicon(&self.library()?, &send, language, &dir.join("query.json"), &dir.join("send"))?;
-        let checked = match summary["text"].as_str() {
-            Some(text) => self.check_text(&catalog, &settings, &dir, text),
-            None => json!({ "error": summary["diagnostic"].as_str().unwrap_or("O LLM não devolveu texto") }),
-        };
-        Ok(json!({ "id": id, "query": query, "send": summary, "proposal": checked, "directory": display(&dir) }))
+        Ok(json!({ "id": id, "query": query, "directory": display(&dir) }))
     }
 
     /// Checks an answer pasted from a manual send of a previous `suggest_lexicon` request.
@@ -1242,7 +1220,7 @@ impl Store {
             "search": { "top": settings.top, "depth": settings.depth, "hits": settings.hits, "exclude_tests": settings.exclude_tests },
             "prepare": { "radius": settings.radius, "numbered_lines": settings.numbered_lines,
                 "accept_diagnostics": settings.accept_diagnostics },
-            "answer": { "format": settings.answer_format, "allow_inference": settings.allow_inference,
+            "answer": { "format": "claims", "allow_inference": settings.allow_inference,
                 "allow_hypothesis": settings.allow_hypothesis, "allow_patch": settings.allow_patch },
         });
         // Commands and inventory rules are written by hand in the profile (commands approved
@@ -1293,43 +1271,6 @@ impl Store {
     pub fn delete_turn(&self, key: &str, run: &str, id: &str) -> Result<Value> {
         fs::remove_dir_all(self.turn_dir(key, run, id)?)?;
         self.turns(key, run)
-    }
-
-    /// The model library (tasks, profiles, languages and the defaults of each action), read from its
-    /// folder each time, like the profile's commands: an edit applies to the next send.
-    pub fn library(&self) -> Result<librarian_llm_engine::models::Library> {
-        librarian_llm_engine::models::Library::load(&self.modelfiles)
-    }
-
-    /// Skills live next to the Modelfiles: skills/<name>/SKILL.md, with a front matter.
-    fn skills_dir(&self) -> PathBuf {
-        self.modelfiles.with_file_name("skills")
-    }
-
-    /// The skills a send can take, by name, with the description of their front matter.
-    pub fn skills(&self) -> Result<Value> {
-        let mut list = vec![];
-        if self.skills_dir().is_dir() {
-            for entry in fs::read_dir(self.skills_dir())? {
-                let dir = entry?.path();
-                let Ok(content) = fs::read_to_string(dir.join("SKILL.md")) else { continue };
-                let (front, _) = split_front_matter(&content);
-                // `description: >` folds the indented lines below it into one.
-                let description = front.split_once("description:").map(|(_, rest)| rest.lines()
-                    .enumerate().take_while(|(i, l)| *i == 0 || l.starts_with(' ')).map(|(_, l)| l.trim().trim_start_matches('>').trim())
-                    .filter(|l| !l.is_empty()).collect::<Vec<_>>().join(" "));
-                list.push(json!({ "name": dir.file_name().unwrap().to_string_lossy(), "description": description }));
-            }
-        }
-        list.sort_by(|a, b| a["name"].as_str().cmp(&b["name"].as_str()));
-        Ok(json!(list))
-    }
-
-    /// A skill's text for the SYSTEM: SKILL.md without its front matter.
-    pub fn skill(&self, name: &str) -> Result<crate::llm::Skill> {
-        let name = safe_id(name)?;
-        let content = fs::read_to_string(self.skills_dir().join(name).join("SKILL.md")).map_err(|_| format!("Skill desconhecida: {name}"))?;
-        Ok(crate::llm::Skill { name: name.to_owned(), text: split_front_matter(&content).1.trim().to_owned() })
     }
 }
 
@@ -1486,8 +1427,6 @@ fn initial_settings(name: &str, root: &str) -> Result<Settings> {
         accept_diagnostics: false,
         criteria: None,
         imported_from: None,
-        // New projects ask for checkable claims; `prose` is one setting away.
-        answer_format: AnswerFormat::Claims,
         language: String::new(),
         compact_items: true,
         allow_inference: false,
@@ -1521,9 +1460,7 @@ fn initial_settings(name: &str, root: &str) -> Result<Settings> {
         settings.radius = number(&p["prepare"]["radius"], settings.radius);
         settings.numbered_lines = p["prepare"]["numbered_lines"].as_bool().unwrap_or(false);
         settings.accept_diagnostics = p["prepare"]["accept_diagnostics"].as_bool().unwrap_or(false);
-        if let Some(format) = p["answer"].get("format") {
-            settings.answer_format = serde_json::from_value(format.clone())?;
-        }
+        // `answer.format` is not read: every question asks for claims (step 1, DS1).
         settings.allow_inference = p["answer"]["allow_inference"].as_bool().unwrap_or(false);
         settings.allow_hypothesis = p["answer"]["allow_hypothesis"].as_bool().unwrap_or(false);
         settings.allow_patch = p["answer"]["allow_patch"].as_bool().unwrap_or(false);
@@ -1546,12 +1483,6 @@ pub(crate) fn reserve(parent: &Path, base: &str) -> Result<(String, PathBuf)> {
         }
     }
     Err("Não foi possível reservar um diretório novo".into())
-}
-
-/// A Markdown file's front matter (between the opening `---` and the next) and the rest.
-fn split_front_matter(content: &str) -> (&str, &str) {
-    content.trim_start().strip_prefix("---").and_then(|rest| rest.split_once("\n---"))
-        .map_or(("", content), |(front, body)| (front, body.split_once('\n').map_or("", |(_, b)| b)))
 }
 
 pub fn safe_id(id: &str) -> Result<&str> {
@@ -1677,12 +1608,47 @@ fn publish_package(dir: &Path, bytes: &[u8]) -> std::result::Result<String, &'st
     Ok(hash(bytes))
 }
 
+impl Store {
+    /// The measure a new question or suggestion reads: none since step 1 (RD-88). Tests still read
+    /// the latest one, as the earlier code did, to make the records written that way (RD-21).
+    fn measure_for_new(&self, key: &str, run: &str) -> Result<Option<crate::execution::ReadExecution>> {
+        #[cfg(test)]
+        if MEASURE_FOR_TESTS.with(|m| m.get()) {
+            return self.latest_measure_read(key, run);
+        }
+        let _ = (key, run);
+        Ok(None)
+    }
+}
+
+#[cfg(test)]
+thread_local! {
+    pub(crate) static MEASURE_FOR_TESTS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether a new question asks for claims: always, since the prose answer left in step 1 (DS1).
+/// Tests still write prose questions, as the earlier code did, to check the packages recorded
+/// that way (laboratory records, RD-21).
+fn asks_claims() -> bool {
+    #[cfg(test)]
+    if PROSE_FOR_TESTS.with(|p| p.get()) {
+        return false;
+    }
+    true
+}
+
+#[cfg(test)]
+thread_local! {
+    pub(crate) static PROSE_FOR_TESTS: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
 /// The project's language, the one place it is decided: the claims contract, the task texts and the
 /// lexicon request all follow it. Empty is Portuguese, as projects saved before the setting are.
-pub fn language_of(settings: &Settings) -> Result<librarian_llm_engine::models::Language> {
+/// Stays until step 5 with the instructions it picks (RD-82).
+pub fn language_of(settings: &Settings) -> Result<&'static str> {
     match settings.language.as_str() {
-        "" | "pt" => Ok(librarian_llm_engine::models::Language::Pt),
-        "en" => Ok(librarian_llm_engine::models::Language::En),
+        "" | "pt" => Ok("pt"),
+        "en" => Ok("en"),
         other => Err(format!("Idioma do projeto desconhecido: {other}").into()),
     }
 }
@@ -1761,6 +1727,25 @@ fn publish_with(dir: &Path, name: &str, bytes: &[u8], write: impl FnOnce(&mut fs
 
 #[cfg(test)]
 mod tests {
+    /// The format a test question is written in: prose only as earlier code wrote it (see `asks_claims`).
+    #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+    enum AnswerFormat {
+        Prose,
+        Claims,
+    }
+
+    fn set_format(format: AnswerFormat) {
+        super::PROSE_FOR_TESTS.with(|p| p.set(format == AnswerFormat::Prose));
+    }
+
+    /// New questions and suggestions read the latest measure, as the earlier code did (see `measure_for_new`).
+    fn measures_as_before() {
+        super::MEASURE_FOR_TESTS.with(|m| m.set(true));
+    }
+
+    fn format_now() -> AnswerFormat {
+        if super::PROSE_FOR_TESTS.with(|p| p.get()) { AnswerFormat::Prose } else { AnswerFormat::Claims }
+    }
     use super::*;
     use librarian_ingest::evidence::{
         Incomparable, InventoryRuleOrigin, MeasureDivergence, MeasureSelectionBasis, MeasureSide, NotComparable, Representation, RetryRule,
@@ -1780,11 +1765,6 @@ mod tests {
 
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
-    /// The model library of the repository: the tests read it and never write to it.
-    fn library_dir() -> PathBuf {
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../modelfiles")
-    }
-
     fn project() -> Scratch {
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let dir = std::env::temp_dir().join(format!("librarian-studio-{}-{n}", std::process::id()));
@@ -1802,7 +1782,7 @@ mod tests {
     fn measure_all_is_available_only_with_instrument_and_a_source_it_can_be_placed_in() {
         let scratch = project();
         let root = scratch.0.join("project");
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let git = |args: &[&str]| {
             let out = std::process::Command::new("git").arg("-C").arg(&root).args(["-c", "user.name=t", "-c", "user.email=t@t"]).args(args).output().unwrap();
@@ -1855,7 +1835,7 @@ mod tests {
         git(&["init", "-q"]);
         git(&["add", "-A"]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         (scratch, store, key, root)
     }
@@ -1979,41 +1959,6 @@ mod tests {
         assert_eq!(store.manual_counts(&key, Some(&run)).unwrap(), json!([]));
     }
 
-    /// The route keeps `measure_all` and `manual_counts` apart, and records it cannot read are not "none".
-    #[test]
-    fn the_commands_route_tells_unread_records_from_no_counts() {
-        let profile = json!({ "project_root": ".", "commands": { "manual": { "argv": ["git", "grep", "-h", "librarian-measure", "--", "src/printed.txt"], "repeat": 1 } } });
-        let (_scratch, store, key, _root) = project_with(&[("src/app.py", PY_APP), ("src/printed.txt", PY_PRINTED)], profile);
-        let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
-        let get = || {
-            use std::io::{Read, Write};
-            let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-            let mut client = std::net::TcpStream::connect(listener.local_addr().unwrap()).unwrap();
-            write!(client, "GET /api/commands?key={key}&run={run} HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").unwrap();
-            let (server, _) = listener.accept().unwrap();
-            let request = crate::http::read(&server).unwrap();
-            let app = crate::App { port: 0, viewer: PathBuf::new(), store: Store { dir: store.dir.clone(), modelfiles: store.modelfiles.clone() }, graph: std::sync::Mutex::new(None), uses: std::sync::Mutex::new(None) };
-            let response = crate::route(&app, &request).unwrap();
-            crate::http::write(&server, &response).unwrap();
-            drop(server);
-            let mut raw = vec![];
-            client.read_to_end(&mut raw).unwrap();
-            let text = String::from_utf8(raw).unwrap();
-            serde_json::from_str::<Value>(text.split_once("\r\n\r\n").unwrap().1).unwrap()
-        };
-        assert_eq!(get()["manual_counts"], json!([]));
-        approve(&store, &key, "manual");
-        let ran = store.execute(&key, &run, "manual", None).unwrap();
-        let answer = get();
-        assert_eq!(answer["manual_counts"][0]["lines"], 2);
-        assert!(answer["measure_all"].get("manual_counts").is_none(), "{answer:#}");
-        let file = store.run_dir(&key, &run).unwrap().join("executions").join(ran["id"].as_str().unwrap()).join("execution.json");
-        fs::write(&file, "{ corrompido").unwrap();
-        let answer = get();
-        assert!(answer["manual_counts"].is_null(), "{answer:#}");
-        assert_eq!(answer["commands"].as_array().unwrap().len(), 1);
-    }
-
     #[test]
     fn a_question_takes_the_same_route_before_and_after_the_measure() {
         let lib = "pub fn roda() -> u32 {\n    nao_roda()\n}\npub fn nao_roda() -> u32 {\n    1\n}\npub const P: &str = \"\nlibrarian-measure calls=7 at=src/lib.rs:1\n\";\n";
@@ -2040,7 +1985,7 @@ mod tests {
     #[test]
     fn open_generate_and_ask_light_the_graph_and_prepare_a_numbered_query() {
         let scratch = project();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         assert!(key.starts_with("project-"));
@@ -2048,9 +1993,9 @@ mod tests {
         assert_eq!(store.open(&display(&scratch.0.join("project"))).unwrap()["key"], key);
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         assert_eq!(settings.inputs, ["src", "Cargo.toml"]);
-        // New projects ask for claims; this test follows the prose query.
-        assert_eq!(settings.answer_format, AnswerFormat::Claims);
-        settings.answer_format = AnswerFormat::Prose;
+        // Every question asks for claims (step 1); this test follows the prose query, as earlier code wrote it.
+        assert!(opened["settings"].get("answer_format").is_none());
+        set_format(AnswerFormat::Prose);
         settings.lexicon.groups = vec![
             vec!["raios".into(), "ray".into()],
             vec!["direcao".into(), "direction".into()],
@@ -2073,25 +2018,16 @@ mod tests {
         let query: Value = serde_json::from_str(turn["query"].as_str().unwrap()).unwrap();
         let lines = &query["evidence"]["source"]["context"]["lines"];
         assert_eq!(lines[0]["number"], 4);
-        // The bundle written for the page verifies against the edition, as before a send, and the
-        // send is linked to the exact query and bundle verified (L3).
-        let dir = store.turn_dir(&key, run_id, "01").unwrap();
-        let verified = store.verify_for_send(&key, run_id, "01").unwrap();
-        let link = &verified.link;
-        assert!(verified.context.is_none());
-        assert_eq!(verified.query, dir.join("prepared/bundle/query.json"));
-        assert_eq!(link["query_file"], "prepared/bundle/query.json");
-        assert_eq!(link["query_sha256"], hash(&fs::read(&verified.query).unwrap()));
-        assert_eq!(link["bundle"]["query_sha256"], link["query_sha256"]);
-        let origin: Value = serde_json::from_slice(&fs::read(dir.join("prepared/bundle/origin.json")).unwrap()).unwrap();
-        assert_eq!(link["selection"], origin["selection"]);
-        assert!(link["dossier_origin"].as_str().unwrap().starts_with("edition:"));
-        assert_eq!((&link["claims"], &link["checks"]), (&Value::Null, &json!(["prepare::verify", "evidence_h1", "evidence_h2", "evidence_h3"])));
-        // A query edited after the question is refused before any send.
-        let original = fs::read(&verified.query).unwrap();
-        fs::write(&verified.query, b"{}\n").unwrap();
-        assert!(store.verify_for_send(&key, run_id, "01").is_err());
-        fs::write(&verified.query, &original).unwrap();
+        // A prose question (as the code before step 1 wrote it) has nothing left to check an answer by:
+        // the prose answer left in step 1 (DS1), and H3 says so. A bundle edited after the question is
+        // still refused first, by the check every question has.
+        let refused = store.verify_for_send(&key, run_id, "01").err().unwrap().to_string();
+        assert!(refused.starts_with("H3: Pergunta em prosa"), "{refused}");
+        let bundle = store.turn_dir(&key, run_id, "01").unwrap().join("prepared/bundle/query.json");
+        let original = fs::read(&bundle).unwrap();
+        fs::write(&bundle, b"{}\n").unwrap();
+        assert!(!store.verify_for_send(&key, run_id, "01").err().unwrap().to_string().contains("Pergunta em prosa"));
+        fs::write(&bundle, &original).unwrap();
 
         // A question the lexicon cannot reach still records the search, with prepare's refusal.
         let miss = store.ask(&key, run_id, "banco de dados quântico").unwrap();
@@ -2115,7 +2051,7 @@ mod tests {
     #[test]
     fn claims_questions_derive_a_checked_context_and_pasted_answers_are_checked() {
         let scratch = project();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
@@ -2208,7 +2144,7 @@ mod tests {
         assert_eq!(query["precise_location"], true);
 
         // Prose questions keep the Graph Engine query and are not checked.
-        settings.answer_format = AnswerFormat::Prose;
+        set_format(AnswerFormat::Prose);
         store.save_settings(&key, &settings).unwrap();
         let prose = store.ask(&key, &run, "direção dos raios").unwrap();
         assert_eq!(prose["answer_format"], "prose");
@@ -2219,7 +2155,7 @@ mod tests {
     #[test]
     fn approved_facts_pass_every_gate_and_are_rechecked_against_later_editions() {
         let scratch = project();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
@@ -2316,7 +2252,7 @@ mod tests {
     #[test]
     fn chain_steps_carry_checked_locations_and_current_reviewed_facts_never_the_text() {
         let scratch = project();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
@@ -2370,7 +2306,7 @@ mod tests {
         assert_eq!((again["chain"]["reviewed_facts"].clone(), again["prepare_error"].clone()), (json!([]), Value::Null));
         assert!(!again["query"].as_str().unwrap().contains("calcula `direction` na linha 5"), "unreviewed claim text leaked");
         // Prose questions have no mechanical check to continue from.
-        settings.answer_format = AnswerFormat::Prose;
+        set_format(AnswerFormat::Prose);
         store.save_settings(&key, &settings).unwrap();
         store.ask(&key, &run, "direção dos raios").unwrap();
         assert!(store.continue_turn(&key, &run, "04", "E?").err().unwrap().to_string().contains("claims"));
@@ -2381,7 +2317,7 @@ mod tests {
         let scratch = project();
         // Two `trace`: only the qualified name settles which one.
         fs::write(scratch.0.join("project/src/lib.rs"), "pub struct Camera;\n\nimpl Camera {\n    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;\n        direction\n    }\n\n    pub fn trace(&self) -> f64 {\n        1.0\n    }\n}\n\npub struct World;\n\nimpl World {\n    pub fn trace(&self) -> f64 {\n        0.0\n    }\n}\n").unwrap();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
@@ -2417,7 +2353,7 @@ mod tests {
     #[test]
     fn allow_patch_is_fixed_with_the_question_and_checks_proposed_edits() {
         let scratch = project();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
@@ -2450,6 +2386,14 @@ mod tests {
         assert!(original.contains("\"allow_edits\": true"));
         fs::write(&context, original.replace("\"allow_edits\": true", "\"allow_edits\": false")).unwrap();
         assert!(store.verify_for_send(&key, &run, "01").is_err());
+        // Step 1 (RD-43): gate 3 left with the Ruler, and until step 8 no change fact is approved;
+        // the refusal records nothing.
+        fs::write(&context, &original).unwrap();
+        let reviews = fs::read_dir(&send).unwrap().filter_map(|e| e.ok()).map(|e| e.path().join("reviews.jsonl")).find(|p| p.exists());
+        let refused = store.review(&key, &run, "01", "01-manual", "H1", true, "Devolver direto é o mesmo valor.").unwrap_err().to_string();
+        assert!(refused.starts_with("Fato de mudança: nenhum é aprovado até o passo 8"), "{refused}");
+        assert_eq!(fs::read_dir(&send).unwrap().filter_map(|e| e.ok()).map(|e| e.path().join("reviews.jsonl")).find(|p| p.exists()), reviews);
+        assert!(store.facts(&key, &run).unwrap()["facts"].as_array().unwrap().is_empty());
     }
 
     #[test]
@@ -2469,16 +2413,14 @@ mod tests {
                 "answer": {"format": "prose", "allow_hypothesis": true}}"#,
         )
         .unwrap();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let opened = store.open(&display(&root)).unwrap();
         let settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         assert_eq!(settings.inputs, ["src"]);
         assert_eq!((settings.top, settings.depth, settings.radius, settings.exclude_tests), (3, 1, 1, true));
         assert_eq!(settings.instructions.as_deref(), Some(&["Cite E1.".to_string()][..]));
-        assert_eq!(
-            (settings.answer_format, settings.allow_inference, settings.allow_hypothesis),
-            (AnswerFormat::Prose, false, true)
-        );
+        // The profile's `answer.format` ("prose") is not read since step 1: every question asks for claims.
+        assert_eq!((settings.allow_inference, settings.allow_hypothesis), (false, true));
         assert!(settings.imported_from.unwrap().ends_with(PROFILE));
         let key = opened["key"].as_str().unwrap();
         let run = store.generate(key).unwrap();
@@ -2486,12 +2428,12 @@ mod tests {
         assert_eq!(turn["criteria"], "- Cita E1, arquivo e linha.\n");
         assert_eq!(turn["criteria_sha256"], hash(b"- Cita E1, arquivo e linha.\n"));
         let query: Value = serde_json::from_str(turn["query"].as_str().unwrap()).unwrap();
-        assert_eq!(query["instructions"], json!(["Cite E1."]));
+        assert_eq!((&turn["answer_format"], &query["project_instructions"]), (&json!("claims"), &json!(["Cite E1."])));
         // The link carries the criteria hash; criteria edited after the question block the send.
         let run = run["id"].as_str().unwrap();
         let link = store.verify_for_send(key, run, "01").unwrap().link;
         assert_eq!(link["criteria_sha256"], turn["criteria_sha256"]);
-        assert_eq!(link["checks"], json!(["prepare::verify", "criteria_sha256", "evidence_h1", "evidence_h2", "evidence_h3"]));
+        assert_eq!(link["checks"], json!(["prepare::verify", "claims::verify", "criteria_sha256", "evidence_h1", "evidence_h2", "evidence_h3"]));
         let criteria = store.turn_dir(key, run, "01").unwrap().join(CRITERIA);
         fs::write(&criteria, "- Qualquer resposta serve.\n").unwrap();
         // A new question binds its criteria in its package: H1 finds them changed first.
@@ -2501,7 +2443,7 @@ mod tests {
     #[test]
     fn path_questions_ask_one_picked_declaration_at_a_time() {
         let scratch = project();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&scratch.0.join("project"))).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let catalog = Catalog::load(&store.edition(&key, &run).unwrap()).unwrap();
@@ -2554,15 +2496,14 @@ mod tests {
     fn lexicon_proposals_are_checked_and_profiles_exported_on_request() {
         let scratch = project();
         let root = scratch.0.join("project");
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         // A question whose words "fica" and "hoje" touch no result: candidates for stop words.
         store.ask(&key, &run, "Onde fica o ray_from_pixel da Camera hoje?").unwrap();
 
-        // Manual: the request is written and returned; nothing is sent.
-        let none = || crate::llm::Choice { profile: "manual".into(), claude_model: None, skills: vec![] };
-        let manual = store.suggest_lexicon(&key, &run, none()).unwrap();
+        // The request is written and returned; nothing is sent (the send left in step 1).
+        let manual = store.suggest_lexicon(&key, &run).unwrap();
         let query: Value = serde_json::from_str(manual["query"].as_str().unwrap()).unwrap();
         let terms: Vec<_> = query["evidence"]["code_terms"].as_array().unwrap().iter().map(|t| t["term"].clone()).collect();
         assert!(terms.contains(&json!("camera")) && terms.contains(&json!("pixel")));
@@ -2571,12 +2512,12 @@ mod tests {
         // is the project's, the one setting every flow reads; an unknown one is refused.
         let language = |code: &str| { let mut s = store.settings(&key).unwrap(); s.language = code.into(); store.save_settings(&key, &s).unwrap(); };
         language("en");
-        let english = store.suggest_lexicon(&key, &run, none()).unwrap();
+        let english = store.suggest_lexicon(&key, &run).unwrap();
         let english: Value = serde_json::from_str(english["query"].as_str().unwrap()).unwrap();
         assert!(english["question"].as_str().unwrap().contains("English words"));
         assert_eq!(english["evidence"]["code_terms"], query["evidence"]["code_terms"]);
         language("fr");
-        assert!(store.suggest_lexicon(&key, &run, none()).unwrap_err().to_string().contains("Idioma do projeto desconhecido: fr"));
+        assert!(store.suggest_lexicon(&key, &run).unwrap_err().to_string().contains("Idioma do projeto desconhecido: fr"));
         language("");
 
         let answer = "Aqui está:\n```json\n{\"groups\": [[\"raio\", \"raios\", \"ray\"], [\"banco\", \"dados\"], \
@@ -2637,41 +2578,6 @@ mod tests {
         assert!(store.export_profile(&key, true).is_err());
     }
 
-    /// The library is read, never written by the page: the Modelfiles are rendered from it, the two
-    /// profiles are what a send can name, and a request that names a Modelfile or a profile the
-    /// library does not have sends nothing. A skill goes only with a task that takes it.
-    #[test]
-    fn sends_name_a_profile_of_the_library_and_the_task_comes_from_the_question() {
-        let (_scratch, store, key, run) = opened_run();
-        let (status, models) = api_with(&store, "GET", "/api/modelfiles", &Value::Null);
-        assert_eq!(status, 200);
-        let names: Vec<&str> = models["modelfiles"].as_array().unwrap().iter().map(|m| m["name"].as_str().unwrap()).collect();
-        for name in ["verificavel-qwen3coder", "performance-claude", "lexico-qwen3coder", "verificavel-claude-en"] {
-            assert!(names.contains(&name), "{name} em {names:?}");
-        }
-        assert!(names.iter().all(|n| !n.contains("gemma") && !n.contains("gptoss")), "{names:?}");
-        assert_eq!(api_with(&store, "PUT", "/api/modelfiles", &json!({ "name": "cenas", "content": "FROM qwen\n" })).0, 404);
-        let (_, status) = api_with(&store, "GET", "/api/status", &Value::Null);
-        let offered: Vec<&str> = status["llm"]["providers"].as_array().unwrap().iter().map(|p| p["id"].as_str().unwrap()).collect();
-        assert_eq!(offered, ["manual", "qwen3coder", "claude"]);
-        let turn = fresh(&store, &key, &run, AnswerFormat::Claims);
-        let before = store.turns(&key, &run).unwrap();
-        let (code, _) = api(&store, "/api/send", &json!({ "key": key, "run": run, "turn": turn, "profile": "gemma4" }));
-        assert_eq!(code, 501);
-        let (code, refused) = api(&store, "/api/send", &json!({ "key": key, "run": run, "turn": turn, "profile": "test", "modelfile": "verificavel-qwen3coder" }));
-        assert_ne!(code, 200);
-        assert!(refused.to_string().contains("O Modelfile não é mais escolhido"), "{refused}");
-        // The Ponytail is kept in skills/, and no task takes it: it is refused before anything is sent.
-        let (code, refused) = api(&store, "/api/send", &json!({ "key": key, "run": run, "turn": turn, "profile": "test", "skills": ["ponytail"] }));
-        assert_ne!(code, 200);
-        assert!(refused.to_string().contains("A skill ponytail não se aplica à tarefa verificavel"), "{refused}");
-        assert_eq!(store.turns(&key, &run).unwrap(), before, "nothing was sent");
-        // A send records the profile, the task the question asks for and the project's language.
-        let (code, sent) = api(&store, "/api/send", &json!({ "key": key, "run": run, "turn": turn, "profile": "test" }));
-        assert_eq!(code, 200, "{sent}");
-        assert_eq!((&sent["profile"], &sent["task"], &sent["language"]), (&json!("test"), &json!("verificavel"), &json!("pt")));
-    }
-
     #[test]
     fn profile_commands_run_only_approved_in_a_verified_copy() {
         let scratch = project();
@@ -2691,7 +2597,7 @@ mod tests {
         git(&["config", "core.autocrlf", "false"]);
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let refusal = |r: Result<Value>| r.err().unwrap().to_string();
@@ -2778,7 +2684,7 @@ mod tests {
     fn the_inventory_reads_the_profile_rules_at_each_use() {
         let scratch = project();
         let root = scratch.0.join("project");
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sources = |v: &Value| -> Vec<String> { v["inventory"]["rules"].as_array().unwrap().iter().map(|r| r["source"].as_str().unwrap().to_owned()).collect() };
@@ -2801,7 +2707,7 @@ mod tests {
         let scratch = project();
         let root = scratch.0.join("project");
         fs::write(root.join("src/scan.rs"), "fn norm(v: f64) -> f64 {\n    v.sqrt()\n}\n\npub fn scan(xs: &[f64]) -> f64 {\n    let mut t = 0.0;\n    for x in xs {\n        t += norm(*x);\n    }\n    t\n}\n").unwrap();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let found = store.inventory(&key, &run).unwrap();
@@ -2845,7 +2751,7 @@ mod tests {
         git(&["config", "core.autocrlf", "false"]);
         git(&["add", "project"]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
@@ -2907,7 +2813,7 @@ librarian-measure calls=5 at=src/lib.rs:7
         git(&["config", "core.autocrlf", "false"]);
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
@@ -2967,7 +2873,7 @@ librarian-measure memory_mb=100
         git(&["config", "core.autocrlf", "false"]);
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
@@ -3017,7 +2923,7 @@ librarian-measure memory_mb=100
         git(&["config", "core.autocrlf", "false"]);
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         // Before any measure: a question the rules know asks for it, any other is for the model.
@@ -3096,7 +3002,7 @@ librarian-measure memory_mb=100
         git(&["config", "core.autocrlf", "false"]);
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
@@ -3271,6 +3177,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn a_suggestion_tells_counted_without_running_from_no_coverage_and_selects_the_same() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         let (_scratch, store, key, run) = measured_mix();
         let python = symbol_id(&store, &key, &run, "com_dict");
         let rust = symbol_id(&store, &key, &run, "contada_sem_rodar");
@@ -3313,7 +3221,7 @@ librarian-measure memory_mb=100
         let root = scratch.0.join("project");
         fs::remove_file(root.join("src/lib.rs")).unwrap();
         fs::write(root.join("src/app.py"), "def demo():\n    return {\"a\": 1}\n").unwrap();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         // Still the same "no measure" answer, the one the route turns into a 404.
@@ -3458,7 +3366,7 @@ librarian-measure memory_mb=100
         git(&["init", "-q"]);
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
@@ -3684,7 +3592,7 @@ librarian-measure memory_mb=100
         git(&["config", "core.autocrlf", "false"]);
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
@@ -3760,7 +3668,7 @@ librarian-measure memory_mb=100
         git(&["config", "core.autocrlf", "false"]);
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         (scratch, store, key, run)
@@ -3878,26 +3786,12 @@ librarian-measure memory_mb=100
         assert_eq!(asked("Quais funções pesam?")["route"]["intent"], "heavy");
     }
 
-    /// The question as a person sends it: through the socket, the request parser, the route and the
-    /// serialized body, and read back from those bytes.
+    /// The question as its caller gets it: serialized and read back from those bytes. Its route left
+    /// in step 1 (RD-23); the code stays, without use, for the experiments agent (RD-81).
     fn asked_through_the_api(store: &Store, key: &str, run: &str, question: &str) -> Value {
-        use std::io::{Read, Write};
-        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
-        let body = json!({ "key": key, "run": run, "question": question }).to_string();
-        let mut client = std::net::TcpStream::connect(listener.local_addr().unwrap()).unwrap();
-        write!(client, "POST /api/performance-question HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Length: {}\r\n\r\n{body}", body.len()).unwrap();
-        let (server, _) = listener.accept().unwrap();
-        let request = crate::http::read(&server).unwrap();
-        let app = crate::App { port: 0, viewer: PathBuf::new(), store: Store { dir: store.dir.clone(), modelfiles: store.modelfiles.clone() }, graph: std::sync::Mutex::new(None), uses: std::sync::Mutex::new(None) };
-        let response = crate::route(&app, &request).unwrap_or_else(|e| panic!("{question}: {e}"));
-        crate::http::write(&server, &response).unwrap();
-        drop(server);
-        let mut raw = vec![];
-        client.read_to_end(&mut raw).unwrap();
-        let text = String::from_utf8(raw).unwrap();
-        let (head, body) = text.split_once("\r\n\r\n").unwrap();
-        assert!(head.starts_with("HTTP/1.1 200"), "{question}: {head}");
-        serde_json::from_str(body).unwrap_or_else(|e| panic!("{question}: {e}: {body}"))
+        let answer = store.performance_question(key, run, question).unwrap_or_else(|e| panic!("{question}: {e}"));
+        let body = serde_json::to_string(&answer).unwrap();
+        serde_json::from_str(&body).unwrap_or_else(|e| panic!("{question}: {e}: {body}"))
     }
 
     /// `execution` comes in the response exactly when the answer was read from a measure: the page
@@ -4047,7 +3941,7 @@ librarian-measure memory_mb=100
         git(&["config", "core.autocrlf", "false"]);
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
@@ -4073,6 +3967,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn each_kind_of_zero_has_its_own_evidence() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         let (_scratch, store, key, run) = measured_mix();
         let id = |name| symbol_id(&store, &key, &run, name);
         // Got the statement and printed nothing; printed zero at the entry; the project's own counter
@@ -4214,7 +4110,7 @@ librarian-measure memory_mb=100
     fn catalog_of(source: &str) -> (Scratch, Catalog) {
         let scratch = project();
         fs::write(scratch.0.join("project/src/lib.rs"), source).unwrap();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&scratch.0.join("project"))).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let catalog = Catalog::load(&store.edition(&key, &run).unwrap()).unwrap();
@@ -4223,7 +4119,7 @@ librarian-measure memory_mb=100
 
     fn found(catalog: &Catalog, name: &str, ran: &[&str]) -> Vec<String> {
         let ran: Vec<String> = ran.iter().map(|r| (*r).to_owned()).collect();
-        crate::ladder::resolve(catalog, &[name.to_owned()], &[], &ran, 10).iter().map(|(id, _)| catalog.symbols()[id].qualified_name.clone()).collect()
+        crate::lacuna::resolve(catalog, &[name.to_owned()], &[], &ran, 10).iter().map(|(id, _)| catalog.symbols()[id].qualified_name.clone()).collect()
     }
 
     #[test]
@@ -4268,7 +4164,7 @@ librarian-measure memory_mb=100
     fn no_measure() -> (Scratch, Store, String, String, String) {
         let scratch = project();
         let root = scratch.0.join("project");
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let node = symbol_id(&store, &key, &run, "ray_from_pixel");
@@ -4362,6 +4258,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn a_record_says_the_measure_it_used_and_tells_none_from_unreadable() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         // None: nothing to read.
         let (_scratch, store, key, run, node) = no_measure();
         let none = store.suggest_envelope(&key, &run, std::slice::from_ref(&node)).unwrap();
@@ -4384,6 +4282,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn with_a_measure_the_record_names_the_execution_used_and_the_hash_of_its_bytes() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         let (_scratch, store, key, run) = measured_mix();
         let node = symbol_id(&store, &key, &run, "roda");
         let out = store.suggest_envelope(&key, &run, std::slice::from_ref(&node)).unwrap();
@@ -4576,6 +4476,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn the_hash_recorded_is_of_the_bytes_the_measure_was_read_from() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         let (_scratch, store, key, run, file, a, _) = two_versions();
         let read = store.latest_measure_read(&key, &run).unwrap().unwrap();
         // One read gives both: the record is A's and the hash is A's.
@@ -4596,6 +4498,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn a_measure_changed_after_it_was_read_is_never_answered_and_never_given_the_new_hash() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         let (_scratch, store, key, run, file, a, b) = two_versions();
         let node = symbol_id(&store, &key, &run, "roda");
         // 1. A is read. 2. The file becomes B. 3. The suggestion is made from what was read.
@@ -4662,6 +4566,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn with_two_measures_the_reading_is_the_one_the_current_rule_picks() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         // Both started in the same second (the copy keeps it): the folder reserved later is the latest.
         let (_scratch, store, key, run, file, a, b) = two_versions();
         let executions = store.run_dir(&key, &run).unwrap().join("executions");
@@ -4821,6 +4727,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn with_a_hundred_measures_the_suggestion_reads_and_names_the_one_that_started_last() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         for (starts, expected) in [(("20991102-000000", "20991102-000001"), "100-medir-tudo"), (("20991102-000005", "20991102-000001"), "99-medir-tudo")] {
             let (_scratch, store, key, run) = measured_mix();
             let executions = hundred_measures(&store, &key, &run, starts);
@@ -4867,7 +4775,7 @@ librarian-measure memory_mb=100
         git(&["config", "core.autocrlf", "false"]);
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
@@ -4970,7 +4878,7 @@ librarian-measure memory_mb=100
 
     fn opened() -> (Scratch, Store, String, Settings) {
         let scratch = project();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
@@ -4981,7 +4889,7 @@ librarian-measure memory_mb=100
 
     #[test]
     fn a_question_asked_gets_its_package_in_claims_and_in_prose() {
-        let (_scratch, store, key, mut settings) = opened();
+        let (_scratch, store, key, settings) = opened();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let asked = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
         let (_, _, claims) = package_of(&store, &key, &run, asked["id"].as_str().unwrap());
@@ -4993,7 +4901,7 @@ librarian-measure memory_mb=100
         let catalog = Catalog::load(&store.edition(&key, &run).unwrap()).unwrap();
         assert_eq!(claims.edition.origin, edition_origin(&catalog).unwrap());
         assert_eq!((claims.edition.git_head.clone(), claims.edition.git_dirty), (catalog.manifest().git.head.clone(), catalog.manifest().git.dirty));
-        settings.answer_format = AnswerFormat::Prose;
+        set_format(AnswerFormat::Prose);
         store.save_settings(&key, &settings).unwrap();
         let prose = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
         let (_, _, package) = package_of(&store, &key, &run, prose["id"].as_str().unwrap());
@@ -5126,6 +5034,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn the_measure_at_the_question_is_the_one_read_then_or_says_there_was_none_or_it_could_not_be_read() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         let (_scratch, store, key, run) = measured_mix();
         let node = symbol_id(&store, &key, &run, "roda");
         let asked = store.ask_gathered(&key, &run, "Por que roda?", std::slice::from_ref(&node), false, None).unwrap();
@@ -5149,6 +5059,22 @@ librarian-measure memory_mb=100
         assert_eq!(package_of(&store, &key, &run, asked["id"].as_str().unwrap()).2.measure.at_question, MeasureAtQuestion::NoMeasure {});
     }
 
+    /// Step 1 (RD-88): with a measure on disk, a new question and a new suggestion read none and say
+    /// so; the package's format keeps the field until step 5.
+    #[test]
+    fn since_step_1_a_new_question_and_a_new_suggestion_read_no_measure() {
+        let (_scratch, store, key, run) = measured_mix();
+        assert!(store.latest_measure_read(&key, &run).unwrap().is_some(), "there is a measure to read");
+        let node = symbol_id(&store, &key, &run, "roda");
+        let asked = store.ask_gathered(&key, &run, "Por que roda?", std::slice::from_ref(&node), false, None).unwrap();
+        let (_, _, package) = package_of(&store, &key, &run, asked["id"].as_str().unwrap());
+        assert_eq!(package.measure.at_question, MeasureAtQuestion::NoMeasure {});
+        let suggested = store.suggest_envelope(&key, &run, std::slice::from_ref(&node)).unwrap();
+        let record = record_of(&store, &key, &run, suggested["suggestion"].as_str().unwrap());
+        assert_eq!(record.measure, SuggestionMeasure::NoMeasure {});
+        assert_eq!(refusal_of(&store, &key, &run, asked["id"].as_str().unwrap()), "");
+    }
+
     #[test]
     fn the_projects_instructions_are_those_the_query_carries_or_there_are_none() {
         let (_scratch, store, key, mut settings) = opened();
@@ -5158,7 +5084,7 @@ librarian-measure memory_mb=100
         let given = vec!["Responda curto.".to_owned()];
         settings.instructions = Some(given.clone());
         for format in [AnswerFormat::Claims, AnswerFormat::Prose] {
-            settings.answer_format = format;
+            set_format(format);
             store.save_settings(&key, &settings).unwrap();
             let asked = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
             let (_, _, package) = package_of(&store, &key, &run, asked["id"].as_str().unwrap());
@@ -5280,13 +5206,13 @@ librarian-measure memory_mb=100
         let origin = ["gathered", "chain", "path"].into_iter().find(|f| question.get(*f).is_some()).map(|f| (f, question[f].clone()));
         // The selection's record as kept with the question, read back by the hash of its bytes.
         let selection = fs::read(dir.join(SELECTION)).ok().map(|bytes| (Sha256Hex::try_from(hash(&bytes)).unwrap(), SelectionRecord::from_bytes(&bytes, &hash(&bytes)).unwrap()));
-        store.evidence_package(key, run, &catalog, &dir, &composition, &asked, origin.as_ref(), settings.answer_format == AnswerFormat::Claims,
+        store.evidence_package(key, run, &catalog, &dir, &composition, &asked, origin.as_ref(), format_now() == AnswerFormat::Claims,
             settings.instructions.as_deref(), None, selection.as_ref().map(|(s, r)| (s, r)), PackageFormat::WRITTEN).unwrap()
     }
 
     #[test]
     fn a_stored_package_is_the_one_its_inputs_give_and_says_what_its_files_say() {
-        let (_scratch, store, key, mut settings) = opened();
+        let (_scratch, store, key, settings) = opened();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let nodes = vec![symbol_id(&store, &key, &run, "ray_from_pixel"), symbol_id(&store, &key, &run, "Camera")];
         let suffixes = [crate::gate_suffix(&["x".into()], 1), crate::mechanical_suffix(&["y".into()], 2)];
@@ -5299,7 +5225,7 @@ librarian-measure memory_mb=100
         assert_eq!(page.gathered, nodes);
         let origin = page.origin();
         for format in [AnswerFormat::Claims, AnswerFormat::Prose] {
-            settings.answer_format = format;
+            set_format(format);
             store.save_settings(&key, &settings).unwrap();
             let selection = store.accept_selection(&key, &run, &nodes, Some(&origin)).unwrap();
             let asked = store.ask_gathered_parts(&key, &run, "O que muda?", &suffixes, &nodes, false, Some(origin.clone()), selection.as_ref(), &[]).unwrap();
@@ -5397,7 +5323,7 @@ librarian-measure memory_mb=100
         let request: Request = serde_json::from_slice(&fs::read(dir.join("prepared/request.json")).unwrap()).unwrap();
         let composition = prepare::prepare(&catalog, &request).unwrap().composition;
         let refused = store.evidence_package(&key, &run, &catalog, &dir, &composition, &Asked::client("Onde a câmera calcula a direção dos raios?"), None,
-            settings.answer_format == AnswerFormat::Claims, settings.instructions.as_deref(), None, None, PackageFormat::WRITTEN);
+            format_now() == AnswerFormat::Claims, settings.instructions.as_deref(), None, None, PackageFormat::WRITTEN);
         assert_eq!(refused, Err("provenance_failed"));
     }
 
@@ -5438,8 +5364,8 @@ librarian-measure memory_mb=100
 
     /// One more question of `format`, with its package; its turn id.
     fn fresh(store: &Store, key: &str, run: &str, format: AnswerFormat) -> String {
-        let mut settings = store.settings(key).unwrap();
-        settings.answer_format = format;
+        let settings = store.settings(key).unwrap();
+        set_format(format);
         store.save_settings(key, &settings).unwrap();
         store.ask(key, run, RAY).unwrap()["id"].as_str().unwrap().to_owned()
     }
@@ -5503,6 +5429,11 @@ librarian-measure memory_mb=100
         for format in [AnswerFormat::Claims, AnswerFormat::Prose] {
             let turn = fresh(&store, &key, &run, format);
             let (question, bytes, _) = package_of(&store, &key, &run, &turn);
+            if format == AnswerFormat::Prose {
+                // H1 and H2 pass; H3 says the prose answer left in step 1.
+                assert!(refusal_of(&store, &key, &run, &turn).starts_with("H3: Pergunta em prosa"));
+                continue;
+            }
             let link = store.verify_for_send(&key, &run, &turn).unwrap().link;
             assert_eq!(link["evidence_sha256"], json!(hash(&bytes)));
             assert_eq!(question["evidence"]["sha256"], link["evidence_sha256"]);
@@ -5573,7 +5504,12 @@ librarian-measure memory_mb=100
         ];
         for (name, format, change, expected) in cases {
             let turn = fresh(&store, &key, &run, format);
-            assert_eq!(refusal_of(&store, &key, &run, &turn), "", "{name}: whole before");
+            // Whole, a prose package passes H1 and H2 and is refused at H3 only (step 1, DS1).
+            let whole = refusal_of(&store, &key, &run, &turn);
+            match format {
+                AnswerFormat::Claims => assert_eq!(whole, "", "{name}: whole before"),
+                AnswerFormat::Prose => assert!(whole.starts_with("H3: Pergunta em prosa"), "{name}: whole before: {whole}"),
+            }
             change(&store, &key, &run, &turn);
             let why = refusal_of(&store, &key, &run, &turn);
             assert!(why.contains(expected) && why.ends_with("nada foi enviado"), "{name}: {why}");
@@ -5609,6 +5545,10 @@ librarian-measure memory_mb=100
                 q.as_object_mut().unwrap().remove("evidence");
                 q.as_object_mut().unwrap().remove("asked");
             });
+            if format == AnswerFormat::Prose {
+                assert!(store.verify_for_send(&key, &run, &turn).err().unwrap().to_string().starts_with("Pergunta em prosa"));
+                continue;
+            }
             let link = store.verify_for_send(&key, &run, &turn).unwrap().link;
             assert!(link.get("evidence_sha256").is_none());
             assert!(!link["checks"].as_array().unwrap().iter().any(|c| c.as_str().unwrap().starts_with("evidence")));
@@ -5751,7 +5691,7 @@ librarian-measure memory_mb=100
         type Case = (&'static str, AnswerFormat, Box<dyn Fn(&mut EvidencePackage)>, &'static str);
         let cases: Vec<Case> = vec![
             ("campos reordenados", AnswerFormat::Claims, Box::new(|p| p.query.fields.swap(0, 1)), "H3: o código atual não refaz query"),
-            ("campo a menos", AnswerFormat::Prose, Box::new(|p| { p.query.fields.pop(); }), "H3: o código atual não refaz query"),
+            ("campo a menos", AnswerFormat::Claims, Box::new(|p| { p.query.fields.pop(); }), "H3: o código atual não refaz query"),
             ("limite alterado", AnswerFormat::Claims, Box::new(move |p| p.query.limits[0].text_sha256 = sha(b"x")), "H3: o código atual não refaz query"),
             ("contrato fixo alterado", AnswerFormat::Claims, Box::new(move |p| p.query.fixed_contract_sha256 = sha(b"x")), "H3: o código atual não refaz query"),
             ("commit do projeto", AnswerFormat::Claims, Box::new(|p| p.edition.git_head = Some("0".repeat(40))), "H3: o código atual não refaz edition"),
@@ -5776,10 +5716,10 @@ librarian-measure memory_mb=100
         assert_eq!(store.verify_for_send(&key, &run, &turn).unwrap().link["evidence_sha256"], json!(hash(&bytes)));
         assert_eq!(package.versions.builder, evidence::BuilderIdentity::Recorded { git_commit: "0".repeat(40), git_dirty: true });
         // 30, 35, 36: the query files changed, the package bound to them: H1 and H2 pass, H3 does not.
-        let turn = fresh(&store, &key, &run, AnswerFormat::Prose);
+        let turn = fresh(&store, &key, &run, AnswerFormat::Claims);
         rebind(&store, &key, &run, &turn, "prepared/bundle/query.json", |t| t.replacen("\"instructions\": [\n    \"", "\"instructions\": [\n    \"Outra. ", 1));
         assert!(refusal_of(&store, &key, &run, &turn).starts_with("H3: "), "instrução fixa");
-        let turn = fresh(&store, &key, &run, AnswerFormat::Prose);
+        let turn = fresh(&store, &key, &run, AnswerFormat::Claims);
         rebind(&store, &key, &run, &turn, "prepared/bundle/query.json", |t| { assert!(t.contains(RAY)); t.replacen(RAY, "Outra?", 1) });
         assert!(refusal_of(&store, &key, &run, &turn).starts_with("H3: "), "query do bundle");
         let turn = fresh(&store, &key, &run, AnswerFormat::Claims);
@@ -5850,23 +5790,14 @@ librarian-measure memory_mb=100
         let (_scratch, store, key, run) = opened_run();
         let turn = fresh(&store, &key, &run, AnswerFormat::Claims);
         let (_, bytes, _) = package_of(&store, &key, &run, &turn);
-        let choice = || crate::llm::Choice { profile: "test".into(), claude_model: None, skills: vec![] };
-        let library = store.library().unwrap();
-        let (task, language) = (librarian_llm_engine::models::ANSWER, librarian_llm_engine::models::Language::Pt);
-        // 39: by a provider and by paste, the link has the hash of the package checked.
+        // 39: by paste (the only send since step 1), the link has the hash of the package checked.
         let verified = store.verify_for_send(&key, &run, &turn).unwrap();
-        let dir = next_send(&store.turn_dir(&key, &run, &turn).unwrap(), "test").unwrap();
-        let sent = crate::llm::send_question(&library, &choice(), task, language, &verified, &dir).unwrap();
-        let recorded: Value = serde_json::from_slice(&fs::read(dir.join("send.json")).unwrap()).unwrap();
-        assert_eq!((&recorded["link"]["evidence_sha256"], &recorded["purpose"]), (&json!(hash(&bytes)), &json!("question")));
-        assert_eq!(recorded["link"], verified.link);
-        assert_eq!(sent["link"], recorded["link"]);
         let pasted = store.paste_answer(&key, &run, &turn, &ray_fact()).unwrap();
         assert_eq!((&pasted["link"]["evidence_sha256"], &pasted["purpose"]), (&json!(hash(&bytes)), &json!("question")));
-        // 45: the lexicon sends with no package and says so.
-        let lexicon = store.suggest_lexicon(&key, &run, choice()).unwrap();
-        assert_eq!(lexicon["send"]["purpose"], "lexicon");
-        assert!(lexicon["send"]["link"].is_null());
+        assert_eq!(pasted["link"]["evidence_sha256"], verified.link["evidence_sha256"]);
+        // 45: the lexicon only writes its request, with no package and no send.
+        let lexicon = store.suggest_lexicon(&key, &run).unwrap();
+        assert!(lexicon.get("send").is_none());
         assert!(!Path::new(lexicon["directory"].as_str().unwrap()).join(EVIDENCE).exists());
         // 47: a send whose record is not written is not confirmed, and earlier records stay.
         let sends = store.turn_dir(&key, &run, &turn).unwrap().join("sends");
@@ -5874,11 +5805,8 @@ librarian-measure memory_mb=100
         let kept: Vec<_> = before.iter().map(|d| fs::read(d.join("send.json")).unwrap()).collect();
         FAIL_EVIDENCE_AT.with(|f| f.set(Some("send_record")));
         let pasted = store.paste_answer(&key, &run, &turn, &ray_fact());
-        let dir = next_send(&store.turn_dir(&key, &run, &turn).unwrap(), "test").unwrap();
-        let provider = crate::llm::send_question(&library, &choice(), task, language, &store.verify_for_send(&key, &run, &turn).unwrap(), &dir);
         FAIL_EVIDENCE_AT.with(|f| f.set(None));
         assert!(pasted.unwrap_err().to_string().contains("não está vinculada"));
-        assert!(provider.is_err());
         let after: Vec<_> = fs::read_dir(&sends).unwrap().map(|e| e.unwrap().path()).collect();
         assert!(after.iter().filter(|d| !before.contains(d)).all(|d| !d.join("send.json").exists()));
         assert_eq!(before.iter().map(|d| fs::read(d.join("send.json")).unwrap()).collect::<Vec<_>>(), kept);
@@ -5886,18 +5814,19 @@ librarian-measure memory_mb=100
 
     #[test]
     fn a_question_reaches_a_model_only_through_its_check() {
-        // 46: one way to send a question, taking what only the check makes; the free send is private.
-        let llm = include_str!("llm.rs");
-        assert!(llm.contains("pub fn send_question(library: &Library, choice: &Choice, task: &str, language: Language, verified: &crate::store::Verified, dir: &Path)"));
-        assert!(llm.contains("\nfn send(library: &Library, choice: &Choice, task: &str") && !llm.contains("pub fn send("));
-        assert_eq!(llm.matches(concat!("Request", " {")).count(), 1, "a request is made only here");
+        // 46: since step 1 (RD-5, RD-11) nothing here sends a question to a model: no transport, no
+        // send route. A pasted answer is linked only to what the check made.
+        let main = include_str!("main.rs");
+        for gone in [concat!("\"/api/", "send\""), concat!("\"/api/", "ladder\""), concat!("mod ", "llm;")] {
+            assert!(!main.contains(gone), "{gone}");
+        }
         let store = include_str!("store.rs");
         let verified = &store[store.find("pub struct Verified {").unwrap() + "pub struct Verified {".len()..];
         let verified = &verified[..verified.find("\n}").unwrap()];
         assert!(!verified.contains("pub "), "{verified}");
         assert_eq!(store.matches(concat!("Ok(Verified", " {")).count(), 1, "made in one place");
-        for source in [include_str!("main.rs"), store, include_str!("facts.rs")] {
-            assert!(!source.contains(concat!("llm::", "send(")) && !source.contains(concat!(".", "request(")));
+        for source in [main, store, include_str!("facts.rs")] {
+            assert!(!source.contains(concat!("llm", "::")) && !source.contains(concat!("transport", "::")));
         }
     }
 
@@ -5913,10 +5842,6 @@ librarian-measure memory_mb=100
         let review = store.review(&key, &run, &turn, "01-manual", "C1", true, "A linha 5 calcula direction.");
         assert!(review.unwrap_err().to_string().starts_with("Portão 2: a pergunta não confere mais: H2:"));
         assert!(store.facts(&key, &run).unwrap()["facts"].as_array().unwrap().is_empty());
-        // 40: /api/send stops before any provider runs (the local profile would run Ollama).
-        let body = json!({ "key": key, "run": run, "turn": turn, "profile": "qwen3coder" });
-        assert!(crate::send_value(&store, &body).unwrap_err().to_string().starts_with("H2:"));
-        assert_eq!(sends(&turn), 1);
         // 41: /api/paste.
         assert!(store.paste_answer(&key, &run, &turn, &ray_fact()).unwrap_err().to_string().starts_with("H2:"));
         assert_eq!(sends(&turn), 1);
@@ -5960,8 +5885,6 @@ librarian-measure memory_mb=100
         assert!(dir.join("prepared/bundle/query.json").is_file(), "the bundle was prepared");
         let refused = |store: &Store| {
             assert!(store.verify_for_send(&key, &run, &turn).err().unwrap().to_string().contains("claims_not_prepared"));
-            let body = json!({ "key": key, "run": run, "turn": turn, "provider": "ollama" });
-            assert!(crate::send_value(store, &body).is_err());
             assert!(store.paste_answer(&key, &run, &turn, &ray_fact()).is_err());
             assert!(store.continue_turn(&key, &run, &turn, "E depois?").is_err());
             assert!(!dir.join("sends").exists());
@@ -6182,7 +6105,7 @@ librarian-measure memory_mb=100
             scope.spawn(|| {
                 let (server, _) = listener.accept().unwrap();
                 let request = crate::http::read(&server).unwrap();
-                let app = crate::App { port: 0, viewer: PathBuf::new(), store: Store { dir: store.dir.clone(), modelfiles: store.modelfiles.clone() }, graph: std::sync::Mutex::new(None), uses: std::sync::Mutex::new(None) };
+                let app = crate::App { port: 0, viewer: PathBuf::new(), store: Store { dir: store.dir.clone() }, graph: std::sync::Mutex::new(None), uses: std::sync::Mutex::new(None) };
                 crate::http::write(&server, &crate::handle(&app, &request)).unwrap();
             });
             let mut raw = vec![];
@@ -6456,8 +6379,6 @@ librarian-measure memory_mb=100
     fn notes_are_refused_wherever_a_client_could_send_them() {
         let (_scratch, store, key, run, page) = gathered_page();
         let gathered = |origin: Value| json!({ "key": key, "run": run, "question": "O que muda?", "nodes": page.gathered, "with_facts": false, "origin": origin });
-        let ladder = |origin: Value| json!({ "key": key, "run": run, "question": "O que muda?", "nodes": page.gathered, "with_facts": false, "origin": origin,
-            "gate": ["probe"], "models": [{ "profile": "test" }], "retries": 0, "lacuna_rounds": 0 });
         let with = |place: &str, value: Value| {
             let mut origin = page.origin();
             match place {
@@ -6472,16 +6393,10 @@ librarian-measure memory_mb=100
         for value in [json!(""), json!("uma nota"), json!([]), json!(["uma"]), json!({}), json!({ "id": "", "text": "x" }), Value::Null] {
             for place in ["selection", "entry", "reason", "origin"] {
                 cases.push(("/api/gathered-question", gathered(with(place, value.clone()))));
-                cases.push(("/api/ladder", ladder(with(place, value.clone()))));
             }
             let mut top = gathered(page.origin());
             top["notes"] = value.clone();
             cases.push(("/api/gathered-question", top));
-            let mut top = ladder(page.origin());
-            top["models"][0]["notes"] = value.clone();
-            cases.push(("/api/ladder", top));
-            cases.push(("/api/path-questions", json!({ "key": key, "run": run, "question": "x", "nodes": [page.gathered[0]], "seed": page.gathered[0], "chosen": { "notes": value } })));
-            cases.push(("/api/path-questions", json!({ "key": key, "run": run, "question": "x", "nodes": [page.gathered[0]], "seed": page.gathered[0], "chosen": {}, "notes": value })));
             cases.push(("/api/gathered-question", gathered(json!({ "kind": "hot", "summary": "x", "notes": value }))));
         }
         let before = files_of(&store, &key, &run);
@@ -6506,55 +6421,6 @@ librarian-measure memory_mb=100
         let path = store.ask_path(&key, &run, "x", std::slice::from_ref(&page.gathered[0]), &page.gathered[0], &json!({ "a": { "notes": [] } }));
         assert_eq!(path.err().map(|e| e.to_string()).as_deref(), Some("O campo notes não é aceito; nada foi criado nem enviado"));
         assert_eq!(files_of(&store, &key, &run), before);
-    }
-
-    /// A project with a gate command, approved, and its run.
-    fn with_a_gate() -> (Scratch, Store, String, String) {
-        let camera = "pub struct Camera;\n\nimpl Camera {\n    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;\n        direction\n    }\n}\n";
-        let profile = json!({ "project_root": ".", "commands": { "probe": { "argv": ["git", "status", "--short"], "repeat": 1 } } });
-        let (scratch, store, key, _root) = project_with(&[("src/lib.rs", camera)], profile);
-        approve(&store, &key, "probe");
-        let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
-        (scratch, store, key, run)
-    }
-
-    /// The client's selection is checked once, when the package is prepared, before anything runs; the
-    /// ladder takes no selection of its own (18/11): it climbs on the package prepared with it.
-    #[test]
-    fn the_ladder_checks_the_clients_selection_once_before_anything_runs() {
-        let (_scratch, store, key, run) = with_a_gate();
-        let ray = symbol_id(&store, &key, &run, "ray_from_pixel");
-        let mut page = Page::new(&store, &key, &run);
-        page.toggle(&ray);
-        let answer = page.suggest(&store, &key, &run, std::slice::from_ref(&ray));
-        page.join(&answer);
-        let origin = |selection: Value| json!({ "kind": "ladder", "summary": "x", "selection": selection });
-        let prepare = |selection: Value| api(&store, "/api/gathered-question", &json!({ "key": key, "run": run, "question": "Como acelerar?", "nodes": page.gathered, "with_facts": false, "origin": origin(selection) }));
-        // Refused: no baseline ran, no question was made.
-        let mut wrong = page.record();
-        wrong["included_bytes"] = json!(wrong["included_bytes"].as_u64().unwrap() + 1);
-        let before = files_of(&store, &key, &run);
-        let (status, refused) = prepare(wrong.clone());
-        assert_eq!(status, 400, "{refused}");
-        assert!(refused["error"].as_str().unwrap().contains("included_bytes não é a soma"), "{refused}");
-        // The ladder given the selection itself, as before 18/11, is refused before it is even read.
-        let (status, refused) = api(&store, "/api/ladder", &json!({ "key": key, "run": run, "question": "Como acelerar?", "nodes": page.gathered, "with_facts": false,
-            "gate": ["probe"], "models": [{ "profile": "test" }], "origin": origin(page.record()) }));
-        assert_eq!(status, 400, "{refused}");
-        assert!(refused["error"].as_str().unwrap().contains("informe turn"), "{refused}");
-        assert_eq!(files_of(&store, &key, &run), before);
-        assert!(store.executions(&key, &run).unwrap().is_empty(), "no baseline ran");
-        // Taken: the question with the client's record, then the ladder on it: the baseline, then its send.
-        let (status, prepared) = prepare(page.record());
-        assert_eq!(status, 200, "{prepared}");
-        let (status, done) = api(&store, "/api/ladder", &json!({ "key": key, "run": run, "turn": prepared["id"], "gate": ["probe"], "models": [{ "profile": "test" }] }));
-        assert_eq!(status, 200, "{done}");
-        assert_eq!(done["steps"][0]["outcome"], "baseline");
-        assert_eq!(done["turn"], prepared["id"]);
-        let (_, _, package) = package_of(&store, &key, &run, done["turn"].as_str().unwrap());
-        assert_eq!(package.origin_kind, Some(OriginKind::Ladder));
-        assert!(package.selection.is_some());
-        assert!(package.server_additions.is_empty(), "nothing is added by the server");
     }
 
     #[test]
@@ -6617,7 +6483,7 @@ librarian-measure memory_mb=100
     /// What a lacuna round adds for these names, as the ladder adds it: `ladder::resolve` over what
     /// is gathered, nothing measured, with the round and the send that asked.
     fn additions_for(catalog: &Catalog, turn: &str, send: &str, round: usize, names: &[String], gathered: &[String]) -> Vec<ServerAddition> {
-        crate::ladder::resolve(catalog, names, gathered, &[], crate::ladder::lacuna_room(gathered.len())).into_iter().map(|(id, name)| ServerAddition {
+        crate::lacuna::resolve(catalog, names, gathered, &[], crate::lacuna::lacuna_room(gathered.len())).into_iter().map(|(id, name)| ServerAddition {
             declared_by: evidence::ServerLacunaDeclared::ServerLacuna, round, from_turn: turn.into(), from_send: send.into(), symbol_id: id, for_name: name,
             reason: evidence::AdditionReason::LacunaName, decided_by_rule: evidence::AdditionRule::LadderResolve,
         }).collect()
@@ -6653,8 +6519,8 @@ librarian-measure memory_mb=100
             let sent = record_answer(store, key, run, &turn, "manual", &lacuna_answer(text)).unwrap();
             let send = Path::new(sent["directory"].as_str().unwrap()).file_name().unwrap().to_string_lossy().into_owned();
             made.push(turn.clone());
-            let names = crate::ladder::lacuna_names(text);
-            let added = crate::ladder::resolve(&catalog, &names, &nodes, &[], crate::ladder::lacuna_room(nodes.len()));
+            let names = crate::lacuna::lacuna_names(text);
+            let added = crate::lacuna::resolve(&catalog, &names, &nodes, &[], crate::lacuna::lacuna_room(nodes.len()));
             if added.is_empty() {
                 break;
             }
@@ -6668,7 +6534,7 @@ librarian-measure memory_mb=100
     }
 
     /// The rounds recorded before 18/11 keep what the server added, and only that. The route that made
-    /// them refuses them now, before anything is created, run or sent.
+    /// them left in step 1: nothing is created, run or sent.
     #[test]
     fn recorded_lacuna_rounds_keep_what_the_server_added_and_only_that() {
         let (_scratch, store, key, run, page) = ladder_project();
@@ -6677,7 +6543,7 @@ librarian-measure memory_mb=100
         let (status, refused) = api(&store, "/api/ladder", &json!({ "key": key, "run": run, "question": "Como acelerar?", "nodes": page.gathered, "with_facts": false, "gate": ["probe"],
             "models": [{ "profile": "test", "answers": { "01": lacuna_answer("Falta `helper`.") } }], "retries": 0, "lacuna_rounds": 3,
             "origin": { "kind": "ladder", "summary": "x", "selection": page.record() } }));
-        assert_eq!(status, 400, "{refused}");
+        assert_eq!(status, 404, "{refused}");
         assert_eq!(files_of(&store, &key, &run), before);
         assert!(store.executions(&key, &run).unwrap().is_empty());
         let made = recorded_rounds(&store, &key, &run, &page, &["Faltam `helper` e `scale` para responder.", "Falta `Camera`, e ainda `helper`.", "Falta `helper`."]);
@@ -6713,173 +6579,6 @@ librarian-measure memory_mb=100
             assert_eq!(refusal_of(&store, &key, &run, turn), "", "{turn}");
         }
         assert!(store.turn_dir(&key, &run, "04").is_err(), "a name already there is not added again");
-    }
-
-    /// D3: the ladder climbs on a question already prepared and seen in its Package view. Its first send is that
-    /// package, as it was seen, and no other question is made for it; a question with nothing gathered is refused.
-    #[test]
-    fn the_ladder_climbs_on_the_reviewed_package_without_making_another() {
-        let (_scratch, store, key, run, page) = ladder_project();
-        let origin = json!({ "kind": "ladder", "summary": "x", "selection": page.record() });
-        let prepared = store.ask_gathered(&key, &run, "Como acelerar?", &page.gathered, false, Some(origin)).unwrap()["id"].as_str().unwrap().to_owned();
-        let (_, seen, _) = package_of(&store, &key, &run, &prepared);
-        let mut answers = json!({});
-        answers[&prepared] = json!(lacuna_answer("Falta `helper`."));
-        // Neither retries nor lacuna_rounds: absent, nothing climbs on its own (before 18/11, absent meant 1 and 1).
-        let body = json!({ "key": key, "run": run, "turn": prepared, "gate": ["probe"], "models": [{ "profile": "test", "answers": answers }] });
-        let (status, done) = api(&store, "/api/ladder", &body);
-        assert_eq!(status, 200, "{done}");
-        let steps = done["steps"].as_array().unwrap();
-        assert_eq!(steps.iter().map(|s| s["outcome"].as_str().unwrap()).collect::<Vec<_>>(), ["baseline", "lacuna"], "{done:#}");
-        assert!(steps.iter().filter(|s| s["outcome"] != "baseline").all(|s| s["turn"] == json!(prepared) && s["profile"] == "test"), "{done:#}");
-        assert_eq!(done["turn"], json!(prepared));
-        assert_eq!(package_of(&store, &key, &run, &prepared).1, seen, "the package sent is the one seen");
-        let next = format!("{:02}", prepared.parse::<usize>().unwrap() + 1);
-        assert!(store.turn_dir(&key, &run, &next).is_err(), "no other question was made");
-        assert_eq!(sends_of(&store, &key, &run, &prepared), ["01-manual"], "one send, the one asked for");
-        // The LACUNA is recorded with what the catalog would find for it, for a new package: not added, not asked.
-        let lacuna = &steps[1]["detail"];
-        assert!(lacuna["names"].as_array().unwrap().contains(&json!("helper")), "{lacuna}");
-        assert_eq!(lacuna["suggested"].as_array().unwrap().iter().map(|s| s["symbol"].clone()).collect::<Vec<_>>(), [json!(symbol_id(&store, &key, &run, "helper"))]);
-        assert!(package_of(&store, &key, &run, &prepared).2.server_additions.is_empty());
-        let free = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap()["id"].as_str().unwrap().to_owned();
-        let (status, refused) = api(&store, "/api/ladder", &json!({ "key": key, "run": run, "turn": free, "gate": ["probe"],
-            "models": [{ "profile": "test" }], "retries": 0, "lacuna_rounds": 0 }));
-        assert_ne!(status, 200);
-        assert!(refused.to_string().contains("só sobe sobre uma pergunta reunida"), "{refused}");
-    }
-
-    /// The sends recorded for a question, in order.
-    fn sends_of(store: &Store, key: &str, run: &str, turn: &str) -> Vec<String> {
-        let mut sends: Vec<String> = fs::read_dir(store.turn_dir(key, run, turn).unwrap().join("sends")).map(|d| d.map(|e| e.unwrap().file_name().to_string_lossy().into_owned()).collect()).unwrap_or_default();
-        sends.sort();
-        sends
-    }
-
-    /// 18/11 (option A): every request that would make the ladder ask on its own, or send without the reviewed
-    /// package, is refused before anything is created, run or sent, whatever the page would have sent.
-    #[test]
-    fn the_ladder_refuses_what_would_ask_on_its_own_before_anything_runs() {
-        let (_scratch, store, key, run, page) = ladder_project();
-        let origin = json!({ "kind": "ladder", "summary": "x", "selection": page.record() });
-        let prepared = store.ask_gathered(&key, &run, "Como acelerar?", &page.gathered, false, Some(origin.clone())).unwrap()["id"].as_str().unwrap().to_owned();
-        let free = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap()["id"].as_str().unwrap().to_owned();
-        let answers = json!({ "01": lacuna_answer("Falta `helper`."), "02": lacuna_answer("Falta `helper`.") });
-        let base = json!({ "key": key, "run": run, "turn": prepared, "gate": ["probe"], "models": [{ "profile": "test", "answers": answers }] });
-        let with = |changes: Value| {
-            let mut body = base.clone();
-            for (k, v) in changes.as_object().unwrap() {
-                if v.is_null() && k == "turn" { body.as_object_mut().unwrap().remove(k); } else { body[k] = v.clone(); }
-            }
-            body
-        };
-        let cases: Vec<(Value, &str)> = vec![
-            // Rounds and retries the server would make by itself, in any shape a client may send them.
-            (with(json!({ "retries": 1 })), "rodadas automáticas (retries"),
-            (with(json!({ "lacuna_rounds": 1 })), "rodadas automáticas (lacuna_rounds"),
-            (with(json!({ "lacuna_rounds": 3, "retries": 0 })), "rodadas automáticas (lacuna_rounds"),
-            (with(json!({ "retries": "1" })), "rodadas automáticas (retries"),
-            (with(json!({ "retries": -1 })), "rodadas automáticas (retries"),
-            (with(json!({ "lacuna_rounds": 0.5 })), "rodadas automáticas (lacuna_rounds"),
-            (with(json!({ "lacuna_rounds": null })), "rodadas automáticas (lacuna_rounds"),
-            // A second model is a second call after an answer; none is no send at all.
-            (with(json!({ "models": [{ "profile": "test" }, { "profile": "test" }] })), "único modelo por pedido (models com 2"),
-            (with(json!({ "models": [] })), "único modelo por pedido (models com 0"),
-            // No reviewed package: no turn, or a question given in its place.
-            (with(json!({ "turn": null, "question": "Como acelerar?", "nodes": page.gathered, "origin": origin })), "informe turn"),
-            (with(json!({ "turn": null, "retries": 0, "lacuna_rounds": 0 })), "informe turn"),
-            (with(json!({ "question": "Outra pergunta" })), "não recebe question"),
-            (with(json!({ "nodes": page.gathered })), "não recebe nodes"),
-            (with(json!({ "origin": origin })), "não recebe origin"),
-            (with(json!({ "with_facts": true })), "não recebe with_facts"),
-            (with(json!({ "turn": free })), "só sobe sobre uma pergunta reunida"),
-            (with(json!({ "gate": [] })), "comando no portão"),
-        ];
-        let before = files_of(&store, &key, &run);
-        for (body, why) in &cases {
-            let (status, refused) = api(&store, "/api/ladder", body);
-            assert_eq!(status, 400, "{body} {refused}");
-            let error = refused["error"].as_str().unwrap();
-            assert!(error.contains(why) && error.ends_with("nada foi criado, executado nem enviado"), "{body}: {error}");
-        }
-        // A question that does not exist: refused by the store, nothing either.
-        assert_eq!(api(&store, "/api/ladder", &with(json!({ "turn": "99" }))).0, 400);
-        // No question, no package, no send, no baseline.
-        assert_eq!(files_of(&store, &key, &run), before);
-        assert!(store.executions(&key, &run).unwrap().is_empty(), "no baseline ran");
-        assert!(sends_of(&store, &key, &run, &prepared).is_empty() && sends_of(&store, &key, &run, &free).is_empty());
-        assert_eq!(turn_ids(&store, &key, &run), [prepared.clone(), free]);
-        // 0 and 0, as the page sends them, are the same as absent: the one send.
-        let (status, done) = api(&store, "/api/ladder", &with(json!({ "retries": 0, "lacuna_rounds": 0 })));
-        assert_eq!(status, 200, "{done}");
-        assert_eq!(sends_of(&store, &key, &run, &prepared), ["01-manual"]);
-    }
-
-    /// The reviewed package is checked (H1 to H3) before the ladder runs anything: one that changed since is
-    /// refused with the check's reason, with no baseline and no send.
-    #[test]
-    fn the_ladder_refuses_a_package_that_no_longer_checks_before_anything_runs() {
-        let (_scratch, store, key, run, page) = ladder_project();
-        let origin = json!({ "kind": "ladder", "summary": "x", "selection": page.record() });
-        let prepared = store.ask_gathered(&key, &run, "Como acelerar?", &page.gathered, false, Some(origin)).unwrap()["id"].as_str().unwrap().to_owned();
-        forge(&store, &key, &run, &prepared, |p| p.units[0].text_sha256 = Sha256Hex::try_from("0".repeat(64)).unwrap());
-        let (status, refused) = api(&store, "/api/ladder", &json!({ "key": key, "run": run, "turn": prepared, "gate": ["probe"], "models": [{ "profile": "test" }] }));
-        assert_eq!(status, 400, "{refused}");
-        assert!(refused["error"].as_str().unwrap().starts_with("H2: TextDiffers"), "{refused}");
-        assert!(store.executions(&key, &run).unwrap().is_empty(), "no baseline ran");
-        assert!(sends_of(&store, &key, &run, &prepared).is_empty());
-    }
-
-    /// An answer the ladder judges never makes it call a model again: refused by the mechanical check (once
-    /// retried for a cloud model) or by the gate (once retried with what was refused), it is recorded and the
-    /// ladder ends; the only send is the one asked for, and no question is made.
-    #[test]
-    fn an_answer_of_the_ladder_starts_no_other_call() {
-        let lib = "pub struct Camera;\n\nimpl Camera {\n    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;\n        direction\n    }\n}\n";
-        // `unchanged` passes on the project as it is and fails on any change: the gate refuses every proposal.
-        let profile = json!({ "project_root": ".", "commands": { "unchanged": { "argv": ["git", "diff", "--exit-code"], "repeat": 1 } } });
-        let (_scratch, store, key, _root) = project_with(&[("src/lib.rs", lib)], profile);
-        approve(&store, &key, "unchanged");
-        let mut settings = store.settings(&key).unwrap();
-        settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
-        (settings.allow_hypothesis, settings.allow_patch) = (true, true);
-        store.save_settings(&key, &settings).unwrap();
-        let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
-        let ray = symbol_id(&store, &key, &run, "ray_from_pixel");
-        let mut page = Page::new(&store, &key, &run);
-        page.toggle(&ray);
-        page.suggest(&store, &key, &run, std::slice::from_ref(&ray));
-        let origin = json!({ "kind": "ladder", "summary": "x", "selection": page.record() });
-        let ask = || store.ask_gathered(&key, &run, "Como acelerar?", &page.gathered, false, Some(origin.clone())).unwrap()["id"].as_str().unwrap().to_owned();
-        let climb = |turn: &str, answer: String| {
-            let mut answers = json!({});
-            answers[turn] = json!(answer);
-            // A cloud profile, the one a refused answer was retried for before 18/11.
-            api(&store, "/api/ladder", &json!({ "key": key, "run": run, "turn": turn, "gate": ["unchanged"], "models": [{ "profile": "test", "provider": "claude", "answers": answers }] }))
-        };
-        // Refused by the mechanical check: an answer that is not the claims format.
-        let first = ask();
-        let (status, done) = climb(&first, "não sei".into());
-        assert_eq!(status, 200, "{done}");
-        assert_eq!(done["steps"].as_array().unwrap().iter().map(|s| s["outcome"].as_str().unwrap()).collect::<Vec<_>>(), ["baseline", "refused"], "{done:#}");
-        assert_eq!(sends_of(&store, &key, &run, &first), ["01-manual"]);
-        // Refused by the gate: a change the gate refuses.
-        let second = ask();
-        let evidence = package_of(&store, &key, &run, &second).0;
-        let quote = "        let direction = x * 2.0;";
-        let cited = evidence["evidence"].as_array().into_iter().flatten().find(|e| e["path"] == "src/lib.rs").map(|e| e["id"].clone()).unwrap_or(json!("E1"));
-        let change = json!({"schema_version": 1, "claims": [{
-            "id": "H1", "kind": "HYPOTHESIS", "text": "Triplicar no lugar de dobrar.",
-            "citations": [{"evidence_id": cited, "path": "src/lib.rs", "start_line": 5, "end_line": 5, "quote": quote}],
-            "premises": [], "verification_plan": "Medir antes e depois.", "location": null,
-            "edits": [{"path": "src/lib.rs", "op": "replace", "start_line": 5, "end_line": 5, "new_lines": ["        let direction = x * 3.0;"]}]}]});
-        let (status, done) = climb(&second, change.to_string());
-        assert_eq!(status, 200, "{done}");
-        let outcomes: Vec<&str> = done["steps"].as_array().unwrap().iter().map(|s| s["outcome"].as_str().unwrap()).collect();
-        assert_eq!(outcomes, ["refused_by_gate"], "{done:#}");
-        assert_eq!(done["passed"], false);
-        assert_eq!(sends_of(&store, &key, &run, &second), ["01-manual"]);
-        assert_eq!(turn_ids(&store, &key, &run), [first, second], "no question was made");
     }
 
     #[test]
@@ -7040,8 +6739,9 @@ librarian-measure memory_mb=100
             made.push(turn["id"].as_str().unwrap().into());
         }
         let camera = symbol_id(&store, &key, &run, "Camera");
-        let (status, path) = api(&store, "/api/path-questions", &json!({ "key": key, "run": run, "question": "x", "nodes": [page.gathered[0], camera], "seed": page.gathered[0], "chosen": {} }));
-        assert_eq!((status, path.as_array().map(Vec::len)), (200, Some(2)), "{path}");
+        // The path questions' route left in step 1 (ES10); the code stays and still makes these packages.
+        let path = store.ask_path(&key, &run, "x", &[page.gathered[0].clone(), camera], &page.gathered[0], &json!({})).unwrap();
+        assert_eq!(path.as_array().map(Vec::len), Some(2), "{path}");
         made.extend(path.as_array().unwrap().iter().map(|t| t["id"].as_str().unwrap().to_owned()));
         let (status, _) = api(&store, "/api/paste", &json!({ "key": key, "run": run, "turn": made[0], "text": fact_answer("C1") }));
         assert_eq!(status, 200);
@@ -7070,24 +6770,16 @@ librarian-measure memory_mb=100
         let turn = asked["id"].as_str().unwrap().to_owned();
         let sends = |store: &Store| fs::read_dir(store.turn_dir(&key, &run, &turn).unwrap().join("sends")).map(|d| d.count()).unwrap_or(0);
         let evidence = hash(&fs::read(store.turn_dir(&key, &run, &turn).unwrap().join(EVIDENCE)).unwrap());
-        // /api/send: the question checked, then sent (to the test provider, which answers nothing)
-        // and linked to the package checked.
-        let send = json!({ "key": key, "run": run, "turn": turn, "profile": "test" });
-        let (status, sent) = api(&store, "/api/send", &send);
-        assert_eq!(status, 200, "{sent}");
-        assert!(sent["directory"].as_str().unwrap().ends_with("01-test"), "{sent}");
-        assert_eq!((&sent["link"]["evidence_sha256"], &sent["purpose"]), (&json!(evidence), &json!("question")));
-        assert_eq!(sent["link"]["checks"], json!(["prepare::verify", "claims::verify", "evidence_h1", "evidence_h2", "evidence_h3"]));
-        // A profile the library does not have sends nothing, refused before anything, the question untouched.
-        let (status, refused) = api(&store, "/api/send", &json!({ "key": key, "run": run, "turn": turn, "profile": "claude-api" }));
-        assert_eq!(status, 501, "{refused}");
-        // /api/paste: the same check and link.
+        // /api/send left in step 1 (RD-5, RD-11); /api/paste is the send: the question checked, then
+        // linked to the package checked.
         let (status, pasted) = api(&store, "/api/paste", &json!({ "key": key, "run": run, "turn": turn, "text": fact_answer("C1") }));
         assert_eq!(status, 200, "{pasted}");
+        assert!(pasted["directory"].as_str().unwrap().ends_with("01-manual"), "{pasted}");
         assert_eq!((&pasted["link"]["evidence_sha256"], &pasted["purpose"]), (&json!(evidence), &json!("question")));
+        assert_eq!(pasted["link"]["checks"], json!(["prepare::verify", "claims::verify", "evidence_h1", "evidence_h2", "evidence_h3"]));
         // /api/review: an approval passes the gates, the package among them.
         let review = |send: &str, decision: &str| api(&store, "/api/review", &json!({ "key": key, "run": run, "turn": turn, "send": send, "claim": "C1", "decision": decision, "note": "A linha 5 calcula direction." }));
-        let (status, approved) = review("02-manual", "approved");
+        let (status, approved) = review("01-manual", "approved");
         assert_eq!(status, 200, "{approved}");
         assert_eq!(approved["fact_id"], "F1");
         assert_eq!(api(&store, "/api/paste", &json!({ "key": key, "run": run, "turn": turn, "text": fact_answer("C1") })).0, 200);
@@ -7095,12 +6787,11 @@ librarian-measure memory_mb=100
         // The package changed after the question: every route that uses it refuses, and nothing is sent.
         forge(&store, &key, &run, &turn, |p| p.units[0].text_sha256 = Sha256Hex::try_from("0".repeat(64)).unwrap());
         let why = |(status, body): (u16, Value)| { assert_eq!(status, 400, "{body}"); body["error"].as_str().unwrap().to_owned() };
-        assert!(why(api(&store, "/api/send", &send)).starts_with("H2: TextDiffers"));
         assert!(why(api(&store, "/api/paste", &json!({ "key": key, "run": run, "turn": turn, "text": fact_answer("C1") }))).starts_with("H2: TextDiffers"));
         assert_eq!(sends(&store), before, "no send was made");
-        assert!(why(review("03-manual", "approved")).starts_with("Portão 2: a pergunta não confere mais: H2: TextDiffers"));
+        assert!(why(review("02-manual", "approved")).starts_with("Portão 2: a pergunta não confere mais: H2: TextDiffers"));
         // A rejection is only recorded: it promotes nothing, so it needs no check (Passo 9).
-        assert_eq!(review("03-manual", "rejected").0, 200);
+        assert_eq!(review("02-manual", "rejected").0, 200);
         let turns = turn_ids(&store, &key, &run);
         assert!(why(api(&store, "/api/continue", &json!({ "key": key, "run": run, "turn": turn, "question": "E depois?" }))).starts_with("H2: TextDiffers"));
         assert_eq!(turn_ids(&store, &key, &run), turns, "no question was made");
@@ -7141,9 +6832,6 @@ librarian-measure memory_mb=100
         let (status, suggested) = api(&store, "/api/envelope/suggest", &json!({ "key": key, "run": run, "nodes": [page.gathered[0]] }));
         assert_eq!(status, 200, "{suggested}");
         assert!(store.verify_suggestion(&key, &run, suggested["suggestion"].as_str().unwrap()).is_ok());
-        // The performance question proposes, and makes no question.
-        let (status, _) = api(&store, "/api/performance-question", &json!({ "key": key, "run": run, "question": "Quais funções pesam?" }));
-        assert_eq!(status, 200);
         // The lexicon is not a question: its request is written apart, with no package (excluded by the plan).
         let (status, lexicon) = api(&store, "/api/lexicon/suggest", &json!({ "key": key, "run": run, "profile": "manual" }));
         assert_eq!(status, 200, "{lexicon}");
@@ -7155,7 +6843,7 @@ librarian-measure memory_mb=100
         let scratch = project();
         let root = scratch.0.join("project");
         fs::write(root.join("src/scan.rs"), "fn norm(v: f64) -> f64 {\n    v.sqrt()\n}\n\npub fn scan(xs: &[f64]) -> f64 {\n    let mut t = 0.0;\n    for x in xs {\n        t += norm(*x);\n    }\n    t\n}\n").unwrap();
-        let store = Store { dir: scratch.0.join("studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("studio") };
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let found = store.inventory(&key, &run).unwrap();
@@ -7243,6 +6931,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn h4_tells_each_reason_a_suggestion_cannot_be_made_again_and_never_simulates_one() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         // A suggestion made with a measure: it names the execution it read.
         let (_scratch, store, key, run) = measured_mix();
         let node = symbol_id(&store, &key, &run, "roda");
@@ -7407,7 +7097,7 @@ librarian-measure memory_mb=100
         assert_eq!(answer["checks"]["h1"]["why"], Value::Null);
         assert_eq!(answer["h4"], json!({ "status": "reproduced", "facts": "recorded_not_reproduced",
             "suggestions": [{ "status": "reproduced", "suggestion": page.suggestions[0] }] }));
-        assert_eq!(answer["latest_measure"], json!({ "read_status": "none" }));
+        assert!(answer.get("latest_measure").is_none(), "left in step 1 (RD-88)");
         // A format 2 package: the two readings compared (no measure on either side), no format 1 field,
         // and so no warning about one.
         assert_eq!(answer["package"]["format_version"], json!(2));
@@ -7475,6 +7165,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn evidence_tells_each_h4_reason_and_never_as_a_failure_of_the_package() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         // A selection over a suggestion made with a measure.
         let (_scratch, store, key, run) = measured_mix();
         let node = symbol_id(&store, &key, &run, "roda");
@@ -7488,7 +7180,7 @@ librarian-measure memory_mb=100
         let (_, now) = evidence_of(&store, &key, &run, &turn);
         assert_eq!((statuses(&now), now["h4"]["status"].as_str()), (["passed", "passed", "passed"].map(String::from), Some("reproduced")));
         let latest = store.latest_measure_read(&key, &run).unwrap().unwrap();
-        assert_eq!(now["latest_measure"], json!({ "read_status": "ok", "execution": latest.record["id"], "execution_sha256": latest.sha256 }));
+        assert!(now.get("latest_measure").is_none(), "left in step 1 (RD-88)");
         assert_eq!((latest.record["id"].as_str(), latest.sha256.as_str()), (Some(execution.as_str()), execution_sha256.as_str()));
         // The execution read then, changed or gone: H4 says which, and H3, which reads it too, refuses on its own.
         let executed = store.run_dir(&key, &run).unwrap().join("executions").join(&execution).join("execution.json");
@@ -7499,9 +7191,7 @@ librarian-measure memory_mb=100
         assert_eq!(statuses(&answer), ["passed", "passed", "refused"]);
         fs::remove_file(&executed).unwrap();
         assert_eq!(h4_reasons(&evidence_of(&store, &key, &run, &turn).1), ["execution_missing"]);
-        // The latest measure that cannot be read is told as such, not as no measure at all.
-        fs::write(&executed, b"{ metade").unwrap();
-        assert_eq!(evidence_of(&store, &key, &run, &turn).1["latest_measure"], json!({ "read_status": "unreadable" }));
+        // The latest measure is no longer part of the answer (step 1, RD-88).
         fs::write(&executed, &original).unwrap();
         // The suggestion's record gone.
         let file = store.run_dir(&key, &run).unwrap().join(SUGGESTIONS).join(format!("{}.json", sha.as_str()));
@@ -7581,8 +7271,8 @@ librarian-measure memory_mb=100
         let (status, asked) = api(&store, "/api/ask", &json!({ "key": key, "run": run, "question": "Onde a câmera calcula a direção dos raios?" }));
         assert_eq!(status, 200, "{asked}");
         none(asked["id"].as_str().unwrap());
-        let (status, path) = api(&store, "/api/path-questions", &json!({ "key": key, "run": run, "question": "x", "nodes": [page.gathered[0]], "seed": page.gathered[0], "chosen": {} }));
-        assert_eq!(status, 200, "{path}");
+        // The path questions' route left in step 1 (ES10); the code stays and still makes these questions.
+        let path = store.ask_path(&key, &run, "x", &[page.gathered[0].clone()], &page.gathered[0], &json!({})).unwrap();
         none(path[0]["id"].as_str().unwrap());
         for origin in [Value::Null, json!({ "kind": "hot", "summary": "y" })] {
             let (status, turn) = api(&store, "/api/gathered-question", &json!({ "key": key, "run": run, "question": "x", "nodes": [page.gathered[0]], "origin": origin }));
@@ -7635,6 +7325,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn a_question_whose_selection_rested_on_an_earlier_measure_records_that_it_diverges_and_is_still_sent() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         // The audit's probe: the suggestion read 01-contagem-tudo, the question 99-depois.
         let (_scratch, store, key, run) = measured_mix();
         let turn = selected_question(&store, &key, &run, || later_measure(&store, &key, &run, "01-contagem-tudo", "99-depois"));
@@ -7649,17 +7341,18 @@ librarian-measure memory_mb=100
         assert_eq!(statuses(&now), ["passed", "passed", "passed"]);
         assert_eq!((&now["h4"]["status"], &now["warnings"]), (&json!("reproduced"), &json!([])));
         assert_eq!(now["package"]["measure"]["measure_divergence"], json!({ "status": "diverges" }));
-        // The divergence blocks nothing: the question is sent, linked to this package.
-        let (status, sent) = api(&store, "/api/send", &json!({ "key": key, "run": run, "turn": turn, "profile": "test" }));
-        assert_eq!(status, 200, "{sent}");
-        assert_eq!(sent["link"]["evidence_sha256"], json!(hash(&bytes)));
-        assert_eq!(sent["link"]["checks"], json!(["prepare::verify", "claims::verify", "evidence_h1", "evidence_h2", "evidence_h3"]));
+        // The divergence blocks nothing: the question is checked and linked to this package.
+        let link = store.verify_for_send(&key, &run, &turn).unwrap().link;
+        assert_eq!(link["evidence_sha256"], json!(hash(&bytes)));
+        assert_eq!(link["checks"], json!(["prepare::verify", "claims::verify", "evidence_h1", "evidence_h2", "evidence_h3"]));
         // H3 made the same package again: the stored bytes did not change.
         assert_eq!(package_of(&store, &key, &run, &turn).1, bytes);
     }
 
     #[test]
     fn each_state_of_the_comparison_comes_from_a_real_question_and_is_made_again_by_h3() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         // Same measure on both sides.
         let (_scratch, store, key, run) = measured_mix();
         let same = selected_question(&store, &key, &run, || {});
@@ -7701,6 +7394,8 @@ librarian-measure memory_mb=100
 
     #[test]
     fn a_format_2_divergence_changed_consistently_is_refused_and_one_changed_to_agree_is_made_again() {
+        // Records made with a measure, as the code before step 1 wrote them (RD-88).
+        measures_as_before();
         let (_scratch, store, key, run) = measured_mix();
         let turn = selected_question(&store, &key, &run, || later_measure(&store, &key, &run, "01-contagem-tudo", "99-depois"));
         let reason = |side, read_status| NotComparable { side, read_status };
@@ -7750,7 +7445,7 @@ librarian-measure memory_mb=100
         let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/evidence-v1");
         copy(&fixture, &scratch.0.join("v1"));
         let manifest: Value = serde_json::from_slice(&fs::read(scratch.0.join("v1/manifest.json")).unwrap()).unwrap();
-        let store = Store { dir: scratch.0.join("v1/studio"), modelfiles: library_dir() };
+        let store = Store { dir: scratch.0.join("v1/studio") };
         (scratch, store, manifest)
     }
 
@@ -7780,8 +7475,8 @@ librarian-measure memory_mb=100
         // The divergent one: its two measures differ, yet format 1 wrote false, and is checked as format 1.
         let (_, _, package) = package_of(&store, key, run, "01");
         assert_eq!(evidence::measure_divergence(&package.measure.at_question, &package.measure.selection_basis), MeasureDivergence::Diverges {});
-        let (status, sent) = api(&store, "/api/send", &json!({ "key": key, "run": run, "turn": "01", "profile": "test" }));
-        assert_eq!((status, &sent["link"]["evidence_sha256"]), (200, &json!(pinned[0].1)), "{sent}");
+        let link = store.verify_for_send(key, run, "01").unwrap().link;
+        assert_eq!(link["evidence_sha256"], json!(pinned[0].1), "{link}");
     }
 
     #[test]

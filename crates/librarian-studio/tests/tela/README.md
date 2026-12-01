@@ -52,15 +52,13 @@ O número é o de verificações registrado no `telas.js` (última execução ap
 | 2.4d | `…/2.4d/tela-24d.js` | 71 | "Onde é usado?" pela regra (2.4d) |
 | g3 | `docs/reports/piloto-1b/dados/g3/tela-g3.js` | 14 | As chamadas não apresentadas por motivo, com o `node_limit` à parte, no projeto sintético, PT e EN |
 | `tela-estado` (parte A) | `tela-estado.js` | 46 | F1 do novo frontend: o estado local (navegação por projeto, rascunho por projeto e run, edition pelo `catalog_sha256`, duas abas, armazenamento bloqueado e cheio), numa página servida pela própria bateria, sem dados (a parte B, com servidor, está aposentada) |
-| `tela-simplificacao` | `tela-simplificacao.js` | 47 | A simplificação de 17/11/2026, na página real e no servidor real, sobre o `renderer`: quem responde é um perfil da biblioteca de modelos (sem Modelfile, escada nem skills no compositor); a biblioteca só leitura, sem gemma4 nem gpt-oss; o Idioma do projeto nas Configurações; toda pergunta (busca, Seleção) só é preparada e abre na vista Pacote, com o pacote, a proveniência, H1 a H4, a tarefa e o idioma; Nenhum não envia; a conversa sem envio próprio e sem a seção de pacote; a Seleção e o Pacote com os nomes novos, em PT e EN; no modo Melhorar, a escada oferecida só no Pacote, sobre o mesmo pacote. Desde 18/11 (7 verificações a mais), o clique em "Enviar pela escada" com um comando aprovado: um único `POST /api/ladder`, com o `turn` do pacote revisado, `retries` e `lacuna_rounds` 0, sem `question`, `nodes`, `origin`, `with_facts` nem `models`, e nenhum outro envio. Monta a própria raiz em `LIBRARIAN_TESTE_SAIDA` e aprova nela só o comando `compilar`, que nada executa; precisa só de `LIBRARIAN_TESTE_STUDIO`, `LIBRARIAN_TESTE_RENDERER` e `LIBRARIAN_TESTE_SAIDA` (e, se não houver Chrome, `LIBRARIAN_TESTE_NAVEGADOR` com outro Chromium, como o Edge). `/api/send` é abortado; `/api/ladder` é respondido pela bateria |
-| `tela-passo6` | `tela-passo6.js` | 36 | Passo 6: contagens manuais, inclusive depois de uma execução que falha, projeto sem fonte Rust e a mesma pergunta antes e depois da medição, em projetos Python e misto criados na hora, em `LIBRARIAN_TESTE_SAIDA` |
 
-Nada é enviado a um modelo: as baterias abortam `/api/send` e as execuções, e simulam ou abortam `/api/ladder`. Só
-`tela-passo6.js` executa comandos, fora da página e pela API: `git grep` nos projetos que cria.
+Nada é enviado a um modelo: desde o passo 1 o Librarian não tem envio, Escada nem Régua (RD-5, RD-23), e nenhuma bateria
+executa comandos.
 
 ## Baterias aposentadas
 
-21 baterias e partes, com data, motivo e o que ficou sem cobertura: [APOSENTADAS.md](APOSENTADAS.md). Os arquivos
+23 baterias e partes (as 2 do passo 1, `tela-simplificacao` e `tela-passo6`, apagadas), com data, motivo e o que ficou sem cobertura: [APOSENTADAS.md](APOSENTADAS.md). Os arquivos
 continuam nesta pasta (e em `docs/reports/`), sem mudança, e não contam como verificação.
 
 ## Origem

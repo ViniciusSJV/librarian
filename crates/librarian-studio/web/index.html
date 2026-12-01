@@ -75,7 +75,6 @@
   .count-lines .new { background: rgba(46, 160, 67, .14); }
   .count-lines .picked { background: rgba(210, 153, 34, .25); font-weight: 600; }
   .count-lines mark { background: rgba(46, 160, 67, .45); color: inherit; font-weight: 600; }
-  #ladderLog { margin-top: 6px; } #ladderLog details { border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; margin-top: 4px; }
   .error { color: var(--danger); }
   .hud { position: absolute; padding: 7px 10px; border: 1px solid var(--border); border-radius: 8px;
     background: color-mix(in srgb, var(--surface-1) 88%, transparent); pointer-events: none; }
@@ -400,12 +399,6 @@
     body.studio #colSwitch { display: flex; }
   }
 </style>
-<script type="importmap">
-{ "imports": {
-  "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
-} }
-</script>
 </head>
 <body>
 <div id="app" data-col="nav">
@@ -454,14 +447,12 @@
       <div class="navgroup" role="group" aria-labelledby="areasTitle">
         <button type="button" data-area="project" data-i18n="area.project"></button>
         <button type="button" data-area="explore" data-i18n="area.explore"></button>
-        <button type="button" data-area="ruler"><span data-i18n="area.ruler"></span><span id="commandsCount" class="count"></span></button>
         <button type="button" data-area="facts"><span data-i18n="area.facts"></span><span id="factsCount" class="count"></span></button>
       </div>
       <h2 id="toolsTitle" data-i18n="nav.tools"></h2>
       <div class="navgroup" role="group" aria-labelledby="toolsTitle">
         <button type="button" data-area="lexicon"><span data-i18n="area.lexicon"></span><span id="lexiconState" class="count"></span></button>
         <button type="button" data-area="settings" data-i18n="area.settings"></button>
-        <button type="button" data-area="modelfiles" data-i18n="area.modelfiles"></button>
         <button type="button" data-area="files" data-i18n="area.files"></button>
       </div>
     </nav>
@@ -510,7 +501,6 @@
             <label class="check"><input id="acceptDiag" type="checkbox"><span><span data-i18n="settings.acceptDiag"></span><button type="button" class="help" data-help-key="help.acceptDiag">?</button></span></label>
             <!-- D4: the consumption format and the language are the consumer's; the objective (Localizar or Melhorar) is the mode, in the composer. -->
             <label class="field"><span><span data-i18n="settings.language"></span><button type="button" class="help" data-help-key="help.language">?</button></span><select id="language"><option value="pt" data-i18n="language.pt"></option><option value="en" data-i18n="language.en"></option></select></label>
-            <label class="field" data-i18n-title="settings.format.title"><span><span data-i18n="settings.format"></span><button type="button" class="help" data-help-key="help.format">?</button></span><select id="answerFormat"><option value="claims" data-i18n="settings.format.claims"></option><option value="prose" data-i18n="settings.format.prose"></option></select></label>
             <label class="check"><input id="allowInference" type="checkbox"><span><span data-i18n="settings.inference"></span><button type="button" class="help" data-help-key="help.inference">?</button></span></label>
             <!-- Hypothesis and patch are the policy of the mode, changed only by its own operation (spec 3.13). -->
             <p class="muted" data-i18n="settings.byMode"></p>
@@ -522,14 +512,6 @@
             <p id="settingsUnsaved" class="unsaved" hidden></p>
             <span id="settingsNote" class="muted"></span>
           </section>
-    </div>
-
-    <div class="panel studio-only" data-panel="modelfiles">
-      <section class="card">
-        <h2 data-i18n="area.modelfiles"></h2>
-        <p class="muted" data-i18n="tools.modelfiles.info"></p>
-        <button type="button" id="toolModelfiles" data-i18n="tools.modelfiles.open"></button>
-      </section>
     </div>
 
     <div class="panel studio-only" data-panel="lexicon">
@@ -559,7 +541,6 @@
     <div class="panel" data-panel="explore">
       <div class="subnav studio-only" role="group" data-i18n-aria="explore.aria">
         <button type="button" data-view="structure" data-i18n="explore.structure"></button>
-        <button type="button" data-view="hot" data-i18n="explore.hot"></button>
         <button type="button" data-view="inventory"><span data-i18n="explore.inventory"></span><span id="inventoryCount" class="count"></span></button>
       </div>
       <!-- Inspection (spec 2.2, T1 to T3): a state of Explorar shown over the current view's list,
@@ -593,17 +574,6 @@
         <p id="overlayNote" class="muted"></p>
       </section>
       </div>
-      <div class="view studio-only" data-view-panel="hot">
-      <section class="card" id="hotCard">
-        <h2><span data-i18n="hot.title"></span><button type="button" class="help" data-help-key="help.hot">?</button></h2>
-        <div class="row" style="gap: 6px">
-          <button type="button" id="hotMeasure" class="primary" data-i18n="hot.measure" disabled></button>
-          <span id="hotNote" class="muted"></span>
-        </div>
-        <p id="hotState" class="muted" hidden></p>
-        <div id="hotList"></div>
-      </section>
-      </div>
       <div class="view studio-only" data-view-panel="inventory">
       <section class="card">
         <h2><span data-i18n="inventory.title"></span><button type="button" class="help" data-help-key="help.inventory">?</button></h2>
@@ -617,14 +587,6 @@
         <div id="inventoryList"></div>
       </section>
       </div>
-    </div>
-
-    <div class="panel studio-only" data-panel="ruler">
-      <section class="card">
-        <h2><span data-i18n="commands.title"></span><button type="button" class="help" data-help-key="help.commands">?</button></h2>
-        <div id="commandsList"></div>
-        <div id="executionsList"></div>
-      </section>
     </div>
 
     <div class="panel studio-only" data-panel="facts">
@@ -649,7 +611,6 @@
     </div>
   </aside>
   <main id="viewport">
-    <canvas id="scene"></canvas>
     <div id="status" class="hud" data-i18n="status.open"></div>
     <div id="labels"></div>
     <div id="cityLabels"></div>
@@ -771,7 +732,6 @@
         <button id="ask" class="primary" data-i18n="composer.ask" disabled></button>
       </div>
       <p id="llmNote" class="muted" style="margin-bottom: 0"></p>
-      <div id="ladderLog" hidden></div>
     </div>
   </aside>
 </div>
@@ -785,15 +745,6 @@
     <button id="browsePick" class="primary" data-i18n="browse.pick"></button>
   </div>
   <ul id="browseList" class="list" style="max-height: 55vh"></ul>
-</dialog>
-
-<!-- The model library, read only: the profiles, the default of each action and each Modelfile as a send renders it. -->
-<dialog id="modelfileDialog">
-  <div class="row" style="justify-content: space-between"><h2 style="margin: 0" data-i18n="area.modelfiles"></h2><button data-close data-i18n="common.close"></button></div>
-  <div id="mfLibrary" class="muted" style="font-size: 12px"></div>
-  <div class="row" style="margin-top: 10px; flex-wrap: nowrap"><select id="mfSelect"></select></div>
-  <label class="field"><span data-i18n="mf.content"></span><textarea id="mfContent" class="code" rows="18" spellcheck="false" readonly></textarea></label>
-  <p class="muted"><span data-i18n="mf.info1"></span> <code id="mfModel"></code> <span data-i18n="mf.info2"></span></p>
 </dialog>
 
 <!-- In-page replacement for prompt() and confirm(): see modal() in the script. -->
@@ -1620,13 +1571,14 @@ const STRINGS = {
   'head.runDirty': [' · com alterações', ' · with changes'],
   'col.aria': ['Coluna mostrada', 'Column shown'],
   'col.nav': ['Navegação: {place}', 'Navigation: {place}'],
-  'col.city': ['Centro: Cidade', 'Center: City'],
+  'col.city': ['Centro: Início', 'Center: Start'],
   'col.path': ['Centro: Fluxograma', 'Center: Flowchart'],
   'col.question': ['Pergunta: #{id}', 'Question: #{id}'],
   'col.noQuestion': ['Pergunta: nenhuma ativa', 'Question: none active'],
   'col.moved': ['Coluna mostrada: {column}', 'Column shown: {column}'],
   'center.aria': ['Vistas do centro', 'Center views'],
-  'center.city': ['Cidade', 'City'],
+  'center.city': ['Início', 'Start'],
+  'center.empty': ['Abra um ponto no Explorar (Estrutura, Inventário ou uma pergunta) para ver o caminho dele aqui.', 'Open a point in Explore (Structure, Inventory or a question) to see its path here.'],
   'center.path': ['Fluxograma: {name}', 'Flowchart: {name}'],
   'center.closePath': ['Fechar o fluxograma', 'Close the flowchart'],
   'center.state.loading': ['carregando…', 'loading…'],
@@ -2520,9 +2472,6 @@ const localState = (() => {
 </script>
 
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-
 const VERSION = 'syntax-graph-v2';
 const CATEGORIES = ['source', 'symbol', 'occurrence'];
 const EDGE_KINDS = ['declares', 'contains', 'observes', 'name_candidate'];
@@ -2537,36 +2486,11 @@ const el = (tag, props = {}, ...children) => {
 const withData = (node, data) => { Object.assign(node.dataset, data); return node; };
 const status = text => { $('#status').textContent = text; };
 
-// ---------------------------------------------------------------- scene
-const canvas = $('#scene'), viewport = $('#viewport');
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(50, 1, 1, 20000);
-camera.position.set(0, 0, 900);
-const controls = new OrbitControls(camera, canvas);
-controls.enableDamping = true;
+// ---------------------------------------------------------------- center
+// Step 1 (RD-86): the 3D city left with three.js; the base view of the center is a simple panel.
+const viewport = $('#viewport');
+// Whether the person moved the view; read by the center's framing, which has nothing to frame since step 1.
 let userMoved = false;
-controls.addEventListener('start', () => { userMoved = true; });
-scene.add(new THREE.HemisphereLight(0xffffff, 0x666666, 2.2));
-const sun = new THREE.DirectionalLight(0xffffff, 1.2);
-sun.position.set(1, 2, 3);
-scene.add(sun);
-const cityGroup = new THREE.Group();
-scene.add(cityGroup);
-const raycaster = new THREE.Raycaster();
-const pointer = new THREE.Vector2(9, 9);
-let palette;
-function readPalette() {
-  const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  palette = {
-    surface: new THREE.Color(css('--surface-0')),
-    edge: new THREE.Color(css('--edge')),
-    focus: new THREE.Color(css('--focus')),
-  };
-  scene.background = palette.surface;
-}
-readPalette();
 
 // ---------------------------------------------------------------- state
 const state = {
@@ -2718,22 +2642,16 @@ function attachSearch(search, request) {
   repaint();
 }
 
-const dummy = new THREE.Object3D();
-const tmp = new THREE.Color();
 function repaint() {
   if (city) paintCity();
 }
 
 // ---------------------------------------------------------------- camera
-let flight = null;
 function fit() {
   if (city) fitCity();
 }
-function flyTo(target, distance, from = null) {
-  const dir = (from ?? camera.position.clone().sub(controls.target)).normalize();
-  flight = { from: controls.target.clone(), to: target.clone(), camFrom: camera.position.clone(),
-    camTo: target.clone().add(dir.multiplyScalar(distance)), start: performance.now() };
-}
+// No camera since step 1 (RD-86): nothing flies.
+function flyTo() {}
 function focusNode(i) {
   const place = city && placeOf(i);
   if (!place) return;
@@ -2825,48 +2743,6 @@ function inspect() {
   box.textContent = state.graph ? t('inspector.empty') : t('inspector.noGraph');
 }
 
-// ---------------------------------------------------------------- picking
-function pick() {
-  if (!city) return null;
-  raycaster.setFromCamera(pointer, camera);
-  const hit = raycaster.intersectObject(city.buildings, false)[0];
-  return hit ? city.list[hit.instanceId] : null;
-}
-
-let hoverQueued = false, lastMove = null;
-canvas.addEventListener('pointermove', ev => {
-  const r = canvas.getBoundingClientRect();
-  pointer.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
-  lastMove = { x: ev.clientX - r.left, y: ev.clientY - r.top };
-  if (!hoverQueued && state.graph) {
-    hoverQueued = true;
-    requestAnimationFrame(() => { hoverQueued = false; hover(); });
-  }
-});
-canvas.addEventListener('pointerleave', () => { $('#tooltip').style.display = 'none'; });
-function hover() {
-  const b = pick(), tip = $('#tooltip');
-  canvas.style.cursor = b ? 'pointer' : '';
-  if (!b) { tip.style.display = 'none'; return; }
-  tip.replaceChildren(el('strong', { textContent: b.name.slice(0, 120) }),
-    el('div', { textContent: b.row
-      ? t({ entry_calls: 'city.tip', several_lines: 'city.tipLines', own_counter: 'city.tipOwn' }[b.row.count_kind] ?? 'city.tipObserved', { calls: intPt(b.row.calls), ms: b.row.cpu_ms == null ? '—' : `${intPt(Math.round(b.row.cpu_ms))} ms` })
-      : t('city.notMeasured', { kind: state.nodes[state.index.get(b.id)]?.kind ?? '' }) }),
-    ...(b.ring ? [el('div', { className: 'error', textContent: t('city.ring') })] : []),
-    el('div', { className: 'muted mono', textContent: b.row?.start_line ? `${b.path}:${b.row.start_line}` : b.path }));
-  tip.style.display = 'block';
-  tip.style.left = `${Math.min(lastMove.x + 14, viewport.clientWidth - 300)}px`;
-  tip.style.top = `${lastMove.y + 14}px`;
-}
-let downAt = null;
-canvas.addEventListener('pointerdown', ev => { downAt = [ev.clientX, ev.clientY]; });
-canvas.addEventListener('click', ev => {
-  if (!state.graph || (downAt && Math.hypot(ev.clientX - downAt[0], ev.clientY - downAt[1]) > 4)) return;
-  const b = pick();
-  const i = b && state.index.get(b.id);
-  if (i != null) selectNode(i);
-});
-
 // ---------------------------------------------------------------- controls
 $('#folder').addEventListener('change', ev => loadFiles(ev.target.files));
 $('#files').addEventListener('change', ev => loadFiles(ev.target.files));
@@ -2890,9 +2766,8 @@ $('#theme').addEventListener('click', () => {
   const dark = matchMedia('(prefers-color-scheme: dark)').matches;
   const current = document.documentElement.dataset.theme ?? (dark ? 'dark' : 'light');
   document.documentElement.dataset.theme = current === 'dark' ? 'light' : 'dark';
-  readPalette(); repaint();
+  repaint();
 });
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { readPalette(); repaint(); });
 addEventListener('keydown', ev => {
   if (ev.target.closest?.('input, textarea, select, dialog')) return;
   if (ev.key === 'Escape') clearSelection();
@@ -2902,15 +2777,8 @@ for (const type of ['dragenter', 'dragover']) viewport.addEventListener(type, ev
 for (const type of ['dragleave', 'drop']) viewport.addEventListener(type, ev => { ev.preventDefault(); $('#drop').style.display = 'none'; });
 viewport.addEventListener('drop', ev => loadFiles(ev.dataTransfer.files));
 
-function resize() {
-  const w = viewport.clientWidth, h = viewport.clientHeight;
-  // Hidden (another column on a narrow screen): keep the last size, never a zero aspect.
-  if (!w || !h) return;
-  renderer.setSize(w, h, false);
-  camera.aspect = w / Math.max(1, h);
-  camera.updateProjectionMatrix();
-}
-new ResizeObserver(resize).observe(viewport);
+// Nothing to size since step 1 (RD-86): the panel follows the page.
+function resize() {}
 
 // ---------------------------------------------------------------- in-page dialogs
 // Replaces prompt() and confirm(). With `input`, resolves the trimmed text on OK and null when
@@ -3045,7 +2913,6 @@ async function initStudio() {
   $('h1').textContent = 'Librarian Studio';
   $('#projectCard').hidden = false;
   fillProviders();
-  setModelfiles(studio.status.models);
   // The mode is the policy saved in the project (3.13): with no project open there is none. The old
   // global preference `librarian.mode` no longer decides it (3.13.4); it is neither read nor erased.
   syncMode();
@@ -3242,7 +3109,6 @@ const SETTINGS_FIELDS = (() => {
     top: number('#top', 'top'), depth: number('#depth', 'depth'), hits: number('#hits', 'hits'), radius: number('#radius', 'radius'),
     numbered_lines: check('#numbered', 'numbered_lines'), accept_diagnostics: check('#acceptDiag', 'accept_diagnostics'),
     exclude_tests: check('#excludeTests', 'exclude_tests'),
-    answer_format: text('#answerFormat', 'settings', s => s.answer_format ?? 'prose', v => v),
     // One place decides the language (D12): '' (Portuguese, as projects saved before it) or 'en'.
     language: text('#language', 'settings', s => (s.language === 'en' ? 'en' : 'pt'), v => (v === 'en' ? 'en' : '')),
     allow_inference: check('#allowInference', 'allow_inference'),
@@ -3395,11 +3261,9 @@ function summaryItems() {
   const facts = studio.facts ?? [], count = st => facts.filter(f => f.status === st).length;
   const turns = studio.turns ?? [];
   const pending = turns.filter(x => (x.sends ?? []).some(sd => (sd.check?.claims ?? []).some(k => !sd.reviews?.[k.id])));
+  // Step 1 (RD-23, RD-84): the measure, the Ruler's commands and the manual counts left the summary with their routes.
+  void measure; void list; void manual; void toInventory;
   return [
-    ['measure', measure],
-    ['commands', commands ?? { value: list.length ? t('summary.commands', { n: list.filter(c => c.approved).length, m: list.length }) : t('summary.commandsNone'), go: ['ruler'] }],
-    ['manual', studio.commandsState === 'failed' ? { ...commands, go: toInventory } : commands ?? (manual == null ? { value: t('summary.manual.unread'), tone: 'error', go: toInventory }
-      : { value: manual.length ? t('summary.manual.some', { n: manual.length, lines: manual.reduce((a, c) => a + (c.lines ?? 0), 0) }) : t('summary.manual.none'), go: toInventory })],
     ['lexicon', { value: s.lexicon?.groups?.length || s.lexicon?.stop_words?.length
       ? t('summary.lexicon.some', { groups: s.lexicon.groups?.length ?? 0, stops: s.lexicon.stop_words?.length ?? 0 }) : t('summary.lexicon.empty'), go: ['lexicon'] }],
     ['policy', { value: mode ? t('summary.policy', { mode: modeName(mode) }) : policyText(), go: 'mode' }],
@@ -3409,10 +3273,10 @@ function summaryItems() {
     ['questions', noRun ? { value: t('summary.noRun'), go: ['project'] } : studio.turnsState === 'unread' ? unread(studio.turnsError) : studio.turnsState !== 'ready' ? loading
       : { value: turns.length ? t('summary.questions', { prepared: turns.filter(x => !x.prepare_error && !(x.sends ?? []).length).length, pending: pending.length })
         + (pending.length ? t('summary.questionsFirst', { id: pending[0].id }) : '') : t('summary.questionsNone'), go: pending.length ? { turn: pending[0].id } : 'question' }],
-    // The run's record, and its graph when it could not be read (M1); always leads to the Ruler.
+    // The run's record, and its graph when it could not be read (M1); leads to the project (the Ruler left in step 1).
     ['run', !run ? { value: t('summary.noRun'), go: ['project'] } : { value: t('summary.run', { id: run.id, sources: run.sources, symbols: run.symbols, diagnostics: run.diagnostics,
       git: run.git?.head?.slice(0, 7) ?? t('project.noGit'), dirty: run.git?.dirty ? t('project.dirty') : '' }) + (graphUnread ? t('summary.runGraphUnread', { error: studio.graphError }) : ''),
-      tone: run.git?.dirty || graphUnread ? 'error' : null, go: ['ruler'] }],
+      tone: run.git?.dirty || graphUnread ? 'error' : null, go: ['project'] }],
   ];
 }
 function renderSummary() {
@@ -3543,16 +3407,18 @@ function lightActive() {
 // with the Claude model. Which task a send asks for comes from what is sent, and the language from the project:
 // none of it is chosen here. The default of each action is the library's (models.actions); each kind of action
 // (lexicon, locate, improve, chain, facts, ladder) remembers the person's own choice in this browser.
-const profiles = () => studio.status?.llm.providers ?? [];
+// Step 1 (RD-5, RD-11): the transport and the model library left; Nenhum (copy the query, paste the answer) is
+// the only one. The names below stay so the rest of the page reads them as before.
+const profiles = () => [{ id: 'manual', provider: null }];
 const profileIds = () => profiles().map(p => p.id);
 const profileOf = id => profiles().find(p => p.id === id);
 const providerLabel = id => (id === 'manual' ? t('provider.short.manual') : profileOf(id)?.label?.[LANG] ?? id);
 /// Whether a profile's provider is there now: Ollama running, the Claude CLI found.
-const profileReady = id => { const p = profileOf(id); if (!p) return false; if (!p.provider) return true;
-  return p.provider === 'ollama' ? Boolean(studio.status.llm.ollama.running) : Boolean(studio.status.llm.claude_cli.executable); };
+const profileReady = id => Boolean(profileOf(id));
 /// The library's default for an action: its profile when that provider is there, else another that is, else Nenhum.
 function libraryChoice(kind) {
-  const a = studio.status?.models?.actions?.[kind];
+  const a = null; // no library since step 1
+  void kind;
   const wanted = a && profileOf(a.profile) ? a.profile : null;
   const profile = wanted && profileReady(wanted) ? wanted : profileIds().find(id => id !== 'manual' && profileReady(id)) ?? wanted ?? 'manual';
   return { profile, claude_model: profile === a?.profile ? (a.claude_model ?? null) : null };
@@ -3773,8 +3639,10 @@ function modeChooser(initial) {
 // three views of Explorar; Voltar. The point shown is kept per project in localState.nav (area and
 // Explorar view only: run, question and center view are later steps). Voltar lives only in memory
 // and moves between panels: it never touches the draft or any record (5.3, T18).
-const AREAS = ['project', 'explore', 'ruler', 'facts', 'lexicon', 'settings', 'modelfiles', 'files'];
-const EXPLORE_VIEWS = ['structure', 'hot', 'inventory'];
+// Step 1: the Ruler (RD-23) and the model library (DS3) left the areas.
+const AREAS = ['project', 'explore', 'facts', 'lexicon', 'settings', 'files'];
+// Step 1 (RD-23): "Onde pesa" left with the measure.
+const EXPLORE_VIEWS = ['structure', 'inventory'];
 // The old `tab` preference, converted once (table 1.3).
 const LEGACY_TAB = { project: ['project'], lexicon: ['lexicon'], inventory: ['explore', 'hot'], ruler: ['ruler'], facts: ['facts'], map: ['explore', 'structure'] };
 // `key`: the project whose point is in memory; a point never moves to another project.
@@ -4147,7 +4015,7 @@ for (const b of document.querySelectorAll('.subnav [data-view]')) b.addEventList
 for (const b of document.querySelectorAll('#colSwitch [data-col]')) b.addEventListener('click', () => showColumn(b.dataset.col, false));
 $('#navBack').addEventListener('click', goBack);
 $('#headProject').addEventListener('click', () => goTo('project'));
-$('#headDirty').addEventListener('click', () => goTo('ruler'));
+$('#headDirty').addEventListener('click', () => goTo('project'));
 
 // ---- header (spec 1.2): project, run and its state, the draft (F5, F6) and the unsaved edits (F7).
 function renderHead() {
@@ -4160,7 +4028,8 @@ function renderHead() {
     $('#headProject').title = project.settings.root;
   }
   const run = project?.runs.find(r => r.id === studio.run);
-  $('#headDirty').hidden = !run?.git?.dirty;
+  // Its reason (the Ruler's commands do not run on it) left with the Ruler in step 1 (RD-23).
+  $('#headDirty').hidden = true;
   // The draft (1.2): kept in this browser, or only in this page (5.8); a kept one that does not apply
   // or that another tab changed is said here too, and the click opens the Builder where the choice is.
   // The draft's own criteria (different from the project default) are part of the draft (5.4): kept where the
@@ -4220,14 +4089,9 @@ function refreshComposer() {
   $('#ask').textContent = investigation ? t('composer.prepareFinding', { n: investigation.ticked.size })
     : gathered.length ? t('composer.prepareBuilder', { n: gathered.length }) : t('composer.askSend');
   $('#modelfileSummary').textContent = '';
-  const llm = studio.status.llm;
   // A failure stays on screen until the next action: redrawing the composer must not erase it.
-  if (!$('#llmNote').classList.contains('error')) $('#llmNote').textContent = {
-    manual: t('llm.manual'),
-    ollama: llm.ollama.running ? t('llm.ollama', { endpoint: llm.ollama.endpoint, model: `librarian-<${t('review.taskPending')}>-${profile}` })
-      : t('llm.ollamaDown', { endpoint: llm.ollama.endpoint, missing: llm.ollama.executable ? '' : t('llm.ollamaMissing') }),
-    'claude-cli': llm.claude_cli.executable ? t('llm.claude', { path: llm.claude_cli.executable }) : t('llm.claudeMissing'),
-  }[provider ?? 'manual'] ?? '';
+  void provider;
+  if (!$('#llmNote').classList.contains('error')) $('#llmNote').textContent = t('llm.manual');
   if (!$('#chatNote').classList.contains('error')) $('#chatNote').textContent = ready ? t('chat.ready', { run: studio.run }) : t('chat.empty');
 }
 
@@ -4245,7 +4109,7 @@ async function ask() {
     $('#llmNote').textContent = t('gather.noTarget');
     return;
   }
-  if (!gathered.length && !investigation && await busy([$('#ask')], $('#llmNote'), () => askPerf(question)) !== false) return;
+  // The performance question left with the measure (step 1, RD-23): every question is prepared as a package.
   return askModel(question);
 }
 /// Prepares a question (Builder, finding, or free) and, with an LLM chosen, sends it. Never saves the
@@ -5125,7 +4989,7 @@ function ownerView(o) {
     helpButton(t('help.owner')));
 }
 
-/// Sends one prepared question with the LLM chosen at the action that asked for it.
+/// Shows one prepared question's query, to be copied to a model and its answer pasted (Nenhum).
 async function sendTurn(turn, choice = composerChoice()) {
   const { profile, claude_model } = choice;
   // The send goes to the question's own run (4.7), never to the run open when it is clicked or answered.
@@ -5135,38 +4999,12 @@ async function sendTurn(turn, choice = composerChoice()) {
     renderTurns();
     return;
   }
-  if (profile === 'manual') {
-    turn.showQuery = true;
-    turn.manual = true;
-    renderTurns();
-    return;
-  }
-  // Ollama cuts prompts longer than num_ctx without failing; warn before that happens.
-  if (profileOf(profile)?.provider === 'ollama' && !(await confirmContext(turn.query, profile))) return;
-  // The run changed before the send: nothing is sent from here (as askPath, F4); the question stays prepared.
-  if (!isHome(home)) return lateNotice('turn.notSentMoved', turn.id, home);
-  sendsInFlight.set(id, choiceLabel(choice));
-  turn.sendError = null;
+  // Step 1 (RD-5, RD-11): no send to a model; the query is shown to be copied and the answer pasted.
+  void profile; void claude_model; void id;
+  turn.showQuery = true;
+  turn.manual = true;
   renderTurns();
-  let result = null;
-  try {
-    result = await api('POST', '/api/send', {
-      key: home.key, run: home.run, turn: turn.id, profile, claude_model,
-    });
-    (turn.sends ??= []).push(result);
-    await refreshSends(turn, home);
-  } catch (error) {
-    turn.sendError = error.message;
-    const shown = isHome(home) ? shownTurn(turn.id) : null;
-    if (shown && shown !== turn) shown.sendError = error.message;
-  } finally {
-    sendsInFlight.delete(id);
-    // An answer for a run no longer open was recorded there; the conversation shown is another run's.
-    if (isHome(home)) renderTurns();
-    else lateNotice(result ? 'turn.lateAnswer' : 'turn.lateFailed', turn.id, home);
-  }
-  // F10: the send's own record (or nothing), for the review and the batch to say this question's result.
-  return result;
+  return null;
 }
 
 // The comparison is computed by the server from every stored send; fetch it again, from the question's
@@ -5244,13 +5082,6 @@ function activate(id, fly = true, { keep = fly } = {}) {
   // nothing is lit; it is lit when the graph arrives (lightActive).
   if (turn?.search && state.graph) {
     attachSearch(turn.search, turn.request);
-    // Frame what the lexicon reached: the results and the lit neighborhood.
-    const lit = state.overlay ? [...state.overlay.nodes, ...state.overlay.neighbors].map(i => city && placeOf(i)).filter(Boolean) : [];
-    if (lit.length && fly) {
-      const sphere = new THREE.Box3().setFromPoints(lit).getBoundingSphere(new THREE.Sphere());
-      userMoved = true;
-      flyTo(sphere.center, Math.max(160, sphere.radius * 2.6));
-    }
   }
   renderTurns();
 }
@@ -5260,11 +5091,9 @@ function renderTurns() {
   const notice = !studio.run ? null
     : studio.turnsState === 'loading' ? el('p', { className: 'muted turns-state', textContent: t('turns.loading') })
     : studio.turnsState === 'unread' ? el('p', { className: 'error turns-state', textContent: t('turns.unread', { error: studio.turnsError }) })
-    : !studio.turns.length && !perfEntries.length ? el('p', { className: 'muted turns-state', textContent: t('turns.empty') }) : null;
-  // The answers from the measure, each after the turns that existed when it was asked.
+    : !studio.turns.length ? el('p', { className: 'muted turns-state', textContent: t('turns.empty') }) : null;
   $('#turns').replaceChildren(...(notice ? [notice] : []),
-    ...studio.turns.flatMap((turn, k) => [...perfEntries.filter(p => p.at === k).map(perfCard), renderTurn(turn)]),
-    ...perfEntries.filter(p => p.at >= studio.turns.length).map(perfCard));
+    ...studio.turns.map(turn => renderTurn(turn)));
   refreshComposer();
   renderSummary();
 }
@@ -5762,8 +5591,7 @@ function editsView(k, diff, s, turn) {
     copyDiffView(diff),
     file ? el('div', { className: 'muted mono', textContent: t('edits.apply', { file }) }) : null,
     el('p', { className: 'muted change-yours', textContent: t('diff.yours') }),
-    helpButton(t('help.edits')),
-    s && turn ? runWithChange(k, s, turn) : null);
+    helpButton(t('help.edits')));
 }
 
 // 4.8 Copiar diff: exactly the text of check.diffs[claim] that came from the server, the same the execution
@@ -5798,31 +5626,6 @@ function copyDiffView(diff) {
     }
   };
   return el('div', { className: 'copy-diff-row', style: 'margin-top: 6px' }, button, note);
-}
-
-// P4: the approved commands, each run in a copy with this claim's diff applied.
-function runWithChange(k, s, turn) {
-  const approved = (studio.commands ?? []).filter(c => c.approved);
-  const note = el('div', { className: 'muted' });
-  const buttons = approved.map(c => {
-    const b = el('button', { textContent: t('edits.run', { name: c.name }) });
-    b.addEventListener('click', () => busy(buttons, note, async () => {
-      // The change is the question's: it runs in the question's run (4.7), wherever the person is when it ends.
-      const home = homeOf(turn);
-      say(note, t('commands.running', { name: c.name }));
-      const x = await api('POST', '/api/commands/run', { key: home.key, run: home.run, name: c.name,
-        change: { turn: turn.id, send: s.id, claim: k.id } });
-      if (!isHome(home)) return lateNotice('turn.lateExecution', turn.id, home, { name: c.name });
-      note.replaceChildren(executionView(x));
-      // The execution joins the question's own list and the Ruler's history.
-      await loadCommands();
-    }));
-    return b;
-  });
-  return el('div', { style: 'margin-top: 6px' },
-    approved.length ? el('div', { className: 'row', style: 'gap: 6px' }, ...buttons, helpButton(t('edits.runInfo')))
-      : el('div', { className: 'muted', textContent: t('edits.noCommands') }),
-    note);
 }
 
 // Mechanical verdict and the claims as the checker parsed them; meaning is still for review.
@@ -6117,13 +5920,11 @@ function resetInventory() {
 $('#inventoryBuild').addEventListener('click', () => busy([$('#inventoryBuild')], $('#inventoryNote'), async () => {
   say($('#inventoryNote'), t('inventory.building'));
   const same = sameRun();
-  const [built, executions] = await Promise.all([
-    api('GET', `/api/inventory?${query({ key: studio.project.key, run: studio.run })}`),
-    api('GET', `/api/executions?${query({ key: studio.project.key, run: studio.run })}`),
-  ]);
+  const built = await api('GET', `/api/inventory?${query({ key: studio.project.key, run: studio.run })}`);
   if (!same()) return;
   inventory = built;
-  inventory.measured = measuredOrigins(executions);
+  // Step 1 (RD-84): what the project counted at a line came from the Ruler's executions, which left.
+  inventory.measured = new Map();
   say($('#inventoryNote'), '');
   const kinds = [...new Set(inventory.inventory.operations.map(o => o.operation))].sort();
   $('#inventoryFilter').replaceChildren(el('option', { value: '', textContent: t('inventory.all') }), ...kinds.map(k => el('option', { value: k, textContent: k })));
@@ -6182,11 +5983,6 @@ function resetHot() {
   hotStatus = 'idle';
   buildCity();
   paintMeasure();
-  perfEntries = [];
-  perfAsked = null;
-  measureDetail = null;
-  $('#hotList').replaceChildren();
-  say($('#hotNote'), '');
   if (studio.project && studio.run) loadHot();
 }
 // Why "Medir tudo" cannot run now: not possible here, or possible and waiting for an approval.
@@ -6195,212 +5991,21 @@ const measureBlocked = () => { const m = studio.measureAll;
 // That manual counts exist, from the server: they stay out of the ranking, and of `measured`.
 const manualCounts = () => studio.manualCounts ?? [];
 const manualNote = () => manualCounts().length ? t('hot.manual', { commands: manualCounts().map(c => `«${c.command}»`).join(', '), n: manualCounts().reduce((sum, c) => sum + c.lines, 0) }) : '';
+// Step 1 (RD-23, RD-81): "Medir tudo" and "Onde pesa" left the surface with their routes: no measure is read,
+// and the page says nothing of one.
 function paintMeasure() {
-  const m = studio.measureAll, failed = hotStatus === 'failed';
-  $('#hotMeasure').disabled = !m?.available || !m.approved;
-  const none = hotStatus === 'none';
-  const text = failed ? t('hot.readFailed', { error: hotFailure }) : !m ? '' : [measureBlocked() || (none ? t(manualNote() ? 'hot.notYetManual' : 'hot.notYet') : ''), none ? manualNote() : ''].filter(Boolean).join(' ');
-  $('#hotState').hidden = !text;
-  $('#hotState').className = failed ? 'error' : 'muted';
-  $('#hotState').textContent = text;
-  $('#hotState').title = m?.detail ?? '';
-  if (city && !city.measured) cityStatus();
   renderSummary();
 }
-async function loadHot() {
-  const same = sameRun();
-  hotStatus = 'pending';
-  let measure;
-  try {
-    measure = await api('GET', `/api/hotspots?${query({ key: studio.project.key, run: studio.run })}`);
-  } catch (error) {
-    if (!same()) return;
-    hotStatus = error.status === 404 ? 'none' : 'failed';
-    hotFailure = error.message;
-    return paintMeasure();
-  }
-  if (!same()) return;
-  hot = measure;
-  hotStatus = 'ready';
-  renderHot();
-}
-async function runMeasure(note) {
-  say(note, t('hot.measuring'));
-  await api('POST', '/api/instrument/run', { key: studio.project.key, run: studio.run });
-  say(note, '');
-  measureDetail = null;
-  await loadHot();
-  await loadCommands();
-}
-$('#hotMeasure').addEventListener('click', () => busy([$('#hotMeasure')], $('#hotNote'), () => runMeasure($('#hotNote'))));
-// The function the person chose, and the callers its calls come from.
-function hotTarget() {
-  const target = hot?.rows.find(r => r.at === hotPicked);
-  if (!target) return null;
-  const callers = (target.callers ?? []).filter(c => c.calls >= target.calls * 0.05);
-  const row = id => hot.rows.find(r => r.symbol === id);
-  // In each caller, the lines that call it: one small question each.
-  const lines = callers.flatMap(c => (row(c.symbol)?.calls_out ?? []).filter(k => k.targets.some(x => x.symbol === target.symbol))
-    .map(k => ({ caller: row(c.symbol), line: k.line, text: k.text })));
-  return { target, callers, lines };
-}
-const hotStateOpen = {};
-function renderHot() {
-  buildCity();
+function loadHot() {
+  hot = null;
+  hotStatus = 'none';
+  hotFailure = '';
   paintMeasure();
-  const box = $('#hotList');
-  if (!hot) return box.replaceChildren();
-  const goTo = (id, label) => {
-    const i = state.index.get(id);
-    return i == null ? el('span', { className: 'mono', textContent: label ?? '?' })
-      : el('a', { href: '#', className: 'mono', textContent: label, onclick: ev => { ev.preventDefault(); selectNode(i, true); } });
-  };
-  const ms = v => v == null ? '—' : `${intPt(Math.round(v))} ms`;
-  const sep = hotTarget();
-  const ranked = hot.rows.filter(r => r.symbol && r.calls > 0);
-  const picker = el('select', { id: 'hotPick', onchange: () => { hotPicked = picker.value || null; renderHot(); } },
-    el('option', { value: '', textContent: t('hot.pickNone') }),
-    ...ranked.map(r => el('option', { value: r.at, textContent: `${r.name} · ${callsText(r)}` })));
-  picker.value = sep ? hotPicked : '';
-  const separate = ranked.length ? el('div', { className: 'hot-sep' },
-    el('div', { className: 'row', style: 'gap: 6px' }, t('hot.pick'), picker),
-    sep ? el('div', { className: 'muted', style: 'font-size: 12px' }, t('hot.callers'), ' ',
-      ...sep.callers.flatMap((c, k) => [k ? ', ' : '', goTo(c.symbol, c.name), ` (${intPt(c.calls)})`])) : null,
-    el('div', { className: 'row', style: 'gap: 6px; margin-top: 6px' },
-      el('button', { className: 'primary', textContent: sep ? t('hot.askFacts', { n: sep.lines.length, model: choiceLabel(factChoice()) }) : t('hot.askFactsNone', { model: choiceLabel(factChoice()) }), disabled: !sep?.lines.length,
-        onclick: ev => busy([ev.target], $('#hotNote'), () => askHotFacts(sep)) }),
-      el('button', { id: 'hotApprove', textContent: t('hot.approveAll'), hidden: !approvable(), onclick: ev => approveHotFacts(ev.target) }),
-      helpButton(t('help.hotSeparate', { model: choiceLabel(factChoice()) })))) : el('p', { className: 'muted', textContent: t('hot.noneRan') });
-  const row = r => el('li', {}, el('details', { className: 'finding' },
-    el('summary', {}, el('button', { className: 'primary investigate', textContent: t('hot.optimize'), title: t('help.hotOptimize'),
-      onclick: ev => { ev.preventDefault(); busy([ev.target], $('#hotNote'), () => optimize(r)); } }),
-      ' ', r.symbol ? goTo(r.symbol, r.name) : el('span', { className: 'mono', textContent: r.at }),
-      el('span', { className: 'tag measured', style: 'margin-left: 4px', textContent: callsText(r) }),
-      el('span', { className: 'tag', style: 'margin-left: 4px', textContent: ms(r.cpu_ms) })),
-    (r.callers ?? []).length ? el('div', { className: 'muted', style: 'font-size: 12px' }, t('hot.callers'), ' ',
-      ...r.callers.slice(0, 6).flatMap((c, k) => [k ? ', ' : '', goTo(c.symbol, c.name), ` (${intPt(c.calls)})`])) : null,
-    ...(r.calls_out ?? []).map(k => el('div', { style: 'font-size: 12px' }, el('span', { className: 'muted mono', textContent: `${r.path}:${k.line} ` }), el('code', { textContent: k.text }),
-      ' → ', ...k.targets.flatMap((x, i) => [i ? ', ' : '', goTo(x.symbol, x.name), ` (${intPt(x.calls)})`])))));
-  // A state the measure gives each function: the ranking holds counted lines, not every function.
-  const stateList = (state, title, note, why) => {
-    const found = (hot.coverage?.functions ?? []).filter(f => f.coverage_state === state).sort((a, b) => `${a.path}:${a.name}`.localeCompare(`${b.path}:${b.name}`));
-    return el('details', { id: `hotList-${state}`, className: 'hot-sep', open: Boolean(hotStateOpen[state]), ontoggle: ev => { hotStateOpen[state] = ev.target.open; } },
-      el('summary', { textContent: t(title) }),
-      el('p', { className: 'muted', style: 'font-size: 12px', textContent: t(note) }),
-      found.length ? el('ul', { className: 'claims' }, ...found.map(f => el('li', {}, goTo(f.symbol, f.name),
-        el('span', { className: 'muted', style: 'font-size: 12px', textContent: ` ${f.path} · ${why(f)}` })))) : el('p', { className: 'muted', style: 'font-size: 12px', textContent: t('hot.stateNone') }));
-  };
-  box.replaceChildren(
-    el('p', { className: 'muted', style: 'font-size: 12px', textContent: t('hot.summary', { n: hot.functions, rows: hot.rows.length, execution: hot.execution }) }),
-    measureHow(),
-    separate,
-    el('h3', { textContent: t('hot.ranking') }),
-    el('p', { id: 'hotRankingNote', className: 'muted', style: 'font-size: 12px', textContent: t('hot.rankingNote') }),
-    el('ol', { className: 'claims' }, ...hot.rows.slice(0, 20).map(row)),
-    stateList('counted_no_passes', 'hot.noPasses', 'hot.noPassesNote', f => t(`hot.zero.${f.zero_evidence}`)),
-    stateList('no_coverage', 'hot.noCoverage', 'hot.noCoverageNote', f => t(`hot.reason.${f.exclusion_reason}`)),
-    el('p', { className: 'muted', style: 'font-size: 11px', textContent: hot.limits.join(' ') }));
 }
-// How the latest "Medir tudo" counted, on one function at a time: the line before and after in
-// the copy, the command, and what the program printed for it.
-let measureDetail = null, measurePicked = null;
-function measureHow() {
-  const body = el('div');
-  const box = el('details', { id: 'measureHow', className: 'hot-sep', ontoggle: () => box.open && busy([], $('#hotNote'), async () => {
-    measureDetail ??= await api('GET', `/api/measure-detail?${query({ key: studio.project.key, run: studio.run })}`);
-    if (measureDetail.execution !== hot.execution) return;
-    const rows = hot.rows.filter(r => r.symbol).slice(0, 40);
-    // Opens on the most called function that received the counter: some may already have their own.
-    const shown = () => rows.find(r => r.at === measurePicked) ?? rows.find(r => measureHunk(r).length) ?? rows[0];
-    const lines = el('div');
-    const paint = () => lines.replaceChildren(...measureLines(shown()));
-    const picker = el('select', { id: 'measurePick', onchange: () => { measurePicked = picker.value; paint(); } },
-      ...rows.map(r => el('option', { value: r.at, textContent: r.name })));
-    picker.value = shown().at;
-    paint();
-    body.replaceChildren(el('div', { className: 'row', style: 'gap: 6px; margin: 6px 0' }, t('how.pick'), picker), lines);
-  }) }, el('summary', { textContent: t('how.title') }), body);
-  return box;
-}
-// The file's section of the diff, then its hunk for that line: `@@ -line,1 +line,1 @@`.
-function measureHunk(row) {
-  const line = row.at.slice(row.path.length + 1);
-  const section = measureDetail.diff.split(/^(?=--- a\/)/m).find(s => s.startsWith(`--- a/${row.path}\n`)) ?? '';
-  return section.split(/^(?=@@ )/m).find(s => s.startsWith(`@@ -${line},`))?.split('\n') ?? [];
-}
-function measureLines(row) {
-  const d = measureDetail;
-  const div = (cls, ...kids) => el('div', { className: cls }, ...kids);
-  const hunk = measureHunk(row);
-  const [before, after] = [hunk[1]?.slice(1), hunk[2]?.slice(1)];
-  const at = after?.indexOf(d.statement) ?? -1;
-  const printed = d.stdout.split('\n').map(s => s.trim()).filter(s => s.endsWith(` at=${row.at}`));
-  return [
-    el('p', { style: 'margin: 6px 0 0', textContent: t('how.inserted', { n: intPt(d.functions), files: intPt((d.files ?? []).length) }) }),
-    hunk.length ? el('div', { className: 'count-lines mono' }, div('old', `- ${before}`),
-      at < 0 ? div('new', `+ ${after}`) : div('new', `+ ${after.slice(0, at)}`, el('mark', { textContent: d.statement }), after.slice(at + d.statement.length)))
-      : el('p', { className: 'muted', textContent: t('how.noHunk') }),
-    el('p', { style: 'margin: 6px 0 0', textContent: t('how.ran', { command: d.argv.join(' ') }) }),
-    el('p', { style: 'margin: 6px 0 0', textContent: t('how.printed') }),
-    el('div', { className: 'count-lines mono' }, ...printed.map(s => div('picked', s))),
-    el('details', {}, el('summary', { className: 'muted', textContent: t('how.allOut') }), el('pre', { className: 'count-lines', textContent: d.stdout })),
-    el('details', {}, el('summary', { className: 'muted', textContent: t('how.allDiff') }), el('pre', { className: 'count-lines', textContent: d.diff })),
-  ];
-}
-// A question typed in the composer that the rules recognize: the route, its answer from the
-// measure, and the small questions it splits off — facts to the light model, changes to the
-// ladder. These cards are worked out from the recorded measure and live only on the page.
-let perfEntries = [], perfAsked = null, perfRunning = false;
-async function askPerf(question) {
-  const same = sameRun();
-  const answer = await api('POST', '/api/performance-question', { key: studio.project.key, run: studio.run, question });
-  if (!same()) return true;
-  if (!answer.route.intent) return false;
-  perfEntries.push({ ...answer, question, at: studio.turns.length });
-  $('#question').value = '';
-  persistDraft();
-  renderTurns();
-  $('#turns').scrollTop = $('#turns').scrollHeight;
-  return true;
-}
-// One action of a card at a time: the ladder redraws the conversation while it runs.
-async function perfAction(action) {
-  perfRunning = true;
-  renderTurns();
-  await busy([], $('#llmNote'), action);
-  perfRunning = false;
-  renderTurns();
-}
-function perfCard(perf) {
-  const r = perf.route;
-  const intent = t(`perf.intent.${r.intent}`);
-  const tag = text => el('span', { className: 'tag', style: 'margin-right: 4px', textContent: text });
-  const button = (label, action, primary) => el('button', { className: primary ? 'primary' : '', textContent: label, disabled: perfRunning, onclick: () => perfAction(action) });
-  return el('div', { className: 'hot-sep perf-card' },
-    el('strong', { textContent: perf.question }),
-    el('div', { className: 'muted', style: 'font-size: 12px', textContent: t('perf.route', { intent, words: r.matched.join(', ') }) }),
-    // Where the answer came from: `execution` comes when a measure was read. A question with no
-    // intent gets it too, but no card: the page sends it to the model.
-    perf.execution ? el('div', { className: 'muted', style: 'font-size: 12px' }, t('perf.noModel'), helpButton(t('help.perf', { facts: choiceLabel(factChoice()), ladder: ladderLabel() })))
-      : r.target?.status === 'ambiguous' ? el('div', { className: 'muted', style: 'font-size: 12px', textContent: t('perf.ambiguous') })
-      : r.target?.status === 'not_found' ? el('div', { className: 'muted', style: 'font-size: 12px', textContent: t('perf.notFound') }) : null,
-    ...perf.answer.map(a => el('div', { style: 'font-size: 13px; margin-top: 4px', textContent: a })),
-    ...perf.facts.map(f => el('div', { style: 'font-size: 12px; margin-top: 6px' }, tag(t('perf.qwen')), f.text)),
-    ...perf.changes.map(c => el('div', { style: 'font-size: 12px; margin-top: 6px' }, tag(t('perf.ladder')), c.text, ' ',
-      // The envelope the Librarian suggests for those points, as "Otimizar" does, up to 16, as a new draft.
-      button(t('perf.toLadder'), () => requestChange(c)))),
-    el('div', { className: 'row', style: 'gap: 6px; margin-top: 8px' },
-      perf.needs_measure && measureBlocked() ? el('span', { className: 'muted', textContent: measureBlocked() }) : null,
-      perf.needs_measure && studio.measureAll?.available && studio.measureAll.approved ? button(t('hot.measure'), async () => {
-        await runMeasure($('#llmNote'));
-        const answer = await api('POST', '/api/performance-question', { key: studio.project.key, run: studio.run, question: perf.question });
-        delete perf.needs_measure;
-        Object.assign(perf, answer);
-      }, true) : null,
-      perf.facts.length ? button(t('perf.toQwen', { n: perf.facts.length }), () => { perfAsked = perf; return askFacts(perf.facts.map(f => ({ symbol: f.symbol, question: f.text, summary: f.text.slice(0, 60) }))); }, true) : null,
-      perfAsked === perf && approvable() ? el('button', { className: 'approve-all', textContent: t('hot.approveAll'), disabled: perfRunning, onclick: ev => approveHotFacts(ev.target, $('#llmNote')) }) : null,
-      button(t('perf.askModel'), () => askModel(perf.question))),
-    (perf.limits ?? []).length ? el('p', { className: 'muted', style: 'font-size: 11px', textContent: perf.limits.join(' ') }) : null);
+// Step 1 (RD-23, RD-81): "Onde pesa", "Medir tudo" and the performance question left with their routes; the
+// page code that ran and read them was taken out (it is in commit 83a75fc). What is left is called as before.
+function renderHot() {
+  paintMeasure();
 }
 
 // ---- F10 (spec 4.1 to 4.5): the review, before a send. Three things kept apart:
@@ -6540,10 +6145,10 @@ function renderReview() {
     textContent: choice.profile === 'manual' ? t('review.sendManual') : t((turn.sends ?? []).length ? 'review.sendAgain' : 'review.send', { who: choiceLabel(choice) }) }), { action: 'send' });
   send.onclick = () => reviewSend(r);
   // The ladder climbs on this same package (a question that proposes a change, over gathered declarations).
-  const gate = approvedGate(), climbs = turnTask(turn) === 'performance' && Boolean(turn.gathered);
+  // Step 1 (RD-23): the ladder left the surface with its route; it is never offered.
+  const gate = [], climbs = false;
   const ladder = climbs ? withData(el('button', { id: 'reviewLadder', disabled: Boolean(why) || !gate.length,
     title: gate.length ? t('review.ladderHelp') : t('review.ladderNoGate'), textContent: t('review.ladder', { model: ladderLabel() }) }), { action: 'ladder' }) : null;
-  if (ladder) ladder.onclick = () => reviewLadder(r);
   const fromDraft = !turn.gathered?.origin || turn.gathered.origin.kind === 'selection' || Boolean(turn.gathered.origin.inventory);
   const sent = r.sent;
   $('#reviewBody').replaceChildren(
@@ -6597,17 +6202,6 @@ async function reviewSend(r) {
   try { last = await sendTurn(turn, choice); } finally { r.sending = false; }
   r.sent = last ? { send: last } : turn.sendError ? { error: turn.sendError } : choice.profile === 'manual' ? { manual: true } : null;
   if (review === r) { renderReview(); $('#reviewSend')?.focus(); }
-}
-/// "Enviar pela escada": the ladder over this package, already seen here (D3, D5). Improve is the policy it needs
-/// (T26 asks first); its model is the library's.
-async function reviewLadder(r) {
-  const turn = reviewTurn(r);
-  if (review !== r || !isHome(r.home) || r.sending) return;
-  if (!(await ensureMode('improve'))) return;
-  r.sending = true;
-  renderReview();
-  try { await busy([], $('#reviewNote'), () => askLadder(turn)); } finally { r.sending = false; }
-  if (review === r) renderReview();
 }
 // The Package view follows the composer's choice (profile, Claude model) while it is open.
 for (const id of ['#provider', '#claudeModel']) $(id).addEventListener('change', () => { if (review?.kind === 'turn') renderReview(); });
@@ -6754,7 +6348,6 @@ async function askFacts(items) {
 }
 // Separar: one small question per line that calls the chosen function, to the light model (facts only): a batch.
 async function askHotFacts(sep) {
-  perfAsked = null;
   return prepareLot(sep.lines.map(item => ({ label: `${item.caller.name}:${item.line}`, source: `${item.caller.name} (${item.caller.path}:${item.line})`,
     question: t('hot.factQuestion', { name: item.caller.name, line: item.line, text: item.text, runs: runsText(item.caller),
       target: sep.target.name, targetRuns: runsText(sep.target) }), node: item.caller.symbol, summary: `${item.caller.name}:${item.line}` })), $('#hotNote'));
@@ -6891,279 +6484,21 @@ async function requestChange(c) {
   inspect();
   openBuilder();
 }
-// The ladder over a question already prepared and seen in its Package view (D3): its first send is that package,
-// to the library's ladder model. A refusal or a LACUNA stays in the record for the person to decide. Each send shows
-// in the conversation as it is recorded.
-async function askLadder(prepared) {
-  const gate = approvedGate();
-  if (!gate.length) throw new Error(t('ladder.noGate'));
-  // The server reads the policy from the saved profile: Improve (hypotheses and changes allowed) is made
-  // the project's policy before, by its own operation (ask: T26). Nothing is saved here (3.13.2).
-  const before = new Set(studio.turns.map(x => x.id));
-  // 4.7: the ladder's questions are this run's; read while it runs, they keep the objects on screen (what the
-  // person opened, sends in flight) and are shown only while this run is open. The question it creates
-  // becomes the active one only if no newer question was asked meanwhile.
-  const same = sameRun(), home = homeNow(), seq = ++askSeq;
-  const readTurns = async () => { const turns = await api('GET', `/api/turns?${query({ key: home.key, run: home.run })}`).catch(() => null); if (turns && same()) mergeTurns(turns, home); };
-  const poll = setInterval(async () => { await readTurns(); if (same()) renderTurns(); }, 4000);
-  try {
-    say($('#llmNote'), t('ladder.running', { gate: gate.join(', ') }));
-    const result = await api('POST', '/api/ladder', { key: home.key, run: home.run, turn: prepared.id, gate, retries: 0, lacuna_rounds: 0 });
-    ladderLog.unshift(result);
-    return result;
-  } finally {
-    clearInterval(poll);
-    await readTurns();
-    if (same()) {
-      renderTurns();
-      const fresh = studio.turns.filter(x => !before.has(x.id)).at(-1);
-      if (fresh && seq === askSeq) activate(fresh.id, false, { keep: true });
-      await loadCommands();
-    }
-    renderLadder();
-  }
-}
-let ladderLog = [];
-function renderLadder() {
-  const box = $('#ladderLog');
-  box.hidden = !ladderLog.length;
-  const costOf = s => s.detail?.cost_usd != null ? ` · US$ ${Number(s.detail.cost_usd).toFixed(3)}` : '';
-  const who = s => s.claude_model ? `Claude ${s.claude_model}` : s.profile ? providerLabel(s.profile) : (s.modelfile ?? s.name ?? '');
-  const line = s => el('div', { style: 'font-size: 12px' },
-    el('span', { className: s.outcome === 'passed' || s.outcome === 'passed_smaller' ? 'verdict passed' : s.outcome === 'baseline' ? 'muted' : 'verdict failed', textContent: t(`ladder.${s.outcome}`) }),
-    ` ${who(s)}${s.turn ? ` · ${t('ladder.turn', { turn: s.turn })}` : ''}${costOf(s)}`,
-    s.detail?.why?.length ? el('div', { className: 'muted', textContent: s.detail.why.join(' · ') }) : null,
-    s.detail?.worse?.length ? el('div', { className: 'error', textContent: t('ladder.worse', { list: s.detail.worse.join(' · ') }) }) : null,
-    s.detail?.issues?.length ? el('div', { className: 'muted', textContent: s.detail.issues.join(', ') }) : null,
-    s.outcome === 'lacuna' && s.detail?.text?.length ? el('div', { className: 'muted', textContent: t('ladder.asked', { list: s.detail.text.join(' · ') }) }) : null);
-  box.replaceChildren(...ladderLog.slice(0, 3).map(r => el('details', { open: r === ladderLog[0], className: 'ladder' },
-    el('summary', {}, el('strong', { textContent: r.passed ? t('ladder.passedTitle') : t('ladder.failedTitle') }),
-      r.steps.find(s => s.outcome === 'passed')?.detail?.worse?.length ? el('span', { className: 'error', textContent: ` · ${t('ladder.passedWorse')}` }) : null,
-      ` · ${t('ladder.cost', { cost: r.steps.reduce((a, s) => a + (s.detail?.cost_usd ?? 0), 0).toFixed(3) })}`),
-    ...r.steps.map(line))));
-}
-
-// ---- The map: a city. Each file is a district on a grid and each function a building, with its
-// arcs from caller to callee on the chosen building; fixed positions, no forces. With "Medir tudo",
-// only the functions with a count above zero: height by calls (log scale), color by time, a red ring where a
-// lock, wait or I/O sits in a loop. Without a measure (none yet, or a language it does not count):
-// every function, height by size, one color.
-const CITY = { lot: 10, gap: 5, street: 30, floor: 1.5 }, SEGMENTS = 16;
-const FUNCTIONS = new Set(['function', 'method', 'trait_method']);
-const CALLS = new Set(['call_observed', 'method_call_observed']);
+// ---- The base view of the center (RD-86). The 3D city (three.js) left in step 1; the panel says how to see a point.
+// The names the rest of the page calls stay, with nothing drawn: the city's code is in commit 83a75fc.
 let city = null;
-
 function clearCity() {
-  cityGroup.traverse(o => { if (o !== cityGroup) { o.geometry?.dispose(); o.material?.dispose(); } });
-  cityGroup.clear();
   city = null;
-  $('#cityLabels').replaceChildren();
 }
-
-// The buildings' data: from the measure when it has counts above zero, else from the graph.
-function cityFunctions() {
-  const pathOf = new Map();
-  for (const e of state.edges) if (e.kind === 'declares') pathOf.set(e.t, state.nodes[e.s].label);
-  const measured = new Map();
-  for (const r of hot?.rows ?? []) {
-    if (!r.symbol || !(r.calls > 0) || !state.index.has(r.symbol)) continue;
-    if (!(measured.get(r.symbol)?.calls >= r.calls)) measured.set(r.symbol, r);
-  }
-  if (measured.size) {
-    return [...measured.values()].map(row => ({ id: row.symbol, name: row.name ?? row.symbol, path: row.path, row, weight: row.calls,
-      height: 3 + 12 * Math.log10(1 + row.calls) }));
-  }
-  return state.nodes.flatMap((n, i) => FUNCTIONS.has(n.kind) && pathOf.has(i) ? [{ id: n.id, name: n.label, path: pathOf.get(i), row: null,
-    weight: state.out[i].length, height: 3 + 6 * Math.log10(1 + state.out[i].length) }] : []);
-}
-
-// Caller and callee: what the measure resolved, else the written call by name in the graph.
-function cityCalls(at) {
-  const pairs = new Map();
-  const add = (from, to) => { if (from && to && from !== to) pairs.set(`${from.id}→${to.id}`, { from, to }); };
-  for (const b of at.values()) {
-    if (b.row) {
-      for (const k of b.row.calls_out ?? []) for (const target of k.targets) add(b, at.get(target.symbol));
-      continue;
-    }
-    for (const k of state.out[state.index.get(b.id)]) {
-      const seen = state.edges[k];
-      if (seen.kind !== 'observes' || !CALLS.has(state.nodes[seen.t].kind)) continue;
-      for (const c of state.out[seen.t]) if (state.edges[c].kind === 'name_candidate') add(b, at.get(state.nodes[state.edges[c].t].id));
-    }
-  }
-  return [...pairs.values()];
-}
-
-// A district's name: the file and its folder, cut when long (an Alembic migration's hash).
-const districtName = path => { const name = path.split('/').slice(-2).join('/'); return name.length > 28 ? `${name.slice(0, 27)}…` : name; };
-
 function buildCity() {
-  clearCity();
-  if (!state.graph) return;
-  const functions = cityFunctions();
-  if (!functions.length) return status(t('status.openAny'));
-  const measuredCity = functions.some(f => f.row);
-  const ringed = new Set((measuredCity ? hot.structural ?? [] : []).map(o => o.symbol));
-  const files = new Map();
-  for (const f of functions) {
-    if (!files.has(f.path)) files.set(f.path, { path: f.path, rows: [], weight: 0 });
-    const d = files.get(f.path);
-    d.rows.push(f);
-    d.weight += f.weight;
-  }
-  // Districts heaviest first, packed in shelves about as wide as the city is deep.
-  const { lot, gap, street, floor } = CITY, step = lot + gap;
-  const districts = [...files.values()].sort((a, b) => b.weight - a.weight);
-  for (const d of districts) {
-    d.rows.sort((a, b) => b.weight - a.weight);
-    d.cols = Math.ceil(Math.sqrt(d.rows.length));
-    d.w = d.cols * step + gap;
-    d.d = Math.ceil(d.rows.length / d.cols) * step + gap;
-  }
-  const area = districts.reduce((a, d) => a + (d.w + street) * (d.d + street), 0);
-  const width = Math.max(districts[0].w, Math.sqrt(area) * 1.1);
-  let x = 0, z = 0, shelf = 0;
-  for (const d of districts) {
-    if (x > 0 && x + d.w > width) { x = 0; z += shelf + street; shelf = 0; }
-    Object.assign(d, { x, z });
-    x += d.w + street;
-    shelf = Math.max(shelf, d.d);
-  }
-  const box = new THREE.Box3();
-  for (const d of districts) box.expandByPoint(new THREE.Vector3(d.x, 0, d.z)).expandByPoint(new THREE.Vector3(d.x + d.w, 0, d.z + d.d));
-  const center = box.getCenter(new THREE.Vector3());
-
-  const maxMs = Math.max(1, ...functions.map(f => f.row?.cpu_ms ?? 0));
-  const list = [], at = new Map(), districtAt = new Map();
-  for (const d of districts) {
-    districtAt.set(d.path, new THREE.Vector3(d.x + d.w / 2 - center.x, floor, d.z + d.d / 2 - center.z));
-    d.rows.forEach((f, k) => {
-      const px = d.x + gap + (k % d.cols) * step + lot / 2 - center.x, pz = d.z + gap + Math.floor(k / d.cols) * step + lot / 2 - center.z;
-      const b = { ...f, heat: f.row ? Math.log1p(f.row.cpu_ms ?? 0) / Math.log1p(maxMs) : null, ring: ringed.has(f.id),
-        base: new THREE.Vector3(px, floor, pz), roof: new THREE.Vector3(px, floor + f.height, pz) };
-      list.push(b);
-      at.set(f.id, b);
-    });
-  }
-
-  const material = () => new THREE.MeshStandardMaterial({ roughness: .6, metalness: .05 });
-  const unit = new THREE.BoxGeometry(1, 1, 1).translate(0, .5, 0);
-  const floors = new THREE.InstancedMesh(unit, material(), districts.length);
-  districts.forEach((d, k) => {
-    dummy.position.set(d.x + d.w / 2 - center.x, 0, d.z + d.d / 2 - center.z);
-    dummy.scale.set(d.w, floor, d.d);
-    dummy.updateMatrix();
-    floors.setMatrixAt(k, dummy.matrix);
-  });
-  const buildings = new THREE.InstancedMesh(unit.clone(), material(), list.length);
-  list.forEach((b, k) => {
-    dummy.position.copy(b.base);
-    dummy.scale.set(lot, b.height, lot);
-    dummy.updateMatrix();
-    buildings.setMatrixAt(k, dummy.matrix);
-  });
-  const ringList = list.filter(b => b.ring);
-  const rings = new THREE.InstancedMesh(new THREE.TorusGeometry(lot * .82, .9, 6, 28).rotateX(Math.PI / 2),
-    new THREE.MeshBasicMaterial({ color: 0xd6453d }), Math.max(1, ringList.length));
-  rings.count = ringList.length;
-  ringList.forEach((b, k) => {
-    dummy.position.copy(b.base).setY(floor + .9);
-    dummy.scale.setScalar(1);
-    dummy.updateMatrix();
-    rings.setMatrixAt(k, dummy.matrix);
-  });
-
-  // Arcs: only the chosen building's are drawn; all at once would be a tangle.
-  const arcs = cityCalls(at);
-  const arcGeometry = new THREE.BufferGeometry();
-  arcGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(Math.max(1, arcs.length) * SEGMENTS * 6), 3));
-  const arcLines = new THREE.LineSegments(arcGeometry, new THREE.LineBasicMaterial({ transparent: true, opacity: .75 }));
-  arcLines.frustumCulled = false;
-  cityGroup.add(floors, buildings, rings, arcLines);
-
-  // Labels: every district by its file, and the heaviest buildings by name.
-  const top = [...list].sort((a, b) => (b.row?.cpu_ms ?? b.weight) - (a.row?.cpu_ms ?? a.weight)).slice(0, 8);
-  const labels = [
-    ...districts.map(d => ({ at: new THREE.Vector3(d.x - center.x, floor, d.z + d.d - center.z),
-      node: el('div', { className: 'district-label', title: d.path, textContent: districtName(d.path) }) })),
-    ...top.map(b => ({ at: b.roof, building: b, node: el('div', { className: 'city-label', textContent: shortName(b.name) }) })),
-  ];
-  $('#cityLabels').replaceChildren(...labels.map(l => l.node));
-  city = { list, at, arcs, districtAt, floors, buildings, arcLines, labels, measured: measuredCity, districts: districts.length, bounds: box.translate(center.negate()) };
   cityStatus();
-  paintCity();
-  fitCity();
 }
-
-const cityStatus = () => status(t(city.measured ? 'city.status' : hotStatus === 'failed' ? 'city.statusFailed' : !studio.measureAll ? 'city.statusPlain' : !studio.measureAll.available ? 'city.statusUnavailable' : hotStatus === 'none' ? 'city.statusNotYet' : 'city.statusPlain', { functions: city.list.length, districts: city.districts }));
-
-// The building of a graph point: itself, or the function that holds it (an occurrence, a local).
-function buildingOf(i) {
-  for (let depth = 0; depth < 5 && i != null; depth++) {
-    const b = city.at.get(state.nodes[i].id);
-    if (b) return b;
-    const up = state.inn[i].map(k => state.edges[k]).find(e => e.kind === 'observes' || e.kind === 'contains');
-    i = up?.s;
-  }
+const cityStatus = () => status(t(state.graph ? 'center.empty' : 'status.open'));
+function placeOf() {
   return null;
 }
-// Where the camera goes for a graph point: its building, or else the district of its file.
-function placeOf(i) {
-  const b = buildingOf(i);
-  if (b) return b.roof;
-  for (let k = i, depth = 0; depth < 5 && k != null; depth++) {
-    const place = city.districtAt.get(state.nodes[k].label);
-    if (place) return place;
-    k = state.inn[k].map(e => state.edges[e])[0]?.s;
-  }
-  return null;
-}
-
-// Time as color, the same in the city and in the path: blue (little) to amber to red (a lot).
-const COLD = new THREE.Color(0x4a78c2), WARM = new THREE.Color(0xe8a33a), HOT = new THREE.Color(0xd6453d);
-const heatColor = (heat, into = new THREE.Color()) => into.copy(heat < .5 ? COLD : WARM).lerp(heat < .5 ? WARM : HOT, heat < .5 ? heat * 2 : heat * 2 - 1);
-function paintCity() {
-  const picked = state.selectedNode ?? (state.selectedEdge != null ? state.edges[state.selectedEdge].s : null);
-  const chosen = picked != null ? buildingOf(picked) : null;
-  const shown = chosen ? city.arcs.filter(a => a.from === chosen || a.to === chosen) : [];
-  // What keeps its color: the chosen building and its links, or what a question or a search lit.
-  let kept = null;
-  if (chosen) kept = new Set([chosen, ...shown.flatMap(a => [a.from, a.to])]);
-  else if (state.overlayOn && state.overlay) kept = new Set([...state.overlay.nodes, ...state.overlay.neighbors].map(buildingOf));
-  else if (state.matches.size) kept = new Set([...state.matches].map(buildingOf));
-  city.list.forEach((b, k) => {
-    if (b.heat == null) tmp.copy(COLD).lerp(palette.surface, .3);
-    else heatColor(b.heat, tmp);
-    if (kept && !kept.has(b)) tmp.lerp(palette.surface, .75);
-    city.buildings.setColorAt(k, tmp);
-  });
-  city.buildings.instanceColor.needsUpdate = true;
-  city.floors.material.color.copy(palette.edge).lerp(palette.surface, .55);
-  const position = city.arcLines.geometry.attributes.position;
-  const curve = new THREE.QuadraticBezierCurve3(), mid = new THREE.Vector3();
-  shown.forEach((a, j) => {
-    mid.lerpVectors(a.from.roof, a.to.roof, .5);
-    mid.y = Math.max(a.from.roof.y, a.to.roof.y) + a.from.roof.distanceTo(a.to.roof) * .35;
-    curve.v0.copy(a.from.roof); curve.v1.copy(mid); curve.v2.copy(a.to.roof);
-    const points = curve.getPoints(SEGMENTS);
-    for (let s = 0; s < SEGMENTS; s++) {
-      position.array.set([points[s].x, points[s].y, points[s].z, points[s + 1].x, points[s + 1].y, points[s + 1].z], (j * SEGMENTS + s) * 6);
-    }
-  });
-  position.needsUpdate = true;
-  city.arcLines.geometry.setDrawRange(0, shown.length * SEGMENTS * 2);
-  city.arcLines.material.color.copy(palette.focus);
-}
-
-function fitCity() {
-  const sphere = city.bounds.getBoundingSphere(new THREE.Sphere());
-  // Seen from above at an angle, like a map, unless the person already turned the camera.
-  // Far enough for the whole sphere on the narrower side of the viewport.
-  const half = THREE.MathUtils.degToRad(camera.fov / 2);
-  const narrow = Math.min(half, Math.atan(Math.tan(half) * camera.aspect));
-  flyTo(sphere.center, Math.max(160, sphere.radius / Math.sin(narrow)), userMoved ? null : new THREE.Vector3(.35, 1, .9));
-}
+function paintCity() {}
+function fitCity() {}
 
 $('#inventoryFilter').addEventListener('change', () => renderInventory());
 $('#inventorySearch').addEventListener('input', () => renderInventory());
@@ -7312,85 +6647,16 @@ function renderInventory() {
     el('p', { className: 'muted', style: 'font-size: 11px', textContent: inv.limits.join(' ') }));
 }
 
-// P2: the profile's commands, approved one exact version at a time, and what each run recorded.
+// Step 1 (RD-23, RD-81): the Ruler left the surface with its routes; no command, execution or count is read,
+// and the state every reader finds is the empty one. The page code that listed, approved and ran commands was
+// taken out (it is in commit 83a75fc).
 async function loadCommands() {
-  if (!studio.project) { $('#commandsList').replaceChildren(); $('#executionsList').replaceChildren(); $('#commandsCount').textContent = ''; return; }
-  const key = studio.project.key, same = sameRun();
-  let unread = '', data, executions;
-  try {
-    [data, executions] = await Promise.all([
-      api('GET', `/api/commands?${query(studio.run ? { key, run: studio.run } : { key })}`),
-      studio.run ? api('GET', `/api/executions?${query({ key, run: studio.run })}`).catch(error => { unread = error.message; return []; }) : [],
-    ]);
-  } catch (error) {
-    // The summary (2.1) says the commands could not be read; the other items stay as they are.
-    if (same()) { Object.assign(studio, { commandsState: 'failed', commandsError: error.message }); renderSummary(); }
-    throw error;
-  }
-  if (!same()) return;
-  // The executions of each question (4.7) are this list's; the conversation redraws only if it changed.
-  Object.assign(studio, { executions: unread ? null : executions, executionsError: unread || null });
+  if (!studio.project) return;
+  Object.assign(studio, { commands: [], measureAll: null, manualCounts: [], executions: [], executionsError: null, commandsState: 'ready', commandsError: null });
   renderTurnsIfChanged();
-  $('#commandsCount').textContent = data.commands.length ? `(${data.commands.length})` : '';
-  const note = el('span', { className: 'muted' });
-  // 2.5: a run with uncommitted changes cannot run the Ruler's commands (the server refuses): the button is
-  // disabled before the click, with the reason written.
-  const dirty = Boolean(studio.project.runs.find(r => r.id === studio.run)?.git?.dirty);
-  const item = c => {
-    const approve = el('button', { textContent: t('commands.approve') });
-    const runIt = el('button', { className: 'primary', textContent: t('commands.run'), disabled: !c.approved || !studio.run || dirty, title: dirty ? t('commands.dirty') : '' });
-    approve.addEventListener('click', () => busy([approve, runIt], note, async () => {
-      const ok = await modal({ title: t('commands.approveTitle', { name: c.name }), ok: t('commands.approve'),
-        message: t('commands.approveMessage', { argv: c.argv.join(' '), timeout: c.timeout_s, repeat: c.repeat }) });
-      if (!ok) return;
-      await api('POST', '/api/commands/approve', { key, name: c.name, sha256: c.sha256 });
-      await loadCommands();
-    }));
-    runIt.addEventListener('click', () => busy([approve, runIt], note, async () => {
-      say(note, t('commands.running', { name: c.name }));
-      await api('POST', '/api/commands/run', { key, run: studio.run, name: c.name });
-      await loadCommands();
-    }));
-    // The baseline in force (2.5): the ladder's criterion (main.rs, the gate of /api/ladder): the latest
-    // successful run of this command, with no change and no instrumentation, of any version of it. One of
-    // another version is said: the comparison of a change (execution.rs baseline_of) asks for this version.
-    const base = executions.filter(x => x.name === c.name && !x.change && !x.instrumentation && x.summary?.succeeded > 0)
-      .reduce((a, x) => (!a || x.started > a.started ? x : a), null);
-    const otherVersion = base && base.command_sha256 !== c.sha256;
-    return withData(el('li', {},
-      el('strong', { textContent: c.name }), ' ',
-      el('span', { className: c.approved ? 'verdict passed' : 'muted', textContent: c.approved ? t('commands.approvedHere', { when: c.approved }) : t('commands.unapprovedHere') }),
-      el('div', { className: 'ruler-meta mono', textContent: t('commands.version', { sha: String(c.sha256 ?? '?').slice(0, 12) }) }),
-      el('div', { className: 'mono', textContent: c.argv.join(' ') }),
-      el('div', { className: 'muted', textContent: t('commands.spec', { timeout: c.timeout_s, repeat: c.repeat }) }),
-      c.outputs?.length ? el('div', { className: 'muted mono', textContent: t('commands.outputs', { list: c.outputs.join(', ') }) }) : null,
-      studio.run ? withData(el('div', { className: 'ruler-meta', textContent: base ? t('commands.baseline', { started: base.started, id: base.id })
-        + (otherVersion ? t('commands.baselineOther', { sha: String(base.command_sha256 ?? '?').slice(0, 12) }) : '') : t('commands.noBaseline') }),
-        { baseline: base?.id ?? '', baselineVersion: !base ? '' : otherVersion ? 'other' : 'this' }) : null,
-      el('div', { className: 'row', style: 'margin-top: 4px; gap: 6px' }, c.approved ? null : approve, runIt),
-      dirty && c.approved ? el('div', { className: 'error', style: 'font-size: 12px', textContent: t('commands.dirty') }) : null), { command: c.name });
-  };
-  Object.assign(studio, { commands: data.commands, measureAll: data.measure_all, manualCounts: data.manual_counts, commandsState: 'ready', commandsError: null });
   paintMeasure();
   renderSummary();
-  // The ladder's gate is the approved commands (3.11 route 2): the composer's path follows them.
   refreshComposer();
-  // The Ruler keeps the history: one line per execution, the latest one open. The result of a
-  // run with a change also shows under the change itself, in the Conversation, and the line leads to its
-  // question (T9); a measure leads to Onde pesa; the others are baselines (2.5).
-  const latest = executions.reduce((a, x) => (!a || x.started > a.started ? x : a), null);
-  const toTurn = x => el('button', { type: 'button', textContent: t('executions.openTurn', { turn: x.change.turn }), onclick: () => openQuestion(x.change.turn, note) });
-  const toHot = () => el('button', { type: 'button', textContent: t('executions.toHot'), onclick: () => goTo('explore', 'hot') });
-  const execution = x => withData(el('li', {},
-    x.change ? toTurn(x) : x.instrumentation ? toHot() : null,
-    el('details', { open: x === latest }, el('summary', { textContent: executionLine(x) }), executionView(x))), { execution: x.id ?? '', kind: x.change ? 'change' : x.instrumentation ? 'measure' : 'baseline' });
-  $('#commandsList').replaceChildren(
-    data.commands.length ? el('ol', { className: 'claims' }, ...data.commands.map(item)) : el('p', { className: 'muted', textContent: t('commands.none') }),
-    studio.run ? '' : el('p', { className: 'muted', textContent: t('commands.noRun') }), note);
-  $('#executionsList').replaceChildren(
-    unread ? el('p', { className: 'error', textContent: t('executions.unread', { error: unread }) }) : '',
-    executions.length ? el('div', {}, el('strong', { textContent: t('executions.title') }), el('ol', { className: 'claims' }, ...executions.map(execution))) : '',
-    el('p', { className: 'muted', style: 'font-size: 11px', textContent: serverText(data.limits) }));
 }
 
 const number = v => typeof v === 'number' ? (Math.abs(v) >= 100 ? v.toFixed(1) : v.toPrecision(4)) : v;
@@ -7858,9 +7124,8 @@ function renderPath(data, layout, nodes, edges) {
       svg('path', { d: 'M0,0 L10,5 L0,10 z' }))));
   for (const n of layout.children) {
     const info = nodes.get(n.id);
-    // A measured box carries its count and time, and a left band in the color of its time.
-    const band = info.heat == null ? null
-      : svg('rect', { x: n.x, y: n.y, width: 6, height: n.height, rx: 3, style: `fill: ${heatColor(info.heat).getStyle()}; stroke: none; pointer-events: none` });
+    // The band in the color of a measured time left with the measure (step 1, RD-23).
+    const band = null;
     const node = svg('g', { class: `node${info.layer === 0 ? ' seed' : ''}${idle(n.id) ? ' idle' : ''}`, 'data-id': n.id },
       svg('rect', { x: n.x, y: n.y, width: n.width, height: n.height, rx: 6 }),
       band,
@@ -8116,34 +7381,6 @@ $('#copyLexiconQuery').addEventListener('click', async () => {
 });
 $('#exportProfile').addEventListener('click', exportProfile);
 
-// ---- The model library (GET /api/status → models): read only. Its catalog is the one source of the profiles, the
-// tasks, the defaults of each action and the skills a task takes; each Modelfile is rendered from it.
-function setModelfiles(library) {
-  studio.models = library;
-  studio.modelfiles = library?.modelfiles ?? [];
-  renderLexiconPicker();
-  refreshComposer();
-}
-
-function openModelfiles(name) {
-  const lib = studio.models ?? {};
-  const actions = Object.entries(lib.actions ?? {}).map(([a, c]) => `${a}: ${choiceLabel({ profile: c.profile, claude_model: c.claude_model })}`).join(' · ');
-  const skills = Object.entries(lib.tasks ?? {}).map(([task, d]) => `${task}: ${(d.skills ?? []).join(', ') || '—'}`).join(' · ');
-  $('#mfLibrary').replaceChildren(
-    el('div', { textContent: t('mf.profiles', { list: profileIds().filter(id => id !== 'manual').map(providerLabel).join(' · ') }) }),
-    el('div', { textContent: t('mf.actions', { list: actions }) }),
-    el('div', { textContent: t('mf.skills', { list: skills }) }));
-  $('#mfSelect').replaceChildren(...studio.modelfiles.map(m => el('option', { value: m.name, textContent: m.name })));
-  showModelfile(name || studio.modelfiles[0]?.name);
-  $('#modelfileDialog').showModal();
-}
-function showModelfile(name) {
-  const mf = studio.modelfiles.find(m => m.name === name);
-  $('#mfSelect').value = mf?.name ?? '';
-  $('#mfContent').value = mf?.content ?? '';
-  $('#mfModel').textContent = mf ? `librarian-${mf.name}` : '';
-}
-
 // ---- folder picker
 async function browse(path) {
   await busy([], $('#browsePath'), async () => {
@@ -8228,8 +7465,6 @@ $('#criteriaCancel').addEventListener('click', () => { criteriaBlocked = false; 
 $('#saveLexicon').addEventListener('click', () => busy([$('#saveLexicon')], $('#lexiconNote'), async () => {
   saidSaved($('#lexiconNote'), await saveProfile());
 }));
-$('#toolModelfiles').addEventListener('click', () => openModelfiles());
-$('#mfSelect').addEventListener('change', ev => showModelfile(ev.target.value));
 document.querySelectorAll('dialog [data-close]').forEach(b => b.addEventListener('click', () => b.closest('dialog').close()));
 
 // ---- language: relabels the static page and redraws everything built from data. Notes left
@@ -8241,7 +7476,7 @@ function setLang(lang) {
   applyI18n();
   hideHelp();
   applyMode();
-  if (studio.status) { fillProviders(); setModelfiles(studio.models); }
+  if (studio.status) { fillProviders(); renderLexiconPicker(); refreshComposer(); }
   if (studio.project) { renderProjectInfo(); renderRuns(); showRunNote(); renderUnsaved(); loadFacts().catch(console.error); }
   if (studio.status) { renderHead(); renderNav(); }
   renderGathered();
@@ -8256,7 +7491,6 @@ function setLang(lang) {
     : studio.run && studio.graphState === 'loading' ? t('status.loading') : t('status.openAny'));
   inspect();
   if (studio.browsing && $('#browseDialog').open) renderBrowse();
-  if ($('#modelfileDialog').open) showModelfile($('#mfSelect').value);
   renderCenter();
   // The Package view is built from data too: it follows the language.
   renderReview();
@@ -8267,51 +7501,8 @@ document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click'
 initStudio();
 
 // Inspection hook for automated checks: open the page with #debug.
-if (location.hash === '#debug') window.viewerDebug = { state, camera, controls, get flight() { return flight; } };
+if (location.hash === '#debug') window.viewerDebug = { state };
 
-// ---------------------------------------------------------------- loop
-// Labels follow their buildings on screen; hidden behind the camera or out of the frame.
-const projected = new THREE.Vector3();
-function placeLabel(node, at) {
-  projected.copy(at).project(camera);
-  const visible = projected.z < 1 && Math.abs(projected.x) <= 1.05 && Math.abs(projected.y) <= 1.05;
-  node.style.display = visible ? '' : 'none';
-  if (visible) {
-    node.style.left = `${(projected.x + 1) / 2 * viewport.clientWidth}px`;
-    node.style.top = `${(1 - projected.y) / 2 * viewport.clientHeight}px`;
-  }
-}
-function placeLabels() {
-  if (!city) return;
-  const shown = state.overlayOn && state.overlay;
-  // A question's own labels replace the heaviest buildings' names, or a building would have two.
-  for (const l of city.labels) {
-    if (shown && l.building) l.node.style.display = 'none';
-    else placeLabel(l.node, l.at);
-  }
-  $('#labels').style.display = shown ? '' : 'none';
-  if (!shown) return;
-  for (const hit of state.overlay.hits) {
-    if (!hit.label) continue;
-    const b = buildingOf(hit.node);
-    if (b) placeLabel(hit.label, b.roof);
-    else hit.label.style.display = 'none';
-  }
-}
-
-renderer.setAnimationLoop(() => {
-  if (flight) {
-    // Time-based, so slow frames do not stretch the movement.
-    const t2 = Math.min(1, (performance.now() - flight.start) / 600);
-    const s = t2 * t2 * (3 - 2 * t2);
-    controls.target.lerpVectors(flight.from, flight.to, s);
-    camera.position.lerpVectors(flight.camFrom, flight.camTo, s);
-    if (t2 >= 1) flight = null;
-  }
-  controls.update();
-  placeLabels();
-  renderer.render(scene, camera);
-});
 </script>
 </body>
 </html>

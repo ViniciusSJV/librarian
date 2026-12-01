@@ -1,6 +1,6 @@
 # Spec do passo 4b: o tipo escrito nas tracejadas (a)
 
-**Estado:** documentação 2 (01/12/2026), a validar pelo usuário.
+**Estado:** documentação 2, validada pelo usuário em 01/12/2026.
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md), [spec-04](spec-04-marca-de-teste-e-unique.md) (a classificação nova do portão). Relatório [docs/reports/passo-00/parada-2.md](../reports/passo-00/parada-2.md), seção 2, e a tabela [dados/tracejadas.md](../reports/passo-00/dados/tracejadas.md) (as 68 tracejadas por causa).
 

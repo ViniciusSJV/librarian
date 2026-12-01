@@ -1,4 +1,4 @@
-# Decisões da reestruturação (RD-1 a RD-79)
+# Decisões da reestruturação (RD-1 a RD-91)
 
 **Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
@@ -1097,6 +1097,125 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - Onde entra: o contrato e a cópia do desenho; a spec-07.
 
 **Onde entra no repositório:** `docs/plano/contrato/delivery-v0.schema.json` e a cópia em `docs/plano/desenho.md` (seção 10, "Ajuste da decisão 79"); `docs/plano/spec-07-percurso-e-entrega.md`; `docs/reports/documentacao-2/parada-2.md` (commit do ajuste dos achados).
+
+## RD-80
+
+**A cidade 3D e o import do three.js saem da página no passo 1 (usuário, 01/12/2026: decisão 80, fora da spec-01):**
+
+- **O caso:** a cidade 3D (o mapa de distritos e prédios) e o import do three.js pelo CDN (`index.html:403-407` no `83a75fc`) não são do bibliotecário, e o three.js era o único pedido ao CDN na abertura da página.
+- **Decidido:** saem neste passo, junto da remoção. Condição: se outra parte da página dependesse da cidade ou do que ela carrega, ou se tirá-la pedisse mudar mais que ela e o import, parar e trazer ao usuário antes de mexer.
+- **A condição se cumpriu** (`docs/reports/passo-01/parada-1.md`, seção 5): a cidade era a vista-base do centro, e o `/api/graph` alimentava cerca de 35 funções. Daí a RD-86.
+- **Não muda aqui:** a rota `/api/graph` fica no back-end e na página (tirá-la da página é do passo 8, RD-56); o ELK continua no CDN até o passo 8 (RD-73).
+- Onde entra: a spec-01 (a peça na tabela, no critério e nas baterias); a spec-08, item 8 (o three.js já saiu no passo 1).
+
+**Onde entra no repositório:** `crates/librarian-studio/web/index.html`; `docs/plano/spec-01-remocao.md`; `docs/plano/spec-08-front-simples.md`; `docs/reports/passo-01/parada-1.md` e `parada-2.md`.
+
+## RD-81
+
+**As peças que "vão para um agente" ficam compiladas e sem rota (usuário, 01/12/2026: decisão 1 da Parada 1, opção A):**
+
+- **As peças:** o Medir tudo (`instrument.rs`, `execute_instrumented`), a pergunta de desempenho, a Escada (o laço sai do `main.rs`; o `ladder.rs` fica, menos o ciclo da lacuna), o portão de mudanças e a Régua (`execution.rs`).
+- **Decidido:** ficam no repositório, compiladas e sem rota, até a fase dos agentes (RD-23: na dúvida, fica sem uso). Recusadas: tirar do build citando o commit (B) e o misto (C).
+- **Condições:** (1) o relatório lista cada módulo e função que fica sem uso, com `ARQUIVO:linha` (`parada-2.md`, seção 1.5); (2) se o build tratasse aviso como erro, o "sem uso" seria marcado no código com a referência à RD, sem mudar comportamento. Não trata (o CI só roda `cargo test`; `.github/workflows/ci.yml:12`), então nada foi marcado.
+- **Custo aceito:** o passo 2 traduz esse código (RD-61).
+
+**Onde entra no repositório:** `crates/librarian-studio/src/` (`main.rs`, `execution.rs`, `instrument.rs`, `ladder.rs`, `questions.rs`); `docs/reports/passo-01/parada-1.md`, seção 9; `parada-2.md`, seção 1.5.
+
+## RD-82
+
+**O texto de instruções da pergunta e o `language` ficam até o passo 5 (usuário, 01/12/2026: decisão 2 da Parada 1):**
+
+- **O caso:** a spec-01 tirava as instruções ao modelo neste passo, mas elas estão fixadas byte a byte em 8 fixtures congeladas (uma diz para nunca ser regravada só para passar, `legacy_exports.rs:2`), no hash fixado do `evidence-v1` (`store.rs`) e nas 14 perguntas da `.studio`; o `language` escolhe essas instruções e a língua do pedido manual do léxico (congelado).
+- **Decidido:** neste passo saem a prosa, as skills, o SYSTEM, o catálogo de modelos e o envio; o texto de instruções e o `language` ficam como estão.
+- **Consequências:** (1) spec-02: o texto de instruções e o `language` ficam fora da tradução do passo 2 (RD-61), para não mudar os bytes conferidos antes do passo 5; (2) spec-01, critério de pronto: o `grep` de `answer_format` e `language_of` acha o que fica por esta decisão, e o relatório diz em `ARQUIVO:linha` o que fica e por quê; (3) spec-05: tirar o texto de instruções e o `language` é objetivo do passo 5, e com ele a regravação das 8 fixtures congeladas (RD-57: o passo 5 é o passo próprio), os testes que fixam esses bytes e o H1 a H3 das 14 perguntas da `.studio` (laboratório, RD-21).
+
+**Onde entra no repositório:** `docs/plano/spec-01-remocao.md`, `spec-02-ingles-e-catalogo.md`, `spec-05-lacunas-e-selos.md`.
+
+## RD-83
+
+**As 83 verificações das duas baterias saem; as que testavam o que fica vão para a spec-08 (usuário, 01/12/2026: decisão 3 da Parada 1, opção A):**
+
+- **Decidido:** as 83 verificações da `tela-simplificacao` (47) e da `tela-passo6` (36) saem com as baterias (RD-44). As que testavam o que fica são listadas na Parada 2 e entram na spec-08 como o que a bateria nova do front tem de cobrir.
+- **Ajuste da Parada 2:** das 15 listadas na Parada 1, as 3 do D8 (o roteamento da pergunta pelo nome da função) não testam o que fica: o `questions::route` só era chamado pela pergunta de desempenho, que vai para o agente (RD-81). Entram na spec-08 as 12 restantes.
+
+**Onde entra no repositório:** `docs/plano/spec-08-front-simples.md`; `docs/reports/passo-01/parada-1.md`, seção 3; `parada-2.md`, seção 8; `crates/librarian-studio/tests/tela/APOSENTADAS.md`.
+
+## RD-84
+
+**As rotas de agente que não executam ficam por ora (usuário, 01/12/2026: decisão 4 da Parada 1, opção A):**
+
+- **Decidido:** `continue`, `review`, `facts`, `turns` e `inventory` ficam; o destino delas é da fase dos agentes.
+- **Junto:** a aprovação de um fato de mudança é recusada com frase fixa, porque o Portão 3 saiu (RD-43); a "Medida por origem" do inventário (lida das execuções da Régua) sai da página.
+
+**Onde entra no repositório:** `crates/librarian-studio/src/facts.rs`; `crates/librarian-studio/web/index.html`.
+
+## RD-85
+
+**O `/api/project/export` e o botão "Exportar" ficam até a fase dos agentes (usuário, 01/12/2026: decisão 5 da Parada 1, opção A):**
+
+- **O caso:** a classificação ES10 punha a rota entre as "sem uso pela página", mas a página a chama (botão "Exportar" das configurações; o relatório 08 já registrava).
+- **Decidido:** a rota e o botão ficam: gravam o perfil do projeto no próprio projeto, sem executar, medir nem falar com modelo. Tirá-los é decisão de produto, não remoção.
+
+**Onde entra no repositório:** `docs/plano/spec-01-remocao.md`.
+
+## RD-86
+
+**A cidade sai e a vista-base do centro vira um painel simples, com limite (usuário, 01/12/2026: decisão 6 da Parada 1, opção A):**
+
+- **Decidido:** saem a cidade e o three.js; a vista-base do centro vira um painel simples ("Abra um ponto no Explorar…"), com o mesmo nome interno (`'city'`), para a navegação guardada e as baterias não mudarem. Recusados: redesenhar o centro agora (B, trabalho do passo 8) e deixar a cidade até o passo 8 (C).
+- **Limite:** fora da cidade, a única mudança é trocar a vista pelo painel; se o diff passasse disso, parar e trazer. O relatório separa linhas apagadas de linhas novas (`parada-2.md`, seção 2.1: 365 apagadas e 17 novas, mais 3 novas e 1 trocada).
+
+**Onde entra no repositório:** `crates/librarian-studio/web/index.html`; `docs/reports/passo-01/parada-2.md`.
+
+## RD-87
+
+**A nova tentativa por CDN não entra na `tela-estado`, porque a abertura deixou de pedir algo ao CDN (usuário, 01/12/2026: decisão 7 da Parada 1, opção A, conferida):**
+
+- **Decidido:** rodar a abertura da página uma vez contando os pedidos ao CDN; se fosse zero, a nova tentativa da RD-73 não entraria, com o porquê registrado.
+- **Conferido:** 0 pedidos a `cdn.jsdelivr.net`, na página do studio e na servida estática (como a Parte A da `tela-estado` a abre), sem erro de script; a `tela-estado` passou inteira (`parada-2.md`, seções 3 e 5). O único pedido ao CDN na abertura era o three.js (RD-80); o ELK só carrega ao abrir a vista Caminho.
+- **Muda:** o critério de pronto da spec-01 ("a `tela-estado` já com a nova tentativa por CDN") sai.
+
+**Onde entra no repositório:** `docs/plano/spec-01-remocao.md`; `docs/reports/passo-01/parada-2.md`.
+
+## RD-88
+
+**O formato do pacote não muda no passo 1: as perguntas novas não leem a medição (usuário, 01/12/2026: decisão 8 da Parada 1, opção A; o risco R1):**
+
+- **O caso:** a medição está dentro do Evidence Builder (o pacote grava `measure` obrigatório, com `deny_unknown_fields`; o H3 refaz e compara; o H4 refaz a sugestão com a medida), e não só no studio. Apagar o campo era criar um formato novo de pacote.
+- **Decidido:** o formato não muda. Uma pergunta nova e uma sugestão nova não leem a medição e gravam `read_status: "none"`; os registros antigos continuam lidos como foram gravados. O `latest_measure` sai da resposta do `/api/evidence`.
+- **O passo que tira o campo da medição do formato do pacote é o 5:** a spec-05 recebe isso junto das fixtures da RD-82.
+
+**Onde entra no repositório:** `crates/librarian-studio/src/store.rs` (`measure_for_new`); `docs/plano/spec-05-lacunas-e-selos.md`.
+
+## RD-89
+
+**Sai a cópia de `modelfiles/` das 9 baterias de `docs/reports/` (usuário, 01/12/2026: decisão 9 da Parada 1, opção A; o risco R4):**
+
+- **Decidido:** uma linha a menos em cada uma das 9 (não muda o hash das fontes do portão). Confirmar que o `Store` deixa de exigir `modelfiles/` (`main.rs:66`) e que o studio abre sem a pasta.
+- **Conferido:** o studio sobre uma raiz sem `modelfiles/` nem `skills/` responde `/api/status` 200; as 9 baterias passaram sem a linha (`parada-2.md`, seções 3 e 5).
+
+**Onde entra no repositório:** `docs/reports/fase-2/dados/*/tela-*.js` e `docs/reports/piloto-1b/dados/g3/tela-g3.js`.
+
+## RD-90
+
+**O README novo (pt-BR e inglês) e a capa ajustada entram no commit que fecha o passo 1 (usuário, 01/12/2026):**
+
+- **Decidido:** os dois READMEs descrevem o Librarian da reestruturação, avisam que o projeto está em reestruturação e apontam o histórico; a capa troca só o terceiro quadro ("Agentes, interpretam fora do núcleo") e o terceiro item do painel ("Selos e lacunas"), mantendo o logo; o README em inglês usa a mesma capa.
+- **Regra:** a tabela "Estado da reestruturação" dos dois READMEs é atualizada no fechamento de cada passo.
+
+**Onde entra no repositório:** `README.md`, `README.pt-BR.md`, `docs/img/librarian-cover-pt-BR.jpg`; `docs/reports/passo-01/parada-2.md` (o que a sessão corrigiu neles).
+
+## RD-91
+
+**A limpeza dos `.md` antigos e a documentação nova ficam para depois do passo 8 (usuário, 01/12/2026):**
+
+- **Limpeza:** os `.md` antigos da raiz e as pastas sem papel (`experiments/`, `examples/`, o que restar de `skills/` e `modelfiles/`) são movidos para `docs/historico/`, sem apagar (RD-23), depois de conferir quem aponta para cada um; pode ser antecipada se algum `.md` antigo confundir uma sessão.
+- **Documentação pela Diátaxis:** `tutorials/` (com o front simples), `how-to/`, `explanation/` (um arquivo por crate, abrindo com "o que faz e o que não faz", com Mermaid), `reference/` (contrato, catálogo, rotas, glossário); `docs/plano/` fica como o registro das decisões (sem duplicar em ADRs) e `docs/reports/` como a evidência de cada passo; sem pasta chamada "workflows".
+- **Até lá:** nenhum `.md` novo fora de `docs/plano/` e `docs/reports/` (os READMEs são exceção), e cada relatório de passo diz o que mudou em cada crate.
+- **Recusado:** documentar por crate agora.
+- Onde entra: PLANO, "Depois do passo 8"; `CLAUDE.md` (a regra "até lá").
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`; `CLAUDE.md`.
 
 ---
 

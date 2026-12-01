@@ -10,7 +10,7 @@ const L = require('./lib');
 const opt = L.parseArgs(process.argv.slice(2));
 const FASE2 = 'docs/reports/fase-2/dados', STUDIO = 'crates/librarian-studio/tests/tela';
 // The checks of the last run approved by the user: a battery that changes changes its number here, in the same commit.
-// `args`: what the battery takes on the command line (tela-passo6 the output folder; tela-24d would take the binary
+// `args`: what the battery takes on the command line (none since step 1, when tela-passo6 left; tela-24d would take the binary
 // folder, and gets none, so it uses target/release, built here). `exige`: a line its output must have.
 const VIVAS = [
   { nome: '2.1', arquivo: `${FASE2}/2.1/tela-21.js`, verificacoes: 51 },
@@ -24,8 +24,6 @@ const VIVAS = [
   { nome: 'g3', arquivo: 'docs/reports/piloto-1b/dados/g3/tela-g3.js', verificacoes: 14 },
   // Part A only: part B is retired (APOSENTADAS.md); it runs only with a server on 8841 and LIBRARIAN_TESTE_RAIZ_RS.
   { nome: 'tela-estado', arquivo: `${STUDIO}/tela-estado.js`, verificacoes: 46, exige: /^-- parte B pulada/m, porta: 8841 },
-  { nome: 'tela-simplificacao', arquivo: `${STUDIO}/tela-simplificacao.js`, verificacoes: 47 },
-  { nome: 'tela-passo6', arquivo: `${STUDIO}/tela-passo6.js`, verificacoes: 36, servidor: 8842, args: dir => [dir] },
 ];
 // Variables of the retired batteries, never passed on: with them, part B of tela-estado would run.
 const FORA = ['LIBRARIAN_TESTE_RAIZ_RS', 'LIBRARIAN_TESTE_RAIZ_PY', 'LIBRARIAN_TESTE_COPIAS', 'LIBRARIAN_TESTE_CASOS', 'LIBRARIAN_TESTE_CHAVE_RENDERER', 'LIBRARIAN_TESTE_CHAVE_PYTHON'];
@@ -61,7 +59,6 @@ const sai = (motivo) => { console.error(motivo); process.exit(2); };
       const raiz = path.join(dir, 'raiz');
       fs.mkdirSync(path.join(raiz, 'crates/librarian-studio/web'), { recursive: true });
       fs.copyFileSync(path.join(L.REPO, 'crates/librarian-studio/web/index.html'), path.join(raiz, 'crates/librarian-studio/web/index.html'));
-      for (const d of ['modelfiles', 'skills']) fs.cpSync(path.join(L.REPO, d), path.join(raiz, d), { recursive: true });
       servidor = spawn(exe, ['--port', String(v.servidor)], { stdio: 'ignore', env: { ...base, LIBRARIAN_ROOT: raiz, LIBRARIAN_COPIES: path.join(dir, 'copias') } });
       let pronto = false;
       for (let i = 0; i < 300 && !pronto; i++) { try { const x = await fetch(`http://127.0.0.1:${v.servidor}/api/status`); await x.arrayBuffer(); pronto = x.ok; } catch { } if (!pronto) await new Promise(z => setTimeout(z, 100)); }

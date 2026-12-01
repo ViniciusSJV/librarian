@@ -27,7 +27,12 @@ RD-27 (o passo 8), RD-35 (o visto é seguido pelo percurso), RD-37 (o critério 
 5. **O que ficou de fora** aparece declarado: os cortes (`DEPTH_LIMIT`, `NODE_LIMIT`, com o ponto de onde continuar), as lacunas e as pontas "não seguidas", com a frase traduzida pelo identificador do catálogo.
 6. **O `/api/graph` inteiro sai da página** (RD-56). Se uma ferramenta de fora precisar do grafo completo, vira exportação pedida de propósito.
 7. **A página de hoje:** o que dela não entra no front simples sai da página (E-muda 7: as rotas "Contrato" ficam no back-end, chamadas pelos agentes; as de agente, que saíram ou ficaram congeladas). A forma (página nova ao lado, ou a de hoje reduzida) é a pergunta da Parada 1.
-8. **Terceiros sem CDN** (RD-73): o front não pede nada a `cdn.jsdelivr.net`. O three.js sai com a cidade 3D e não precisa de cópia local; o que o front simples precisar de terceiros, como o ELK do fluxograma, vem de cópia local servida pelo studio. Hoje a página importa os dois de lá (`index.html:403-407`, o three.js; `:7474`, o ELK), e a abertura da página trava quando o DNS do CDN falha (RD-73).
+8. **Terceiros sem CDN** (RD-73): o front não pede nada a `cdn.jsdelivr.net`. **O three.js já saiu no passo 1, com a cidade 3D** (RD-80, RD-86), e a abertura da página não pede mais nada ao CDN (conferido, RD-87). Falta o ELK do fluxograma, que a página ainda busca no CDN ao abrir a vista Caminho (`loadElk`, `index.html`): o que o front simples precisar de terceiros vem de cópia local servida pelo studio.
+
+9. **O código da página de hoje que ficou sem chamador no passo 1** (RD-81, RD-86; `docs/reports/passo-01/parada-2.md`, seção 2.2): pendência deste passo, que sai com a página de hoje. Linhas do `crates/librarian-studio/web/index.html` no fecho do passo 1:
+   - **Carregadores que devolvem vazio, sem chamar rota:** `loadCommands` `:6653` (Régua: comandos, execuções e contagens vazios), `loadHot` `:5999` (medição: "sem medida"), `paintMeasure` `:5996` (só redesenha o resumo), `resetHot` `:5975`, `renderHot` `:6007`; o compositor com só "Nenhum": `profiles` `:3412` e `sendTurn` `:4993` (mostra a pergunta para copiar, não envia); a Escada nunca oferecida (`climbs = false`, `:6149`).
+   - **A cidade como nomes vazios** (a vista-base é o painel simples, RD-86): `flyTo` `:2654`, `resize` `:2781`, `clearCity` `:6490`, `buildCity` `:6493`, `cityStatus` `:6496`, `placeOf` `:6497`, `paintCity` `:6500`, `fitCity` `:6501`.
+   - **Sem chamador ou só com chamadores mortos:** `measuredOrigins` `:5938`, `hot`/`hotBatch`/`hotPicked` `:5956`, `ladderChoice` `:5959`, `ladderLabel` `:5960`, `factChoice` `:5961`, `countedLines` `:5965`, `callsText` `:5967`, `runsText` `:5969`, `hotStatus` `:5974`, `measureBlocked` `:5989`, `manualCounts` `:5992`, `manualNote` `:5993`, `prepareLot` `:6215`, `askFacts` `:6345`, `askHotFacts` `:6350`, `confirmContext` `:5065`, `numCtx` `:5063`, `approvedGate` `:4063`, `turnExecutions` `:5103`, `executionLine` `:6665`, `executionView` `:6677`, `measuredOn` `:6811` e `measuredPicks` `:6817` (o filtro "só o que teve contagem" do caminho nunca liga); e as chaves de tradução desses textos.
 
 ## O que não muda
 
@@ -47,7 +52,8 @@ No Healthchecks e no ray tracer:
 1. um sorteio de cerca de 20 chamadas da verdade validada (amostras HC e RT), estratificado (cheia, tracejada com 1 candidata, tracejada com várias, lacuna), aparece no front **exatamente como está guardado** (estado, candidatas, motivo); cada uma é achada pela busca ou pelo índice (RD-56);
 2. o usuário dá o visto numa tracejada, recarrega a página, e o visto continua lá, e o percurso passa a segui-la (RD-35);
 3. uma tracejada sem visto aparece como "não seguida", com as candidatas (RD-36);
-4. o que ficou de fora (limites, lacunas) aparece declarado.
+4. o que ficou de fora (limites, lacunas) aparece declarado;
+5. a bateria nova do front cobre o que as baterias do passo 1 conferiam e continua valendo (RD-83): preparar uma pergunta pelo compositor e pela seleção; a vista Pacote abrir e mostrar H1 a H4, o pacote e a proveniência; a pergunta ter "Ver pacote"; a inspeção juntar ao rascunho; a vista Seleção com esse nome, na aba e no título; os títulos da vista Pacote e da Seleção em inglês (as 12 da `tela-simplificacao` listadas em `docs/reports/passo-01/parada-2.md`, seção 8; as 3 do D8 não entram, porque o roteamento foi com a pergunta de desempenho para o agente).
 
 **Fora do critério** (RD-37): conferir no front todas as 241 chamadas da verdade (é trabalho do portão); uma ligação que aparece errada porque a regra ainda erra não reprova o front.
 

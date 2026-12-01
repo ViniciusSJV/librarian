@@ -36,6 +36,8 @@ RD-20 (back-end em inglês; identificador fixo), RD-26 (recusas com identificado
 
 ## O que não muda
 
+- **O texto de instruções da pergunta e o campo `language`** (RD-82): ficam fora da tradução deste passo (RD-61), para não mudar os bytes que o `claims::verify`, as fixtures congeladas e as 14 perguntas da `.studio` conferem antes do passo 5. São as instruções do `librarian-llm-engine/src/claims.rs` (com `claims/english.rs`, `edits.rs`, `location.rs`, `patch.rs`, `text.rs`) e as 4 padrão do `graph_engine.rs`.
+
 - **As ligações.** Nenhuma regra, nenhum grafo: é tradução e troca de forma.
 - **O que é dado** (RD-20): a pergunta na língua em que chegou; o código analisado; as fixtures e o gabarito (RD-57: as fixtures ficam intocadas, mesmo com chaves em português, como `ocorrencia` e `alvo`, porque são verdade validada lida por `tools/precisao/`, fora do back-end).
 - **O que saiu no passo 1** não é traduzido (RD-61).

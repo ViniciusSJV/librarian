@@ -117,7 +117,6 @@ async function unresolvedOf(p, seed) {
   const studio = path.join(REPO, '.studio');
   const before = ['renderer-9b78f3a9', 'healthchecks-25597e41'].map(k => L.hashProject(studio, k).sha256);
   const root = L.copyStudio(studio, ['renderer-9b78f3a9', 'healthchecks-25597e41']);
-  fs.cpSync(path.join(REPO, 'modelfiles'), path.join(root, 'modelfiles'), { recursive: true });
   // The page is read from the root: the working-tree page, the one under test.
   fs.mkdirSync(path.join(root, 'crates/librarian-studio/web'), { recursive: true });
   fs.copyFileSync(path.join(REPO, 'crates/librarian-studio/web/index.html'), path.join(root, 'crates/librarian-studio/web/index.html'));

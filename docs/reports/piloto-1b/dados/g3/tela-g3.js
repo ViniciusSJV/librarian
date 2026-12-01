@@ -55,7 +55,6 @@ async function pageOnce(browser, base, lang) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'librarian-g3-')), syn = path.join(root, 'projeto');
   fs.cpSync(path.join(__dirname, 'synthetic'), syn, { recursive: true });
   fs.mkdirSync(path.join(root, '.studio/projects'), { recursive: true });
-  fs.cpSync(path.join(L.REPO, 'modelfiles'), path.join(root, 'modelfiles'), { recursive: true });
   fs.mkdirSync(path.join(root, 'crates/librarian-studio/web'), { recursive: true });
   fs.copyFileSync(path.join(L.REPO, 'crates/librarian-studio/web/index.html'), path.join(root, 'crates/librarian-studio/web/index.html'));
   const bin = L.prepareBinaries(path.join(L.REPO, 'target/release'));

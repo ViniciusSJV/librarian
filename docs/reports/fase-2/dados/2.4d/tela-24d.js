@@ -92,7 +92,6 @@ const NEVER = /\bcert[oa]s?\b|\bcertain\b|undefined|\{\w+\}|path\.use|path\.reso
   const studio = path.join(REPO, '.studio'), keys = ['renderer-9b78f3a9', 'healthchecks-25597e41'];
   const before = keys.map(k => L.hashProject(studio, k).sha256);
   const root = L.copyStudio(studio, keys);
-  fs.cpSync(path.join(REPO, 'modelfiles'), path.join(root, 'modelfiles'), { recursive: true });
   fs.mkdirSync(path.join(root, 'crates/librarian-studio/web'), { recursive: true });
   fs.copyFileSync(path.join(REPO, 'crates/librarian-studio/web/index.html'), path.join(root, 'crates/librarian-studio/web/index.html'));
   const s = await L.startStudio(path.resolve(process.argv[2] ?? path.join(REPO, 'target/release')), root), base = `http://127.0.0.1:${s.port}`;

@@ -1,208 +1,176 @@
 <p align="center">
-  <img src="docs/img/librarian-cover-en.jpg" alt="Librarian cover: Graph Engine tests without explaining, Evidence Builder organizes and selects, LLM Engine explains without inventing" width="100%">
+  <img src="docs/img/librarian-cover-pt-BR.jpg" alt="Librarian cover: Graph Engine tests without explaining, Evidence Builder organizes and selects, agents interpret outside the core" width="100%">
 </p>
-
 <h1 align="center">Librarian</h1>
-
+ 
 <p align="center">
-  <em>Condensing facts from vapors of nuances.</em>
+  <em>Condensing facts out of vapors of nuance.</em>
 </p>
-
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-111111?style=flat-square" alt="License: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/rust-stable-111111?style=flat-square" alt="Rust">
   <img src="https://img.shields.io/badge/analyzes-Rust%20%C2%B7%20Python-111111?style=flat-square" alt="Analyzes Rust and Python">
-  <img src="https://img.shields.io/badge/LLM-Ollama%20%C2%B7%20Claude%20CLI-111111?style=flat-square" alt="LLM: Ollama and Claude CLI">
+  <img src="https://img.shields.io/badge/status-restructuring-111111?style=flat-square" alt="Status: restructuring">
 </p>
-
 <p align="center">
   <strong>English</strong> · <a href="README.pt-BR.md">Português</a>
 </p>
 
 ---
+ 
+Librarian is an **evidence librarian for code**. The code is the collection: each function is a book, and each call is a reference from one book to another. Agents are the researchers who come to the desk with a question. The librarian's job is to find the right books, follow the references, and hand over the material with honest labels:
+ 
+- **full line:** "this reference is certain", because the code says so (a written type, an import, the scope);
+- **dashed line:** "it could be this volume or that one";
+- **gap:** "I don't know this one".
 
-Librarian is an evidence librarian for code. It keeps a project's sources byte for byte, relates what is written in them, and assembles the evidence for a question using rules, with no model involved. Only then does a language model interpret that evidence, and nothing it answers becomes a fact without a mechanical check and a person's review.
-
-It is not a chatbot over your repository or a generic RAG pipeline. There are no embeddings and no vector search, and the model does not browse the project. It receives a small selection you can inspect before sending, and every citation in its answer is checked against the lines it was sent.
-
-The name comes from the Librarian in Neal Stephenson's *Snow Crash*, a program that holds knowledge and answers from it. The line above adapts one from the same novel.
-
+It does not interpret the content, measure, execute, propose changes, or talk to language models. That is the agents' job. What it guarantees is that everything it delivers points to real bytes of the project, and states, alongside, what was left out.
+ 
+The name comes from the Librarian in Neal Stephenson's *Snow Crash*, a program that keeps knowledge and answers from it. The line above adapts one from the same novel.
+ 
+> **Under restructuring (since 2026-11-30).** This README describes the Librarian the project is heading towards. Some parts already exist, others are being built step by step, and what changes in each step is listed under [Restructuring status](#restructuring-status). Earlier versions, with model sending, measurement and the Ladder, are in the [history](docs/historico/).
+ 
 ## The problem
-
-Asking a model to analyze a project tends to go one of two ways: it gets too much context, or it picks what to read on its own. Either way, the answer can sound right without showing where it came from, and what was read is out of your hands.
-
-Librarian separates mechanical work from interpretation. Finding relations, counting executions and checking citations do not need a model. The model comes in where interpretation adds value, with less room to invent.
-
-## Atomizing information
-
-Rather than treat a project as one large text, Librarian breaks it into units that can be checked one by one:
-
-| Unit | What it is | Produced by |
-|---|---|---|
-| Structural relation | Something written in the code: calls, writes, has the type | Graph Engine |
-| Measure | What a run counted, per line | The project; Librarian reads it |
-| Evidence | A verifiable excerpt sent to the model | Evidence Builder |
-| Claim | FACT, INFERENCE, HYPOTHESIS or LACUNA (a stated gap), with checked citations | Model and LLM Engine |
-| Fact | A claim approved with the reviewer's note | A person |
-
-These categories do not turn into one another on their own. A written name is a candidate, not a resolved call. A valid citation does not prove a claim true. A change that passes the gate remains a hypothesis until a person approves it.
-
-## Architecture
-
+ 
+An agent analyzing a project usually gets too much context, or picks on its own what to read. Either way, the answer may sound right with no way to tell where it came from, and the worst error is not missing information: it is the **false path**, a link stated with certainty that does not exist.
+ 
+Librarian separates two things: **what the code states** and **what someone interprets**. The first is mechanical and checkable, and stays with Librarian. The second stays with agents and people.
+ 
+## How it works
+ 
 ```mermaid
 flowchart LR
-    P[Project] --> G[Graph]
-    G --> Q[Question]
-    Q --> E[Evidence]
-    E --> L[LLM]
-    L --> C[Check and gate]
-    C --> F[Fact, after human review]
+    Q[Agent question] --> N[Entry nodes]
+    N --> P[Traversal over the links]
+    P --> E[Delivery by contract]
+    E --> A[Agent interprets]
+    A -->|gap| C{More evidence?}
+    C -->|up to 3 requests| P
+    C -->|no answer| H[A person decides]
+    H --> F[Fact collection]
+    F -.reused.-> E
 ```
-
-| Component | Responsibility | Where it lives |
-|---|---|---|
-| **Graph Engine** | Identifies structural relations, references and verifiable information. Tests without explaining. | Edition, graph and search in [`librarian-ingest`](crates/librarian-ingest/README.md); dossiers and the prepared query in [`librarian-graph-engine`](crates/librarian-graph-engine/WORKFLOW-V0.1.md), which `prepare` uses |
-| **Evidence Builder** | Selects, organizes and prepares the evidence for a question, using rules and no model. | A layer, not a crate: `envelope.rs` in `librarian-ingest`, and the Studio's **Suggest envelope** panel |
-| **LLM Engine** | Interprets and explains the evidence it receives, without inventing sources or relations. That is the contract, checked mechanically as far as it can be. | [`librarian-llm-engine`](crates/librarian-llm-engine/README.md) and the [claims contract](crates/librarian-llm-engine/CLAIMS.md) |
-
-Two more roles follow the answer, and none of the three components takes them on. The **gate** runs a proposed change in a copy of the project, with the project's own commands and measures, and shows the effects without judging their meaning. A **person** decides.
-
-## The Studio
-
-The [Librarian Studio](STUDIO.md) is the normal way to use the project: a local web app, with an English and Portuguese interface, that only accepts connections from `127.0.0.1`. The screen has three columns: the method's tabs, the project map and the conversation.
-
-| Tab | What it is for |
+ 
+1. **The question** arrives in natural language, and Librarian finds the entry node or nodes in the graph. *Today entry nodes are given by hand; lexicon search comes back after the restructuring.*
+2. **The traversal** follows references like a compiler: it follows full lines, follows dashed lines a person confirmed, and **stops** at unconfirmed dashed lines, at gaps and at depth limits. Every stop is declared.
+3. **The delivery**, as requested: the cards without facts, the cards with person-validated facts, or the whole path. Always with **seals** (what holds for the whole evidence), **gaps** (what is not known) and **what was left out**.
+4. **The gap cycle:** the agent may ask for more evidence up to 3 times. With no answer, a person decides, and the fact goes into the collection, where it is reused in later questions.
+### Reviews come only from people
+ 
+A dashed line becomes a followed path when a person gives it a **review**: "checked, it is this one". The review lives in a separate, append-only log that never erases what the rule said. If the code changes, the review goes back to "to review". The agent proposes; the person validates.
+ 
+### Honest signs along the road
+ 
+Each link in the delivery says what the traversal did with it, like road signs:
+ 
+| Situation | Sign (`traversal`) |
 |---|---|
-| **Project** | Open a folder, generate the graph, configure questions |
-| **Lexicon** | Connect the words in your questions to names in the code |
-| **Investigate** | Operation inventory, **Where the time goes** and **Measure everything** |
-| **Ruler** | Commands the project declares, runs and comparisons |
-| **Facts** | Approved facts, rechecked against the edition |
-| **Map** | Inspection and search; the project is drawn as a city where each building is a function |
-
-The question box has two modes. **Locate** asks only for facts: where the code does something, with the line and a copied excerpt. **Improve** also accepts hypotheses with a proposed change, which can go through the gate with the **Ladder** option.
-
+| Certain link inside the project, or dashed link with a review | `followed` |
+| Dashed link without a review | `not_followed`: "bridge awaiting inspection" |
+| Certain link out of the project (e.g. a library) | `out_of_project`: "end of the road" |
+| Gap | `gap`: "the road disappears from the map" |
+| The traversal hit the limit | `cut`: "the map ends here, continued on sheet 2" |
+ 
+Each link also states **what kind of relation** it is (`call`, `field_read`, `field_write`, `control_dependence`). The kinds Librarian does not compute yet are declared in every delivery, so that silence does not read as "does not exist".
+ 
+The whole format is in the [delivery contract v0](docs/plano/contrato/delivery-v0.schema.json), with [examples](docs/plano/contrato/exemplos/).
+ 
+## What Librarian does not do
+ 
+| Does not | Who does |
+|---|---|
+| Interpret the code or explain what it means | Agents |
+| Measure performance, run the project, propose changes | Agents (impact, performance, experiments) |
+| Talk to a language model | Agents |
+| Turn a hypothesis into a fact | A person |
+| Generate text on the fly | Nobody: notices and refusals have a fixed code, from a single catalog |
+ 
 ## Traceability
+ 
+- **Sources:** the *edition* stores the bytes of every file, with SHA-256, and verification redoes the extraction without depending on the original project. A hash proves consistency, not authenticity.
+- **Links:** each link points to the file, lines and bytes that authorized it, and to where the certainty came from (the written type, the import, the scope).
+- **Reviews:** people only, in an append-only log, kept apart from the rule's verdict.
+- **Facts:** keep their full origin and are rechecked on every edition: **current**, **stale** or **revoked**. Current means the cited text is unchanged, not that its meaning was reviewed.
+- **Requests:** every delivery request is recorded with its hash.
 
-- **Sources:** an *edition* keeps each file's bytes with a SHA-256, and verification redoes the extraction without needing the original project. A hash proves consistency, not authenticity.
-- **Relations:** every graph edge points to the file, lines and bytes that authorized it.
-- **Sending:** the query is checked against the edition right before each send, and `send.json` records the hashes of what was checked. If the query changed, nothing is sent. This link is a local record, not a signature.
-- **Answers:** each citation must exist in the evidence, with the same path, lines and excerpt. The raw answer is preserved.
-- **Criteria:** evaluation criteria are recorded before any answer exists.
-- **Facts:** a fact keeps its full origin and is rechecked per edition as **current**, **stale** or **revoked**. Current means the cited text is unchanged, not that its meaning was reviewed.
-
-## Controlling the context sent
-
-- **Selection by role, with no scoring:** target, origin of the value, cost, path and support fill 6 KB of code, up to 16 declarations. Targets always go. Tests stay out, because the gate runs them.
-- **You see it first:** the panel shows each item with its reason and line, plus what was left out, what the graph did not settle and what must be preserved. Ticking or unticking an item applies immediately.
-- **For the person only:** those lists, the justifications and the coverage states do not go to the model. It receives the question, the excerpts, any approved facts you ask for, the limits and the instructions.
-- **The record:** the question stores the budget, what was included, what you removed and the gaps. The proof of what was sent is the query itself, which you can open and copy.
-- **No send:** with the **None** provider, nothing leaves the machine and the query is available to copy.
-- **Ollama truncation:** Ollama silently cuts input beyond `num_ctx`. The Studio asks for confirmation before a large query and flags the answer as possibly truncated.
-
-## What is available today
-
-- Analysis of **Rust** and **Python** projects, including mixed ones.
-- Syntax graph with name-based candidates, and the **Where is it used?** and **What does it call?** views.
-- Operation inventory from declared rules: database, file, network, lock, operations in loops, a collection walked on every turn, list lookups.
-- **Measure everything**, Rust only: inserts a counter in each function in a copy of the project and runs the approved command. The panel tells apart a function counted with passes, a function counted with no passes observed and a function with no coverage.
-- Rule-based suggested envelope, questions over hand-gathered declarations, and chained follow-ups.
-- **Claims** format with a mechanical check, or prose with none.
-- Sending to **Ollama** with editable Modelfiles, to the **Claude Code CLI**, or to nothing. Claude API and DeepSeek are listed and do not send yet.
-- A **Ladder** for changes: several proposals per answer, each through the gate, with regressions shown next to the decision. Today changes go to Claude Haiku, and the local model handles facts.
-- Comparison of answers by content, and a fact collection with item-by-item approval.
-
+Every rule change goes through a **precision gate**: links are compared against a hand-validated truth (samples from Healthchecks, in Python, and from a ray tracer, in Rust). A step is only accepted if the gate approves.
+ 
+## Components
+ 
+| Crate | Role |
+|---|---|
+| [`librarian-ingest`](crates/librarian-ingest/README.md) | The edition, the extractors (Rust and Python), the links, the traversal and the inventory |
+| [`librarian-graph-engine`](crates/librarian-graph-engine/WORKFLOW-V0.1.md) | Dossiers and the check of the prepared query |
+| `librarian-core` | Shared contracts |
+| [`librarian-evidence`](crates/librarian-evidence/README.md) | The Evidence Builder: builds, checks and remakes the evidence package of each question and the envelope suggestion, from the data it is given only; it reads no file and calls neither Git nor a model |
+| [`librarian-llm-engine`](crates/librarian-llm-engine/README.md) | The claims contract and the mechanical check of citations. Model sending left in step 1 |
+| [`librarian-studio`](crates/librarian-studio/README.md) | The local server and the page: the desk where a person browses the graph, follows the calls and prepares questions (reviews arrive in step 6) |
+ 
+## Restructuring status
+ 
+One of the librarian's bad habits at a time, with the precision gate at the end of each step:
+ 
+| Step | What changes | In the analogy | Status |
+|---|---|---|---|
+| 0 | The precision ruler | Calibrate the scale before weighing | done |
+| 1 | What is not the librarian's job leaves: measurement, the Ladder, the Ruler, model sending, prose, skills, the 3D city | Stop running lab experiments at the desk | done |
+| 2 | English and a single catalog of notices | Standard labels | planned |
+| 3 | Stable identity for every symbol | A permanent call number | planned |
+| 4 | "Only one with that name" stops counting as certainty | Stop guessing by the title | planned |
+| 4b | A type written in the code becomes a full line | Read the label on the spine | planned |
+| 5 | Question and answer by contract; agent-approved facts marked | Honest labels on every delivery | planned |
+| 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
+| 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
+| 8 | A simple page to search and give reviews | The reference desk | planned |
+ 
+**After step 8:** the new Python reader (Ruff, for Python 3.12+), with field reads and writes separated; relevance slicing; the Django profile (route → view); search and lexicon back; and the agents.
+ 
+The full plan, the decisions and the report of each step are in [`docs/plano/`](docs/plano/) and [`docs/reports/`](docs/reports/) (in Portuguese).
+ 
 ## Install and run
-
-**Requirements:** stable [Rust](https://www.rust-lang.org/tools/install). On first open, a connection to download Three.js and ELK from jsDelivr. To send questions: [Ollama](https://ollama.com) and/or [Claude Code](https://claude.com/product/claude-code), installed and logged in, which bills your account.
-
+ 
+**Requirements:** [Rust](https://www.rust-lang.org/tools/install) stable. The first time the Path view opens, a connection to download ELK from jsDelivr (until step 8); nothing else on the page is downloaded.
+ 
 ```sh
 git clone https://github.com/ViniciusSJV/librarian.git
 cd librarian
 cargo run --release --locked -p librarian-studio
 ```
-
-Open <http://127.0.0.1:8765/>. For another port, append `-- --port 9000`. On Windows, double-clicking `STUDIO.cmd` builds, starts the server and opens the browser.
-
-The local model of the [model library](modelfiles/README.md) (the remote one is the Claude Code CLI):
-
-```sh
-ollama pull qwen3-coder:30b
-```
-
-**Configuration:** a project opens with no configuration. To declare commands, a lexicon, inventory rules or **Measure everything**, add a [`librarian.json`](STUDIO.md#perfil-do-projeto-librarianjson) to the root of the analyzed project.
-
-**Where data lives:** in `.studio/`, at the Librarian root, outside Git. Librarian only writes to the analyzed project when you use **Save to project…**. Commands run without a shell, after your approval, in a `git worktree` outside Librarian, which the project's Git registers.
-
-## Examples
-
-**Locate some code.** Open a project, click **Generate graph**, pick **Locate** and ask, for example, "Where does the camera compute the ray direction?". The results light up on the map. With the **None** provider you see the query and can copy it; with a model, the answer comes back with the mechanical check. On a FACT that passed the check, **Approve as fact** asks for your note and adds the item to the collection.
-
-**Investigate a change.** In **Investigate**, run **Measure everything** (a Rust project with `instrument` in its profile) and pick a function under **Where the time goes**. **Optimize** builds the envelope and a question from what was counted. Review the suggestion panel, confirm the **Ladder** option and ask. The record shows each proposal, why each was refused and any regressions.
-
-**From the command line**, with no Studio and no model:
-
+ 
+Open <http://127.0.0.1:8765/>. For another port, add `-- --port 9000`. On Windows, double-clicking `STUDIO.cmd` builds, starts the server and opens the browser.
+ 
+**Where the data lives:** in `.studio/`, at the Librarian root, outside Git. Librarian only writes to the analyzed project when you ask it to.
+ 
+**From the command line:**
+ 
 ```sh
 echo '{"project":"my-project","inputs":["src"]}' > sources.json
-
+ 
 cargo run --locked -p librarian-ingest --bin librarian_ingest -- generate ../my-project sources.json ./edition
 cargo run --locked -p librarian-ingest --bin librarian_ingest -- verify ./edition
 cargo run --locked -p librarian-ingest --bin librarian_ingest -- graph ./edition ./graph.json v2
-cargo run --locked -p librarian-ingest --bin librarian_ingest -- search ./edition "where is the distance computed"
 cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inventory ./edition
 ```
-
-`search` exits with code 2 when nothing is found.
-
-## What has been measured
-
-One case, in a Rust ray tracer: caching an inverse matrix cut the inversions in a frame from 597,067 to 233,487, with the same image and the tests passing. With the same envelope and gate, Claude Haiku and Sonnet reached the same result, at about US$ 0.01 and US$ 0.10 ([record](docs/historico/PLANO-ate-18-11.md#passo-4--mudança-aprovada-vira-fato-e-os-custos-por-modelo-31102026)).
-
-Librarian did not always win. On 2026-11-01, before the current selection rules, on a scene taking 9.3 s at 2K, with the same image in every case ([record](docs/historico/PLANO-ate-18-11.md#vídeo-11--a-pessoa-pergunta-o-librarian-mede-separa-e-sobe-a-escada-01112026)):
-
-| Path | Final time | Cost |
-|---|---|---|
-| Claude Haiku alone, with a prompt asking for improvements | 2.0 s | US$ 0.28 |
-| Librarian, first 3 rounds | 3.0 s | US$ 0.056 |
-| Librarian, long cycle | 2.6 s | about US$ 0.34 |
-
-Role-based selection also [did not get more changes approved](docs/historico/PLANO-ate-18-11.md#evidence-builder--escolher-as-fontes-pelo-que-explicam-04112026) than the hand-picked envelope, in any case. What it brought was automatic selection, a smaller query and a record of what was left out. These are few projects, and the same envelope has varied between 4/6 and 8/8 approvals: read these numbers as observations, not guarantees.
-
-In Python, [Pilot 1 (Healthchecks)](docs/reports/PILOTO-1-HEALTHCHECKS.md) ingested 657 files with no diagnostics and rebuilt four workflows of a Django application with local Qwen3-Coder. Of the 65 items the model proposed, 26 became facts after semantic review by the agent that ran the pilot. That review was not a human approval. The pilot also found real limitations in relations and reuse, recorded in the report.
-
+ 
 ## Known limitations
-
-- **Passing the check does not mean correct.** The check says the answer points to real lines in the requested format. A paraphrase with no line number or quoted excerpt gets past it, and meaning stays with the person.
-- **No compiler resolution.** Everything goes by the written name, and homonyms stay candidates. Calls inside macros are not seen, Python's `import` is not followed, and conditions and invariants are not extracted. Absence from a view does not prove nothing uses it.
-- **No per-function counts in Python.** **Measure everything** only instruments Rust. In a measure of a mixed project, Python functions show as having no coverage.
-- **A count is not a cost, and zero does not mean "did not run".** Instrumented time is inclusive, inflated by the counters and can change the order between functions, so it serves only as a reference. The absence of observed counts is not proof of absence of execution.
-- **The gate sees what the project measures.** Among proposals that pass, the one chosen has the largest % gain, which compares different units. When measures trade off, the decision is yours.
-- **A failure reading the measure** shows as "No measure" in the suggestion panel, although **Where the time goes** shows the error.
-- **No dedicated Evidence Builder screen.** Today the selection appears in the suggestion panel, and the performance card and **Separate** send without a prior review of the package.
-- **Python above roughly 3.12** becomes a diagnostic, and `prepare` then requires accepting the edition with diagnostics.
-- **Local models.** In the recorded tests, qwen passed the check on 9 of 10 facts and had no change approved by the gate.
-- **Platform.** Real use is recorded on Windows only. CI runs `cargo test` on Ubuntu and Windows; the Studio's screen test suites stay outside it and depend on local data.
-
-## Technology
-
-A Rust workspace with no database. Extraction uses `syn` (Rust) and `rustpython-parser` (Python), behind an extractor boundary with versioned profiles, so older editions remain verifiable. The Studio server is minimal HTTP over `std`, and the page is a single `index.html`, with version-pinned Three.js and ELK. The Ollama transport uses `reqwest`, and Claude is called through its CLI, with no tools and no MCP.
-
-| Path | Role |
-|---|---|
-| [`crates/librarian-ingest`](crates/librarian-ingest/README.md) | Edition, extractors, graph, search, inventory, envelope and `prepare` |
-| [`crates/librarian-llm-engine`](crates/librarian-llm-engine/README.md) | Ollama transport and the claims contract with its mechanical check |
-| [`crates/librarian-studio`](crates/librarian-studio/README.md) | Local server, page, Claude CLI, runs, ladder and fact collection |
-| [`crates/librarian-graph-engine`](crates/librarian-graph-engine/WORKFLOW-V0.1.md), `crates/librarian-core` | Dossiers, checks and the prepared query, used by `prepare`, and their contracts |
-| [`modelfiles`](modelfiles/README.md) | `<task>-<model>` Modelfiles, editable in the Studio |
-
-## Direction
-
-Librarian is evolving into an **evidence infrastructure** for many consumers: agents, orchestrators and applications in any language. It receives requests, builds and checks traceable packages, and keeps facts and their origins. **It does not choose agents, orchestrate them, plan the consumer's investigation, or turn hypotheses into facts.** The Studio stays as the consumer that shows workflows. The direction and phases are in [Architecture for many consumers](docs/ARQUITETURA-EVIDENCIAS-MULTIAGENTE.md) (Portuguese); none of it is implemented yet.
-
+ 
+- **Only what is written.** Librarian reads names and types written in the code and does not infer types. Homonyms stay as candidates (dashed). Calls inside macros are not seen.
+- **Until step 4,** when only one declaration in the project has the called name, the link still comes out as certain. That is where the false full lines found in step 0 came from, and it is what step 4 fixes.
+- **Field relations are not computed** (reads and writes), in either language, and in Python today's extractor does not tell a field write from a field read. The delivery declares this.
+- **Control dependence** ("B only runs if a condition in A allows it") is not computed.
+- **Python above roughly 3.12** becomes a diagnostic, until the new reader.
+- **Absence in a view does not prove nobody uses it.** Librarian says what it saw and what it could not see.
+- **The 26 facts from the Healthchecks pilot** were approved by an agent's review, not by a person. Until step 5, they still show up as if they came from a person.
+- **Platform.** Real use is recorded only on Windows. CI runs `cargo test` on Ubuntu and Windows; the page's screen batteries stay out of it and depend on local data.
+## Technologies
+ 
+Rust workspace, no database. Extraction with `syn` (Rust) and `rustpython-parser` (Python), behind an extractor boundary with versioned profiles; older editions remain verifiable. The server is minimal HTTP over `std`, and the page is a single `index.html`. No embeddings, no vector search.
+ 
 ## Documentation
-
-The project's internal documentation is in Portuguese: [Studio](STUDIO.md) · [Workflow](WORKFLOW.md) · [Testing](TESTME.md) · [Current state](ESTADO-ATUAL.md) · [Roadmap](PLANO-MULTILINGUAGEM-E-VISUALIZADOR.md) · [Plan and measurements until 2026-11-18](docs/historico/PLANO-ate-18-11.md) · [Python pilot 1](docs/reports/PILOTO-1-HEALTHCHECKS.md) · [Architecture for many consumers](docs/ARQUITETURA-EVIDENCIAS-MULTIAGENTE.md) · [History](HISTORICO.md)
-
+ 
+Mostly in Portuguese: [Vision and method](docs/plano/visao-e-metodo.md) · [Current state](docs/plano/00-estado.md) · [Plan](docs/plano/PLANO.md) · [Decisions](docs/plano/decisoes.md) · [Delivery contract v0](docs/plano/contrato/delivery-v0.schema.json) · [Python pilot 1 (Healthchecks)](docs/reports/PILOTO-1-HEALTHCHECKS.md) · [History](docs/historico/)
+ 
 ## License
-
+ 
 [Apache License 2.0](LICENSE).
+ 

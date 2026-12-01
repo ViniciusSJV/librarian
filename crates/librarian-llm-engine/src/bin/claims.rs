@@ -1,6 +1,11 @@
 //! Prepare a constrained query or check a preserved response, without network access.
-use librarian_llm_engine::{claims, ollama::client::hash};
+use librarian_llm_engine::claims;
+use sha2::{Digest, Sha256};
 use std::{fs, io::Write};
+
+fn hash(bytes: &[u8]) -> String {
+    format!("{:x}", Sha256::digest(bytes))
+}
 
 fn run() -> Result<bool, Box<dyn std::error::Error>> {
     let args: Vec<_> = std::env::args().collect();

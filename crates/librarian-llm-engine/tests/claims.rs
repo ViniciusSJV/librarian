@@ -2,16 +2,12 @@ use librarian_llm_engine::claims::{self, Context};
 use serde_json::{json, Value};
 
 #[test]
-fn structured_format_is_optional_and_does_not_rewrite_prompt() {
-    use librarian_llm_engine::ollama::request;
+fn the_response_schema_follows_the_policy() {
+    // Step 1 (RD-5, RD-11): the transport to a model left; what stays is the query's own schema.
     let q = claims::query(&context(), "Where?").unwrap();
     let value: Value = serde_json::from_str(&q).unwrap();
-    let body = request(&q, "model-a").unwrap();
-    assert_eq!(body["prompt"], q);
-    assert_eq!(body["format"], value["response_schema"]);
-    assert_eq!(request(&q, "model-b").unwrap()["format"], body["format"]);
     assert_eq!(
-        body["format"]["properties"]["claims"]["items"]["properties"]["kind"]["enum"],
+        value["response_schema"]["properties"]["claims"]["items"]["properties"]["kind"]["enum"],
         json!(["FACT", "LACUNA"])
     );
     let mut c = context();
@@ -21,21 +17,6 @@ fn structured_format_is_optional_and_does_not_rewrite_prompt() {
         schema["properties"]["claims"]["items"]["properties"]["kind"]["enum"],
         json!(["FACT", "LACUNA", "HYPOTHESIS"])
     );
-    let legacy = r#"{"question":"Q","evidence":{},"instructions":["I"]}"#;
-    assert_eq!(
-        request(legacy, "M").unwrap(),
-        json!({"model":"M","prompt":legacy,"stream":false})
-    );
-    for invalid in [
-        Value::Null,
-        json!("json"),
-        json!([]),
-        json!({"type":"array"}),
-    ] {
-        let mut v: Value = serde_json::from_str(legacy).unwrap();
-        v["response_schema"] = invalid;
-        assert!(request(&v.to_string(), "M").is_err());
-    }
 }
 
 #[test]
@@ -44,7 +25,7 @@ fn cli_rejects_original_prose_preserves_input_and_refuses_overwrite() {
     let dir = std::env::temp_dir().join(format!(
         "claims-cli-{}-{}",
         std::process::id(),
-        librarian_llm_engine::ollama::client::now_ms()
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis()
     ));
     fs::create_dir(&dir).unwrap();
     let context_path = dir.join("context.json");
@@ -71,7 +52,7 @@ fn cli_rejects_original_prose_preserves_input_and_refuses_overwrite() {
     let value: Value = serde_json::from_slice(&report).unwrap();
     assert_eq!(
         value["response_sha256"],
-        librarian_llm_engine::ollama::client::hash(original)
+        format!("{:x}", <sha2::Sha256 as sha2::Digest>::digest(original))
     );
     assert_eq!(value["report"]["accepted"], false);
     assert_eq!(invoke().status.code(), Some(1));
@@ -378,18 +359,7 @@ fn rejects_invalid_context_and_preserves_query_selection() {
             {"number":6,"text":"use_value(x);"}
         ])
     );
-    assert_eq!(
-        librarian_llm_engine::ollama::request(&query, "any-model").unwrap()["prompt"],
-        query
-    );
-    // The response schema goes as Ollama's `format`, unless the request leaves it out (a model
-    // that reasons in a separate channel); the prompt is the same query either way.
-    let structured = librarian_llm_engine::ollama::request_with(&query, "any-model", true).unwrap();
-    let free = librarian_llm_engine::ollama::request_with(&query, "any-model", false).unwrap();
     assert!(q["response_schema"].is_object());
-    assert_eq!(structured["format"], q["response_schema"]);
-    assert!(free.get("format").is_none());
-    assert_eq!(free["prompt"], structured["prompt"]);
 }
 
 #[test]

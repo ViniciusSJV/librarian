@@ -9,14 +9,10 @@
 //! not read as a drop; and a change may not touch what the project declares as its measure. This
 //! reads the printed series, the diff and the profile, so it holds for any language that prints
 //! them, whether or not "Medir tudo" can place the counters there.
-/// The names a LACUNA asks for and the declarations they point to are the Evidence Builder's.
-pub use librarian_evidence::lacuna::{lacuna_names, resolve};
+//!
+//! Step 1 (RD-23, RD-81): without a route since the ladder left the surface; kept compiled and
+//! unused until the experiments agent. The LACUNA cycle it held moved to `lacuna` (RD-42).
 use serde_json::{json, Value};
-
-/// A gathered question holds at most 16 declarations: what a LACUNA can still add to it.
-pub fn lacuna_room(gathered: usize) -> usize {
-    16usize.saturating_sub(gathered).min(10)
-}
 
 /// What a diff removes and adds in one file; a removed line keeps its number in the old file.
 struct FileChange {
@@ -242,20 +238,6 @@ pub fn gain(executions: &[Value]) -> f64 {
     time.unwrap_or(if before > 0. { (before - after) / before * 100. } else { 0. })
 }
 
-/// A send's usable changes (each HYPOTHESIS with a derived diff, no issue of its own and no
-/// issue of the whole answer), its LACUNA texts and its issue codes.
-pub fn outcome(summary: &Value) -> (Vec<String>, Vec<String>, Vec<String>) {
-    let check = &summary["check"];
-    let issues: Vec<&Value> = check["report"]["issues"].as_array().into_iter().flatten().collect();
-    let general = issues.iter().any(|i| i["claim_id"].is_null());
-    let claims: Vec<&Value> = check["claims"].as_array().into_iter().flatten().collect();
-    let usable = claims.iter().filter(|c| !general && c["kind"] == "HYPOTHESIS" && check["diffs"][c["id"].as_str().unwrap_or("")].is_string()
-        && !issues.iter().any(|i| i["claim_id"] == c["id"])).filter_map(|c| c["id"].as_str().map(String::from)).collect();
-    let lacunas = claims.iter().filter(|c| c["kind"] == "LACUNA").filter_map(|c| c["text"].as_str().map(String::from)).collect();
-    let codes = issues.iter().filter_map(|i| i["code"].as_str().map(String::from)).collect();
-    (usable, lacunas, codes)
-}
-
 pub fn step(model: &Value, turn: &str, send: &str, what: &str, detail: Value) -> Value {
     json!({ "profile": model["profile"], "claude_model": model["claude_model"],
         "turn": turn, "send": send, "outcome": what, "detail": detail })
@@ -264,14 +246,6 @@ pub fn step(model: &Value, turn: &str, send: &str, what: &str, detail: Value) ->
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_full_question_has_no_room_for_a_lacuna() {
-        assert_eq!(lacuna_room(16), 0);
-        assert_eq!(lacuna_room(17), 0);
-        assert_eq!(lacuna_room(15), 1);
-        assert_eq!(lacuna_room(2), 10);
-    }
 
     /// The records of the video's recording: what the gate really saw, round by round.
     fn round(text: &str) -> Value {

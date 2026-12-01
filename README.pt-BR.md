@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/librarian-cover-pt-BR.jpg" alt="Capa do Librarian: Graph Engine testa sem explicar, Evidence Builder organiza e seleciona, LLM Engine explica sem inventar" width="100%">
+  <img src="docs/img/librarian-cover-pt-BR.jpg" alt="Capa do Librarian: Graph Engine testa sem explicar, Evidence Builder organiza e seleciona, os agentes interpretam fora do núcleo" width="100%">
 </p>
 
 <h1 align="center">Librarian</h1>
@@ -12,7 +12,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-111111?style=flat-square" alt="Licença: Apache-2.0"></a>
   <img src="https://img.shields.io/badge/rust-stable-111111?style=flat-square" alt="Rust">
   <img src="https://img.shields.io/badge/analisa-Rust%20%C2%B7%20Python-111111?style=flat-square" alt="Analisa Rust e Python">
-  <img src="https://img.shields.io/badge/LLM-Ollama%20%C2%B7%20Claude%20CLI-111111?style=flat-square" alt="LLM: Ollama e Claude CLI">
+  <img src="https://img.shields.io/badge/status-em%20reestrutura%C3%A7%C3%A3o-111111?style=flat-square" alt="Status: em reestruturação">
 </p>
 
 <p align="center">
@@ -21,100 +21,119 @@
 
 ---
 
-O Librarian é um bibliotecário de evidências para código. Ele guarda as fontes de um projeto byte a byte, relaciona o que está escrito nelas e monta, por regras e sem modelo, a evidência de uma pergunta. Só então um modelo de linguagem interpreta essa evidência, e nada do que ele responde vira fato sem passar por uma conferência mecânica e por uma pessoa.
+O Librarian é um **bibliotecário de evidências para código**. O código é o acervo: cada função é um livro, e cada chamada é uma referência de um livro para outro. Os agentes são os pesquisadores que chegam ao balcão com uma pergunta. O trabalho do bibliotecário é achar os livros certos, seguir as referências e entregar o material com etiquetas honestas:
 
-Não é um chatbot sobre o seu repositório nem um RAG genérico: não há embeddings nem busca vetorial, e o modelo não navega pelo projeto. Ele recebe uma seleção pequena, que você pode inspecionar antes do envio, e cada citação da resposta é conferida contra as linhas enviadas.
+- **linha cheia:** "esta referência é certa", porque o código diz (um tipo escrito, um import, o escopo);
+- **linha tracejada:** "pode ser este ou aquele volume";
+- **lacuna:** "esta eu não sei".
+
+Ele não interpreta o conteúdo, não mede, não executa, não propõe mudanças e não fala com modelos de linguagem. Isso é trabalho dos agentes. O que ele garante é que tudo o que entrega aponta para bytes reais do projeto e diz, junto, o que ficou de fora.
 
 O nome vem do Bibliotecário de *Snow Crash*, de Neal Stephenson, um programa que guarda conhecimento e responde a partir dele. A frase acima adapta uma linha do mesmo romance.
 
+> **Em reestruturação (desde 30/11/2026).** Este README descreve o Librarian para onde o projeto está indo. Partes já existem, outras estão sendo construídas passo a passo, e o que muda em cada passo está em [Estado da reestruturação](#estado-da-reestruturação). As versões anteriores, com o envio ao modelo, a medição e a Escada, estão no [histórico](docs/historico/).
+
 ## O problema
 
-Pedir a um modelo que analise um projeto costuma terminar de dois jeitos: ele recebe contexto demais, ou escolhe sozinho o que ler. Nos dois casos, a resposta pode soar correta sem que dê para saber de onde ela veio, e o que foi lido fica fora do seu controle.
+Um agente que analisa um projeto costuma receber contexto demais, ou escolher sozinho o que ler. Nos dois casos, a resposta pode soar correta sem que dê para saber de onde ela veio, e o pior erro não é a falta de informação: é o **caminho falso**, uma ligação afirmada com certeza que não existe.
 
-O Librarian separa o trabalho mecânico do trabalho de interpretação. Encontrar relações, contar execuções e conferir citações não precisa de modelo. O modelo entra onde interpretar agrega valor, com menos espaço para inventar.
+O Librarian separa duas coisas: **o que o código afirma** e **o que alguém interpreta**. A primeira é mecânica e conferível, e fica com ele. A segunda fica com os agentes e com as pessoas.
 
-## Atomização da informação
-
-Em vez de tratar o projeto como um texto grande, o Librarian o decompõe em unidades que podem ser conferidas uma a uma:
-
-| Unidade | O que é | Quem produz |
-|---|---|---|
-| Relação estrutural | Algo escrito no código: chama, escreve, tem o tipo | Graph Engine |
-| Medição | O que uma execução contou, por linha | O projeto; o Librarian lê |
-| Evidência | Um trecho verificável, enviado ao modelo | Evidence Builder |
-| Afirmação | FACT, INFERENCE, HYPOTHESIS ou LACUNA, com citações conferidas | Modelo e LLM Engine |
-| Fato | Uma afirmação aprovada, com a nota de quem revisou | Pessoa |
-
-Essas categorias não se convertem sozinhas: um nome escrito é candidato, não chamada resolvida; uma citação válida não prova que a afirmação é verdadeira; uma mudança aprovada no portão continua sendo hipótese até uma pessoa aprová-la.
-
-## Arquitetura
+## Como funciona
 
 ```mermaid
 flowchart LR
-    P[Projeto] --> G[Grafo]
-    G --> Q[Pergunta]
-    Q --> E[Evidência]
-    E --> L[LLM]
-    L --> C[Conferência e portão]
-    C --> F[Fato, com revisão humana]
+    Q[Pergunta do agente] --> N[Nós de entrada]
+    N --> P[Percurso pelas ligações]
+    P --> E[Entrega pelo contrato]
+    E --> A[Agente interpreta]
+    A -->|lacuna| C{Mais evidência?}
+    C -->|até 3 pedidos| P
+    C -->|sem resposta| H[Pessoa decide]
+    H --> F[Acervo de fatos]
+    F -.reaproveitado.-> E
 ```
 
-| Componente | Responsabilidade | Onde está |
-|---|---|---|
-| **Graph Engine** | Identifica relações estruturais, referências e informações verificáveis. Testa sem explicar. | Edition, grafo e busca em [`librarian-ingest`](crates/librarian-ingest/README.md); dossiês e query preparada em [`librarian-graph-engine`](crates/librarian-graph-engine/WORKFLOW-V0.1.md), que o `prepare` usa |
-| **Evidence Builder** | Seleciona, organiza e prepara as evidências da pergunta, por regras e sem modelo. | Uma camada, não um crate: `envelope.rs`, em `librarian-ingest`, e o painel **Sugerir envelope** do Studio |
-| **LLM Engine** | Interpreta e explica as evidências recebidas, sem inventar fontes ou relações: esse é o contrato, conferido mecanicamente até onde dá. | [`librarian-llm-engine`](crates/librarian-llm-engine/README.md) e o [contrato de afirmações](crates/librarian-llm-engine/CLAIMS.md) |
+1. **A pergunta** chega em linguagem natural, e o Librarian acha o nó ou os nós de entrada no grafo. *Hoje os nós de entrada são informados à mão; a busca pelo léxico volta depois da reestruturação.*
+2. **O percurso** segue as referências como um compilador: segue as linhas cheias, segue as tracejadas que uma pessoa confirmou, e **para** nas tracejadas sem confirmação, nas lacunas e nos limites de profundidade. Cada parada é declarada.
+3. **A entrega**, conforme o pedido: as fichas sem acervo, as fichas com os fatos validados por pessoas, ou o caminho inteiro. Sempre com **selos** (o que vale para a evidência inteira), **lacunas** (o que não se sabe) e **o que ficou de fora**.
+4. **O ciclo da lacuna:** o agente pode pedir mais evidência até 3 vezes. Sem resposta, uma pessoa decide, e o fato vai para o acervo, onde é reaproveitado nas próximas perguntas.
 
-Depois da resposta há mais dois papéis, que nenhum dos três assume. O **portão** roda a mudança proposta numa cópia do projeto, com os comandos e as medidas do próprio projeto, e mostra os efeitos, sem julgar o sentido. A **pessoa** decide.
+### O visto é só de pessoa
 
-## O Studio
+Uma tracejada vira caminho seguido quando uma pessoa dá o **visto**: "conferi, é este". O visto fica num registro à parte, só de acréscimo, que nunca apaga o que a regra disse. Se o código mudar, o visto passa para "a revisar". O agente propõe, a pessoa valida.
 
-O [Librarian Studio](STUDIO.md) é o uso normal do projeto: uma aplicação web local, com interface em português e inglês, que só aceita conexões de `127.0.0.1`. A tela tem três colunas: as abas do método, o mapa do projeto e a conversa.
+### Placas honestas no caminho
 
-| Aba | Para quê |
+Cada ligação da entrega diz o que o percurso fez com ela, como as placas de uma estrada:
+
+| Situação | Placa (`traversal`) |
 |---|---|
-| **Projeto** | Abrir uma pasta, gerar o grafo, configurar as perguntas |
-| **Léxico** | Ligar as palavras das perguntas aos nomes do código |
-| **Investigar** | Inventário de operações, **Onde pesa** e o **Medir tudo** |
-| **Régua** | Comandos que o projeto declara, execuções e comparações |
-| **Acervo** | Fatos aprovados, reconferidos contra a edition |
-| **Mapa** | Inspeção e busca; o projeto aparece como uma cidade, em que cada prédio é uma função |
+| Ligação certa para o projeto, ou tracejada com visto | `followed`: seguida |
+| Tracejada sem visto | `not_followed`: "ponte aguardando vistoria" |
+| Ligação certa para fora do projeto (ex.: uma biblioteca) | `out_of_project`: "fim da estrada" |
+| Lacuna | `gap`: "a estrada some no mapa" |
+| O percurso bateu no limite | `cut`: "o mapa acaba aqui, continua na folha 2" |
 
-O campo de pergunta tem dois modos. **Localizar** pede só fatos: onde o código faz algo, com a linha e o trecho copiado. **Melhorar** também aceita hipóteses com uma mudança proposta, que pode passar pelo portão com a opção **Escada**.
+Cada ligação também diz **que tipo de relação** é (`call`, `field_read`, `field_write`, `control_dependence`). Os tipos que o Librarian ainda não calcula são declarados em toda entrega, para o silêncio não parecer "não existe".
+
+O formato inteiro está no [contrato de entrega v0](docs/plano/contrato/delivery-v0.schema.json), com [exemplos](docs/plano/contrato/exemplos/).
+
+## O que o Librarian não faz
+
+| Não faz | Quem faz |
+|---|---|
+| Interpretar o código ou explicar o que ele significa | Os agentes |
+| Medir desempenho, executar o projeto, propor mudanças | Os agentes (impacto, performance, experimentos) |
+| Falar com um modelo de linguagem | Os agentes |
+| Transformar uma hipótese em fato | Uma pessoa |
+| Gerar texto na hora | Ninguém: avisos e recusas têm um código fixo, de um catálogo único |
 
 ## Rastreabilidade
 
 - **Fontes:** a *edition* guarda os bytes de cada arquivo, com SHA-256, e a verificação refaz a extração sem depender do projeto original. Um hash comprova consistência, não autenticidade.
-- **Relações:** cada aresta do grafo aponta o arquivo, as linhas e os bytes que a autorizaram.
-- **Envio:** a query é conferida contra a edition imediatamente antes de cada envio, e o `send.json` grava os hashes do que foi conferido. Se a query mudou, nada é enviado. Esse vínculo é um registro local, não uma assinatura.
-- **Resposta:** cada citação precisa existir na evidência, com o caminho, as linhas e o trecho iguais. A resposta bruta fica preservada.
-- **Critérios:** os critérios de avaliação são gravados antes de a resposta existir.
-- **Fatos:** um fato guarda a origem completa e é reconferido a cada edition: **vigente**, **desatualizado** ou **revogado**. Vigente quer dizer que o texto citado continua igual, não que o sentido foi revisto.
+- **Ligações:** cada ligação aponta o arquivo, as linhas e os bytes que a autorizaram, e de onde veio a certeza (o tipo escrito, o import, o escopo).
+- **Vistos:** só de pessoa, num registro só de acréscimo, separado do veredito da regra.
+- **Fatos:** guardam a origem completa e são reconferidos a cada edition: **vigente**, **desatualizado** ou **revogado**. Vigente quer dizer que o texto citado continua igual, não que o sentido foi revisto.
+- **Pedidos:** cada pedido de entrega é gravado com o seu hash.
 
-## Controle do contexto enviado
+Cada mudança de regra passa por um **portão de precisão**: as ligações são comparadas com uma verdade validada à mão (amostras do Healthchecks, em Python, e de um ray tracer, em Rust). Um passo só é aceito se o portão aprovar.
 
-- **Seleção por papéis, sem pontuação:** alvo, origem do valor, custo, caminho e apoio preenchem 6 KB de código, com no máximo 16 declarações. Os alvos vão sempre. Testes ficam de fora, porque o portão os roda.
-- **Você vê antes:** o painel mostra cada item com o motivo e a linha, e também o que ficou de fora, o que o grafo não resolveu e o que precisa ser preservado. Marcar ou desmarcar um item vale na hora.
-- **Só a pessoa vê:** essas listas, as justificativas e os estados de cobertura não vão ao modelo. Ele recebe a pergunta, os trechos, os fatos aprovados pedidos, os limites e as instruções.
-- **O registro:** a pergunta grava o orçamento, o que foi incluído, o que você tirou e as lacunas. A prova do que foi enviado é a própria query, que você pode abrir e copiar.
-- **Sem envio:** com o provedor **Nenhum**, nada sai da máquina, e a query fica disponível para copiar.
-- **Corte no Ollama:** o Ollama corta sem erro o que passa do `num_ctx`. O Studio pede confirmação antes de uma query grande e marca a resposta como possivelmente truncada.
+## Componentes
 
-## O que está disponível hoje
+| Crate | Papel |
+|---|---|
+| [`librarian-ingest`](crates/librarian-ingest/README.md) | A edition, os extractors (Rust e Python), as ligações, o percurso e o inventário |
+| [`librarian-graph-engine`](crates/librarian-graph-engine/WORKFLOW-V0.1.md) | Dossiês e a conferência da query preparada |
+| `librarian-core` | Os contratos compartilhados |
+| [`librarian-evidence`](crates/librarian-evidence/README.md) | O Evidence Builder: monta, confere e refaz o pacote de evidências de cada pergunta e a sugestão do envelope, só com os dados que recebe; não lê arquivo, não chama o Git nem um modelo |
+| [`librarian-llm-engine`](crates/librarian-llm-engine/README.md) | O contrato de afirmações e a conferência mecânica das citações. O envio ao modelo saiu no passo 1 |
+| [`librarian-studio`](crates/librarian-studio/README.md) | O servidor local e a página: o balcão onde a pessoa navega pelo grafo, segue as chamadas e prepara as perguntas (o visto chega no passo 6) |
 
-- Análise de projetos **Rust** e **Python**, inclusive mistos.
-- Grafo sintático com candidatos por nome, vistas **Onde é usado?** e **O que ele chama?**.
-- Inventário de operações por regras declaradas: banco, arquivo, rede, trava, operações em laço, coleção percorrida a cada volta, busca em lista.
-- **Medir tudo**, só em Rust: insere um contador em cada função numa cópia do projeto e roda o comando aprovado. O painel distingue função contada com passagens, função contada sem passagens observadas e função sem cobertura.
-- Envelope sugerido por regras, pergunta com declarações juntadas à mão e continuação em cadeia.
-- Formato **claims** com conferência mecânica, ou prosa, sem conferência.
-- Envio ao **Ollama** com Modelfiles editáveis, ao **Claude Code CLI**, ou nenhum. Claude API e DeepSeek aparecem listados e ainda não enviam.
-- **Escada** de mudanças: várias propostas por resposta, cada uma pelo portão, com pioras mostradas ao lado da decisão. Hoje as mudanças vão ao Claude Haiku, e o modelo local fica nos fatos.
-- Comparação de respostas por conteúdo, e acervo de fatos com aprovação item a item.
+## Estado da reestruturação
+
+Um vício do bibliotecário por vez, com o portão de precisão no fim de cada passo:
+
+| Passo | O que muda | Na analogia | Estado |
+|---|---|---|---|
+| 0 | A régua de precisão | Aferir a balança antes de pesar | feito |
+| 1 | Sai o que não é do bibliotecário: medição, Escada, Régua, envio ao modelo, prosa, skills, cidade 3D | Parar de fazer experiências de laboratório no balcão | feito |
+| 2 | Inglês e catálogo único de avisos | Etiquetas padronizadas | planejado |
+| 3 | Identidade estável de cada símbolo | Número de tombo permanente | planejado |
+| 4 | "Só um com esse nome" deixa de ser certeza | Parar de chutar pelo título | planejado |
+| 4b | O tipo escrito no código vira linha cheia | Ler a etiqueta escrita na lombada | planejado |
+| 5 | A pergunta e a resposta por contrato; fatos de agente marcados | Rótulos honestos em cada entrega | planejado |
+| 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
+| 7 | Percurso e entrega pelo contrato | Entregar o pacote pelo formulário | planejado |
+| 8 | Uma página simples para buscar e dar o visto | O balcão de consulta | planejado |
+
+**Depois do passo 8:** o leitor de Python novo (Ruff, para o Python 3.12+), com leitura e escrita de campo separadas; o recorte por relevância; o perfil do Django (rota → view); a busca e o léxico de volta; e os agentes.
+
+O plano completo, as decisões e os relatórios de cada passo estão em [`docs/plano/`](docs/plano/) e [`docs/reports/`](docs/reports/).
 
 ## Instalar e executar
 
-**Requisitos:** [Rust](https://www.rust-lang.org/tools/install) stable. Na primeira abertura, conexão para baixar Three.js e ELK do jsDelivr. Para enviar perguntas: [Ollama](https://ollama.com) e/ou o [Claude Code](https://claude.com/product/claude-code) instalado e logado, que cobra pela sua conta.
+**Requisitos:** [Rust](https://www.rust-lang.org/tools/install) stable. Ao abrir a vista Caminho pela primeira vez, conexão para baixar o ELK do jsDelivr (até o passo 8); o resto da página não baixa nada.
 
 ```sh
 git clone https://github.com/ViniciusSJV/librarian.git
@@ -124,23 +143,9 @@ cargo run --release --locked -p librarian-studio
 
 Abra <http://127.0.0.1:8765/>. Para outra porta, acrescente `-- --port 9000`. No Windows, um duplo clique em `STUDIO.cmd` compila, sobe o servidor e abre o navegador.
 
-O modelo local da [biblioteca de modelos](modelfiles/README.md) (o remoto é o Claude Code CLI):
+**Onde ficam os dados:** em `.studio/`, na raiz do Librarian, fora do Git. O Librarian só escreve no projeto analisado quando você pede.
 
-```sh
-ollama pull qwen3-coder:30b
-```
-
-**Configuração:** um projeto sem configuração já abre. Para declarar comandos, léxico, regras do inventário ou o **Medir tudo**, use um [`librarian.json`](STUDIO.md#perfil-do-projeto-librarianjson) na raiz do projeto analisado.
-
-**Onde ficam os dados:** em `.studio/`, na raiz do Librarian, fora do Git. O Librarian só escreve no projeto analisado quando você usa **Salvar no projeto…**. Os comandos rodam sem shell, depois da sua aprovação, em um `git worktree` fora do Librarian, que o Git do projeto registra.
-
-## Exemplos
-
-**Localizar um trecho.** Abra um projeto, clique em **Gerar grafo**, escolha o modo **Localizar** e pergunte, por exemplo, "Onde a câmera calcula a direção dos raios?". Os resultados acendem no mapa. Com o provedor **Nenhum**, você vê a query e pode copiá-la; com um modelo, a resposta volta com a conferência mecânica. Em um FACT aprovado na mecânica, **Aprovar como fato** pede a sua nota e leva o item ao acervo.
-
-**Investigar uma mudança.** Em **Investigar**, rode o **Medir tudo** (projeto Rust com `instrument` no perfil) e escolha uma função em **Onde pesa**. **Otimizar** monta o envelope e uma pergunta com o que foi contado. Revise o painel da sugestão, confirme a opção **Escada** e pergunte. O registro mostra cada proposta, o motivo de cada recusa e as pioras.
-
-**Pela linha de comando**, sem Studio e sem modelo:
+**Pela linha de comando:**
 
 ```sh
 echo '{"project":"meu-projeto","inputs":["src"]}' > sources.json
@@ -148,60 +153,27 @@ echo '{"project":"meu-projeto","inputs":["src"]}' > sources.json
 cargo run --locked -p librarian-ingest --bin librarian_ingest -- generate ../meu-projeto sources.json ./edition
 cargo run --locked -p librarian-ingest --bin librarian_ingest -- verify ./edition
 cargo run --locked -p librarian-ingest --bin librarian_ingest -- graph ./edition ./graph.json v2
-cargo run --locked -p librarian-ingest --bin librarian_ingest -- search ./edition "onde calcula a distância"
 cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inventory ./edition
 ```
 
-O `search` termina com o código 2 quando nada é encontrado.
-
-## O que já foi medido
-
-Um caso, em um ray tracer em Rust: guardar uma matriz inversa reduziu as inversões num frame de 597.067 para 233.487, com a mesma imagem e os testes passando. Com o mesmo envelope e o mesmo portão, Claude Haiku e Sonnet chegaram ao mesmo resultado, a cerca de US$ 0,01 e US$ 0,10 ([registro](docs/historico/PLANO-ate-18-11.md#passo-4--mudança-aprovada-vira-fato-e-os-custos-por-modelo-31102026)).
-
-O Librarian não ganhou sempre. Em 01/11/2026, antes das regras de seleção atuais, numa cena de 9,3 s em 2K e com a mesma imagem em todos os casos ([registro](docs/historico/PLANO-ate-18-11.md#vídeo-11--a-pessoa-pergunta-o-librarian-mede-separa-e-sobe-a-escada-01112026)):
-
-| Caminho | Tempo final | Custo |
-|---|---|---|
-| Só o Claude Haiku, com um prompt pedindo melhorias | 2,0 s | US$ 0,28 |
-| Librarian, 3 primeiras rodadas | 3,0 s | US$ 0,056 |
-| Librarian, ciclo longo | 2,6 s | cerca de US$ 0,34 |
-
-A seleção por papéis também [não aprovou mais mudanças](docs/historico/PLANO-ate-18-11.md#evidence-builder--escolher-as-fontes-pelo-que-explicam-04112026) que o envelope escolhido à mão, em nenhum caso. O que ela trouxe foi a seleção automática, uma query menor e o registro do que ficou de fora. São poucos projetos, e o mesmo envelope já variou entre 4/6 e 8/8 aprovações: leia esses números como observações, não como garantia.
-
-Em Python, o [Piloto 1 (Healthchecks)](docs/reports/PILOTO-1-HEALTHCHECKS.md) ingeriu 657 arquivos sem diagnóstico e reconstruiu quatro workflows de uma aplicação Django com o Qwen3-Coder local. Dos 65 itens que o modelo propôs, 26 viraram fatos depois da revisão semântica do agente que conduziu o piloto. Essa revisão não foi uma aprovação humana. O piloto também encontrou limitações reais de relação e de reutilização, registradas no relatório.
-
 ## Limitações conhecidas
 
-- **Aprovada na mecânica não quer dizer correta.** A conferência diz que a resposta aponta para linhas reais no formato pedido. Uma paráfrase sem número de linha nem trecho citado não é vista por ela, e o sentido fica com a pessoa.
-- **Sem resolução por compilador.** Tudo é pelo nome escrito, e homônimos ficam como candidatos. Chamadas dentro de macros não são vistas, em Python o `import` não é seguido, e condições e invariantes não são extraídas. Ausência numa vista não prova que ninguém usa.
-- **Python sem contagem por função.** O **Medir tudo** só instrumenta Rust. Numa medição de projeto misto, as funções Python aparecem como sem cobertura.
-- **Contagem não é custo, e zero não é "não rodou".** O tempo instrumentado é inclusivo, é inflado pelos contadores e pode mudar a ordem entre as funções: serve só de referência. Ausência de contagem observada não prova ausência de execução.
-- **O portão vê o que o projeto mede.** Das propostas que passam, a escolhida é a de maior ganho em %, o que compara unidades diferentes. Quando há troca entre medidas, a decisão é sua.
-- **Falha ao ler a medição** aparece como "Sem medição" no painel da sugestão, embora **Onde pesa** mostre o erro.
-- **Sem tela dedicada ao Evidence Builder.** Hoje a seleção aparece no painel de sugestão, e o cartão de desempenho e **Separar** enviam sem uma revisão prévia do pacote.
-- **Python acima de cerca do 3.12** vira diagnóstico, e o `prepare` exige aceitar a edition com diagnósticos.
-- **Modelos locais.** Nos testes registrados, o qwen passou na conferência em 9 de 10 fatos e não teve nenhuma mudança aprovada no portão.
-- **Plataforma.** O uso real está registrado só no Windows. O CI roda `cargo test` em Ubuntu e Windows; as baterias de tela do Studio ficam fora dele e dependem de dados locais.
+- **Só o que está escrito.** O Librarian lê nomes e tipos escritos no código e não infere tipos. Homônimos ficam como candidatos (tracejada). Chamadas dentro de macros não são vistas.
+- **Até o passo 4,** quando só uma declaração do projeto tem o nome chamado, a ligação ainda sai como certa. Foi daí que vieram as linhas cheias falsas que o passo 0 encontrou, e é o que o passo 4 corrige.
+- **Relações de campo não são calculadas** (leitura e escrita), nas duas linguagens, e no Python o extrator de hoje não distingue a escrita da leitura de campo. A entrega declara isso.
+- **Dependência de controle** ("B só roda se uma condição em A deixar") não é calculada.
+- **Python acima de cerca do 3.12** vira diagnóstico, até o leitor novo.
+- **Ausência numa vista não prova que ninguém usa.** O Librarian diz o que viu e o que não conseguiu ver.
+- **Os 26 fatos do piloto no Healthchecks** foram aprovados pela revisão de um agente, não por uma pessoa. Até o passo 5, eles ainda aparecem como se fossem de pessoa.
+- **Plataforma.** O uso real está registrado só no Windows. O CI roda `cargo test` em Ubuntu e Windows; as baterias de tela da página ficam fora dele e dependem de dados locais.
 
 ## Tecnologias
 
-Workspace em Rust, sem banco de dados. Extração com `syn` (Rust) e `rustpython-parser` (Python), atrás de uma fronteira de extractors com perfis versionados; editions antigas continuam verificáveis. O servidor do Studio é HTTP mínimo sobre `std`, e a página é um único `index.html`, com Three.js e ELK fixados por versão. O transporte do Ollama usa `reqwest`, e o Claude é chamado pelo CLI, sem ferramentas e sem MCP.
-
-| Caminho | Papel |
-|---|---|
-| [`crates/librarian-ingest`](crates/librarian-ingest/README.md) | Edition, extractors, grafo, busca, inventário, envelope e `prepare` |
-| [`crates/librarian-llm-engine`](crates/librarian-llm-engine/README.md) | Transporte Ollama e contrato de afirmações com a conferência mecânica |
-| [`crates/librarian-studio`](crates/librarian-studio/README.md) | Servidor local, página, Claude CLI, execuções, escada e acervo de fatos |
-| [`crates/librarian-graph-engine`](crates/librarian-graph-engine/WORKFLOW-V0.1.md), `crates/librarian-core` | Dossiês, conferência e query preparada, usados pelo `prepare`, e seus contratos |
-| [`modelfiles`](modelfiles/README.md) | Modelfiles `<tarefa>-<modelo>`, editáveis no Studio |
-
-## Direção
-
-O Librarian evolui para uma **infraestrutura de evidências** usada por vários consumidores: agentes, orquestradores e aplicações em qualquer linguagem. Ele recebe pedidos, monta e confere pacotes rastreáveis e preserva fatos e suas origens. **Não escolhe agentes, não orquestra, não planeja a investigação do consumidor e não transforma hipóteses em fatos.** O Studio continua como o consumidor que mostra os workflows. A direção e as fases estão em [Arquitetura para vários consumidores](docs/ARQUITETURA-EVIDENCIAS-MULTIAGENTE.md); nada disso está implementado ainda.
+Workspace em Rust, sem banco de dados. Extração com `syn` (Rust) e `rustpython-parser` (Python), atrás de uma fronteira de extractors com perfis versionados; editions antigas continuam verificáveis. O servidor é HTTP mínimo sobre `std`, e a página é um único `index.html`. Não há embeddings nem busca vetorial.
 
 ## Documentação
 
-[Studio](STUDIO.md) · [Workflow](WORKFLOW.md) · [Como testar](TESTME.md) · [Estado atual](ESTADO-ATUAL.md) · [Roadmap](PLANO-MULTILINGUAGEM-E-VISUALIZADOR.md) · [Plano e medições até 18/11/2026](docs/historico/PLANO-ate-18-11.md) · [Piloto Python 1](docs/reports/PILOTO-1-HEALTHCHECKS.md) · [Arquitetura para vários consumidores](docs/ARQUITETURA-EVIDENCIAS-MULTIAGENTE.md) · [Histórico](HISTORICO.md)
+[Visão e método](docs/plano/visao-e-metodo.md) · [Estado atual](docs/plano/00-estado.md) · [Plano](docs/plano/PLANO.md) · [Decisões](docs/plano/decisoes.md) · [Contrato de entrega v0](docs/plano/contrato/delivery-v0.schema.json) · [Piloto Python 1 (Healthchecks)](docs/reports/PILOTO-1-HEALTHCHECKS.md) · [Histórico](docs/historico/)
 
 ## Licença
 

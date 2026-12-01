@@ -1,3 +1,5 @@
+> Desatualizado: descreve o Librarian antes da reestruturação (RD-91). Veja o [README da raiz](../../README.pt-BR.md).
+
 # librarian-studio
 
 Servidor local do [Librarian Studio](../../STUDIO.md). Como iniciar e usar a página está
