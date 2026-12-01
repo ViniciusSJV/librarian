@@ -11,7 +11,7 @@
 //     [--etapas a,b,...]            subset of: librarian, execucao-hc, tipos-hc, execucao-rt, indice-rt, medir, tabelas
 //     [--de <dir>]                  copy the kept ruler outputs of <dir> into <saida> first (with --etapas medir,tabelas)
 //
-// Writes into <saida>: the outputs medir.js reads, medicao.json, tabelas.md, versoes.json, pip-freeze.txt,
+// Writes into <saida>: the outputs medir.js reads, medicao.json, medicao-distintos.json, tabelas.md, versoes.json, pip-freeze.txt,
 // comandos.json (each step: command, cwd, env, seconds, exit code), hashes.txt and logs/<step>.log.
 'use strict';
 const fs = require('fs'), path = require('path'), crypto = require('crypto');

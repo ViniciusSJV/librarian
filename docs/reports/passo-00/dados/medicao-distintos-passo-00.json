@@ -1,0 +1,18 @@
+{
+ "projetos": {
+  "hc": {
+   "so_do_gabarito": {
+    "execucao": {
+     "por_linha": {
+      "total": 980,
+      "projeto": 69
+     },
+     "pares_distintos": {
+      "total": 943,
+      "projeto": 32
+     }
+    }
+   }
+  }
+ }
+}

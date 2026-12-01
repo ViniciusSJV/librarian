@@ -1,6 +1,6 @@
 # Librarian
 
-**Comece por [docs/plano/00-estado.md](docs/plano/00-estado.md)**: onde estamos, o próximo passo e o que está congelado. O plano é [docs/plano/PLANO.md](docs/plano/PLANO.md); as decisões, [docs/plano/decisoes.md](docs/plano/decisoes.md) (RD-1 a RD-65).
+**Comece por [docs/plano/00-estado.md](docs/plano/00-estado.md)**: onde estamos, o próximo passo e o que está congelado. O plano é [docs/plano/PLANO.md](docs/plano/PLANO.md); as decisões, [docs/plano/decisoes.md](docs/plano/decisoes.md) (RD-1 a RD-72).
 
 ## O que o Librarian é
 
@@ -40,13 +40,14 @@ Ele **não interpreta, não mede, não executa, não propõe e não fala com LLM
 
 ## Comandos
 
-Na raiz do repositório, no Git Bash. Conferidos rodando uma vez em 30/11/2026, sobre `75952f8` (fontes `3aeb2fa7…`).
+Na raiz do repositório, no Git Bash. Fontes `3aeb2fa7…` (`crates/` não mudou no passo 0).
 
-| Para quê | Comando | Conferido em 30/11/2026 |
+| Para quê | Comando | Conferido |
 |---|---|---|
-| Portão de precisão | `node tools/precisao/portao.js --studio .studio --base tools/precisao/linha-de-base.json` | saída 0, **APROVADO**; cerca de 4 min. Compila o `target/release` antes, roda sobre uma cópia da `.studio` e confere que a original não mudou. Relatório em `%TEMP%\librarian-precisao-relatorio` (ou `--saida <pasta>`). `--fontes <hash>` trava as fontes medidas; `--gravar-base` só com aprovação do usuário. Detalhe: `tools/precisao/README.md` |
-| Testes | `cargo test --workspace --locked` | saída 0; 557 passam, 0 falham, 2 ignorados |
-| Baterias de tela vivas (DEC-47) | `node tools/precisao/telas.js` (antes, uma vez: `npm ci --prefix tools/precisao`); uma só: `--so <nome>` | saída 1 no lote inteiro (12 baterias, cerca de 15 min): 755 verificações passam e 1 falha (2.4c, "EN notify (abstrato): limpar as escolhas volta à caixa"); 2.1, 2.3, 2.4d-0 e 2.4d param com `TimeoutError` ao abrir a página. Rodadas uma a uma (`--so`): 2.1 (51), 2.3 (84), 2.4d-0 (240) e 2.4d (71) passam inteiras; a 2.4c roda 174 de 193 sem falha e para de novo por `TimeoutError` na espera de 60 s pela página (`docs/reports/fase-2/dados/2.4c/tela-24c.js:23`). Nenhum código mudou desde a arrumação das baterias (25/11/2026; mesmas fontes). **Pendência do passo 0** (`00-estado.md`) |
+| Portão de precisão | `node tools/precisao/portao.js --studio .studio --base tools/precisao/linha-de-base.json` | passo 0 (30/11/2026, sobre `a782e06`): saída 0, **APROVADO**, igual à linha de base (só mudam os ids dos runs, o binário e a data; RD-70); cerca de 4 min. Compila o `target/release` antes, roda sobre uma cópia da `.studio` e confere que a original não mudou. Relatório em `%TEMP%\librarian-precisao-relatorio` (ou `--saida <pasta>`). `--fontes <hash>` trava as fontes medidas; `--gravar-base` só com aprovação do usuário. Detalhe: `tools/precisao/README.md` |
+| Gabarito, um comando (RD-30, RD-66 a RD-68) | `node tools/precisao/gabarito/gabarito.js --saida <pasta nova, fora do repositório> --venv <virtualenv do Healthchecks>`; só a comparação sobre saídas guardadas: `--de <saída> --etapas medir,tabelas` | passo 0: cerca de 20 min (19 no `librarian.js`). Grava `versoes.json`, `comandos.json` e `hashes.txt`; as réguas rodam em cópias. Python: mypy + execução (reserva, RD-66); Rust: execução + índice SCIP do rust-analyzer 1.98.1 (RD-67). A suíte do Healthchecks sai 1 no Windows: aceita só com as 29 falhas conhecidas (`gabarito/falhas_hc.js`, RD-68). O `medicao.json` sobre as saídas do 2.4e sai idêntico byte a byte; a contagem por pares distintos vai para `medicao-distintos.json` (RD-70) |
+| Testes | `cargo test --workspace --locked` | 30/11/2026, sobre `75952f8`: saída 0; 557 passam, 0 falham, 2 ignorados. Não rodados de novo no passo 0 (`crates/` não mudou) |
+| Baterias de tela vivas (DEC-47) | uma por vez: `node tools/precisao/telas.js --so <nome>` (antes, uma vez: `npm ci --prefix tools/precisao`); três rodadas de cada: `bash docs/reports/passo-00/dados/baterias.sh <pasta>` | passo 0 (RD-71): espera da página em 180 s nas 9 baterias de `docs/reports/`. As 12 com três ou mais rodadas seguidas sem falha (1.028 verificações; cerca de 15 min por rodada das 12). **Duas instáveis, que não aprovam o passo 1:** a verificação da `tela-24c.js:173` (falhou 1 vez em 6 e quebra o resto da 2.4c) e a abertura da página (travou 1 vez em 6 na 2.4d-0, mesmo com 180 s). A investigar antes do passo 1 (`00-estado.md`); até lá, rodada com uma delas não conta: roda de novo, isolada. O lote inteiro (sem `--so`) não é a linha de base |
 
 Códigos de saída do portão: 0 aprovado (ou só medição), 1 reprovado, 2 não conseguiu medir.
 

@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-65)
+# Decisões da reestruturação (RD-1 a RD-72)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4).
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0, transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -897,6 +897,89 @@ Os 26 fatos de agente com o acervo congelado: no passo 5, só a marca no dado e 
 - Onde entra: a spec-05; PLANO ("depois do passo 8").
 
 **Onde entra no repositório (proposta desta sessão):** spec do passo 5 (a marca nos 26 fatos e o selo `FACTS_APPROVED_BY_AGENT`; o campo de quem revisou e o `REVIEWER_MISSING` saem dela); PLANO (o passo 5 e "Depois do passo 8", os agentes e o acervo).
+
+## RD-66
+
+**O Python fica com a régua de reserva; o scip-python não é usado (usuário, 30/11/2026, no passo 0, Parada 1; recomendação do Claude e da sessão):**
+
+- O caso: o scip-python 0.6.8 (o mais recente no npm) quebra ao carregar no Windows: PythonEnvironment.ts:4 faz new RegExp(path.sep, 'g'), e com \ a regex é inválida (verificado pela sessão).
+- Decidido: a régua do Python continua a de hoje (mypy + execução), agora com versões gravadas e um comando só (tools/precisao/gabarito/gabarito.js). É a reserva prevista na RD-30.
+- Recusadas: remendar a linha no pacote instalado (a régua passaria a depender de um remendo nosso); rodar num contêiner Docker (outra instalação; trava o passo 0 por um ganho não urgente).
+- Consequência: a conferência da RD-47 (convenção dos descritores) e a da RD-50 (unidade de coluna) ficam sem resposta no Python; a spec-03 já prevê os dois casos. O Docker fica como tentativa futura, antes do passo 3, se o usuário quiser recuperar o casamento dos descritores do Python.
+- Onde entra: o relatório docs/reports/passo-00/parada-1.md; a spec-03 (descritores do Python); o 00-estado.md.
+
+**Onde entra no repositório:** `docs/reports/passo-00/parada-1.md` (`a782e06`); `docs/plano/00-estado.md` (commit que fecha o passo 0). A spec-03 não muda nesse commit.
+
+## RD-67
+
+**O índice SCIP do rust-analyzer vira a régua oficial do Rust (usuário, 30/11/2026, no passo 0, Parada 1: alternativa A; cumpre a condição da RD-30):**
+
+- A condição passou (verificado pela sessão, docs/reports/passo-00/dados/scip-rt.js e scip-rt.json): todas as 2.911 definições têm enclosing_range; das 2.545 chamadas que o Librarian mede no ray tracer, 2.512 têm no índice o mesmo dono que o Librarian dá, nenhuma tem dono diferente.
+- Limite registrado: o código fora de um cfg ativo não é indexado: hoje, 33 chamadas, todas num teste dentro de #[cfg(all(test, feature = "librarian-count"))] (renderer/src/count.rs:116).
+- Igual ao gabarito atual: o índice novo tem as mesmas 21.230 ocorrências do renderer.scip do 2.4e; versão rust-analyzer 1.98.1 (48a229ce 2026-09-01); coluna em bytes UTF-8 (position_encoding 1), que responde à RD-50 no Rust.
+- Junto: a pasta do scip-python foi apagada; a linha 3 das specs ficou sem a repetição.
+- Onde entra: o relatório docs/reports/passo-00/parada-1.md; a spec-03 (descritores do Rust); o 00-estado.md.
+
+**Onde entra no repositório:** `docs/reports/passo-00/parada-1.md`, `docs/reports/passo-00/dados/scip-rt.js` e `scip-rt.json`, a linha 3 das specs (`a782e06`); `docs/plano/00-estado.md` (commit que fecha o passo 0). A spec-03 não muda nesse commit.
+
+## RD-68
+
+**A régua de execução do Healthchecks aceita a saída 1 só com o conjunto exato de falhas conhecidas (usuário, 30/11/2026, no passo 0, Parada 1; ajuste pedido pelo Claude, corrigido pela sessão):**
+
+- O conjunto (verificado pela sessão nos três logs: o do 2.4e, a tentativa 1 e a rodada 2): 29 falhas no Windows: 26 erros socket.AF_UNIX (hc/integrations/signal/transport.py:130); 2 erros ValueError: Invalid format string dos testes test_senddeletionscheduled (strftime("%B %-d, %Y"), hc/accounts/management/commands/senddeletionscheduled.py:39; o %-d não existe no Windows); 1 falha test_get_status_handles_autumn_dst_transition (hc/api/tests/test_check_model.py:450).
+- Regra: a saída 1 só é aceita se o JSONL da régua foi gravado e as falhas são exatamente essas, cada uma pelo seu motivo (tools/precisao/gabarito/falhas_hc.js). Falha nova, falha que sumiu ou motivo diferente param a régua. As falhas vão para versoes.json.
+- Motivo: aceitar "qualquer saída 1 com JSONL" esconderia uma quebra futura, e a régua passaria a medir menos caminhos sem aviso.
+- Onde entra: o relatório docs/reports/passo-00/parada-1.md; o 00-estado.md.
+
+**Onde entra no repositório:** `tools/precisao/gabarito/falhas_hc.js` e `gabarito.js`, `docs/reports/passo-00/parada-1.md` (`a782e06`); `docs/plano/00-estado.md` (commit que fecha o passo 0).
+
+## RD-69
+
+**Conferências do desenho no passo 0 (usuário, 30/11/2026, no passo 0, Parada 2; recomendações do Claude e da sessão):**
+
+- RD-47 no Rust: os descritores do rust-analyzer valem na biblioteca (caminho de módulo, como o desenho supunha). Nos binários (src/bin/), nas cenas (caps/) e nos testes de integração (tests/), o índice não distingue os alvos de compilação (main(). é o mesmo símbolo em 18 arquivos): ali entra o caminho do arquivo ou o nome do alvo de compilação. O detalhe fica para a Parada 1 do passo 3, que já tem a conferência de colisão.
+- RD-49: o extrator não dá símbolo a lambda nem a closure, e a chamada de dentro fica com a função de fora (como o desenho quer); a marca "dentro de lambda" é trabalho novo do passo 3. O rust-analyzer escreve o trait do impl num segundo colchete, com os genéricos (Mul<Self> e Mul<Tuple> separados).
+- RD-55: os 40 pares são identificáveis; PH-28 e PH-33 (src/patterns.rs:230, :256) pelo começo do texto, porque a fixture o guarda cortado em 70 caracteres: aceito.
+- Onde entra: o relatório docs/reports/passo-00/parada-2.md; as specs dos passos 3 e 6.
+
+**Onde entra no repositório:** `docs/reports/passo-00/parada-2.md`, `docs/reports/passo-00/dados/pares.js` e `pares.json` (commit que fecha o passo 0). As specs dos passos 3 e 6 não mudam nesse commit.
+
+## RD-70
+
+**A régua fica estável e comparável (usuário, 30/11/2026, no passo 0, Parada 2):**
+
+- Linha de base do portão: não regravada (APROVADO, igual à de antes; só mudaram os ids dos runs, o binário e a data).
+- Contagem por pares distintos num arquivo à parte: medicao-distintos.json, ao lado do medicao.json, que continua idêntico byte a byte ao do 2.4e sobre as saídas guardadas (sem exceção ao critério). As duas rodadas de execução do Healthchecks dão o mesmo resultado por pares distintos (943/32); a diferença 982→980 e 71→69 era só de linhas repetidas.
+- Achado: a régua de execução do Python grava o arquivo da biblioteca padrão (<frozen …>) como arquivo, sem marcar que é de fora; o medir.js:113 já trata <…> como de fora; quem lê a régua precisa tratar o caso.
+- Onde entra: o relatório docs/reports/passo-00/parada-2.md; o CLAUDE.md ("Comandos").
+
+**Onde entra no repositório:** `tools/precisao/gabarito/medir.js` (o `medicao-distintos.json`), `docs/reports/passo-00/parada-2.md`, `docs/reports/passo-00/dados/medicao-distintos-2.4e.json` e `medicao-distintos-passo-00.json`, `CLAUDE.md` ("Comandos") (commit que fecha o passo 0).
+
+## RD-71
+
+**As baterias de tela: espera de 180 s e um passo pequeno antes do passo 1 (usuário, 30/11/2026, no passo 0, Parada 2: alternativa A):**
+
+- Espera: 180 s (antes 60 s) na linha da espera da página das 9 baterias que a têm, fora de crates/; o hash das fontes do portão não muda.
+- Linha de base: as 12 baterias com três ou mais rodadas seguidas sem falha (1.028 verificações).
+- Duas instáveis, que não aprovam o passo 1: a verificação "limpar as escolhas volta à caixa" da 2.4c (tela-24c.js:173), que falhou 1 vez em 6 e quebra o resto da bateria quando falha; e a abertura da página, que travou 1 vez em 6 na 2.4d-0 mesmo com 180 s (a leitura "é só tempo de espera" não se sustenta).
+- Decidido: investigar antes do passo 1, num passo pequeno que só mexe em baterias (a rota que troca o HTML, tela-24d0.js:21, e a linha 173 da 2.4c). Se uma sessão não achar a causa, vale a regra "roda de novo, isolada".
+- Recusada: aceitar já a regra "roda de novo" (B), porque o passo 1 mexe justamente na página, onde a instabilidade mais confunde.
+- Onde entra: o 00-estado.md (próximo trabalho antes do passo 1); o CLAUDE.md ("Comandos").
+
+**Onde entra no repositório:** a linha da espera das 9 baterias (`docs/reports/fase-2/dados/*/tela-*.js`, `docs/reports/piloto-1b/dados/g3/tela-g3.js`), `docs/reports/passo-00/dados/baterias.sh`, `docs/reports/passo-00/parada-2.md`, `docs/plano/00-estado.md`, `CLAUDE.md` ("Comandos") (commit que fecha o passo 0).
+
+## RD-72
+
+**A tabela das tracejadas por causa está validada (usuário, 30/11/2026, no passo 0, Parada 2; RD-36):**
+
+- População: 68 chamadas tracejadas das fixtures validadas (docs/reports/passo-00/dados/tracejadas.md).
+- Causas: (a) o tipo existe para a régua e a regra não o leu: 26 (4 no Healthchecks, 22 no ray tracer); (a') despacho, o tipo existe mas vários corpos podem rodar, então lê-lo não acaba com a tracejada: 7 (HC-141, HC-142, HC-144, PH-24, PH-22, PH-34 e HC-79); (b) o tipo é de fora, mas conhecido: 33 (os 9 "(Var)" do mypy incluídos, porque ele dá o nome completo de fora e a verdade concorda); (c) sem tipo: 1 (HC-46); (–) a régua não diz: 1 (HC-140).
+- HC-79 (smtpd.py:122): despacho por Protocol. O mypy vê o LogSink declarado (smtpd.py:28-29, corpo ...); rodam o OutputWrapper (produção) e o NullSink (testes), que se ligam ao Protocol pela forma, sem herança. A verdade validada está certa e não muda.
+- Limite do método: a régua diz que o tipo existe, não onde está escrito; (a) é "o tipo está disponível", não necessariamente "escrito".
+- Consequência: as 26 (a) são trabalho que nenhum passo do plano faz hoje (ler o tipo disponível para virar linha cheia); a decidir em que passo entra.
+- Onde entra: o relatório docs/reports/passo-00/parada-2.md; a spec-04; PLANO.
+
+**Onde entra no repositório:** `docs/reports/passo-00/parada-2.md`, `docs/reports/passo-00/dados/tracejadas.js`, `tracejadas.json` e `tracejadas.md` (commit que fecha o passo 0). A spec-04 e o PLANO não mudam nesse commit.
 
 ---
 

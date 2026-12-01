@@ -177,6 +177,7 @@ function pyGabaritos(LB) {
   const edges = [];
   let foraEdition = 0, threads = 0;
   const add = (m, o) => m.get(o.id) ?? m.set(o.id, { alvos: new Set(), duble: false }).get(o.id);
+  const soDistintos = { total: new Set(), projeto: new Set() };
   for (const r of jsonl('execucao-hc.jsonl')) {
     if (r.tipo !== 'chamada' || !r.pos) continue;
     if (r.outra_thread) threads++;
@@ -195,10 +196,20 @@ function pyGabaritos(LB) {
       }
     }
     const o = LB.matchSpan(r.chamador, s, e);
-    if (!o) { soGab.execucao.total++; if (t.startsWith('decl:')) { soGab.execucao.projeto++; if (soGab.execucao.exemplos.length < 15) soGab.execucao.exemplos.push(`${r.chamador}:${r.pos[0]} → ${LB.declById.get(t.slice(5))?.label}`); } continue; }
+    if (!o) {
+      soGab.execucao.total++;
+      // Step 0, adjustment b: also by distinct pair (caller, position, target), in a file apart
+      // (medicao-distintos.json), so that medicao.json stays as it was. The JSONL repeats a pair seen first in another
+      // thread (`fio`), and that repetition depends on the order of the parallel tests.
+      const par = `${r.chamador}|${r.pos.join(',')}|${JSON.stringify(r.alvo)}`;
+      soDistintos.total.add(par);
+      if (t.startsWith('decl:')) { soGab.execucao.projeto++; soDistintos.projeto.add(par); if (soGab.execucao.exemplos.length < 15) soGab.execucao.exemplos.push(`${r.chamador}:${r.pos[0]} → ${LB.declById.get(t.slice(5))?.label}`); }
+      continue;
+    }
     const g = add(exec, o);
     if (t === 'duble') g.duble = true; else g.alvos.add(t);
   }
+  const distintos = { total: soDistintos.total.size, projeto: soDistintos.projeto.size };
   for (const r of jsonl('tipos-hc.jsonl')) {
     const [l1, c1, l2, c2] = r.chamada;
     const s = LB.byte(r.arquivo, l1, c1), e = LB.byte(r.arquivo, l2, c2);
@@ -221,7 +232,7 @@ function pyGabaritos(LB) {
     }
     if (!ts.length) g.motivo = r.alvos.length ? 'variavel' : r.motivo;
   }
-  return { gab: { execucao: exec, tipos }, edges, soGab, foraEdition, threads };
+  return { gab: { execucao: exec, tipos }, edges, soGab, foraEdition, threads, distintos };
 }
 
 // ---------- the Rust gabaritos ----------
@@ -486,10 +497,12 @@ function calibracao(lang, LB, gab) {
 
 // ---------- main ----------
 const result = { projetos: {} };
+const distintos = {}; // step 0, adjustment b: medicao-distintos.json
 const md = [];
 for (const lang of ['hc', 'rt']) {
   const LB = loadLib(lang);
   const G = lang === 'hc' ? pyGabaritos(LB) : rtGabaritos(LB);
+  if (G.distintos) distintos[lang] = { so_do_gabarito: { execucao: { por_linha: { total: G.soGab.execucao.total, projeto: G.soGab.execucao.projeto }, pares_distintos: G.distintos } } };
   const gab = G.gab;
   const gnames = Object.keys(gab);
   const occs = LB.D.ocorrencias;
@@ -641,4 +654,5 @@ for (const lang of ['hc', 'rt']) {
   }).map(o => ({ local: `${o.path}:${o.start_line}`, texto: o.texto.slice(0, 50), alvo: LB.declById.get(o.resposta.alvos[0]).label, teste: o.teste, ...Object.fromEntries(gnames.map(gn => [gn, cls.get(o.id)[gn]])) }));
 }
 fs.writeFileSync(path.join(OUT, 'medicao.json'), JSON.stringify(result, null, 1) + '\n');
-console.log('medicao.json gravado');
+fs.writeFileSync(path.join(OUT, 'medicao-distintos.json'), JSON.stringify({ projetos: distintos }, null, 1) + '\n');
+console.log('medicao.json e medicao-distintos.json gravados');

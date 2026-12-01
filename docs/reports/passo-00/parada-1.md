@@ -1,6 +1,6 @@
 # Passo 0, Parada 1: backup, gabarito com um comando, indexadores SCIP
 
-**Estado:** a validar pelo usuário (30/11/2026). Decisões e ajustes da primeira leitura já incorporados (seção 4).
+**Estado:** validado pelo usuário em 30/11/2026 (RD-66 a RD-68). Decisões e ajustes da primeira leitura já incorporados (seção 4).
 
 **Base:** `main` em `57f53b8`, fontes do portão `3aeb2fa7…` (250 arquivos). **Nada em `crates/` mudou.** As fixtures não mudaram. A `.studio` original, o Healthchecks e o ray tracer foram só lidos (conferência no fim). Nenhum LLM foi chamado.
 

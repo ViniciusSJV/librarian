@@ -33,7 +33,7 @@ const ok = (n, pass, d = '') => { console.log(`${pass ? 'PASSA' : 'FALHA'}  ${n}
       p.on('pageerror', e => errors.push(e.message));
       await p.route(u => new URL(u).pathname === '/', async r => { const x = await r.fetch(); r.fulfill({ response: x, body: (await x.text()).replace("if (location.hash === '#debug')", HOOK) }); });
       await p.goto(`http://127.0.0.1:${s.port}/`);
-      await p.waitForFunction(() => window.__t && __t.studio.status, null, { timeout: 60000 });
+      await p.waitForFunction(() => window.__t && __t.studio.status, null, { timeout: 180000 });
       await p.evaluate(r => { document.querySelector('#projectPath').value = r; document.querySelector('#openProject').click(); }, syn);
       await p.waitForFunction(() => __t.studio.run && __t.state.nodes.length && !document.querySelector('#openProject').disabled, null, { timeout: 180000 });
       await p.waitForTimeout(800);

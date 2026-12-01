@@ -1,0 +1,2445 @@
+{
+ "tabela": {
+  "hc|nome": {
+   "a": 4,
+   "a'": 1,
+   "a≠": 0,
+   "b": 32,
+   "c": 1,
+   "-": 0,
+   "total": 38
+  },
+  "hc|tipo": {
+   "a": 0,
+   "a'": 3,
+   "a≠": 0,
+   "b": 0,
+   "c": 0,
+   "-": 1,
+   "total": 4
+  },
+  "rt|nome": {
+   "a": 22,
+   "a'": 3,
+   "a≠": 0,
+   "b": 1,
+   "c": 0,
+   "-": 0,
+   "total": 26
+  }
+ },
+ "chamadas": [
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-37"
+   ],
+   "occ": "src:4b1d2e0e36efa0078a05096d8c156d06cdd5a1860b8c665662cd08c7e8f6f44c:f5a95c9365f491d361403edfe0c2988da670905cc20013c2b588bc1e4ff71076:occurrence:method_call_observed:1010:1074",
+   "local": "hc/front/management/commands/pygmentize.py:33",
+   "texto": "self.stdout.write(\"This command requires the Pygments package.\")",
+   "por": "nome",
+   "candidatas": 2,
+   "alvos": [
+    "LogSink.write (hc/api/management/commands/smtpd.py:29)",
+    "NullSink.write (hc/api/tests/test_smtpd.py:43)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.core.management.base.OutputWrapper.write (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [],
+   "verdade": {
+    "externo": "Django: OutputWrapper.write"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-38"
+   ],
+   "occ": "src:2aa700e048b907297c1eafb7f02c3d9839c9bcfbc837922927ab2a57681e6a86:9a4ee0b08764075a681c87cece8f24f2890e1cb83b1dd6509231ce40a5cd0a76:occurrence:method_call_observed:4815:4861",
+   "local": "hc/api/management/commands/smtpd.py:144",
+   "texto": "self.stdout.write(f\"smtpd was sent {desc}!\\n\")",
+   "por": "nome",
+   "candidatas": 2,
+   "alvos": [
+    "LogSink.write (hc/api/management/commands/smtpd.py:29)",
+    "NullSink.write (hc/api/tests/test_smtpd.py:43)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.core.management.base.OutputWrapper.write (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [],
+   "verdade": {
+    "externo": "Django: OutputWrapper.write"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-40"
+   ],
+   "occ": "src:1814d2c012e2ac576e07ce548488275915d2ad56487f9b2d4ba513bb6354b8a0:dab29ea5566a960ef8da2366e0557d11d08650466c004465c397330c1c89d2d8:occurrence:method_call_observed:1306:1346",
+   "local": "hc/integrations/prometheus/views.py:41",
+   "texto": "request.headers.get(\"Authorization\", \"\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "typing.Mapping.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Mapping.get"
+   ],
+   "verdade": {
+    "externo": "Django: HttpHeaders.get"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-41"
+   ],
+   "occ": "src:2aa700e048b907297c1eafb7f02c3d9839c9bcfbc837922927ab2a57681e6a86:9a4ee0b08764075a681c87cece8f24f2890e1cb83b1dd6509231ce40a5cd0a76:occurrence:method_call_observed:2162:2190",
+   "local": "hc/api/management/commands/smtpd.py:70",
+   "texto": "Check.objects.get(code=code)",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.db.models.manager.Manager.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:QuerySet.get"
+   ],
+   "verdade": {
+    "externo": "Django: QuerySet.get"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-44"
+   ],
+   "occ": "src:6a6248379e59ea32df2b6cedb4a8312a9de2f2062b3ecc54763c477e965a5c43:c1ce5297fe4bd61b9fdb089cccaa7c2814f6f3a15484d164fdd76cf03213cc1b:occurrence:method_call_observed:388:417",
+   "local": "hc/integrations/email/forms.py:17",
+   "texto": "self.cleaned_data.get(\"down\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "builtins.dict.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:builtins.dict.get"
+   ],
+   "verdade": {
+    "externo": "stdlib: dict.get"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-45"
+   ],
+   "occ": "src:6a6248379e59ea32df2b6cedb4a8312a9de2f2062b3ecc54763c477e965a5c43:c1ce5297fe4bd61b9fdb089cccaa7c2814f6f3a15484d164fdd76cf03213cc1b:occurrence:method_call_observed:432:459",
+   "local": "hc/integrations/email/forms.py:18",
+   "texto": "self.cleaned_data.get(\"up\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "builtins.dict.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:builtins.dict.get"
+   ],
+   "verdade": {
+    "externo": "stdlib: dict.get"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-46"
+   ],
+   "occ": "src:c3a65578d0a5e277b8bbe6ef1de0a12dcf3a1ddaed31cf7794b27c02b8b65210:b24960143fde7431c70db0d7fe0a00d0c68730e800ad0da1df80800f72e34bd4:occurrence:method_call_observed:492:512",
+   "local": "hc/api/migrations/0044_auto_20181120_2004.py:17",
+   "texto": "doc.get(\"label\", \"\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "c",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [],
+    "motivos": [
+     "any"
+    ]
+   },
+   "execucao": [],
+   "verdade": {
+    "externo": "stdlib: dict.get"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-47"
+   ],
+   "occ": "src:4b5cb33f3b86f9c9325ce634f214c83621e4236384e2bfcafb5022361d9b731f:3af5ea927970a320bd50fa20ab6d7bb12dd45f22ff92737fda477502e50d1913:occurrence:method_call_observed:2297:2326",
+   "local": "hc/integrations/trello/views.py:80",
+   "texto": "request.POST.get(\"token\", \"\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.utils.datastructures.MultiValueDict.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:MultiValueDict.get"
+   ],
+   "verdade": {
+    "externo": "Django: QueryDict.get"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-50"
+   ],
+   "occ": "src:1ed1d4df86d864cc5f8cc590651b51b1d6cc5f42611704c29bb6f08bc1d28103:ea83be9a76df48bb27629b939b425ce3b35712fcb5efa8328e56b7aa0838ece5:occurrence:method_call_observed:1979:2003",
+   "local": "hc/integrations/discord/views.py:59",
+   "texto": "request.GET.get(\"state\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.utils.datastructures.MultiValueDict.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:MultiValueDict.get"
+   ],
+   "verdade": {
+    "externo": "Django: QueryDict.get"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-57"
+   ],
+   "occ": "src:36fb1aa4817b1fe4eaa8a868ec119030a5b1089e70e8fdde1b02c655a8d554d1:79261ae62284514ec67094f9f26757377da0a9bb3d4cf543382936e01ef63cc2:occurrence:method_call_observed:433:462",
+   "local": "hc/front/templatetags/linemode.py:16",
+   "texto": "self.nodelist.render(context)",
+   "por": "nome",
+   "candidatas": 3,
+   "alvos": [
+    "LineModeNode.render (hc/front/templatetags/linemode.py:14)",
+    "TableNode.render (hc/front/templatetags/asciitable.py:47)",
+    "Table.render (hc/front/templatetags/asciitable.py:22)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.template.base.NodeList.render"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:NodeList.render"
+   ],
+   "verdade": {
+    "externo": "Django: NodeList.render"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-59"
+   ],
+   "occ": "src:624f5aa630a6c0e91cef15bb6244ba10478f8c5b7c5e5c2cbacbe8f279f1b4d7:7981056c85e18d72fb6c7bf514efd6e753f75c679cb230d3290dce8a462b63db:occurrence:method_call_observed:24063:24105",
+   "local": "hc/accounts/models.py:626",
+   "texto": "self.user.profile.can_accept(self.project)",
+   "por": "nome",
+   "candidatas": 2,
+   "alvos": [
+    "Profile.can_accept (hc/accounts/models.py:353)",
+    "Member.can_accept (hc/accounts/models.py:625)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "hc.accounts.models.Profile.can_accept"
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": [
+    "projeto:Profile.can_accept (hc/accounts/models.py:353)"
+   ],
+   "verdade": {
+    "alvo": "Profile.can_accept (hc/accounts/models.py:353)"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-60"
+   ],
+   "occ": "src:85741dc9dc3a4f7710198c349b7b1a182dee27484066f00eaf388ac7a930a440:c589864c86f0689da0fd199b2fbc283628f9d532b39b7b6a474b741150e1fc88:occurrence:method_call_observed:1618:1647",
+   "local": "hc/front/templatetags/asciitable.py:49",
+   "texto": "self.nodelist.render(context)",
+   "por": "nome",
+   "candidatas": 3,
+   "alvos": [
+    "LineModeNode.render (hc/front/templatetags/linemode.py:14)",
+    "TableNode.render (hc/front/templatetags/asciitable.py:47)",
+    "Table.render (hc/front/templatetags/asciitable.py:22)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.template.base.NodeList.render"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:NodeList.render"
+   ],
+   "verdade": {
+    "externo": "Django: NodeList.render"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-66"
+   ],
+   "occ": "src:010314b331a86e671479858345409a509214e19d2a1326f0a6840515b106dbf3:0d90acbfe1277496c8120d2ee4a98bc8de1841832355fb461ecb8cd5ebcf30d5:occurrence:method_call_observed:1290:1356",
+   "local": "hc/integrations/rocketchat/tests/test_add.py:38",
+   "texto": "self.client.login(username=\"bob@example.org\", password=\"password\")",
+   "por": "nome",
+   "candidatas": 1,
+   "alvos": [
+    "ProfileAdmin.login (hc/accounts/admin.py:210)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.ClientMixin.login"
+    ],
+    "motivos": []
+   },
+   "execucao": [],
+   "verdade": {
+    "externo": "Django: django.test.Client.login"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-79"
+   ],
+   "occ": "src:2aa700e048b907297c1eafb7f02c3d9839c9bcfbc837922927ab2a57681e6a86:9a4ee0b08764075a681c87cece8f24f2890e1cb83b1dd6509231ce40a5cd0a76:occurrence:method_call_observed:4045:4070",
+   "local": "hc/api/management/commands/smtpd.py:122",
+   "texto": "self.stdout.write(result)",
+   "por": "nome",
+   "candidatas": 2,
+   "alvos": [
+    "LogSink.write (hc/api/management/commands/smtpd.py:29)",
+    "NullSink.write (hc/api/tests/test_smtpd.py:43)"
+   ],
+   "causa": "a'",
+   "nota": "despacho por Protocol",
+   "regua_tipos": {
+    "projeto": [
+     "hc.api.management.commands.smtpd.LogSink.write"
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": [
+    "projeto:NullSink.write (hc/api/tests/test_smtpd.py:43)"
+   ],
+   "verdade": {
+    "ambigua": [
+     "NullSink.write (hc/api/tests/test_smtpd.py:43)",
+     "Django: OutputWrapper.write"
+    ]
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-108"
+   ],
+   "occ": "src:2aa700e048b907297c1eafb7f02c3d9839c9bcfbc837922927ab2a57681e6a86:9a4ee0b08764075a681c87cece8f24f2890e1cb83b1dd6509231ce40a5cd0a76:occurrence:method_call_observed:3015:3213",
+   "local": "hc/api/management/commands/smtpd.py:91",
+   "texto": "check.ping(",
+   "por": "nome",
+   "candidatas": 1,
+   "alvos": [
+    "Check.ping (hc/api/models.py:493)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "hc.api.models.Check.ping"
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": [
+    "projeto:Check.ping (hc/api/models.py:493)"
+   ],
+   "verdade": {
+    "alvo": "Check.ping (hc/api/models.py:493)"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-109"
+   ],
+   "occ": "src:2766e7f3402833afc929f9f22f5b9f0d59d271ca5c9c4095d3bfb9cd2525359e:62717c42b80349232c9becd7bd019a405e8a8c737294b82d900d84c79dc67c5e:occurrence:method_call_observed:1014:1040",
+   "local": "hc/accounts/backends.py:38",
+   "texto": "profile.check_token(token)",
+   "por": "nome",
+   "candidatas": 1,
+   "alvos": [
+    "Profile.check_token (hc/accounts/models.py:136)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "hc.accounts.models.Profile.check_token"
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": [
+    "projeto:Profile.check_token (hc/accounts/models.py:136)"
+   ],
+   "verdade": {
+    "alvo": "Profile.check_token (hc/accounts/models.py:136)"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-111"
+   ],
+   "occ": "src:1722f9de0d13634bde4c6c063d22081180d30197291d2a7e299ac71bd354b711:696a26e5461f43e50d54640d7dd4e845b2bb8c17ac113f54255ad17faf28ef90:occurrence:method_call_observed:3296:3309",
+   "local": "hc/integrations/slack/views.py:106",
+   "texto": "doc.get(\"ok\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "builtins.dict.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:builtins.dict.get"
+   ],
+   "verdade": {
+    "externo": "dict.get (doc é JSONValue)"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-112"
+   ],
+   "occ": "src:1ed1d4df86d864cc5f8cc590651b51b1d6cc5f42611704c29bb6f08bc1d28103:ea83be9a76df48bb27629b939b425ce3b35712fcb5efa8328e56b7aa0838ece5:occurrence:method_call_observed:2463:2478",
+   "local": "hc/integrations/discord/views.py:72",
+   "texto": "doc.get(\"code\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "builtins.dict.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:builtins.dict.get"
+   ],
+   "verdade": {
+    "externo": "dict.get (doc é JSONValue)"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-140"
+   ],
+   "occ": "src:09216d7e52d9ea25534c3d3d9f6516ed7e4bb873736169a7c99b005901d8049c:267d3600b536a8b0eca384cb40f9088dd98b297d5b44210a73c0838d4cf86b7a:occurrence:method_call_observed:5026:5051",
+   "local": "hc/api/transports.py:162",
+   "texto": "cls.raise_for_response(r)",
+   "por": "tipo (cls)",
+   "candidatas": 12,
+   "alvos": [
+    "HttpTransport.raise_for_response (hc/api/transports.py:133)",
+    "Call.raise_for_response (hc/integrations/call/transport.py:23)",
+    "Discord.raise_for_response (hc/integrations/discord/transport.py:12)",
+    "GitHub.raise_for_response (hc/integrations/github/transport.py:17)",
+    "Opsgenie.raise_for_response (hc/integrations/opsgenie/transport.py:19)",
+    "Pushover.raise_for_response (hc/integrations/po/transport.py:23)",
+    "Slack.raise_for_response (hc/integrations/slack/transport.py:101)",
+    "Sms.raise_for_response (hc/integrations/sms/transport.py:22)",
+    "Telegram.raise_for_response (hc/integrations/telegram/transport.py:37)",
+    "VictorOps.raise_for_response (hc/integrations/victorops/transport.py:13)",
+    "WhatsApp.raise_for_response (hc/integrations/whatsapp/transport.py:23)",
+    "Zulip.raise_for_response (hc/integrations/zulip/transport.py:17)"
+   ],
+   "causa": "-",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [],
+    "motivos": [
+     "sem_no"
+    ]
+   },
+   "execucao": [
+    "projeto:Call.raise_for_response (hc/integrations/call/transport.py:23)",
+    "projeto:Discord.raise_for_response (hc/integrations/discord/transport.py:12)",
+    "projeto:GitHub.raise_for_response (hc/integrations/github/transport.py:17)",
+    "projeto:HttpTransport.raise_for_response (hc/api/transports.py:133)",
+    "projeto:Opsgenie.raise_for_response (hc/integrations/opsgenie/transport.py:19)",
+    "projeto:Pushover.raise_for_response (hc/integrations/po/transport.py:23)",
+    "projeto:Slack.raise_for_response (hc/integrations/slack/transport.py:101)",
+    "projeto:Sms.raise_for_response (hc/integrations/sms/transport.py:22)",
+    "projeto:Telegram.raise_for_response (hc/integrations/telegram/transport.py:37)",
+    "projeto:VictorOps.raise_for_response (hc/integrations/victorops/transport.py:13)",
+    "projeto:WhatsApp.raise_for_response (hc/integrations/whatsapp/transport.py:23)",
+    "projeto:Zulip.raise_for_response (hc/integrations/zulip/transport.py:17)"
+   ],
+   "verdade": {
+    "ambigua": [
+     "HttpTransport.raise_for_response (hc/api/transports.py:133)",
+     "Call.raise_for_response (hc/integrations/call/transport.py:23)",
+     "Discord.raise_for_response (hc/integrations/discord/transport.py:12)",
+     "GitHub.raise_for_response (hc/integrations/github/transport.py:17)",
+     "Opsgenie.raise_for_response (hc/integrations/opsgenie/transport.py:19)",
+     "Pushover.raise_for_response (hc/integrations/po/transport.py:23)",
+     "Slack.raise_for_response (hc/integrations/slack/transport.py:101)",
+     "Sms.raise_for_response (hc/integrations/sms/transport.py:22)",
+     "Telegram.raise_for_response (hc/integrations/telegram/transport.py:37)",
+     "VictorOps.raise_for_response (hc/integrations/victorops/transport.py:13)",
+     "WhatsApp.raise_for_response (hc/integrations/whatsapp/transport.py:23)",
+     "Zulip.raise_for_response (hc/integrations/zulip/transport.py:17)"
+    ],
+    "observacao": "despacho polimórfico com corpo não abstrato: o método do tipo estático e as sobrescritas podem rodar (2.4c)"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-141"
+   ],
+   "occ": "src:8ce3e55438349ca1cfd362c1daa62b1f586496f894fd70587817115292f75e4d:d03082adb2aacfd44f96bb0df8339a145b4979fee4277225c3a4b8612d1493e6:occurrence:method_call_observed:44279:44322",
+   "local": "hc/api/models.py:1173",
+   "texto": "self.transport.notify(flip, notification=n)",
+   "por": "tipo (propriedade)",
+   "candidatas": 30,
+   "alvos": [
+    "Apprise.notify (hc/integrations/apprise/transport.py:17)",
+    "Call.notify (hc/integrations/call/transport.py:39)",
+    "Discord.notify (hc/integrations/discord/transport.py:19)",
+    "Email.notify (hc/integrations/email/transport.py:64)",
+    "GitHub.notify (hc/integrations/github/transport.py:27)",
+    "GoogleChat.notify (hc/integrations/googlechat/transport.py:19)",
+    "Gotify.notify (hc/integrations/gotify/transport.py:18)",
+    "Group.notify (hc/integrations/group/transport.py:8)",
+    "Matrix.notify (hc/integrations/matrix/transport.py:21)",
+    "Mattermost.notify (hc/integrations/mattermost/transport.py:11)",
+    "MsTeamsWorkflow.notify (hc/integrations/msteamsw/transport.py:110)",
+    "Ntfy.notify (hc/integrations/ntfy/transport.py:18)",
+    "Opsgenie.notify (hc/integrations/opsgenie/transport.py:30)",
+    "PagerDuty.notify (hc/integrations/pd/transport.py:14)",
+    "PagerTree.notify (hc/integrations/pagertree/transport.py:10)",
+    "Pushbullet.notify (hc/integrations/pushbullet/transport.py:10)",
+    "Pushover.notify (hc/integrations/po/transport.py:48)",
+    "RocketChat.notify (hc/integrations/rocketchat/transport.py:60)",
+    "Shell.notify (hc/integrations/shell/transport.py:23)",
+    "Signal.notify (hc/integrations/signal/transport.py:159)",
+    "Slack.notify (hc/integrations/slack/transport.py:122)",
+    "Slackalike.notify (hc/integrations/slack/transport.py:96)",
+    "Sms.notify (hc/integrations/sms/transport.py:42)",
+    "Spike.notify (hc/integrations/spike/transport.py:10)",
+    "Telegram.notify (hc/integrations/telegram/transport.py:67)",
+    "Trello.notify (hc/integrations/trello/transport.py:15)",
+    "VictorOps.notify (hc/integrations/victorops/transport.py:20)",
+    "Webhook.notify (hc/integrations/webhook/transport.py:69)",
+    "WhatsApp.notify (hc/integrations/whatsapp/transport.py:45)",
+    "Zulip.notify (hc/integrations/zulip/transport.py:28)"
+   ],
+   "causa": "a'",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "hc.api.transports.Transport.notify"
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": [
+    "duble:MagicMock",
+    "projeto:Email.notify (hc/integrations/email/transport.py:64)",
+    "projeto:Group.notify (hc/integrations/group/transport.py:8)",
+    "projeto:Sms.notify (hc/integrations/sms/transport.py:42)",
+    "projeto:Webhook.notify (hc/integrations/webhook/transport.py:69)",
+    "projeto:Apprise.notify (hc/integrations/apprise/transport.py:17)",
+    "projeto:Call.notify (hc/integrations/call/transport.py:39)",
+    "projeto:Discord.notify (hc/integrations/discord/transport.py:19)",
+    "projeto:GitHub.notify (hc/integrations/github/transport.py:27)",
+    "projeto:GoogleChat.notify (hc/integrations/googlechat/transport.py:19)",
+    "projeto:Gotify.notify (hc/integrations/gotify/transport.py:18)",
+    "projeto:Matrix.notify (hc/integrations/matrix/transport.py:21)",
+    "projeto:Mattermost.notify (hc/integrations/mattermost/transport.py:11)",
+    "projeto:MsTeamsWorkflow.notify (hc/integrations/msteamsw/transport.py:110)",
+    "projeto:Ntfy.notify (hc/integrations/ntfy/transport.py:18)",
+    "projeto:Opsgenie.notify (hc/integrations/opsgenie/transport.py:30)",
+    "projeto:PagerTree.notify (hc/integrations/pagertree/transport.py:10)",
+    "projeto:PagerDuty.notify (hc/integrations/pd/transport.py:14)",
+    "projeto:Pushover.notify (hc/integrations/po/transport.py:48)",
+    "projeto:Pushbullet.notify (hc/integrations/pushbullet/transport.py:10)",
+    "projeto:RocketChat.notify (hc/integrations/rocketchat/transport.py:60)",
+    "projeto:Shell.notify (hc/integrations/shell/transport.py:23)",
+    "projeto:Signal.notify (hc/integrations/signal/transport.py:159)",
+    "projeto:Slack.notify (hc/integrations/slack/transport.py:122)",
+    "projeto:Spike.notify (hc/integrations/spike/transport.py:10)",
+    "projeto:Telegram.notify (hc/integrations/telegram/transport.py:67)",
+    "projeto:Trello.notify (hc/integrations/trello/transport.py:15)",
+    "projeto:VictorOps.notify (hc/integrations/victorops/transport.py:20)",
+    "projeto:WhatsApp.notify (hc/integrations/whatsapp/transport.py:45)",
+    "projeto:Zulip.notify (hc/integrations/zulip/transport.py:28)"
+   ],
+   "verdade": {
+    "ambigua": [
+     "Apprise.notify (hc/integrations/apprise/transport.py:17)",
+     "Call.notify (hc/integrations/call/transport.py:39)",
+     "Discord.notify (hc/integrations/discord/transport.py:19)",
+     "Email.notify (hc/integrations/email/transport.py:64)",
+     "GitHub.notify (hc/integrations/github/transport.py:27)",
+     "GoogleChat.notify (hc/integrations/googlechat/transport.py:19)",
+     "Gotify.notify (hc/integrations/gotify/transport.py:18)",
+     "Group.notify (hc/integrations/group/transport.py:8)",
+     "Matrix.notify (hc/integrations/matrix/transport.py:21)",
+     "Mattermost.notify (hc/integrations/mattermost/transport.py:11)",
+     "MsTeamsWorkflow.notify (hc/integrations/msteamsw/transport.py:110)",
+     "Ntfy.notify (hc/integrations/ntfy/transport.py:18)",
+     "Opsgenie.notify (hc/integrations/opsgenie/transport.py:30)",
+     "PagerDuty.notify (hc/integrations/pd/transport.py:14)",
+     "PagerTree.notify (hc/integrations/pagertree/transport.py:10)",
+     "Pushbullet.notify (hc/integrations/pushbullet/transport.py:10)",
+     "Pushover.notify (hc/integrations/po/transport.py:48)",
+     "RocketChat.notify (hc/integrations/rocketchat/transport.py:60)",
+     "Shell.notify (hc/integrations/shell/transport.py:23)",
+     "Signal.notify (hc/integrations/signal/transport.py:159)",
+     "Slack.notify (hc/integrations/slack/transport.py:122)",
+     "Slackalike.notify (hc/integrations/slack/transport.py:96)",
+     "Sms.notify (hc/integrations/sms/transport.py:42)",
+     "Spike.notify (hc/integrations/spike/transport.py:10)",
+     "Telegram.notify (hc/integrations/telegram/transport.py:67)",
+     "Trello.notify (hc/integrations/trello/transport.py:15)",
+     "VictorOps.notify (hc/integrations/victorops/transport.py:20)",
+     "Webhook.notify (hc/integrations/webhook/transport.py:69)",
+     "WhatsApp.notify (hc/integrations/whatsapp/transport.py:45)",
+     "Zulip.notify (hc/integrations/zulip/transport.py:28)"
+    ],
+    "observacao": "Transport.notify é abstrato (raise NotImplementedError); roda o da subclasse escolhida por Channel.transport (DEC-43)"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-142"
+   ],
+   "occ": "src:8ce3e55438349ca1cfd362c1daa62b1f586496f894fd70587817115292f75e4d:d03082adb2aacfd44f96bb0df8339a145b4979fee4277225c3a4b8612d1493e6:occurrence:method_call_observed:43640:43679",
+   "local": "hc/api/models.py:1153",
+   "texto": "self.transport.is_noop(flip.new_status)",
+   "por": "tipo (propriedade)",
+   "candidatas": 14,
+   "alvos": [
+    "Transport.is_noop (hc/api/transports.py:76)",
+    "Call.is_noop (hc/integrations/call/transport.py:36)",
+    "Email.is_noop (hc/integrations/email/transport.py:115)",
+    "GitHub.is_noop (hc/integrations/github/transport.py:14)",
+    "Gotify.is_noop (hc/integrations/gotify/transport.py:15)",
+    "Ntfy.is_noop (hc/integrations/ntfy/transport.py:15)",
+    "Pushover.is_noop (hc/integrations/po/transport.py:38)",
+    "RemovedTransport.is_noop (hc/api/transports.py:128)",
+    "Shell.is_noop (hc/integrations/shell/transport.py:14)",
+    "Signal.is_noop (hc/integrations/signal/transport.py:54)",
+    "Sms.is_noop (hc/integrations/sms/transport.py:36)",
+    "Trello.is_noop (hc/integrations/trello/transport.py:12)",
+    "Webhook.is_noop (hc/integrations/webhook/transport.py:63)",
+    "WhatsApp.is_noop (hc/integrations/whatsapp/transport.py:39)"
+   ],
+   "causa": "a'",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "hc.api.transports.Transport.is_noop"
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": [
+    "duble:MagicMock",
+    "projeto:Email.is_noop (hc/integrations/email/transport.py:115)",
+    "projeto:Transport.is_noop (hc/api/transports.py:76)",
+    "projeto:Sms.is_noop (hc/integrations/sms/transport.py:36)",
+    "projeto:Webhook.is_noop (hc/integrations/webhook/transport.py:63)",
+    "projeto:Call.is_noop (hc/integrations/call/transport.py:36)",
+    "projeto:GitHub.is_noop (hc/integrations/github/transport.py:14)",
+    "projeto:Gotify.is_noop (hc/integrations/gotify/transport.py:15)",
+    "projeto:Ntfy.is_noop (hc/integrations/ntfy/transport.py:15)",
+    "projeto:Pushover.is_noop (hc/integrations/po/transport.py:38)",
+    "projeto:Shell.is_noop (hc/integrations/shell/transport.py:14)",
+    "projeto:Signal.is_noop (hc/integrations/signal/transport.py:54)",
+    "projeto:Trello.is_noop (hc/integrations/trello/transport.py:12)",
+    "projeto:WhatsApp.is_noop (hc/integrations/whatsapp/transport.py:39)"
+   ],
+   "verdade": {
+    "ambigua": [
+     "Transport.is_noop (hc/api/transports.py:76)",
+     "Call.is_noop (hc/integrations/call/transport.py:36)",
+     "Email.is_noop (hc/integrations/email/transport.py:115)",
+     "GitHub.is_noop (hc/integrations/github/transport.py:14)",
+     "Gotify.is_noop (hc/integrations/gotify/transport.py:15)",
+     "Ntfy.is_noop (hc/integrations/ntfy/transport.py:15)",
+     "Pushover.is_noop (hc/integrations/po/transport.py:38)",
+     "RemovedTransport.is_noop (hc/api/transports.py:128)",
+     "Shell.is_noop (hc/integrations/shell/transport.py:14)",
+     "Signal.is_noop (hc/integrations/signal/transport.py:54)",
+     "Sms.is_noop (hc/integrations/sms/transport.py:36)",
+     "Trello.is_noop (hc/integrations/trello/transport.py:12)",
+     "Webhook.is_noop (hc/integrations/webhook/transport.py:63)",
+     "WhatsApp.is_noop (hc/integrations/whatsapp/transport.py:39)"
+    ],
+    "observacao": "despacho polimórfico com corpo não abstrato: o método do tipo estático e as sobrescritas podem rodar (2.4c)"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "HC-144"
+   ],
+   "occ": "src:d09376b87ef655675cbaca6c00333d95047f304f300f36a40d73d3583e8f1ac7:00a1cc1718d907e0158a2cbc7ea133cbebeea0e0ec0100ad575e33633f3afec5:occurrence:method_call_observed:2654:2688",
+   "local": "hc/integrations/slack/transport.py:72",
+   "texto": "self.fix_asterisks(check.schedule)",
+   "por": "tipo (self)",
+   "candidatas": 2,
+   "alvos": [
+    "Slackalike.fix_asterisks (hc/integrations/slack/transport.py:88)",
+    "Discord.fix_asterisks (hc/integrations/discord/transport.py:25)"
+   ],
+   "causa": "a'",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "hc.integrations.slack.transport.Slackalike.fix_asterisks"
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": [
+    "projeto:Discord.fix_asterisks (hc/integrations/discord/transport.py:25)",
+    "projeto:Slackalike.fix_asterisks (hc/integrations/slack/transport.py:88)"
+   ],
+   "verdade": {
+    "ambigua": [
+     "Discord.fix_asterisks (hc/integrations/discord/transport.py:25)",
+     "Slackalike.fix_asterisks (hc/integrations/slack/transport.py:88)"
+    ],
+    "observacao": "despacho polimórfico: Discord sobrescreve fix_asterisks e não sobrescreve payload"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "RT-10",
+    "PH-39"
+   ],
+   "occ": "src:a89de48c94d81a8b5ca7bb0db91fbde2110f7237faec2831ed59813ab38954ed:583d42251b48eeab7c45bda8cb5e876242d61f98ffbf967fe8d8041547e99c2d:occurrence:method_call_observed:1152:1182",
+   "local": "src/cone.rs:34",
+   "texto": "ray.direction.y.equivalent(0.)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "alvo": "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "RT-17"
+   ],
+   "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2337:2360",
+   "local": "src/world.rs:66",
+   "texto": "comps.object.material()",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Intersectable for Sphere::material (src/sphere.rs:56)",
+    "impl Intersectable for Cylinder::material (src/cylinder.rs:113)",
+    "impl Intersectable for Plane::material (src/plane.rs:42)",
+    "impl Intersectable for Triangle::material (src/triangle.rs:84)",
+    "impl Intersectable for Object::material (src/object.rs:113)",
+    "Intersectable::material (src/object.rs:17)",
+    "impl Intersectable for Cone::material (src/cone.rs:122)",
+    "impl Intersectable for Cube::material (src/cube.rs:85)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "object/impl#[Object][Intersectable]material()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "alvo": "impl Intersectable for Object::material (src/object.rs:113)"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "RT-18"
+   ],
+   "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2607:2630",
+   "local": "src/world.rs:71",
+   "texto": "comps.object.material()",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Intersectable for Sphere::material (src/sphere.rs:56)",
+    "impl Intersectable for Cylinder::material (src/cylinder.rs:113)",
+    "impl Intersectable for Plane::material (src/plane.rs:42)",
+    "impl Intersectable for Triangle::material (src/triangle.rs:84)",
+    "impl Intersectable for Object::material (src/object.rs:113)",
+    "Intersectable::material (src/object.rs:17)",
+    "impl Intersectable for Cone::material (src/cone.rs:122)",
+    "impl Intersectable for Cube::material (src/cube.rs:85)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "object/impl#[Object][Intersectable]material()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "alvo": "impl Intersectable for Object::material (src/object.rs:113)"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "RT-19"
+   ],
+   "occ": "src:3cf4fec462dc7216043de8c0329719c416d838626a2276f4278bd2466ef9a418:6cc732843dc15f388c77dd18cfe0a93502074ac9d8190687415e6959d5bc7e8a:occurrence:method_call_observed:1868:1884",
+   "local": "src/cylinder.rs:59",
+   "texto": "a.equivalent(0.)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "alvo": "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "RT-20"
+   ],
+   "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:3360:3383",
+   "local": "src/world.rs:89",
+   "texto": "comps.object.material()",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Intersectable for Sphere::material (src/sphere.rs:56)",
+    "impl Intersectable for Cylinder::material (src/cylinder.rs:113)",
+    "impl Intersectable for Plane::material (src/plane.rs:42)",
+    "impl Intersectable for Triangle::material (src/triangle.rs:84)",
+    "impl Intersectable for Object::material (src/object.rs:113)",
+    "Intersectable::material (src/object.rs:17)",
+    "impl Intersectable for Cone::material (src/cone.rs:122)",
+    "impl Intersectable for Cube::material (src/cube.rs:85)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "object/impl#[Object][Intersectable]material()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "alvo": "impl Intersectable for Object::material (src/object.rs:113)"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "RT-21"
+   ],
+   "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:4096:4104",
+   "local": "src/world.rs:112",
+   "texto": "xs.hit()",
+   "por": "nome",
+   "candidatas": 2,
+   "alvos": [
+    "impl Intersections::hit (src/intersection.rs:119)",
+    "impl Site::hit (src/count.rs:31)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "intersection/impl#[Intersections]hit()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "alvo": "impl Intersections::hit (src/intersection.rs:119)"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "RT-26"
+   ],
+   "occ": "src:12d1cf56d5d03c679a5f8f1c48cfe969a5c4276a1bee8647cc548de13f18e465:3bcb78cfb4ed4b50fd75e083539ab6f643602fe9fb82ee1a4f38687cd2e6eda8:occurrence:method_call_observed:867:901",
+   "local": "src/color.rs:36",
+   "texto": "self.green.equivalent(other.green)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "alvo": "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "RT-28"
+   ],
+   "occ": "src:962563ddfccaf6561f205201d2df6cd1ea40fdd27113eb2aa69e8e54ffe58686:69927d0f3a4335e3d2ed626aaedc67ed41f64c9fbbc7fa8913025605188f6f5c:occurrence:method_call_observed:3858:3879",
+   "local": "src/intersection.rs:134",
+   "texto": "self.data.into_iter()",
+   "por": "nome",
+   "candidatas": 2,
+   "alvos": [
+    "impl IntoIterator for Intersections::into_iter (src/intersection.rs:133)",
+    "impl IntoIterator for Groups::into_iter (src/groups.rs:41)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "alloc https://github.com/rust-lang/rust/library/alloc vec/impl#[`Vec<T, A>`][IntoIterator]into_iter()."
+    ],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "externo": "std: Vec::into_iter"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "RT-29",
+    "PH-32"
+   ],
+   "occ": "src:12d1cf56d5d03c679a5f8f1c48cfe969a5c4276a1bee8647cc548de13f18e465:3bcb78cfb4ed4b50fd75e083539ab6f643602fe9fb82ee1a4f38687cd2e6eda8:occurrence:method_call_observed:820:850",
+   "local": "src/color.rs:35",
+   "texto": "self.red.equivalent(other.red)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "alvo": "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "RT-60",
+    "PH-37"
+   ],
+   "occ": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:occurrence:method_call_observed:525:547",
+   "local": "src/tuple.rs:26",
+   "texto": "self.w.equivalent(0.0)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "alvo": "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-1"
+   ],
+   "occ": "src:b2e72a0a6d40284d07bd0b6d85a85e97220540cefe93656eab1eff950cea6864:8e900bf1273ad09a6972bd0dbcf48cec3f92bfa59c1e8eb17321accab2e4498f:occurrence:method_call_observed:17660:17686",
+   "local": "hc/integrations/signal/tests/test_notify.py:500",
+   "texto": "Notification.objects.get()",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.db.models.manager.Manager.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [],
+   "verdade": {
+    "par": "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-2"
+   ],
+   "occ": "src:627a48233053768114a51eadccf97aadd78ac0fc450648e2b5da871ba305777e:d0121156422dcefcd2035b4c7f2222f23eba84765c7abf28520153d051ca673d:occurrence:method_call_observed:20146:20172",
+   "local": "hc/api/views.py:585",
+   "texto": "check.to_dict(v=request.v)",
+   "por": "nome",
+   "candidatas": 4,
+   "alvos": [
+    "Check.to_dict (hc/api/models.py:439)",
+    "Ping.to_dict (hc/api/models.py:706)",
+    "Channel.to_dict (hc/api/models.py:1051)",
+    "Flip.to_dict (hc/api/models.py:1385)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "hc.api.models.Check.to_dict"
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": [
+    "projeto:Check.to_dict (hc/api/models.py:439)"
+   ],
+   "verdade": {
+    "par": "Flip.to_dict (hc/api/models.py:1385): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-3"
+   ],
+   "occ": "src:48199c03236733a4b1ce43ab0f7e8e953882beaf358e3f021079ab206838735e:cd7605bcc43b04057aeaabc016d16ee800908e656ab4f3d6c222cc50910e8092:occurrence:method_call_observed:19097:19131",
+   "local": "hc/front/views.py:573",
+   "texto": "request.headers.get(\"Referer\", \"\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "typing.Mapping.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Mapping.get"
+   ],
+   "verdade": {
+    "par": "AuthTestCase.get (hc/api/tests/test_auth.py:9): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-4"
+   ],
+   "occ": "src:475b2faf26547039f8b02d20e1455a3b76534ebf4244599039934a3c33db30b2:a36fd2770da408d8ca106c44d8932b1503ed40d60a545d14f1a1f77a2d72209e:occurrence:method_call_observed:2096:2164",
+   "local": "hc/integrations/signal/tests/test_add.py:61",
+   "texto": "self.client.login(username=\"alice@example.org\", password=\"password\")",
+   "por": "nome",
+   "candidatas": 1,
+   "alvos": [
+    "ProfileAdmin.login (hc/accounts/admin.py:210)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.ClientMixin.login"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:ClientMixin.login"
+   ],
+   "verdade": {
+    "par": "ProfileAdmin.login (hc/accounts/admin.py:210): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-5"
+   ],
+   "occ": "src:de67bcda4ddabbd545c3a750ee043bec2e552207a11fe2d892136cdd69bbd8f9:4c02536036722554d4ce75867537c5faa8d832f47d84649fbc257f55f7d51116:occurrence:method_call_observed:4333:4351",
+   "local": "hc/api/tests/test_ping.py:121",
+   "texto": "Ping.objects.get()",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.db.models.manager.Manager.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:QuerySet.get"
+   ],
+   "verdade": {
+    "par": "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-6"
+   ],
+   "occ": "src:feed457f12c361ebbcaaf4f639d9d053c52033aa8fd41c569f0022940dabfeb2:c593bb26f495e6567121944bed69ee986d36d19fa1d9b742617b087f3e6afbf3:occurrence:method_call_observed:552:577",
+   "local": "hc/integrations/shell/tests/test_add.py:18",
+   "texto": "self.client.get(self.url)",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.get (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Client.get"
+   ],
+   "verdade": {
+    "par": "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-7"
+   ],
+   "occ": "src:de67bcda4ddabbd545c3a750ee043bec2e552207a11fe2d892136cdd69bbd8f9:4c02536036722554d4ce75867537c5faa8d832f47d84649fbc257f55f7d51116:occurrence:method_call_observed:8458:8505",
+   "local": "hc/api/tests/test_ping.py:236",
+   "texto": "self.client.get(self.url + f\"/start?rid={rid}\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.get (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Client.get"
+   ],
+   "verdade": {
+    "par": "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-8"
+   ],
+   "occ": "src:624f5aa630a6c0e91cef15bb6244ba10478f8c5b7c5e5c2cbacbe8f279f1b4d7:7981056c85e18d72fb6c7bf514efd6e753f75c679cb230d3290dce8a462b63db:occurrence:method_call_observed:16744:16797",
+   "local": "hc/accounts/models.py:432",
+   "texto": "Project.objects.get(write_key_match | read_key_match)",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.db.models.manager.Manager.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:QuerySet.get"
+   ],
+   "verdade": {
+    "par": "AuthTestCase.get (hc/api/tests/test_auth.py:9): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-9"
+   ],
+   "occ": "src:c7854295d75471355fa3d07c074a992eade818ab59934167e90631f20ef97d7c:ae6551c0ea8167776406eced57377f7dfdd589128b6027e44abd0486bf089663:occurrence:method_call_observed:1227:1289",
+   "local": "hc/front/tests/test_update_channel.py:32",
+   "texto": "self.client.post(self.channels_url, data=payload, follow=True)",
+   "por": "nome",
+   "candidatas": 5,
+   "alvos": [
+    "HttpTransport.post (hc/api/transports.py:199)",
+    "CreateCheckTestCase.post (hc/api/tests/test_create_check.py:15)",
+    "AuthTestCase.post (hc/api/tests/test_auth.py:12)",
+    "BounceTestCase.post (hc/api/tests/test_bounces.py:32)",
+    "UpdateCheckTestCase.post (hc/api/tests/test_update_check.py:20)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.post (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Client.post"
+   ],
+   "verdade": {
+    "par": "HttpTransport.post (hc/api/transports.py:199): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-10"
+   ],
+   "occ": "src:6e5fcf879723d2b8c0e66333d9bcd66d1301b0b4967225408b4d0d16e026d7c1:ef2434f4c3fe342097c42c93287220fe65f7301f9bd1f4622685fed18d00fd97:occurrence:method_call_observed:2359:2412",
+   "local": "hc/accounts/tests/test_remove_credential.py:64",
+   "texto": "self.client.post(self.url, {\"remove_credential\": \"\"})",
+   "por": "nome",
+   "candidatas": 5,
+   "alvos": [
+    "HttpTransport.post (hc/api/transports.py:199)",
+    "CreateCheckTestCase.post (hc/api/tests/test_create_check.py:15)",
+    "AuthTestCase.post (hc/api/tests/test_auth.py:12)",
+    "BounceTestCase.post (hc/api/tests/test_bounces.py:32)",
+    "UpdateCheckTestCase.post (hc/api/tests/test_update_check.py:20)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.post (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Client.post"
+   ],
+   "verdade": {
+    "par": "UpdateCheckTestCase.post (hc/api/tests/test_update_check.py:20): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-11"
+   ],
+   "occ": "src:ae84c5affcb9951ac40a0cd3f0461e97f6170df2f4c535c35a0d2a30770a66f5:1aa294d42430a892bd4ffea0fedf92de73e181d2aa9847fb9c78b65bb22e724f:occurrence:method_call_observed:1606:1651",
+   "local": "hc/accounts/middleware.py:49",
+   "texto": "request.META.get(settings.REMOTE_USER_HEADER)",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "builtins.dict.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:builtins.dict.get"
+   ],
+   "verdade": {
+    "par": "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-12"
+   ],
+   "occ": "src:1d8974acc6cf1e8d1393e6c5b98bbd50c50935a77531ee6f1c0c7194a52ae6c8:9e25f24fc4f17ed043eaa5058aca248c1a66128f17bd737eb1c4f780c0552eec:occurrence:method_call_observed:1738:1801",
+   "local": "hc/integrations/prometheus/tests/test_metrics.py:49",
+   "texto": "self.client.get(f\"/projects/{self.project.code}/metrics/{key}\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.get (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Client.get"
+   ],
+   "verdade": {
+    "par": "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-13"
+   ],
+   "occ": "src:855914f38aaac8e9a61aa991cff55b33d1eaab1bf444f3d7b354950a1f37419e:c0d9b18113a19c1b286d6077e7d6d26d6b544bd863832c4f9432003c6807f10a:occurrence:method_call_observed:2094:2126",
+   "local": "hc/integrations/signal/tests/test_edit.py:62",
+   "texto": "self.client.post(self.url, form)",
+   "por": "nome",
+   "candidatas": 5,
+   "alvos": [
+    "HttpTransport.post (hc/api/transports.py:199)",
+    "CreateCheckTestCase.post (hc/api/tests/test_create_check.py:15)",
+    "AuthTestCase.post (hc/api/tests/test_auth.py:12)",
+    "BounceTestCase.post (hc/api/tests/test_bounces.py:32)",
+    "UpdateCheckTestCase.post (hc/api/tests/test_update_check.py:20)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.post (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Client.post"
+   ],
+   "verdade": {
+    "par": "AuthTestCase.post (hc/api/tests/test_auth.py:12): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-14"
+   ],
+   "occ": "src:a48e5ec8bcc7073aba5482d83110cb93d46d6065548c72dfc664bd72e8f9a629:cec1a30fb6df22af8b35d4b7e078c60a05ab28ebe1e8a7355f770cf222fa2f27:occurrence:method_call_observed:1781:1806",
+   "local": "hc/integrations/victorops/tests/test_add.py:49",
+   "texto": "self.client.get(self.url)",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.get (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [],
+   "verdade": {
+    "par": "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-15"
+   ],
+   "occ": "src:de67bcda4ddabbd545c3a750ee043bec2e552207a11fe2d892136cdd69bbd8f9:4c02536036722554d4ce75867537c5faa8d832f47d84649fbc257f55f7d51116:occurrence:method_call_observed:15496:15514",
+   "local": "hc/api/tests/test_ping.py:427",
+   "texto": "Ping.objects.get()",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.db.models.manager.Manager.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:QuerySet.get"
+   ],
+   "verdade": {
+    "par": "AuthTestCase.get (hc/api/tests/test_auth.py:9): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-16"
+   ],
+   "occ": "src:7dcc75d15c9aa24672458a56bb8b950bc53e95ae50749efaddbbc03654bdbe67:3f5f7f9466eefc1f249dc71e6499c9c0fae543a2c06a8f5b00d63ed53f62f241:occurrence:method_call_observed:1633:1659",
+   "local": "hc/front/tests/test_resume.py:44",
+   "texto": "self.client.post(self.url)",
+   "por": "nome",
+   "candidatas": 5,
+   "alvos": [
+    "HttpTransport.post (hc/api/transports.py:199)",
+    "CreateCheckTestCase.post (hc/api/tests/test_create_check.py:15)",
+    "AuthTestCase.post (hc/api/tests/test_auth.py:12)",
+    "BounceTestCase.post (hc/api/tests/test_bounces.py:32)",
+    "UpdateCheckTestCase.post (hc/api/tests/test_update_check.py:20)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.post (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Client.post"
+   ],
+   "verdade": {
+    "par": "HttpTransport.post (hc/api/transports.py:199): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-17"
+   ],
+   "occ": "src:fcef79839c5d4693a501420ad16d20946ff160febec97455bd050cfb3f7f6dc3:37d1b2ec31f61d7ca00e5087b3d24351790b84a6a61ac18966440ee67487b89e:occurrence:method_call_observed:2168:2224",
+   "local": "hc/api/tests/test_get_pings.py:66",
+   "texto": "self.csrf_client.post(self.url, HTTP_X_API_KEY=\"X\" * 32)",
+   "por": "nome",
+   "candidatas": 5,
+   "alvos": [
+    "HttpTransport.post (hc/api/transports.py:199)",
+    "CreateCheckTestCase.post (hc/api/tests/test_create_check.py:15)",
+    "AuthTestCase.post (hc/api/tests/test_auth.py:12)",
+    "BounceTestCase.post (hc/api/tests/test_bounces.py:32)",
+    "UpdateCheckTestCase.post (hc/api/tests/test_update_check.py:20)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.post (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Client.post"
+   ],
+   "verdade": {
+    "par": "CreateCheckTestCase.post (hc/api/tests/test_create_check.py:15): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-18"
+   ],
+   "occ": "src:1722f9de0d13634bde4c6c063d22081180d30197291d2a7e299ac71bd354b711:696a26e5461f43e50d54640d7dd4e845b2bb8c17ac113f54255ad17faf28ef90:occurrence:method_call_observed:3125:3148",
+   "local": "hc/integrations/slack/views.py:101",
+   "texto": "request.GET.get(\"code\")",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.utils.datastructures.MultiValueDict.get"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:MultiValueDict.get"
+   ],
+   "verdade": {
+    "par": "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-19"
+   ],
+   "occ": "src:f511eb2faf50f419f2f866f2643f204bffb8446579ee251a1dedaeb01e2df13f:a0751f5f5c1a87f0f038f6d2ad9092a0d2027f740a656cd2420af58855ebcb00:occurrence:method_call_observed:2263:2297",
+   "local": "hc/accounts/tests/test_check_token.py:60",
+   "texto": "self.client.post(url, follow=True)",
+   "por": "nome",
+   "candidatas": 5,
+   "alvos": [
+    "HttpTransport.post (hc/api/transports.py:199)",
+    "CreateCheckTestCase.post (hc/api/tests/test_create_check.py:15)",
+    "AuthTestCase.post (hc/api/tests/test_auth.py:12)",
+    "BounceTestCase.post (hc/api/tests/test_bounces.py:32)",
+    "UpdateCheckTestCase.post (hc/api/tests/test_update_check.py:20)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.post (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Client.post"
+   ],
+   "verdade": {
+    "par": "BounceTestCase.post (hc/api/tests/test_bounces.py:32): não pode rodar"
+   }
+  },
+  {
+   "lang": "hc",
+   "fixtures": [
+    "PH-20"
+   ],
+   "occ": "src:33ac36da4d31571a84a08a2c988760bc59d69f397eef5820ac61a264744f1423:985b0d84203cfbe0947780459646767a36d561171590bc2dcd12a1dfa033d8ab:occurrence:method_call_observed:775:800",
+   "local": "hc/integrations/prometheus/tests/test_add.py:22",
+   "texto": "self.client.get(self.url)",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "ListChannelsTestCase.get (hc/api/tests/test_list_channels.py:18)",
+    "GetBadgesTestCase.get (hc/api/tests/test_get_badges.py:23)",
+    "ListChecksTestCase.get (hc/api/tests/test_list_checks.py:39)",
+    "AuthTestCase.get (hc/api/tests/test_auth.py:9)",
+    "GetCheckTestCase.get (hc/api/tests/test_get_check.py:37)",
+    "GetFlipsTestCase.get (hc/api/tests/test_get_flips.py:32)",
+    "GetPingsTestCase.get (hc/api/tests/test_get_pings.py:38)"
+   ],
+   "causa": "b",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [],
+    "fora": [
+     "django.test.client.Client.get (Var)"
+    ],
+    "motivos": []
+   },
+   "execucao": [
+    "fora:Client.get"
+   ],
+   "verdade": {
+    "par": "AuthTestCase.get (hc/api/tests/test_auth.py:9): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-22"
+   ],
+   "occ": "src:6ec61590e2fd8e76c30e8f6fafef37660f5750b5f229775ad008e79945d71f2c:2f1101d1defc548461a1ef68118bc21a6e3a3829951839342dfd3a3c453bd165:occurrence:method_call_observed:1233:1266",
+   "local": "src/object.rs:37",
+   "texto": "self.local_normal_at(local_point)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Intersectable for Sphere::local_normal_at (src/sphere.rs:52)",
+    "impl Intersectable for Cylinder::local_normal_at (src/cylinder.rs:101)",
+    "impl Intersectable for Plane::local_normal_at (src/plane.rs:38)",
+    "impl Intersectable for Triangle::local_normal_at (src/triangle.rs:70)",
+    "impl Intersectable for Object::local_normal_at (src/object.rs:102)",
+    "Intersectable::local_normal_at (src/object.rs:16)",
+    "impl Intersectable for Cone::local_normal_at (src/cone.rs:105)",
+    "impl Intersectable for Cube::local_normal_at (src/cube.rs:72)"
+   ],
+   "causa": "a'",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "object/Intersectable#local_normal_at()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Intersectable for Cylinder::local_normal_at (src/cylinder.rs:101): pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-23"
+   ],
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:8006:8050",
+   "local": "src/matrix.rs:252",
+   "texto": "self.data[3][0].equivalent(other.data[3][0])",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-24"
+   ],
+   "occ": "src:6ec61590e2fd8e76c30e8f6fafef37660f5750b5f229775ad008e79945d71f2c:2f1101d1defc548461a1ef68118bc21a6e3a3829951839342dfd3a3c453bd165:occurrence:method_call_observed:1051:1082",
+   "local": "src/object.rs:32",
+   "texto": "self.local_intersect(local_ray)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Intersectable for Sphere::local_intersect (src/sphere.rs:32)",
+    "impl Intersectable for Cylinder::local_intersect (src/cylinder.rs:56)",
+    "impl Intersectable for Plane::local_intersect (src/plane.rs:27)",
+    "impl Intersectable for Triangle::local_intersect (src/triangle.rs:38)",
+    "impl Intersectable for Object::local_intersect (src/object.rs:91)",
+    "Intersectable::local_intersect (src/object.rs:15)",
+    "impl Intersectable for Cone::local_intersect (src/cone.rs:57)",
+    "impl Intersectable for Cube::local_intersect (src/cube.rs:52)"
+   ],
+   "causa": "a'",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "object/Intersectable#local_intersect()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Intersectable for Object::local_intersect (src/object.rs:91): pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-25"
+   ],
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7882:7926",
+   "local": "src/matrix.rs:249",
+   "texto": "self.data[2][2].equivalent(other.data[2][2])",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-26"
+   ],
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:15403:15423",
+   "local": "src/matrix.rs:504",
+   "texto": "mat4.submatrix(2, 1)",
+   "por": "nome",
+   "candidatas": 2,
+   "alvos": [
+    "impl Matrix<4>::submatrix (src/matrix.rs:91)",
+    "impl Matrix<3>::submatrix (src/matrix.rs:26)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "matrix/impl#[`Matrix<4>`]submatrix()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Matrix<3>::submatrix (src/matrix.rs:26): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-27"
+   ],
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6862:6906",
+   "local": "src/matrix.rs:226",
+   "texto": "self.data[1][1].equivalent(other.data[1][1])",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12): pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-28"
+   ],
+   "occ": "src:041615778c75312f5e4d3d2c44ffca0a5b2e952ea792e095fdc11f7ef897bdc8:0e4689549dc39bb422d11759888474b4af30d4ab328d487c91e28b9630806009:occurrence:method_call_observed:5334:5406",
+   "local": "src/patterns.rs:230",
+   "texto": "((point.x.powi(2) + point.z.powi(2)).sqrt().floor() % 2.).equivalent(0.)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-29"
+   ],
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7108:7152",
+   "local": "src/matrix.rs:231",
+   "texto": "self.data[2][2].equivalent(other.data[2][2])",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-30"
+   ],
+   "occ": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:occurrence:method_call_observed:7816:7866",
+   "local": "src/camera.rs:215",
+   "texto": "self.field_of_view.equivalent(other.field_of_view)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-31"
+   ],
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6456:6500",
+   "local": "src/matrix.rs:215",
+   "texto": "self.data[1][1].equivalent(other.data[1][1])",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-33"
+   ],
+   "occ": "src:041615778c75312f5e4d3d2c44ffca0a5b2e952ea792e095fdc11f7ef897bdc8:0e4689549dc39bb422d11759888474b4af30d4ab328d487c91e28b9630806009:occurrence:method_call_observed:5904:5979",
+   "local": "src/patterns.rs:256",
+   "texto": "((point.x.floor() + point.y.floor() + point.z.floor()) % 2.).equivalent(0.)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-34"
+   ],
+   "occ": "src:041615778c75312f5e4d3d2c44ffca0a5b2e952ea792e095fdc11f7ef897bdc8:0e4689549dc39bb422d11759888474b4af30d4ab328d487c91e28b9630806009:occurrence:method_call_observed:579:607",
+   "local": "src/patterns.rs:16",
+   "texto": "self.color_at(pattern_point)",
+   "por": "nome",
+   "candidatas": 7,
+   "alvos": [
+    "impl Incuse for Stripe::color_at (src/patterns.rs:175)",
+    "impl Incuse for LinearGradient::color_at (src/patterns.rs:202)",
+    "impl Incuse for Ring::color_at (src/patterns.rs:229)",
+    "impl Incuse for Checkers::color_at (src/patterns.rs:255)",
+    "impl Incuse for Patterns::color_at (src/patterns.rs:333)",
+    "Incuse::color_at (src/patterns.rs:19)",
+    "impl World::color_at (src/world.rs:109)"
+   ],
+   "causa": "a'",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "patterns/Incuse#color_at()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "Incuse::color_at (src/patterns.rs:19): pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-35"
+   ],
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:8067:8111",
+   "local": "src/matrix.rs:253",
+   "texto": "self.data[3][1].equivalent(other.data[3][1])",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-36"
+   ],
+   "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2745:2798",
+   "local": "src/world.rs:75",
+   "texto": "(comps.object.material().transparency).equivalent(0.)",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "Equivalence::equivalent (src/equivalent.rs:4): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-38"
+   ],
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7390:7434",
+   "local": "src/matrix.rs:239",
+   "texto": "self.data[0][2].equivalent(other.data[0][2])",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Equivalence<Color> for Color::equivalent (src/color.rs:34)",
+    "impl Equivalence<Matrix<2>> for Matrix<2>::equivalent (src/matrix.rs:210)",
+    "impl Equivalence<Matrix<3>> for Matrix<3>::equivalent (src/matrix.rs:220)",
+    "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent (src/matrix.rs:236)",
+    "impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
+    "Equivalence::equivalent (src/equivalent.rs:4)",
+    "impl Equivalence<Tuple> for Tuple::equivalent (src/tuple.rs:42)",
+    "impl Equivalence<Camera> for Camera::equivalent (src/camera.rs:211)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "equivalent/impl#[f64][`Equivalence<Self>`]equivalent()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "Equivalence::equivalent (src/equivalent.rs:4): não pode rodar"
+   }
+  },
+  {
+   "lang": "rt",
+   "fixtures": [
+    "PH-40"
+   ],
+   "occ": "src:962563ddfccaf6561f205201d2df6cd1ea40fdd27113eb2aa69e8e54ffe58686:69927d0f3a4335e3d2ed626aaedc67ed41f64c9fbbc7fa8913025605188f6f5c:occurrence:method_call_observed:2425:2462",
+   "local": "src/intersection.rs:84",
+   "texto": "containers.last().unwrap().material()",
+   "por": "nome",
+   "candidatas": 8,
+   "alvos": [
+    "impl Intersectable for Sphere::material (src/sphere.rs:56)",
+    "impl Intersectable for Cylinder::material (src/cylinder.rs:113)",
+    "impl Intersectable for Plane::material (src/plane.rs:42)",
+    "impl Intersectable for Triangle::material (src/triangle.rs:84)",
+    "impl Intersectable for Object::material (src/object.rs:113)",
+    "Intersectable::material (src/object.rs:17)",
+    "impl Intersectable for Cone::material (src/cone.rs:122)",
+    "impl Intersectable for Cube::material (src/cube.rs:85)"
+   ],
+   "causa": "a",
+   "nota": null,
+   "regua_tipos": {
+    "projeto": [
+     "object/impl#[Object][Intersectable]material()."
+    ],
+    "fora": [],
+    "motivos": []
+   },
+   "execucao": null,
+   "verdade": {
+    "par": "impl Intersectable for Triangle::material (src/triangle.rs:84): não pode rodar"
+   }
+  }
+ ]
+}

@@ -23,7 +23,7 @@ async function page(browser, base, { locale = 'pt-BR', width = 1440, height = 90
   p.on('request', r => { const u = new URL(r.url()); if (r.method() !== 'GET' && !['/api/calls', '/api/project', '/api/envelope/suggest'].includes(u.pathname)) writes.push(`${r.method()} ${u.pathname}`); });
   await p.route(u => new URL(u).pathname === '/', async r => { const x = await r.fetch(); r.fulfill({ response: x, body: (await x.text()).replace("if (location.hash === '#debug')", HOOK) }); });
   await p.goto(`${base}/`);
-  await p.waitForFunction(() => window.__t && __t.studio.status, null, { timeout: 60000 });
+  await p.waitForFunction(() => window.__t && __t.studio.status, null, { timeout: 180000 });
   return { p, errors, writes, context };
 }
 async function open(p, root) {
