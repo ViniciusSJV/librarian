@@ -1,25 +1,26 @@
 //! File-backed evidence checks. Relative paths retain the CLI's current-directory semantics.
+use librarian_core::catalog::{Id, Notice};
 use super::{capture, metrics, nature, CaptureLink, Source};
 use sha2::{Digest, Sha256};
 use std::fs;
 
-// Resultado de uma conferência local. Não é uma garantia de imutabilidade.
+// The result of a local check. Not a guarantee of immutability.
 pub struct CheckedCapture {
     record: serde_json::Value,
     report: String,
     output_path: std::path::PathBuf,
 }
 
-fn check_capture_document(link: &CaptureLink) -> Result<CheckedCapture, String> {
+fn check_capture_document(link: &CaptureLink) -> Result<CheckedCapture, Notice> {
     let path = std::path::Path::new(&link.path);
-    let bytes = fs::read(path).map_err(|e| e.to_string())?;
+    let bytes = fs::read(path).map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("cause", e.to_string()))?;
     metrics::add("record_link_read", bytes.len());
     if format!("{:x}", Sha256::digest(&bytes)) != link.sha256 {
-        return Err("Hash do registro de captura diverge do dossiê".into());
+        return Err(Notice::new(Id::CaptureCheckFailed).with("check", "record_hash_differs_from_dossier"));
     }
-    let record: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+    let record: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("cause", e.to_string()))?;
     if record["run_id"] != link.run_id || link.run_id.trim().is_empty() {
-        return Err("ID de execução diverge da captura".into());
+        return Err(Notice::new(Id::CaptureCheckFailed).with("check", "run_id_differs"));
     }
     let output_path = path
         .parent()
@@ -37,12 +38,12 @@ fn check_source_capture_output(
     source_path: &str,
     source_hash: &str,
     checked: &CheckedCapture,
-) -> Result<(), String> {
-    if fs::canonicalize(source_path).map_err(|e| e.to_string())?
-        != fs::canonicalize(&checked.output_path).map_err(|e| e.to_string())?
+) -> Result<(), Notice> {
+    if fs::canonicalize(source_path).map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("cause", e.to_string()))?
+        != fs::canonicalize(&checked.output_path).map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("cause", e.to_string()))?
         || checked.record["output"]["sha256"] != source_hash
     {
-        return Err("Fonte do dossiê não corresponde à saída da captura".into());
+        return Err(Notice::new(Id::CaptureCheckFailed).with("check", "source_is_not_the_output"));
     }
     Ok(())
 }
@@ -50,41 +51,38 @@ fn check_source_capture_output(
 pub type CaptureCache =
     std::collections::HashMap<(std::path::PathBuf, String, String), CheckedCapture>;
 
-fn capture_key(link: &CaptureLink) -> Result<(std::path::PathBuf, String, String), String> {
-    // Não canonicalizar: a pasta declarada determina onde fica saida.bin.
+fn capture_key(link: &CaptureLink) -> Result<(std::path::PathBuf, String, String), Notice> {
+    // Not canonicalized: the declared folder decides where saida.bin is.
     let path = std::env::current_dir()
-        .map_err(|e| e.to_string())?
+        .map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("cause", e.to_string()))?
         .join(&link.path);
     Ok((path, link.sha256.clone(), link.run_id.clone()))
 }
 
-pub fn validate_capture_link(source: &Source) -> Result<Option<serde_json::Value>, String> {
+pub fn validate_capture_link(source: &Source) -> Result<Option<serde_json::Value>, Notice> {
     validate_capture_link_cached(source, &mut CaptureCache::new())
 }
 
 pub fn validate_capture_link_cached(
     source: &Source,
     documents: &mut CaptureCache,
-) -> Result<Option<serde_json::Value>, String> {
+) -> Result<Option<serde_json::Value>, Notice> {
     let Some(link) = &source.capture else {
         return Ok(None);
     };
     metrics::add("capture_link", 0);
     if nature::of(source)? != nature::Nature::ExecutionRecord || source.execution.is_some() {
-        return Err(format!(
-            "{}: capture exige test_run (ou content execution_record) sem execution legado",
-            source.id
-        ));
+        return Err(Notice::new(Id::CaptureCheckFailed).with("check", "capture_requires_test_run").with("source", source.id.as_str()));
     }
     validate_source_version(source)?;
     let source_path = source
         .path
         .as_ref()
-        .ok_or("capture exige path e sha256 da saída")?;
+        .ok_or(Notice::new(Id::CaptureCheckFailed).with("check", "capture_requires_path_and_sha256"))?;
     let source_hash = source
         .sha256
         .as_ref()
-        .ok_or("capture exige sha256 da saída")?;
+        .ok_or(Notice::new(Id::CaptureCheckFailed).with("check", "capture_requires_sha256"))?;
     let checked = match documents.entry(capture_key(link)?) {
         std::collections::hash_map::Entry::Occupied(entry) => entry.into_mut(),
         std::collections::hash_map::Entry::Vacant(entry) => {
@@ -100,49 +98,40 @@ pub fn validate_capture_link_cached(
         "result": record["result"],
         "checked": ["record_sha256", "run_id", "source_output_path", "source_sha256_and_lines", "output_bytes_and_sha256", "source_comparisons_and_current_files"],
         "report": report,
-        "scope": "Conferência local no momento da leitura, sem snapshot atômico. Não autentica execução, não comprova bytes compilados nem valida semanticamente a ficha. Datas e ambiente recebem apenas conferência básica. Fontes unavailable não têm arquivo atual conferido."
+        "scope": "Local check at the time of reading, without an atomic snapshot. Does not authenticate execution, does not prove compiled bytes and does not check the meaning of the card. Dates and environment get only a basic check. Unavailable sources have no current file checked."
     })))
 }
 
-pub fn validate_source_content(source: &Source, bytes: &[u8]) -> Result<(), String> {
+pub fn validate_source_content(source: &Source, bytes: &[u8]) -> Result<(), Notice> {
     let expected = match &source.sha256 {
         Some(hash) => hash,
-        None => return Err(format!("{}: SHA-256 ausente.", source.id)),
+        None => return Err(Notice::new(Id::SourceChanged).with("check", "sha256_missing").with("source", source.id.as_str())),
     };
     let actual = format!("{:x}", Sha256::digest(bytes));
     if actual != *expected {
-        return Err(format!(
-            "{}: o arquivo atual difere da edição registrada (SHA-256 diferente).",
-            source.id
-        ));
+        return Err(Notice::new(Id::SourceChanged).with("check", "sha256_differs").with("source", source.id.as_str()));
     }
     let text = std::str::from_utf8(bytes)
-        .map_err(|error| format!("{}: conteúdo não é UTF-8: {}", source.id, error))?;
+        .map_err(|error| Notice::new(Id::SourceChanged).with("check", "not_utf8").with("source", source.id.as_str()).with("cause", error.to_string()))?;
     if !text.lines().eq(source.lines.iter().map(String::as_str)) {
-        return Err(format!(
-            "{}: as linhas do dossiê diferem das linhas do arquivo.",
-            source.id
-        ));
+        return Err(Notice::new(Id::SourceChanged).with("check", "lines_differ").with("source", source.id.as_str()));
     }
     Ok(())
 }
 
-// O formato atual separa o cabeçalho do restante por uma linha vazia.
-// Não buscamos campos na saída do comando, que pode conter textos semelhantes.
-pub fn validate_source_version(source: &Source) -> Result<(), String> {
+// The current format separates the header from the rest by an empty line.
+// Fields are not searched for in the command output, which may hold similar text.
+pub fn validate_source_version(source: &Source) -> Result<(), Notice> {
     match (&source.path, &source.sha256) {
         (None, None) => Ok(()),
         (Some(path), Some(_)) => {
             let bytes = fs::read(path).map_err(|error| {
-                format!("{}: não foi possível ler {}: {}", source.id, path, error)
+                Notice::new(Id::SourceChanged).with("check", "unreadable").with("source", source.id.as_str()).with("path", path.as_str()).with("cause", error.to_string())
             })?;
             metrics::add("source_content_read", bytes.len());
             validate_source_content(source, &bytes)
         }
-        _ => Err(format!(
-            "{}: path e sha256 devem ser informados juntos.",
-            source.id
-        )),
+        _ => Err(Notice::new(Id::DossierInvalid).with("check", "path_and_sha256_together").with("source", source.id.as_str())),
     }
 }
 
@@ -153,7 +142,7 @@ pub struct SourceChecks {
 }
 
 impl SourceChecks {
-    pub fn validate(&mut self, source: &Source) -> Result<Option<serde_json::Value>, String> {
+    pub fn validate(&mut self, source: &Source) -> Result<Option<serde_json::Value>, Notice> {
         validate_source_version(source)?;
         validate_capture_link_cached(source, &mut self.documents)
     }

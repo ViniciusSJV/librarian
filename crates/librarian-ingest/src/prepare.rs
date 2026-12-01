@@ -8,6 +8,7 @@ use crate::{
     search::{chain_report, Lexicon, SearchIndex},
     Catalog, Result,
 };
+use librarian_core::catalog::{Id, Notice};
 use librarian_graph_engine::{prepare_query_formatted, LineFormat, PreparedQuery};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -117,16 +118,16 @@ pub struct Prepared {
 
 pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
     if !catalog.diagnostics.is_empty() && !request.accept_diagnostics {
-        return Err("Edition has diagnostics; set accept_diagnostics to use it".into());
+        return Err(Notice::new(Id::InvalidRequest).with("check", "edition_has_diagnostics").with("diagnostics", catalog.diagnostics.len()).into());
     }
     let (report, chosen) = match &request.targets {
         Some(targets) => {
             let mut ids = targets.iter().map(|t| resolve(catalog, t)).collect::<Result<Vec<_>>>()?;
             if ids.is_empty() || (1..ids.len()).any(|i| ids[..i].contains(&ids[i])) {
-                return Err("A chain step needs distinct targets".into());
+                return Err(Notice::new(Id::InvalidRequest).with("check", "chain_targets_not_distinct").into());
             }
             let origin = match (request.picked, request.gathered) {
-                (true, true) => return Err("A step is picked on a path or gathered, not both".into()),
+                (true, true) => return Err(Notice::new(Id::InvalidRequest).with("check", "path_and_gathered").into()),
                 (true, false) => crate::search::StepOrigin::Path,
                 (false, true) => crate::search::StepOrigin::Gathered,
                 (false, false) => crate::search::StepOrigin::Chain,
@@ -143,7 +144,7 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
             // The calls ride on the owner context: they share its record and its budget.
             if request.callees {
                 let Some(owner) = context.as_mut() else {
-                    return Err("callees needs owner_context".into());
+                    return Err(Notice::new(Id::InvalidRequest).with("check", "callees_needs_owner_context").into());
                 };
                 let room = crate::owner::MAX_ADDED.saturating_sub(owner.added.len());
                 let (called, truncated) = crate::owner::called(catalog, &ids[..targeted], &ids, room)?;
@@ -159,10 +160,10 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
         }
         None => {
             if request.hits == 0 || request.hits > request.top {
-                return Err("hits must be between 1 and top".into());
+                return Err(Notice::new(Id::InvalidRequest).with("check", "hits_outside_top").with("hits", "1..top").into());
             }
             if !request.reviewed_facts.is_empty() || request.owner_context {
-                return Err("Reviewed facts and owner context are carried only by a chain step".into());
+                return Err(Notice::new(Id::InvalidRequest).with("check", "facts_or_owner_outside_chain").into());
             }
             let mut index = SearchIndex::new(catalog, request.lexicon.clone())?;
             if request.exclude_tests {
@@ -170,12 +171,7 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
             }
             let report = index.search(&request.question, request.top, request.depth)?;
             if report.hits.len() < request.hits {
-                return Err(format!(
-                    "Search returned {} candidates; {} requested",
-                    report.hits.len(),
-                    request.hits
-                )
-                .into());
+                return Err(Notice::new(Id::FewerHitsThanRequested).with("found", report.hits.len()).with("requested", request.hits).into());
             }
             (report, request.hits)
         }
@@ -241,14 +237,14 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
     }
     // A file's head is a range of lines, not a declaration: it follows the declarations.
     if !request.headers.is_empty() && !request.gathered {
-        return Err("File heads are carried only by a gathered step".into());
+        return Err(Notice::new(Id::InvalidRequest).with("check", "heads_outside_gathered").into());
     }
     for (n, path) in request.headers.iter().enumerate() {
         if request.headers[..n].contains(path) {
-            return Err(format!("{path}: head listed twice").into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "head_twice").with("path", path.as_str()).into());
         }
-        let (start, end) = crate::envelope::header(catalog, path).ok_or_else(|| format!("{path}: no lines before its first declaration"))?;
-        let source = catalog.source_by_path(path).ok_or_else(|| format!("{path}: not in the edition"))?;
+        let (start, end) = crate::envelope::header(catalog, path).ok_or_else(|| Notice::new(Id::InvalidRequest).with("check", "head_empty").with("path", path.as_str()))?;
+        let source = catalog.source_by_path(path).ok_or_else(|| Notice::new(Id::InvalidRequest).with("check", "not_in_edition").with("path", path.as_str()))?;
         let source_key = match sources.iter().find(|(_, s)| s.id == source.id) {
             Some((key, _)) => key.clone(),
             None => {
@@ -291,17 +287,17 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
             h.path == fact.path && h.start_line <= fact.line && fact.end_line <= h.end_line
         });
         if !fact.id.starts_with('F') || fact.statement.trim().is_empty() || fact.end_line < fact.line || !inside {
-            return Err(format!("{}: reviewed fact outside the chain targets or malformed", fact.id).into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "reviewed_fact").with("fact", fact.id.as_str()).into());
         }
         for quote in &fact.citations {
             check_quote(catalog, &quote.path, quote.start_line, quote.end_line, &quote.quote)
-                .map_err(|e| format!("{}: {e}", fact.id))?;
+                .map_err(|e| Notice::new(Id::InvalidRequest).with("check", "reviewed_fact_quote").with("fact", fact.id.as_str()).with("quote", e))?;
         }
         let (key, source) = sources
             .iter()
             .find(|(_, s)| s.path == fact.path)
             .map(|(k, s)| (k.clone(), *s))
-            .ok_or("Reviewed fact source missing")?;
+            .ok_or(Notice::new(Id::InvalidRequest).with("check", "reviewed_fact_source").with("fact", fact.id.as_str()))?;
         facts.push(json!({
             "id": fact.id,
             "statement": fact.statement,
@@ -550,7 +546,7 @@ fn owner_statement(added: &Added) -> String {
 fn resolve(catalog: &Catalog, target: &Target) -> Result<String> {
     let source = catalog
         .source_by_path(&target.path)
-        .ok_or_else(|| format!("{}: not in the edition", target.path))?;
+        .ok_or_else(|| Notice::new(Id::InvalidRequest).with("check", "not_in_edition").with("path", target.path.as_str()))?;
     let found = catalog
         .symbols
         .values()
@@ -560,22 +556,18 @@ fn resolve(catalog: &Catalog, target: &Target) -> Result<String> {
         .min_by_key(|(s, c)| (c.end_line - c.start_line, s.id.clone()));
     match found {
         Some((symbol, _)) => Ok(symbol.id.clone()),
-        None => Err(format!(
-            "{}: no `{}` declared at line {}",
-            target.path, target.symbol_name, target.declaration_line
-        )
-        .into()),
+        None => Err(Notice::new(Id::InvalidRequest).with("check", "no_declaration_at_line").with("path", target.path.as_str()).with("symbol", target.symbol_name.as_str()).with("line", target.declaration_line).into()),
     }
 }
 
 /// The quote is still the text of lines `start`–`end` of `path` in this edition, joined by LF.
 /// Nothing is searched elsewhere: a shifted line is a mismatch.
-pub fn check_quote(catalog: &Catalog, path: &str, start: usize, end: usize, quote: &str) -> std::result::Result<(), String> {
-    let source = catalog.source_by_path(path).ok_or_else(|| format!("{path} não está nesta edition"))?;
+pub fn check_quote(catalog: &Catalog, path: &str, start: usize, end: usize, quote: &str) -> std::result::Result<(), Value> {
+    let source = catalog.source_by_path(path).ok_or_else(|| json!({ "check": "not_in_edition", "path": path }))?;
     let lines = snapshot_lines(catalog, &source.id);
     let current = (start >= 1 && end >= start && end <= lines.len()).then(|| lines[start - 1..end].join("\n"));
     if current.as_deref() != Some(quote) {
-        return Err(format!("{path}:{start}–{end} mudou desde a revisão"));
+        return Err(json!({ "check": "quote_changed", "path": path, "start_line": start, "end_line": end }));
     }
     Ok(())
 }
@@ -592,15 +584,15 @@ fn snapshot_lines(catalog: &Catalog, source_id: &str) -> Vec<String> {
 fn check_source(
     catalog: &Catalog,
     source: &librarian_graph_engine::Source,
-) -> std::result::Result<Option<Value>, String> {
-    let path = source.path.as_deref().ok_or("Dossier source without path")?;
+) -> std::result::Result<Option<Value>, Notice> {
+    let path = source.path.as_deref().ok_or(Notice::new(Id::PackageRecordMismatch).with("part", "dossier_source_without_path"))?;
     let recorded = catalog
         .source_by_path(path)
-        .ok_or_else(|| format!("{path}: not in the edition"))?;
+        .ok_or_else(|| Notice::new(Id::PackageRecordMismatch).with("part", "dossier_source_not_in_edition").with("path", path))?;
     if source.sha256.as_deref() != Some(recorded.sha256.as_str())
         || source.lines != snapshot_lines(catalog, &recorded.id)
     {
-        return Err(format!("{path}: dossier source differs from the edition snapshot"));
+        return Err(Notice::new(Id::PackageRecordMismatch).with("part", "dossier_source_differs").with("path", path));
     }
     Ok(None)
 }
@@ -623,7 +615,7 @@ pub fn write(catalog: &Catalog, request_bytes: &[u8], dir: &Path) -> Result<Prep
 pub fn verify(catalog: &Catalog, dir: &Path) -> Result<()> {
     let request: Request = serde_json::from_slice(&fs::read(dir.join("request.json"))?)?;
     let prepared = prepare(catalog, &request)?;
-    let query = format!("{}\n", prepared.query.query_json().ok_or("Missing query")?);
+    let query = format!("{}\n", prepared.query.query_json().ok_or(Notice::new(Id::InvalidRequest).with("check", "query_missing"))?);
     let bundle = dir.join("bundle");
     for (path, expected) in [
         (dir.join("search.json"), prepared.search.as_slice()),
@@ -632,7 +624,7 @@ pub fn verify(catalog: &Catalog, dir: &Path) -> Result<()> {
         (bundle.join("query.json"), query.as_bytes()),
     ] {
         if fs::read(&path)? != expected {
-            return Err(format!("Prepared file differs: {}", path.display()).into());
+            return Err(Notice::new(Id::PackageRecordMismatch).with("part", "prepared_file").with("path", path.display().to_string()).into());
         }
     }
     let origin: Value = serde_json::from_slice(&fs::read(bundle.join("origin.json"))?)?;
@@ -640,7 +632,7 @@ pub fn verify(catalog: &Catalog, dir: &Path) -> Result<()> {
         || origin["query"]["sha256"] != hash(query.as_bytes())
         || origin["selection"]["fact_ids"] != json!(prepared.query.selected_fact_ids())
     {
-        return Err("origin.json does not match the prepared bundle".into());
+        return Err(Notice::new(Id::PackageRecordMismatch).with("part", "origin").into());
     }
     Ok(())
 }

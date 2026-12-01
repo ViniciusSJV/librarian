@@ -29,7 +29,7 @@ impl Instrument {
     pub fn check(&self) -> Result<()> {
         let s = self.statement.trim();
         if s.is_empty() || s.contains('\n') || s.contains('{') || s.contains('}') || !s.ends_with(';') {
-            return Err("instrument.statement precisa ser uma instrução de uma linha, terminada em ';', sem chaves".into());
+            return Err("instrument.statement must be a one-line statement, ending in ';', without braces".into());
         }
         Ok(())
     }
@@ -162,7 +162,7 @@ pub fn plan(catalog: &Catalog, instrument: &Instrument) -> Result<Plan> {
     let mut diff = String::new();
     let mut functions = vec![];
     for (path, mut found) in inserts {
-        let bytes = catalog.source_bytes(&path).ok_or("fonte sumiu da edition")?;
+        let bytes = catalog.source_bytes(&path).ok_or("source left the edition")?;
         found.sort_by_key(|(at, _)| *at);
         diff.push_str(&format!("--- a/{path}\n+++ b/{path}\n"));
         // One hunk per line; several braces on one line all get the statement.
@@ -188,7 +188,7 @@ pub fn plan(catalog: &Catalog, instrument: &Instrument) -> Result<Plan> {
         functions.extend(found.into_iter().map(|(_, f)| f));
     }
     if functions.is_empty() {
-        return Err("Nenhuma função para contar nesta edition".into());
+        return Err("No function to count on this edition".into());
     }
     Ok(Plan { diff, functions, skipped, excluded })
 }

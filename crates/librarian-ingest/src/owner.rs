@@ -135,7 +135,7 @@ pub fn owner_context(catalog: &Catalog, graph: &Graph, targets: &[String]) -> Re
 /// The owner context with its own cap: the envelope lists every candidate and selects afterwards.
 pub fn owner_context_up_to(catalog: &Catalog, graph: &Graph, targets: &[String], limit: usize) -> Result<OwnerContext> {
     if !catalog.registry.owner_context {
-        return Err("Owner context needs an edition of a profile that records owner syntax (v4)".into());
+        return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InvalidRequest).with("check", "owner_context_needs_profile_v4").into());
     }
     let index = Index::new(graph);
     let mut context = OwnerContext { added: vec![], not_followed: vec![], not_followed_total: 0, truncated: false, notes: vec![] };

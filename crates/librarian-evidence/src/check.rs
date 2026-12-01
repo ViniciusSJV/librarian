@@ -2,14 +2,16 @@
 //! package with itself and with the artifacts bound to it, the question it was made for. H2: its
 //! units again from the edition's snapshots. H3: the package made again by this code from what was
 //! prepared and recorded, byte for byte but for the code that built it. Nothing is rewritten; what
-//! does not agree is refused as it is, with a message that starts with the level that refused it.
+//! does not agree is refused as it is, with a catalog entry whose `details.level` names the check
+//! that refused it: `integrity` (H1), `sources` (H2) or `rebuild` (H3) (RD-102).
 //!
 //! What a check reads is what its keeper hands over: the artifacts as `TurnFiles`, the question as
 //! `QuestionRecord`. A file that could not be read is handed over as such, and refused as the check
 //! that needs it would have refused it.
+use librarian_core::catalog::{Id, Notice};
 use crate::{
     keeper::Keeper,
-    lacuna,
+    gap_cycle,
     package::{self, Asked, BuildInput, ClaimsFiles, Criteria, Origin, Prepared, Suffix},
     selection,
 };
@@ -67,8 +69,32 @@ pub struct QuestionRecord<'a> {
     pub nodes: Vec<String>,
 }
 
-fn refuse(level: &str, why: String) -> Box<dyn std::error::Error> {
-    format!("{level}: {why}; nada foi enviado").into()
+/// The three checks of a stored package (RD-102): H1, H2 and H3 before.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Level {
+    Integrity,
+    Sources,
+    Rebuild,
+}
+
+impl Level {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Level::Integrity => "integrity",
+            Level::Sources => "sources",
+            Level::Rebuild => "rebuild",
+        }
+    }
+}
+
+/// The refusal of a check: `PACKAGE_CHECK_FAILED`, with the check and what it found.
+pub fn refuse(level: Level, check: &str) -> Notice {
+    Notice::new(Id::PackageCheckFailed).with("level", level.as_str()).with("check", check)
+}
+
+/// The level that refused an error, when it is a package check's.
+pub fn level_of<'a>(error: &'a (dyn std::error::Error + 'static)) -> Option<&'a str> {
+    librarian_core::catalog::notice_of(error)?.detail("level")?.as_str()
 }
 
 /// H1 and H2 of a question's package. The package, its hash and its bytes when both pass.
@@ -76,32 +102,32 @@ pub fn check_package(keeper: &dyn Keeper, catalog: std::result::Result<&Catalog,
     -> Result<(String, EvidencePackage, Vec<u8>)> {
     let mark = question.mark;
     if let Some(code) = mark.get("error") {
-        return Err(format!("Esta pergunta não tem pacote de evidências ({}); nada foi enviado", code.as_str().unwrap_or("?")).into());
+        return Err(Notice::new(Id::PackageMissing).with("code", code.clone()).into());
     }
-    let fields = mark.as_object().ok_or_else(|| refuse("H1", "marca do pacote ilegível".into()))?;
+    let fields = mark.as_object().ok_or_else(|| refuse(Level::Integrity, "mark_unreadable"))?;
     // Format 1 or 2: the mark names the format, and the package has to be in that same format.
     let format = mark["format_version"].as_u64().and_then(|v| u32::try_from(v).ok()).and_then(|v| PackageFormat::try_from(v).ok());
     let Some(format) = format.filter(|_| fields.len() == 2) else {
-        return Err(refuse("H1", "marca do pacote em formato desconhecido".into()));
+        return Err(refuse(Level::Integrity, "mark_format_unknown").into());
     };
-    let sha256 = Sha256Hex::try_from(mark["sha256"].as_str().unwrap_or_default().to_owned()).map_err(|_| refuse("H1", "hash da marca inválido".into()))?;
-    let bytes = files.package.ok_or_else(|| refuse("H1", "pacote ausente".into()))?.to_vec();
+    let sha256 = Sha256Hex::try_from(mark["sha256"].as_str().unwrap_or_default().to_owned()).map_err(|_| refuse(Level::Integrity, "mark_hash_invalid"))?;
+    let bytes = files.package.ok_or_else(|| refuse(Level::Integrity, "package_missing"))?.to_vec();
     if hash(&bytes) != sha256.as_str() {
-        return Err(refuse("H1", "o pacote não é o que a marca nomeia".into()));
+        return Err(refuse(Level::Integrity, "package_not_the_marked_one").into());
     }
-    let package: EvidencePackage = serde_json::from_slice(&bytes).map_err(|e| refuse("H1", format!("pacote ilegível ({e})")))?;
+    let package: EvidencePackage = serde_json::from_slice(&bytes).map_err(|e| refuse(Level::Integrity, "package_unreadable").with("cause", e.to_string()))?;
     let mut again = serde_json::to_vec_pretty(&package)?;
     again.push(b'\n');
     if again != bytes {
-        return Err(refuse("H1", "pacote fora da forma em que é gravado".into()));
+        return Err(refuse(Level::Integrity, "package_not_in_written_form").into());
     }
     if package.format_version != format {
-        return Err(refuse("H1", "o formato da marca não é o do pacote".into()));
+        return Err(refuse(Level::Integrity, "mark_format_differs").into());
     }
-    evidence::check_structure(&package).map_err(|e| refuse("H1", e.to_string()))?;
+    evidence::check_structure(&package).map_err(|e| refuse(Level::Integrity, "structure").with("cause", e.to_string()))?;
     // The versions it names are ones this code knows; the builder is the one recorded, whatever it is.
     if package.versions.rules.0 != envelope::RULES_VERSION {
-        return Err(refuse("H1", format!("regras {} desconhecidas", package.versions.rules.0)));
+        return Err(refuse(Level::Integrity, "rules_unknown").with("rules", package.versions.rules.0.clone()).into());
     }
     // The artifacts of this question are the ones bound, and only those.
     let of = |bytes: Option<&[u8]>| bytes.map(hash);
@@ -122,7 +148,8 @@ pub fn check_package(keeper: &dyn Keeper, catalog: std::result::Result<&Catalog,
         ("representation", claims == question.claims),
     ];
     if let Some((name, _)) = checks.iter().find(|(_, same)| !same) {
-        return Err(refuse("H1", format!("{name} difere do vinculado no pacote")));
+        return Err(if *name == "query" { Notice::new(Id::QueryMismatch).with("level", Level::Integrity.as_str()).with("part", *name) }
+            else { Notice::new(Id::PackageRecordMismatch).with("level", Level::Integrity.as_str()).with("part", *name) }.into());
     }
     // The question as asked, and the edition the package names.
     let asked = question.asked.clone()?;
@@ -131,49 +158,49 @@ pub fn check_package(keeper: &dyn Keeper, catalog: std::result::Result<&Catalog,
     let joined: String = std::iter::once(asked.0.as_str()).chain(asked.1.iter().map(|s| s.text.as_str())).collect();
     if package.query.prepared_question_sha256.as_str() != hash(question.prepared.as_bytes()) || joined != question.prepared
         || package.query.person_text.sha256.as_str() != hash(asked.0.as_bytes()) || suffixes != asked_suffixes {
-        return Err(refuse("H1", "a pergunta registrada não é a do pacote".into()));
+        return Err(refuse(Level::Integrity, "question_differs").into());
     }
     let origin: Value = serde_json::from_slice(files.bundle_origin?)?;
-    let search: Value = serde_json::from_slice(files.prepared.search.ok_or("search.json ilegível")?)?;
+    let search: Value = serde_json::from_slice(files.prepared.search.ok_or(refuse(Level::Integrity, "search_unreadable"))?)?;
     if origin["dossier"]["source_path"] != package.edition.origin.as_str() || search["catalog_sha256"] != package.edition.catalog_sha256.as_str() {
-        return Err(refuse("H1", "a edition do pacote não é a do bundle".into()));
+        return Err(refuse(Level::Integrity, "edition_differs").into());
     }
     // The selection's record is the one the package names, and says what the question says it sent.
     let included: Option<Vec<String>> = match &package.selection {
         Some(reference) => {
-            let SelectionFile::Bytes(bytes) = files.selection else { return Err(refuse("H1", "registro de seleção ausente".into())) };
-            let record = SelectionRecord::from_bytes(bytes, reference.record_sha256.as_str()).map_err(|e| refuse("H1", format!("registro de seleção: {e}")))?;
+            let SelectionFile::Bytes(bytes) = files.selection else { return Err(refuse(Level::Integrity, "selection_record_missing").into()) };
+            let record = SelectionRecord::from_bytes(bytes, reference.record_sha256.as_str()).map_err(|e| refuse(Level::Integrity, "selection_record_unreadable").with("cause", e.to_string()))?;
             if record.suggestions() != reference.suggestions || record.selection_basis() != package.measure.selection_basis {
-                return Err(refuse("H1", "o registro de seleção não é o que o pacote diz".into()));
+                return Err(refuse(Level::Integrity, "selection_record_differs").into());
             }
             if question.sent_selection.as_ref() != Some(&record.received) || record.edition_origin != package.edition.origin {
-                return Err(refuse("H1", "a seleção da pergunta não é a do registro".into()));
+                return Err(refuse(Level::Integrity, "selection_differs").into());
             }
             Some(record.received.included.iter().map(|e| e.id.clone()).collect())
         }
-        None if !matches!(files.selection, SelectionFile::Absent) => return Err(refuse("H1", "registro de seleção que o pacote não nomeia".into())),
+        None if !matches!(files.selection, SelectionFile::Absent) => return Err(refuse(Level::Integrity, "selection_record_not_named").into()),
         None => None,
     };
     // What the server added is what the question records, in its order.
-    let recorded = question.additions.clone().map_err(|_| refuse("H1", "complementações ilegíveis".into()))?;
+    let recorded = question.additions.clone().map_err(|_| refuse(Level::Integrity, "additions_unreadable"))?;
     if recorded != package.server_additions {
-        return Err(refuse("H1", "as complementações não são as da pergunta".into()));
+        return Err(refuse(Level::Integrity, "additions_differ").into());
     }
     // H2: from the edition the question was prepared over, never from the analyzed project.
-    let catalog = catalog.map_err(|e| refuse("H2", format!("edition indisponível ({e})")))?;
+    let catalog = catalog.map_err(|e| refuse(Level::Sources, "edition_unavailable").with("cause", e.to_string()))?;
     // Each one asked for by its LACUNA and found for it in the edition, after the client's.
-    lacuna::check_additions(keeper, catalog, &question.nodes, included.as_deref(), &package.server_additions).map_err(|e| refuse("H1", format!("complementação: {e}")))?;
+    gap_cycle::check_gap_additions(keeper, catalog, &question.nodes, included.as_deref(), &package.server_additions).map_err(|e| refuse(Level::Integrity, "gap_complement").caused_by(e.as_ref()))?;
     let mut snapshots: Vec<SnapshotInput> = vec![];
     for unit in &package.units {
         if snapshots.iter().any(|s| s.path == unit.path) {
             continue;
         }
         let (Some(source), Some(bytes)) = (catalog.source_by_path(&unit.path), catalog.source_bytes(&unit.path)) else {
-            return Err(refuse("H2", format!("snapshot de {} indisponível", unit.path)));
+            return Err(refuse(Level::Sources, "snapshot_unavailable").with("path", unit.path.as_str()).into());
         };
         snapshots.push(SnapshotInput { source_id: &source.id, path: &source.path, sha256: &source.sha256, bytes });
     }
-    evidence::check_sources(&package, &snapshots).map_err(|e| refuse("H2", e.to_string()))?;
+    evidence::check_sources(&package, &snapshots).map_err(|e| refuse(Level::Sources, "units").with("cause", e.to_string()))?;
     Ok((sha256.as_str().to_owned(), package, bytes))
 }
 
@@ -192,9 +219,9 @@ pub struct Remake<'a> {
 /// H3: the package this code makes from what was prepared and recorded is the stored one, except
 /// for the code that built it and the measure read when the question was made.
 pub fn rederive(keeper: &dyn Keeper, input: &Remake, stored: &EvidencePackage, stored_bytes: &[u8]) -> Result<()> {
-    let refuse = |why: String| refuse("H3", why);
-    let request: Request = serde_json::from_slice(input.files.prepared.request.ok_or("prepared/request.json ilegível")?)?;
-    let composition = prepare::prepare(input.catalog, &request).map_err(|e| refuse(format!("preparação não refeita ({e})")))?.composition;
+    let refuse = |check: &str| refuse(Level::Rebuild, check);
+    let request: Request = serde_json::from_slice(input.files.prepared.request.ok_or(refuse("prepared_request_unreadable"))?)?;
+    let composition = prepare::prepare(input.catalog, &request).map_err(|e| refuse("prepare_not_made_again").caused_by(e.as_ref()))?.composition;
     let (original, suffixes) = input.question.asked.clone()?;
     let suffixes: Vec<SuffixInput> = suffixes.iter().map(|s| SuffixInput { text: &s.text, rule: s.rule, attempt: s.attempt }).collect();
     let claims = stored.representation == Representation::Claims;
@@ -202,12 +229,12 @@ pub fn rederive(keeper: &dyn Keeper, input: &Remake, stored: &EvidencePackage, s
     // records of the run and the edition: checked as at the entry, against the client's nodes.
     let selection = match &stored.selection {
         Some(reference) => {
-            let SelectionFile::Bytes(bytes) = input.files.selection else { return Err("registro de seleção ausente".into()) };
+            let SelectionFile::Bytes(bytes) = input.files.selection else { return Err(refuse("selection_record_missing").into()) };
             let record = SelectionRecord::from_bytes(bytes, reference.record_sha256.as_str())?;
             let nodes: Vec<String> = record.received.included.iter().map(|e| e.id.clone()).collect();
-            let again = selection::accept(keeper, input.catalog, &nodes, record.received.clone()).map_err(|e| refuse(format!("registro de seleção não refeito ({e})")))?;
+            let again = selection::accept(keeper, input.catalog, &nodes, record.received.clone()).map_err(|e| refuse("selection_record_not_made_again").caused_by(e.as_ref()))?;
             if again.bytes() != bytes {
-                return Err(refuse("o código atual não refaz o registro de seleção".into()));
+                return Err(refuse("selection_record_differs").into());
             }
             Some(again)
         }
@@ -227,7 +254,7 @@ pub fn rederive(keeper: &dyn Keeper, input: &Remake, stored: &EvidencePackage, s
         selection: selection.as_ref().map(|s| (s.sha256(), s.record())),
         format: stored.format_version,
     })
-    .map_err(|code| refuse(format!("pacote não refeito ({code})")))?;
+    .map_err(|code| refuse("package_not_made_again").with("code", code))?;
     // The builder is the one field allowed to differ: what it built is compared byte for byte.
     let mut again: EvidencePackage = serde_json::from_slice(&bytes)?;
     again.versions.builder = stored.versions.builder.clone();
@@ -249,6 +276,6 @@ pub fn rederive(keeper: &dyn Keeper, input: &Remake, stored: &EvidencePackage, s
         ("server_additions", again.server_additions == stored.server_additions),
         ("bound", again.bound == stored.bound),
     ];
-    let part = parts.iter().find(|(_, same)| !same).map_or("a forma", |(part, _)| part);
-    Err(refuse(format!("o código atual não refaz {part} do pacote")))
+    let part = parts.iter().find(|(_, same)| !same).map_or("form", |(part, _)| part);
+    Err(refuse("package_differs").with("part", part).into())
 }

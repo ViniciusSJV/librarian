@@ -136,7 +136,7 @@ fn g3_a_call_above_the_candidate_limit_is_reported_with_its_count_and_no_candida
         ("other".to_owned(), "other".to_owned(), "unique".to_owned(), 1),
     ]);
     let entry = unresolved_entry(&sent(&calls), &notify);
-    assert_eq!(entry["reason"], "above_candidate_limit");
+    assert_eq!(entry["reason"], "ABOVE_CANDIDATE_LIMIT");
     assert_eq!(entry["candidates"], 9);
     assert_eq!(entry["text"], "ch.notify(flip)");
     assert_eq!(entry["from"], Value::String(handler.clone()));
@@ -153,7 +153,7 @@ fn g3_a_call_with_no_declaration_of_its_name_in_the_project_is_reported_as_such(
 
     let calls = graph.calls_from(&handler, 1, 50, &syntax, &BTreeMap::new()).unwrap();
     let entry = unresolved_entry(&sent(&calls), &missing);
-    assert_eq!(entry["reason"], "no_candidate_in_project");
+    assert_eq!(entry["reason"], "NO_CANDIDATE_IN_PROJECT");
     assert_eq!(entry["text"], "missing_helper");
     // Nothing beyond what the data shows: not "external", not "absent".
     let said = entry.to_string().to_lowercase();
@@ -172,14 +172,14 @@ fn g3_a_link_left_out_by_the_node_limit_is_reported_apart_from_ambiguity() {
     assert_eq!(left_out.len(), 1, "one known link does not fit: {left_out:?}");
     let answer = sent(&capped);
     let entry = unresolved_entry(&answer, &left_out[0].occurrence);
-    assert_eq!(entry["reason"], "node_limit");
+    assert_eq!(entry["reason"], "NODE_LIMIT");
     assert_eq!(entry["text"], Value::String(left_out[0].text.clone()));
     // The limit is not an ambiguity: the call's own resolution is kept.
     assert_eq!(entry["resolution"], "unique");
     assert_eq!(entry["candidates"], 1);
     // The ambiguous and the unmatched calls are still there with their own reasons.
     let reasons: Vec<&str> = answer["unresolved"].as_array().unwrap().iter().filter_map(|u| u["reason"].as_str()).collect();
-    assert!(reasons.contains(&"above_candidate_limit") && reasons.contains(&"no_candidate_in_project"), "{reasons:?}");
+    assert!(reasons.contains(&"ABOVE_CANDIDATE_LIMIT") && reasons.contains(&"NO_CANDIDATE_IN_PROJECT"), "{reasons:?}");
 }
 
 /// A call with no written name (`handlers[0](flip)`) has nothing to compare with the project's
@@ -192,7 +192,7 @@ fn g3_a_call_with_no_written_name_is_not_left_out_silently() {
     let indexed = occurrence(&graph, &handler, "handlers[0]");
     let calls = graph.calls_from(&handler, 1, 50, &syntax, &BTreeMap::new()).unwrap();
     let entry = unresolved_entry(&sent(&calls), &indexed);
-    assert_eq!(entry["reason"], "no_candidate_in_project", "{entry}");
+    assert_eq!(entry["reason"], "NO_CANDIDATE_IN_PROJECT", "{entry}");
     assert_eq!(entry["text"], "handlers[0]");
     assert_eq!(entry["candidates"], 0);
 }

@@ -1,4 +1,5 @@
 //! Pacote de exportação: origem dos bytes lidos, não autenticação ou snapshot de fontes.
+use librarian_core::catalog::{Id, Notice};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
@@ -22,20 +23,20 @@ fn hash(bytes: &[u8]) -> String {
     format!("{:x}", Sha256::digest(bytes))
 }
 
-fn save(dir: &Path, name: &str, bytes: &[u8]) -> Result<(), String> {
+fn save(dir: &Path, name: &str, bytes: &[u8]) -> Result<(), Notice> {
     let mut file = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
         .open(dir.join(name))
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| Notice::new(Id::WriteFailed).with("what", "bundle").with("cause", error.to_string()))?;
     file.write_all(bytes)
         .and_then(|_| file.sync_all())
-        .map_err(|error| error.to_string())
+        .map_err(|error| Notice::new(Id::WriteFailed).with("what", "bundle").with("cause", error.to_string()))
 }
 
 /// Called only after validation and query export succeed. origin.json is last.
-pub fn write(dir: &Path, query: &[u8], origin: &Origin<'_>) -> Result<Value, String> {
-    fs::create_dir(dir).map_err(|error| error.to_string())?;
+pub fn write(dir: &Path, query: &[u8], origin: &Origin<'_>) -> Result<Value, Notice> {
+    fs::create_dir(dir).map_err(|error| Notice::new(Id::WriteFailed).with("what", "bundle").with("cause", error.to_string()))?;
     save(dir, "dossier.json", origin.dossier.as_bytes())?;
     save(dir, "question.txt", origin.question.as_bytes())?;
     save(dir, "query.json", query)?;
@@ -44,7 +45,7 @@ pub fn write(dir: &Path, query: &[u8], origin: &Origin<'_>) -> Result<Value, Str
         "kind": "validated_query_export",
         "export_finished_unix_ms": SystemTime::now()
             .duration_since(UNIX_EPOCH)
-            .map_err(|error| error.to_string())?
+            .map_err(|error| Notice::new(Id::WriteFailed).with("what", "bundle").with("cause", error.to_string()))?
             .as_millis(),
         "dossier": {
             "source_path": origin.dossier_path,
@@ -74,10 +75,10 @@ pub fn write(dir: &Path, query: &[u8], origin: &Origin<'_>) -> Result<Value, Str
     save(
         dir,
         "origin.pending.json",
-        &serde_json::to_vec_pretty(&record).map_err(|error| error.to_string())?,
+        &serde_json::to_vec_pretty(&record).map_err(|error| Notice::new(Id::WriteFailed).with("what", "bundle").with("cause", error.to_string()))?,
     )?;
     fs::rename(dir.join("origin.pending.json"), dir.join("origin.json"))
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| Notice::new(Id::WriteFailed).with("what", "bundle").with("cause", error.to_string()))?;
     Ok(record)
 }
 

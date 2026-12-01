@@ -49,12 +49,12 @@ fn run(source_path: &Path, destination: &Path) -> Result<(), String> {
         &["F_RECORD", "F_INSPECTION"],
         1,
         |source| checks.validate(source),
-    )?;
+    ).map_err(|e| e.to_string())?;
     prepared.write_bundle(
         destination,
         "memory:maintenance-adapter",
         "memory:maintenance-question",
-    )?;
+    ).map_err(|e| e.to_string())?;
     println!("Bundle validado: {}", destination.display());
     Ok(())
 }

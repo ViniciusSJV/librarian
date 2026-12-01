@@ -23,7 +23,7 @@ RD-72 (as 26 (a)), RD-76 (o passo próprio, entre o 4 e o 5; só o tipo escrito;
 
 1. **A separação** (Parada 1): cada uma das 26 vai para "tipo escrito no código" (anotação, construtor, retorno escrito, parâmetro tipado…; com o `ARQUIVO:linha` de onde o tipo está escrito) ou "tipo só inferido" (com o motivo: onde a régua o deduziu e por que a regra não tem onde lê-lo).
 2. **A regra lê o tipo escrito** nos padrões que a separação achar (só eles): a ligação vira linha cheia, com o `basis` `type` e a evidência de onde o tipo está escrito.
-3. **As de tipo só inferido** ficam tracejadas, com o motivo declarado por um identificador do catálogo (o nome entra na lista do passo 2).
+3. **As de tipo só inferido** ficam tracejadas, com o motivo declarado por um identificador do catálogo: `RECEIVER_TYPE_NOT_WRITTEN` (RD-98).
 4. **Os testes** do extrator e da regra para cada padrão novo, com um caso do Healthchecks e um do ray tracer quando houver.
 
 ## O que não muda

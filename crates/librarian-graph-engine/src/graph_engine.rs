@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use librarian_core::catalog::{Id, Notice};
 use std::collections::HashSet;
 
 #[path = "graph_engine/bundle.rs"]
@@ -99,31 +100,31 @@ pub struct PreparedQuery {
     radius: usize,
 }
 
-pub fn validate_source_ids(sources: &[Source]) -> Result<(), String> {
+pub fn validate_source_ids(sources: &[Source]) -> Result<(), Notice> {
     let mut seen = HashSet::new();
 
     for source in sources {
         if source.id.trim().is_empty() {
-            return Err("source.id must not be empty".into());
+            return Err(Notice::new(Id::DossierInvalid).with("check", "source_id_empty"));
         }
         if !seen.insert(source.id.as_str()) {
-            return Err(format!("Fonte duplicada: \"{}\".", source.id));
+            return Err(Notice::new(Id::DossierInvalid).with("check", "duplicate_source").with("source", source.id.as_str()));
         }
     }
 
     Ok(())
 }
 
-pub fn validate_fact_ids(facts: &[Fact]) -> Result<(), String> {
+pub fn validate_fact_ids(facts: &[Fact]) -> Result<(), Notice> {
     let mut seen = HashSet::new();
 
     for fact in facts {
         let outcome = fact.validate();
         if !outcome.ok {
-            return Err(outcome.reason.unwrap_or_default());
+            return Err(Notice::new(Id::DossierInvalid).with("check", "fact_invalid").with("fact", fact.id.as_str()).with("reason", outcome.reason.unwrap_or_default()));
         }
         if !seen.insert(fact.id.as_str()) {
-            return Err(format!("Fato duplicado: \"{}\".", fact.id));
+            return Err(Notice::new(Id::DossierInvalid).with("check", "duplicate_fact").with("fact", fact.id.as_str()));
         }
     }
 
@@ -138,50 +139,34 @@ pub fn find_source<'a>(sources: &'a [Source], source_id: &str) -> Option<&'a Sou
     sources.iter().find(|source| source.id == source_id)
 }
 
-pub fn validate_reference(fact: &Fact, source: &Source) -> Result<(), String> {
+pub fn validate_reference(fact: &Fact, source: &Source) -> Result<(), Notice> {
     if fact.source_id != source.id {
-        return Err(format!(
-            "{}: fonte \"{}\" não encontrada.",
-            fact.id, fact.source_id
-        ));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "source_not_found").with("fact", fact.id.as_str()).with("source", fact.source_id.as_str()));
     }
 
     if fact.line == 0 || fact.line > source.lines.len() {
-        return Err(format!(
-            "{}: linha {} inválida na fonte \"{}\"; a fonte contém {} linhas.",
-            fact.id,
-            fact.line,
-            source.id,
-            source.lines.len()
-        ));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "line_outside_source").with("fact", fact.id.as_str()).with("line", fact.line).with("source", source.id.as_str()).with("source_lines", source.lines.len()));
     }
     if fact.last_line() < fact.line || fact.last_line() > source.lines.len() {
-        return Err(format!(
-            "{}: intervalo {}–{} inválido na fonte \"{}\"; a fonte contém {} linhas.",
-            fact.id,
-            fact.line,
-            fact.last_line(),
-            source.id,
-            source.lines.len()
-        ));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "range_outside_source").with("fact", fact.id.as_str()).with("line", fact.line).with("end_line", fact.last_line()).with("source", source.id.as_str()).with("source_lines", source.lines.len()));
     }
 
     Ok(())
 }
 
-pub fn select_facts<'a>(facts: &'a [Fact], ids: &[&str]) -> Result<Vec<&'a Fact>, String> {
+pub fn select_facts<'a>(facts: &'a [Fact], ids: &[&str]) -> Result<Vec<&'a Fact>, Notice> {
     if ids.is_empty() {
-        return Err(String::from("Informe ao menos uma ficha."));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "no_fact_selected"));
     }
     validate_fact_ids(facts)?;
     let mut seen = HashSet::new();
     let mut selected = Vec::new();
     for id in ids {
         if !seen.insert(*id) {
-            return Err(format!("Ficha repetida na seleção: \"{}\".", id));
+            return Err(Notice::new(Id::DossierInvalid).with("check", "fact_selected_twice").with("fact", *id));
         }
         let fact =
-            find_fact(facts, id).ok_or_else(|| format!("Ficha \"{}\" não encontrada.", id))?;
+            find_fact(facts, id).ok_or_else(|| Notice::new(Id::DossierInvalid).with("check", "fact_not_found").with("fact", *id))?;
         selected.push(fact);
     }
     Ok(selected)
@@ -206,12 +191,12 @@ pub fn context_ranges(
     facts: &[&Fact],
     sources: &[Source],
     radius: usize,
-) -> Result<Vec<ContextRange>, String> {
+) -> Result<Vec<ContextRange>, Notice> {
     validate_source_ids(sources)?;
     let mut groups: Vec<(&Source, Vec<(usize, usize)>)> = Vec::new();
     for fact in facts {
         let source = find_source(sources, &fact.source_id)
-            .ok_or_else(|| format!("{}: fonte \"{}\" não encontrada.", fact.id, fact.source_id))?;
+            .ok_or_else(|| Notice::new(Id::DossierInvalid).with("check", "source_not_found").with("fact", fact.id.as_str()).with("source", fact.source_id.as_str()))?;
         validate_reference(fact, source)?;
         let range = (
             (fact.line - 1).saturating_sub(radius),
@@ -248,7 +233,7 @@ pub const DEFAULT_INSTRUCTIONS: [&str; 4] = [
     "Não afirme ter executado testes. Metadados declarados não comprovam execução ou origem.",
 ];
 
-pub fn query_json(question: &str, selection: &str) -> Result<String, String> {
+pub fn query_json(question: &str, selection: &str) -> Result<String, Notice> {
     query_json_with(question, selection, None)
 }
 
@@ -257,34 +242,34 @@ pub fn query_json_with(
     question: &str,
     selection: &str,
     instructions: Option<&[String]>,
-) -> Result<String, String> {
+) -> Result<String, Notice> {
     if question.trim().is_empty() {
-        return Err(String::from("A pergunta não pode estar vazia."));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "question_empty"));
     }
     let instructions: Vec<&str> = match instructions {
         None => DEFAULT_INSTRUCTIONS.to_vec(),
         Some(list) if list.is_empty() || list.iter().any(|i| i.trim().is_empty()) => {
-            return Err(String::from("Instruções informadas não podem ser vazias."))
+            return Err(Notice::new(Id::DossierInvalid).with("check", "instructions_empty"))
         }
         Some(list) => list.iter().map(String::as_str).collect(),
     };
     let evidence: serde_json::Value =
-        serde_json::from_str(selection).map_err(|error| error.to_string())?;
+        serde_json::from_str(selection).map_err(|e| json_error(&e))?;
     let query = serde_json::json!({
         "question": question,
         "evidence": evidence,
         "instructions": instructions
     });
-    serde_json::to_string_pretty(&query).map_err(|error| error.to_string())
+    serde_json::to_string_pretty(&query).map_err(|e| json_error(&e))
 }
 
 /// Validate every source and fact, including items outside the requested selection.
 /// The callback verifies external storage/captures; Ok(None) only means no capture report.
-pub fn validate_dossier<F>(dossier_json: &str, mut check_source: F) -> Result<Evidence, String>
+pub fn validate_dossier<F>(dossier_json: &str, mut check_source: F) -> Result<Evidence, Notice>
 where
-    F: FnMut(&Source) -> Result<Option<serde_json::Value>, String>,
+    F: FnMut(&Source) -> Result<Option<serde_json::Value>, Notice>,
 {
-    let evidence: Evidence = serde_json::from_str(dossier_json).map_err(|e| e.to_string())?;
+    let evidence: Evidence = serde_json::from_str(dossier_json).map_err(|e| json_error(&e))?;
     validate_source_ids(&evidence.sources)?;
     validate_fact_ids(&evidence.facts)?;
     for source in &evidence.sources {
@@ -294,7 +279,7 @@ where
     }
     for fact in &evidence.facts {
         let source = find_source(&evidence.sources, &fact.source_id)
-            .ok_or_else(|| format!("{}: fonte \"{}\" não encontrada.", fact.id, fact.source_id))?;
+            .ok_or_else(|| Notice::new(Id::DossierInvalid).with("check", "source_not_found").with("fact", fact.id.as_str()).with("source", fact.source_id.as_str()))?;
         validate_reference(fact, source)?;
     }
     Ok(evidence)
@@ -308,9 +293,9 @@ pub fn prepare_query<F>(
     fact_ids: &[&str],
     radius: usize,
     check_source: F,
-) -> Result<PreparedQuery, String>
+) -> Result<PreparedQuery, Notice>
 where
-    F: FnMut(&Source) -> Result<Option<serde_json::Value>, String>,
+    F: FnMut(&Source) -> Result<Option<serde_json::Value>, Notice>,
 {
     prepare_query_with(dossier_json, question, fact_ids, radius, None, check_source)
 }
@@ -323,9 +308,9 @@ pub fn prepare_query_with<F>(
     radius: usize,
     instructions: Option<&[String]>,
     check_source: F,
-) -> Result<PreparedQuery, String>
+) -> Result<PreparedQuery, Notice>
 where
-    F: FnMut(&Source) -> Result<Option<serde_json::Value>, String>,
+    F: FnMut(&Source) -> Result<Option<serde_json::Value>, Notice>,
 {
     prepare_query_formatted(
         dossier_json,
@@ -347,9 +332,9 @@ pub fn prepare_query_formatted<F>(
     instructions: Option<&[String]>,
     format: LineFormat,
     mut check_source: F,
-) -> Result<PreparedQuery, String>
+) -> Result<PreparedQuery, Notice>
 where
-    F: FnMut(&Source) -> Result<Option<serde_json::Value>, String>,
+    F: FnMut(&Source) -> Result<Option<serde_json::Value>, Notice>,
 {
     let mut checks = std::collections::HashMap::new();
     let evidence = validate_dossier(dossier_json, |source| {
@@ -403,11 +388,11 @@ impl PreparedQuery {
         dir: &std::path::Path,
         dossier_path: &str,
         question_path: &str,
-    ) -> Result<serde_json::Value, String> {
+    ) -> Result<serde_json::Value, Notice> {
         let query = self
             .query_json
             .as_deref()
-            .ok_or("Bundle exige uma pergunta")?;
+            .ok_or(Notice::new(Id::DossierInvalid).with("check", "bundle_without_question"))?;
         let facts: Vec<&str> = self.selected_fact_ids.iter().map(String::as_str).collect();
         bundle::write(
             dir,
@@ -425,15 +410,12 @@ impl PreparedQuery {
     }
 }
 
-pub fn validate_execution_record(source: &Source) -> Result<(), String> {
+pub fn validate_execution_record(source: &Source) -> Result<(), Notice> {
     let Some(record) = &source.execution else {
         return Ok(());
     };
     if nature::of(source)? != Nature::ExecutionRecord {
-        return Err(format!(
-            "{}: execution exige kind test_run ou content execution_record.",
-            source.id
-        ));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "execution_not_a_record").with("source", source.id.as_str()));
     }
     let exit_code = record.exit_code.to_string();
     for (field, prefix, expected) in [
@@ -448,22 +430,13 @@ pub fn validate_execution_record(source: &Source) -> Result<(), String> {
             .take_while(|line| !line.is_empty())
             .filter_map(|line| line.strip_prefix(prefix));
         let actual = values.next().ok_or_else(|| {
-            format!(
-                "{}: execution.{} sem campo correspondente no cabeçalho do relatório.",
-                source.id, field
-            )
+            Notice::new(Id::DossierInvalid).with("check", "execution_field_missing").with("source", source.id.as_str()).with("field", field)
         })?;
         if values.next().is_some() {
-            return Err(format!(
-                "{}: campo de execution.{} repetido no cabeçalho do relatório.",
-                source.id, field
-            ));
+            return Err(Notice::new(Id::DossierInvalid).with("check", "execution_field_repeated").with("source", source.id.as_str()).with("field", field));
         }
         if actual != expected {
-            return Err(format!(
-                "{}: execution.{} difere do cabeçalho do relatório.",
-                source.id, field
-            ));
+            return Err(Notice::new(Id::DossierInvalid).with("check", "execution_field_differs").with("source", source.id.as_str()).with("field", field));
         }
     }
     Ok(())
@@ -476,7 +449,7 @@ pub fn selection_with_capture(
     evidence_id: Option<&str>,
     evidence_unknowns: Option<&[String]>,
     capture_validation: Option<serde_json::Value>,
-) -> Result<String, String> {
+) -> Result<String, Notice> {
     selection_formatted(
         fact,
         source,
@@ -496,7 +469,7 @@ fn selection_formatted(
     evidence_unknowns: Option<&[String]>,
     capture_validation: Option<serde_json::Value>,
     format: LineFormat,
-) -> Result<String, String> {
+) -> Result<String, Notice> {
     validate_reference(fact, source)?;
     validate_execution_record(source)?;
     let nature = nature::of(source)?;
@@ -541,7 +514,7 @@ fn selection_formatted(
     }
     if nature == Nature::ExecutionRecord {
         selection["source"]["execution"] =
-            serde_json::to_value(&source.execution).map_err(|error| error.to_string())?;
+            serde_json::to_value(&source.execution).map_err(|e| json_error(&e))?;
         if source.execution.is_some() {
             selection["source"]
                 .as_object_mut()
@@ -570,7 +543,7 @@ fn selection_formatted(
         obj.remove("execution_scope");
         obj.insert("capture_validation".into(), validation);
     }
-    serde_json::to_string_pretty(&selection).map_err(|error| error.to_string())
+    serde_json::to_string_pretty(&selection).map_err(|e| json_error(&e))
 }
 
 pub fn selections_json_with_capture<F>(
@@ -580,9 +553,9 @@ pub fn selections_json_with_capture<F>(
     evidence_id: Option<&str>,
     evidence_unknowns: Option<&[String]>,
     capture_validation: F,
-) -> Result<String, String>
+) -> Result<String, Notice>
 where
-    F: FnMut(&Source) -> Result<Option<serde_json::Value>, String>,
+    F: FnMut(&Source) -> Result<Option<serde_json::Value>, Notice>,
 {
     selections_json_formatted(
         facts,
@@ -603,22 +576,22 @@ fn selections_json_formatted<F>(
     evidence_unknowns: Option<&[String]>,
     format: LineFormat,
     mut capture_validation: F,
-) -> Result<String, String>
+) -> Result<String, Notice>
 where
-    F: FnMut(&Source) -> Result<Option<serde_json::Value>, String>,
+    F: FnMut(&Source) -> Result<Option<serde_json::Value>, Notice>,
 {
     if facts.is_empty() {
-        return Err(String::from("Informe ao menos uma ficha."));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "no_fact_selected"));
     }
     validate_source_ids(sources)?;
     let mut seen = HashSet::new();
     let mut selections = Vec::new();
     for fact in facts {
         if !seen.insert(fact.id.as_str()) {
-            return Err(format!("Ficha repetida na seleção: \"{}\".", fact.id));
+            return Err(Notice::new(Id::DossierInvalid).with("check", "fact_selected_twice").with("fact", fact.id.as_str()));
         }
         let source = find_source(sources, &fact.source_id)
-            .ok_or_else(|| format!("{}: fonte \"{}\" não encontrada.", fact.id, fact.source_id))?;
+            .ok_or_else(|| Notice::new(Id::DossierInvalid).with("check", "source_not_found").with("fact", fact.id.as_str()).with("source", fact.source_id.as_str()))?;
         let validation = capture_validation(source)?;
         let json = selection_formatted(
             fact,
@@ -633,7 +606,7 @@ where
             return Ok(json);
         }
         selections.push(
-            serde_json::from_str::<serde_json::Value>(&json).map_err(|error| error.to_string())?,
+            serde_json::from_str::<serde_json::Value>(&json).map_err(|e| json_error(&e))?,
         );
     }
 
@@ -668,7 +641,12 @@ where
         "selections": selections,
         "contexts": contexts,
         "scope": "Fichas na ordem solicitada, cada uma com sua fonte e seus limites. source.context referencia um bloco em contexts e preserva os limites da janela individual. Blocos unem apenas janelas sobrepostas ou adjacentes da mesma fonte. IDs CTX são locais à exportação. A presença conjunta de código e relatório não comprova que a versão do código produziu o resultado registrado."
-    })).map_err(|error| error.to_string())
+    })).map_err(|e| json_error(&e))
+}
+
+/// A JSON value that could not be read or written: the dossier, a selection or a query.
+pub(crate) fn json_error(error: &serde_json::Error) -> Notice {
+    Notice::new(Id::DossierInvalid).with("check", "json").with("cause", error.to_string())
 }
 
 #[cfg(test)]
@@ -746,49 +724,34 @@ mod tests {
     }
 }
 
-pub fn validate_review(review: &Review, facts: &[Fact], sources: &[Source]) -> Result<(), String> {
+pub fn validate_review(review: &Review, facts: &[Fact], sources: &[Source]) -> Result<(), Notice> {
     validate_fact_ids(facts)?;
     validate_source_ids(sources)?;
 
     let fact = match facts.iter().find(|fact| fact.id == review.fact_id) {
         Some(fact) => fact,
         None => {
-            return Err(format!(
-                "{}: ficha \"{}\" não encontrada.",
-                review.id, review.fact_id
-            ))
+            return Err(Notice::new(Id::DossierInvalid).with("check", "review_fact_not_found").with("review", review.id.as_str()).with("fact", review.fact_id.as_str()))
         }
     };
 
     if review.original_statement != fact.statement {
-        return Err(format!(
-            "{}: afirmação original difere da ficha {}.",
-            review.id, fact.id
-        ));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "review_statement_differs").with("review", review.id.as_str()).with("fact", fact.id.as_str()));
     }
     if review.source.id != fact.source_id || review.source.line != fact.line {
-        return Err(format!(
-            "{}: referência do parecer difere da ficha {}.",
-            review.id, fact.id
-        ));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "review_reference_differs").with("review", review.id.as_str()).with("fact", fact.id.as_str()));
     }
 
     let source = match find_source(sources, &fact.source_id) {
         Some(source) => source,
         None => {
-            return Err(format!(
-                "{}: fonte \"{}\" não encontrada.",
-                review.id, fact.source_id
-            ))
+            return Err(Notice::new(Id::DossierInvalid).with("check", "source_not_found").with("review", review.id.as_str()).with("source", fact.source_id.as_str()))
         }
     };
     validate_reference(fact, source)?;
 
     if review.source.excerpt != source.lines[fact.line - 1] {
-        return Err(format!(
-            "{}: trecho copiado difere do trecho da fonte.",
-            review.id
-        ));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "review_excerpt_differs").with("review", review.id.as_str()));
     }
     Ok(())
 }

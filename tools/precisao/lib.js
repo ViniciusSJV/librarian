@@ -105,11 +105,21 @@ function pool(G) {
   return out;
 }
 
+/** Since step 2 (RD-96) `/api/calls` gives `unresolved[].reason` as catalog ids; the gate reads them by the
+ *  names it always used, so everything after this point, the baseline included, is unchanged. */
+const REASON = { NO_CANDIDATE_IN_PROJECT: 'no_candidate_in_project', ABOVE_CANDIDATE_LIMIT: 'above_candidate_limit', NODE_LIMIT: 'node_limit' };
+const reasonOf = reason => REASON[reason] ?? reason;
+/** `/api/calls` as the gate reads it: the reasons by their old names. */
+function readCalls(c) {
+  for (const u of c.unresolved ?? []) u.reason = reasonOf(u.reason);
+  return c;
+}
+
 /** What "what does it call?" answers for each occurrence, asking once per owner. */
 async function answers(api, key, run, G, owners) {
   const out = new Map();
   for (const [owner, occs] of owners) {
-    const c = await api('POST', '/api/calls', { key, run, node: owner, depth: 1, chosen: {} });
+    const c = readCalls(await api('POST', '/api/calls', { key, run, node: owner, depth: 1, chosen: {} }));
     for (const id of occs) {
       const u = c.unresolved.find(x => x.occurrence === id && x.reason !== 'node_limit');
       const ls = c.links.filter(x => x.occurrence === id);
@@ -216,4 +226,4 @@ function playwright() {
   }
 }
 
-module.exports = { REPO, DEFAULTS, parseArgs, hashProject, startStudio, copyStudio, loadGraph, occKey, pool, answers, withStudio, gitHead, prepareBinaries, sourceHash, binaryLine, playwright };
+module.exports = { REPO, DEFAULTS, parseArgs, hashProject, startStudio, copyStudio, loadGraph, occKey, pool, answers, readCalls, reasonOf, withStudio, gitHead, prepareBinaries, sourceHash, binaryLine, playwright };

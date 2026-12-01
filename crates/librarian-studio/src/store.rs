@@ -4,10 +4,11 @@
 //! runs/<run>/suggestions/<sha256>.json; each new question that reached the preparation also has
 //! turns/<NN>/evidence.json, named by its hash in question.json, and one asked with a selection has
 //! turns/<NN>/selection.json, named by its hash in the package.
+use librarian_core::catalog::{notice_for, Id, Notice};
 use librarian_evidence::{
     check::{self, QuestionRecord, Remake, SelectionFile, TurnFiles},
     keeper::Keeper,
-    lacuna,
+    gap_cycle,
     package::{self, BuildInput, ClaimsFiles, Criteria, MeasureRead, Origin as PackageOrigin, Prepared},
     selection, suggestion,
 };
@@ -74,8 +75,8 @@ impl Keeper for RunKeeper<'_> {
     }
     fn lacunas(&self, turn: &str, send: &str) -> std::result::Result<Vec<String>, String> {
         let sent = self.store.turn_dir(self.key, self.run, turn).map_err(|e| e.to_string())?.join("sends").join(safe_id(send).map_err(|e| e.to_string())?).join("send.json");
-        let summary: Value = serde_json::from_slice(&fs::read(&sent).map_err(|_| format!("envio {turn}/{send} indisponível"))?).map_err(|e| e.to_string())?;
-        let (_, lacunas, _) = crate::lacuna::outcome(&summary);
+        let summary: Value = serde_json::from_slice(&fs::read(&sent).map_err(|_| Notice::new(Id::NotFound).with("what", "send").with("id", format!("{turn}/{send}")).to_string())?).map_err(|e| e.to_string())?;
+        let (_, lacunas, _) = crate::gap_cycle::send_outcome(&summary);
         Ok(lacunas)
     }
 }
@@ -255,21 +256,21 @@ impl Store {
     pub(crate) fn project_dir(&self, key: &str) -> Result<PathBuf> {
         let dir = self.dir.join("projects").join(safe_id(key)?);
         if !dir.join("project.json").is_file() {
-            return Err(format!("Projeto desconhecido: {key}").into());
+            return Err(Notice::new(Id::NotFound).with("what", "project").with("id", key).into());
         }
         Ok(dir)
     }
     pub(crate) fn run_dir(&self, key: &str, run: &str) -> Result<PathBuf> {
         let dir = self.project_dir(key)?.join("runs").join(safe_id(run)?);
         if !dir.join("run.json").is_file() {
-            return Err(format!("Execução desconhecida: {run}").into());
+            return Err(Notice::new(Id::NotFound).with("what", "run").with("id", run).into());
         }
         Ok(dir)
     }
     pub fn turn_dir(&self, key: &str, run: &str, turn: &str) -> Result<PathBuf> {
         let dir = self.run_dir(key, run)?.join("turns").join(safe_id(turn)?);
         if !dir.join("question.json").is_file() {
-            return Err(format!("Pergunta desconhecida: {turn}").into());
+            return Err(Notice::new(Id::NotFound).with("what", "question").with("id", turn).into());
         }
         Ok(dir)
     }
@@ -283,7 +284,7 @@ impl Store {
         let name = Path::new(&root)
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_else(|| "projeto".into());
+            .unwrap_or_else(|| "project".into());
         let key = format!("{}-{}", slug(&name), &hash(root.to_lowercase().as_bytes())[..8]);
         let dir = self.dir.join("projects").join(&key);
         let file = dir.join("project.json");
@@ -313,10 +314,10 @@ impl Store {
         let dir = self.project_dir(key)?;
         let current: Settings = serde_json::from_slice(&fs::read(dir.join("project.json"))?)?;
         if settings.root != current.root {
-            return Err("A pasta do projeto não muda; abra outra pasta como outro projeto".into());
+            return Err(Notice::new(Id::ProjectRootImmutable).into());
         }
         if settings.inputs.is_empty() || settings.hits == 0 || settings.hits > settings.top {
-            return Err("Informe entradas e 1 <= hits <= top".into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "inputs_or_hits").with("hits", "1..top").into());
         }
         // The lexicon is checked by the search itself, on the next question.
         fs::write(dir.join("project.json"), serde_json::to_vec_pretty(settings)?)?;
@@ -349,7 +350,7 @@ impl Store {
             "edges": graph.edges.len(),
             "graph_sha256": hash(&bytes),
             "elapsed_ms": now_ms() - started,
-            "verified": "edition recarregada do disco e grafo v2 conferido contra os snapshots",
+            "verified": "edition reloaded from disk and graph v2 checked against the snapshots",
         });
         fs::write(run.join("run.json"), serde_json::to_vec_pretty(&record)?)?;
         Ok(record)
@@ -465,7 +466,7 @@ impl Store {
     pub fn ask_path(&self, key: &str, run: &str, question: &str, nodes: &[String], seed: &str, chosen: &Value) -> Result<Value> {
         refuse_notes(chosen)?;
         if nodes.is_empty() || nodes.len() > MAX_PATH_QUESTIONS {
-            return Err(format!("Escolha de 1 a {MAX_PATH_QUESTIONS} pontos do caminho").into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "path_points").with("points", format!("1..{MAX_PATH_QUESTIONS}")).into());
         }
         let settings = self.settings(key)?;
         let catalog = Catalog::load(&self.edition(key, run)?)?;
@@ -506,19 +507,19 @@ impl Store {
         }
         // An origin with a selection goes with the record accepted for it, and only then.
         if selection.is_some() != origin.as_ref().is_some_and(|o| o.get("selection").is_some()) {
-            return Err("A seleção da origem não foi conferida na entrada; nenhuma pergunta foi criada".into());
+            return Err(Notice::new(Id::SelectionRefused).with("check", "origin_selection_not_checked").into());
         }
         let asked = Asked { original, suffixes };
         let joined = asked.prepared();
         let question = joined.as_str();
         if nodes.is_empty() || nodes.len() > MAX_GATHERED {
-            return Err(format!("Junte de 1 a {MAX_GATHERED} declarações").into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "gathered_count").with("declarations", format!("1..{MAX_GATHERED}")).into());
         }
         let settings = self.settings(key)?;
         let catalog = Catalog::load(&self.edition(key, run)?)?;
         let included: Option<Vec<String>> = selection.map(|s| s.record().received.included.iter().map(|e| e.id.clone()).collect());
         self.check_additions(key, run, &catalog, nodes, included.as_deref(), additions)
-            .map_err(|e| format!("Complementação recusada ({e}); nenhuma pergunta foi criada"))?;
+            .map_err(|e| Notice::new(Id::SelectionRefused).with("check", "gap_complement").caused_by(e.as_ref()))?;
         let headers: Vec<String> = nodes.iter().filter_map(|id| id.strip_prefix(envelope::HEADER_PREFIX).map(str::to_owned)).collect();
         let targets = nodes
             .iter()
@@ -526,7 +527,7 @@ impl Store {
             .map(|id| target_of(&catalog, catalog.symbols(), id))
             .collect::<Result<Vec<_>>>()?;
         if targets.is_empty() {
-            return Err("Junte ao menos uma declaração além dos topos de arquivo".into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "only_file_heads").into());
         }
         let reviewed = if with_facts { self.reviewed_about(key, run, &targets)? } else { vec![] };
         // `notes` are refused at the entry: nothing a client sends goes to the model as a note.
@@ -547,7 +548,7 @@ impl Store {
     /// The declarations a ladder's LACUNA rounds added, as the question says, checked by the Evidence
     /// Builder against the LACUNA of each send they name.
     fn check_additions(&self, key: &str, run: &str, catalog: &Catalog, nodes: &[String], included: Option<&[String]>, additions: &[ServerAddition]) -> Result<()> {
-        lacuna::check_additions(&self.keeper(key, run), catalog, nodes, included, additions)
+        gap_cycle::check_gap_additions(&self.keeper(key, run), catalog, nodes, included, additions)
     }
 
     /// A selection sent with a question, checked against the suggestion records of this run and its
@@ -556,19 +557,19 @@ impl Store {
     pub fn accept_selection(&self, key: &str, run: &str, nodes: &[String], origin: Option<&Value>) -> Result<Option<AcceptedSelection>> {
         let Some(origin) = origin else { return Ok(None) };
         refuse_notes(origin)?;
-        let refuse = |why: String| -> Box<dyn std::error::Error> { format!("Seleção recusada ({why}); nenhuma pergunta foi criada").into() };
+        let refuse = |check: &str| -> Box<dyn std::error::Error> { Notice::new(Id::SelectionRefused).with("check", check).into() };
         let kind = origin.get("kind").and_then(Value::as_str);
         let Some(selection) = origin.get("selection") else {
             if kind == Some("selection") {
-                return Err(refuse("origem selection sem seleção".into()));
+                return Err(refuse("selection_origin_without_selection"));
             }
             return Ok(None);
         };
         if !matches!(kind, Some("selection" | "ladder")) {
-            return Err(refuse("só uma origem selection ou ladder traz seleção".into()));
+            return Err(refuse("selection_only_with_selection_or_ladder_origin"));
         }
-        let input = SelectionInput::from_value(selection).map_err(|e| refuse(e.to_string()))?;
-        self.accept_input(key, run, nodes, input).map(Some).map_err(|e| refuse(e.to_string()))
+        let input = SelectionInput::from_value(selection).map_err(|e| Notice::new(Id::SelectionRefused).with("check", "selection_shape").with("cause", e.to_string()))?;
+        self.accept_input(key, run, nodes, input).map(Some).map_err(|e| Notice::new(Id::SelectionRefused).with("check", "selection").caused_by(e.as_ref()).into())
     }
 
     /// The record of a selection, by the Evidence Builder: its suggestions read back and checked,
@@ -644,20 +645,20 @@ impl Store {
         let dir = self.turn_dir(key, run, turn)?;
         let question: Value = serde_json::from_slice(&fs::read(dir.join("question.json"))?)?;
         let recorded = |name: &str| fs::read(dir.join(name)).ok().and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok()).unwrap_or(Value::Null);
-        let check = |status: &str, why: Option<String>| json!({ "status": status, "why": why });
+        let check = |status: &str, why: Option<Value>| json!({ "status": status, "why": why });
         let not_run = || check("not_run", None);
         // H1 and H2 as the package's own check gives them, H3 as the send's check gives it after them.
         let checks = match question.get("evidence") {
             None => {
-                let older = Some("pergunta anterior às marcas: não tem pacote para conferir".to_owned());
+                let older = Some(Notice::new(Id::PackageMissing).with("check", "question_before_marks").to_json());
                 json!({ "h1": check("not_applicable", older.clone()), "h2": check("not_applicable", older.clone()), "h3": check("not_applicable", older) })
             }
             Some(mark) => match self.check_package(key, run, &dir, &question, mark) {
-                Err(e) if e.to_string().starts_with("H2:") => json!({ "h1": check("passed", None), "h2": check("refused", Some(e.to_string())), "h3": not_run() }),
-                Err(e) => json!({ "h1": check("refused", Some(e.to_string())), "h2": not_run(), "h3": not_run() }),
+                Err(e) if librarian_evidence::check::level_of(e.as_ref()) == Some("sources") => json!({ "h1": check("passed", None), "h2": check("refused", Some(notice_for(e.as_ref()).to_json())), "h3": not_run() }),
+                Err(e) => json!({ "h1": check("refused", Some(notice_for(e.as_ref()).to_json())), "h2": not_run(), "h3": not_run() }),
                 Ok(_) => json!({ "h1": check("passed", None), "h2": check("passed", None), "h3": match self.verify_for_send(key, run, turn) {
                     Ok(_) => check("passed", None),
-                    Err(e) => check("refused", Some(e.to_string())),
+                    Err(e) => check("refused", Some(notice_for(e.as_ref()).to_json())),
                 } }),
             },
         };
@@ -696,7 +697,7 @@ impl Store {
         let root = PathBuf::from(self.settings(key)?.root);
         let profile = root.join(PROFILE);
         let rules: inventory::RuleSet = match fs::read(&profile).ok().map(|b| serde_json::from_slice::<Value>(&b)).transpose()? {
-            Some(p) if p.get("inventory").is_some() => serde_json::from_value(p["inventory"].clone()).map_err(|e| format!("{PROFILE}: inventory inválido: {e}"))?,
+            Some(p) if p.get("inventory").is_some() => serde_json::from_value(p["inventory"].clone()).map_err(|e| Notice::new(Id::InventoryRulesInvalid).with("check", "profile_inventory").with("profile", PROFILE).with("cause", e.to_string()))?,
             _ => inventory::RuleSet::default(),
         };
         let catalog = Catalog::load(&self.edition(key, run)?)?;
@@ -724,7 +725,7 @@ impl Store {
             }
             ("operation", serde_json::to_value(op)?)
         } else {
-            let l = found.loops.iter().find(|l| l.occurrence == target).ok_or("Achado desconhecido: monte o inventário de novo")?;
+            let l = found.loops.iter().find(|l| l.occurrence == target).ok_or(Notice::new(Id::NotFound).with("what", "inventory_finding"))?;
             add(&l.symbol, json!({ "code": "loop", "line": l.line, "head": l.head }));
             for id in &l.direct {
                 for field in &ops[id.as_str()].through {
@@ -789,7 +790,7 @@ impl Store {
         let catalog = Catalog::load(&self.edition(key, run)?)?;
         let verified = self.verify_for_send(key, run, from)?;
         let from_query_sha256 = verified.link()["query_sha256"].clone();
-        let context = verified.into_context().ok_or("Só perguntas em claims continuam em cadeia")?;
+        let context = verified.into_context().ok_or(Notice::new(Id::InvalidRequest).with("check", "chain_needs_claims"))?;
         let mut targets: Vec<Target> = vec![];
         let mut answers = vec![];
         let mut sends: Vec<PathBuf> = fs::read_dir(self.turn_dir(key, run, from)?.join("sends"))
@@ -822,7 +823,7 @@ impl Store {
             }
         }
         if targets.is_empty() {
-            return Err(format!("Nenhuma resposta da pergunta {from} passa na conferência mecânica com location; nada para continuar").into());
+            return Err(Notice::new(Id::NothingToContinue).with("from", from).into());
         }
         // The functions the new question names by qualified name come too: asking to go deeper
         // into `World::intersect_world` must bring its declaration, not only what was answered.
@@ -919,8 +920,8 @@ impl Store {
         // The selection's record, inside this question's folder only: a refusal before the folder
         // existed left nothing behind.
         let kept = match selection {
-            Some(_) if failing_at("selection") => Err("selection_persistence_failed"),
-            Some(s) => publish_immutable(&dir, SELECTION, s.bytes()).map_err(|_| "selection_persistence_failed"),
+            Some(_) if failing_at("selection") => Err("SELECTION_NOT_PERSISTED"),
+            Some(s) => publish_immutable(&dir, SELECTION, s.bytes()).map_err(|_| "SELECTION_NOT_PERSISTED"),
             None => Ok(()),
         };
         // The package describes what was prepared and written, so it comes after all of it.
@@ -945,11 +946,11 @@ impl Store {
         } else if claims_error.is_some() {
             // No claims query, no package for it: the mark says so, and the question is not taken
             // for an older one.
-            record["evidence"] = json!({ "error": "claims_not_prepared" });
+            record["evidence"] = json!({ "error": "PREPARED_QUERY_MISSING" });
         }
         fs::write(dir.join("question.json"), serde_json::to_vec_pretty(&record)?)?;
         if let Some(Err(code)) = package {
-            return Err(format!("A pergunta {id} não tem pacote de evidências ({code}); ela não será enviada").into());
+            return Err(Notice::new(Id::PackageMissing).with("question", id.as_str()).with("code", code).into());
         }
         self.turn(key, run, &id)
     }
@@ -982,7 +983,7 @@ impl Store {
         };
         // Tests stand this in for a composition that is hard to make fail.
         if failing_at("composition") {
-            return Err("composition_failed");
+            return Err("COMPOSITION_FAILED");
         }
         let suffixes: Vec<SuffixInput> = asked.suffixes.iter().map(|s| SuffixInput { text: &s.text, rule: s.rule, attempt: s.attempt }).collect();
         package::build(&BuildInput {
@@ -1016,16 +1017,16 @@ impl Store {
     /// stand in for a provider.
     fn record_answer(&self, key: &str, run: &str, turn: &str, provider: &str, text: &str) -> Result<Value> {
         if text.trim().is_empty() {
-            return Err("Cole a resposta antes de conferir".into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "answer_empty").with("field", "text").into());
         }
         let dir = self.turn_dir(key, run, turn)?;
         let question: Value = serde_json::from_slice(&fs::read(dir.join("question.json"))?)?;
         if question["answer_format"] != "claims" {
-            return Err("Só perguntas em claims recebem resposta colada".into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "paste_needs_claims").into());
         }
         let verified = self.verify_for_send(key, run, turn)?;
         let (query, link) = (verified.query().to_path_buf(), verified.link().clone());
-        let context = verified.into_context().ok_or("Pergunta em claims sem contexto")?;
+        let context = verified.into_context().ok_or(Notice::new(Id::ClaimsContextInvalid).with("check", "claims_question_without_context"))?;
         let send = next_send(&dir, provider)?;
         fs::create_dir(&send)?;
         // Preserved as the Claude CLI send does: the query delivered and the answer received.
@@ -1036,7 +1037,7 @@ impl Store {
         summary["check"] = crate::claims::check(&context, &send, text)?;
         // Not recorded is not linked: the answer stands only once its send.json is written.
         if failing_at("send_record") {
-            return Err("O registro do envio não foi gravado; a resposta não está vinculada".into());
+            return Err(Notice::new(Id::WriteFailed).with("what", "send_record").into());
         }
         fs::write(send.join("send.json"), serde_json::to_vec_pretty(&summary)?)?;
         Ok(summary)
@@ -1050,7 +1051,7 @@ impl Store {
         let dir = self.turn_dir(key, run, turn)?;
         let prepared = dir.join("prepared");
         if !prepared.join("bundle/query.json").is_file() {
-            return Err("Esta pergunta não tem query preparada (o prepare recusou); nada foi enviado".into());
+            return Err(Notice::new(Id::PreparedQueryMissing).into());
         }
         let question: Value = serde_json::from_slice(&fs::read(dir.join("question.json"))?)?;
         // A new question carries a mark: its package passes H1 and H2 here, H3 below. An older one
@@ -1062,20 +1063,27 @@ impl Store {
         };
         // H3 starts here for a new question: the query made again from the bundle, byte for byte.
         let h3 = |e: Box<dyn std::error::Error>| -> Box<dyn std::error::Error> {
-            match evidence { Some(_) => format!("H3: {e}").into(), None => e }
+            match evidence {
+                // Since RD-102 the check that refused is in the entry, never in a prefix of its text.
+                Some(_) => match librarian_core::catalog::notice_of(e.as_ref()) {
+                    Some(notice) => notice.clone().with("level", "rebuild").into(),
+                    None => librarian_evidence::check::refuse(librarian_evidence::check::Level::Rebuild, "query").with("cause", e.to_string()).into(),
+                },
+                None => e,
+            }
         };
         let catalog = Catalog::load(&self.edition(key, run)?)?;
         prepare::verify(&catalog, &prepared).map_err(h3)?;
         let criteria_sha256 = question["criteria_sha256"].as_str().map(str::to_owned);
         if let Some(expected) = &criteria_sha256 {
             if hash(&fs::read(dir.join(CRITERIA))?) != *expected {
-                return Err("Critérios prévios diferem dos gravados com a pergunta; nada foi enviado".into());
+                return Err(Notice::new(Id::CriteriaMismatch).into());
             }
         }
         // A claims question sends its own query, re-derived from the bundle just verified.
         // A prose question has nothing left to check its answer by: the prose answer left in step 1.
         if question["answer_format"] != "claims" {
-            return Err(h3("Pergunta em prosa: a resposta em prosa saiu do Librarian, só claims são conferidos; nada foi enviado".into()));
+            return Err(h3(Notice::new(Id::ProseQuestionNotChecked).into()));
         }
         let context = Some(crate::claims::verify(&catalog, &dir).map_err(h3)?);
         let query_file = match context {
@@ -1179,7 +1187,7 @@ impl Store {
         let catalog = Catalog::load(&self.edition(key, run)?)?;
         let dir = self.project_dir(key)?.join("lexicon").join(safe_id(id)?);
         if !dir.join("query.json").is_file() {
-            return Err(format!("Pedido de léxico desconhecido: {id}").into());
+            return Err(Notice::new(Id::NotFound).with("what", "lexicon_request").with("id", id).into());
         }
         fs::write(dir.join("pasted-response.txt"), text)?;
         Ok(json!({ "id": id, "proposal": self.check_text(&catalog, &settings, &dir, text), "directory": display(&dir) }))
@@ -1203,13 +1211,13 @@ impl Store {
             .and_then(|b| serde_json::from_slice(&b).ok())
             .unwrap_or(Value::Null);
         if existing["project_root"].as_str().is_some_and(|p| p != ".") {
-            return Err("O librarian.json existente usa project_root diferente de \".\"; edite-o à mão".into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "profile_project_root").with("expected", ".").into());
         }
         // Keep the paths an existing profile chose; new profiles use ai/librarian/.
         let path = |field: &str, default: &str| -> Result<String> {
             let p = existing[field].as_str().unwrap_or(default).replace('\\', "/");
             if p.starts_with('/') || p.contains(':') || p.split('/').any(|s| s == ".." || s.is_empty()) {
-                return Err(format!("{field}: caminho fora do projeto: {p}").into());
+                return Err(Notice::new(Id::InvalidRequest).with("check", "path_outside_project").with("field", field).with("path", p.as_str()).into());
             }
             Ok(p)
         };
@@ -1302,8 +1310,8 @@ fn compare_sends(sends: &[Value]) -> Value {
 /// An excerpt starts at its decorators, attributes or doc comments; when no line of it names the
 /// symbol, the first line of the excerpt, as before.
 fn target_of(catalog: &Catalog, symbols: &std::collections::BTreeMap<String, librarian_ingest::Symbol>, id: &str) -> Result<Target> {
-    let symbol = symbols.get(id).ok_or_else(|| format!("Ponto desconhecido: {id}"))?;
-    let chunk = catalog.chunks().get(&symbol.chunk_id).ok_or("Ponto sem trecho")?;
+    let symbol = symbols.get(id).ok_or_else(|| Notice::new(Id::NotFound).with("what", "symbol").with("id", id))?;
+    let chunk = catalog.chunks().get(&symbol.chunk_id).ok_or(Notice::new(Id::InternalError).with("check", "symbol_without_chunk"))?;
     Ok(Target {
         path: catalog.sources()[&symbol.source_id].path.clone(),
         symbol_name: symbol.name.clone(),
@@ -1359,7 +1367,7 @@ pub fn browse(path: Option<&str>) -> Result<Value> {
     let Some(path) = path.filter(|p| !p.trim().is_empty()) else {
         let mut dirs = vec![];
         if let Some(home) = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME")) {
-            dirs.push(entry(Path::new(&home), "Pasta do usuário".into()));
+            dirs.push(entry(Path::new(&home), "home".into()));
         }
         for letter in b'A'..=b'Z' {
             let drive = format!("{}:\\", letter as char);
@@ -1482,7 +1490,7 @@ pub(crate) fn reserve(parent: &Path, base: &str) -> Result<(String, PathBuf)> {
             Err(e) => return Err(e.into()),
         }
     }
-    Err("Não foi possível reservar um diretório novo".into())
+    Err(Notice::new(Id::WriteFailed).with("what", "new_directory").into())
 }
 
 pub fn safe_id(id: &str) -> Result<&str> {
@@ -1492,7 +1500,7 @@ pub fn safe_id(id: &str) -> Result<&str> {
     if ok {
         Ok(id)
     } else {
-        Err(format!("Identificador inválido: {id:?}").into())
+        Err(Notice::new(Id::InvalidRequest).with("check", "identifier_invalid").with("id", id).into())
     }
 }
 
@@ -1502,7 +1510,7 @@ fn slug(name: &str) -> String {
         .map(|c| if c.is_ascii_alphanumeric() { c.to_ascii_lowercase() } else { '-' })
         .collect();
     let s = s.trim_matches('-');
-    if s.is_empty() { "projeto".into() } else { s.chars().take(40).collect() }
+    if s.is_empty() { "project".into() } else { s.chars().take(40).collect() }
 }
 
 /// Paths without the Windows verbatim prefix, as the user typed them.
@@ -1544,7 +1552,7 @@ fn measure_read(reading: &Result<Option<crate::execution::ReadExecution>>, used:
     Ok(match reading {
         Ok(None) => SuggestionMeasure::NoMeasure {},
         Ok(Some(read)) if used => {
-            let execution = read.record["id"].as_str().ok_or("Medição sem execução identificada: sugestão não registrada")?;
+            let execution = read.record["id"].as_str().ok_or(Notice::new(Id::RecordUnreadable).with("what", "measure_without_execution"))?;
             SuggestionMeasure::Ok { execution: execution.to_owned(), execution_sha256: Sha256Hex::try_from(read.sha256.clone())? }
         }
         Ok(Some(_)) | Err(_) => SuggestionMeasure::Unreadable {},
@@ -1566,7 +1574,7 @@ pub fn refuse_notes(value: &Value) -> Result<()> {
         _ => false,
     };
     match found {
-        true => Err("O campo notes não é aceito; nada foi criado nem enviado".into()),
+        true => Err(Notice::new(Id::InvalidRequest).with("check", "notes_not_accepted").with("field", "notes").into()),
         false => Ok(()),
     }
 }
@@ -1588,12 +1596,12 @@ fn asked_of(question: &Value) -> Result<(String, Vec<Suffix>)> {
     let Some(asked) = question.get("asked") else {
         return Ok((question["question"].as_str().unwrap_or_default().to_owned(), vec![]));
     };
-    let original = asked["original"].as_str().ok_or("Pergunta com registro do texto ilegível")?.to_owned();
-    let suffixes = asked["suffixes"].as_array().ok_or("Pergunta com registro dos acréscimos ilegível")?.iter().map(|s| {
+    let original = asked["original"].as_str().ok_or(Notice::new(Id::RecordUnreadable).with("what", "question_text"))?.to_owned();
+    let suffixes = asked["suffixes"].as_array().ok_or(Notice::new(Id::RecordUnreadable).with("what", "question_suffixes"))?.iter().map(|s| {
         Ok(Suffix {
-            text: s["text"].as_str().ok_or("Acréscimo ilegível")?.to_owned(),
+            text: s["text"].as_str().ok_or(Notice::new(Id::RecordUnreadable).with("what", "question_suffix"))?.to_owned(),
             rule: serde_json::from_value(s["rule"].clone())?,
-            attempt: s["attempt"].as_u64().ok_or("Acréscimo ilegível")? as usize,
+            attempt: s["attempt"].as_u64().ok_or(Notice::new(Id::RecordUnreadable).with("what", "question_suffix"))? as usize,
         })
     }).collect::<Result<Vec<_>>>()?;
     Ok((original, suffixes))
@@ -1602,9 +1610,9 @@ fn asked_of(question: &Value) -> Result<(String, Vec<Suffix>)> {
 /// Publishes a package beside its question, once, and gives its hash.
 fn publish_package(dir: &Path, bytes: &[u8]) -> std::result::Result<String, &'static str> {
     if failing_at("persistence") {
-        return Err("persistence_failed");
+        return Err("PACKAGE_NOT_PERSISTED");
     }
-    publish_immutable(dir, EVIDENCE, bytes).map_err(|_| "persistence_failed")?;
+    publish_immutable(dir, EVIDENCE, bytes).map_err(|_| "PACKAGE_NOT_PERSISTED")?;
     Ok(hash(bytes))
 }
 
@@ -1649,7 +1657,7 @@ pub fn language_of(settings: &Settings) -> Result<&'static str> {
     match settings.language.as_str() {
         "" | "pt" => Ok("pt"),
         "en" => Ok("en"),
-        other => Err(format!("Idioma do projeto desconhecido: {other}").into()),
+        other => Err(Notice::new(Id::InvalidRequest).with("check", "language_unknown").with("field", "language").with("language", other).into()),
     }
 }
 
@@ -1699,7 +1707,7 @@ fn publish_with(dir: &Path, name: &str, bytes: &[u8], write: impl FnOnce(&mut fs
     let target = dir.join(name);
     let same = |target: &Path| -> Result<()> {
         if fs::read(target)? != bytes {
-            return Err(format!("{}: já existe com outros bytes; nada foi sobrescrito", display(target)).into());
+            return Err(Notice::new(Id::WriteConflict).with("path", display(target)).into());
         }
         Ok(())
     };
@@ -1720,7 +1728,7 @@ fn publish_with(dir: &Path, name: &str, bytes: &[u8], write: impl FnOnce(&mut fs
         Ok(()) => {}
         // Another writer published first: its bytes have to be these.
         Err(error) if error.kind() == io::ErrorKind::AlreadyExists => {}
-        Err(error) => return Err(format!("{}: não foi possível publicar: {error}", display(&target)).into()),
+        Err(error) => return Err(Notice::new(Id::WriteFailed).with("what", "publish").with("path", display(&target)).with("cause", error.to_string()).into()),
     }
     same(&target)
 }
@@ -1869,7 +1877,7 @@ mod tests {
 
     #[test]
     fn manual_counts_are_told_apart_and_stay_out_of_the_measure() {
-        const NO_MEASURE: &str = "esta edition não tem essa medição";
+        const NO_MEASURE: &str = "this edition has no such measure";
         let profile = json!({ "project_root": ".", "commands": {
             "manual": { "argv": ["git", "grep", "-h", "librarian-measure", "--", "src/printed.txt"], "repeat": 1 },
             "sem_contagem": { "argv": ["git", "status"], "repeat": 1 },
@@ -1893,11 +1901,11 @@ mod tests {
         let said = answer(&store);
         let text = said["answer"][0].as_str().unwrap();
         assert!(!text.contains(NO_MEASURE), "{text}");
-        assert!(text.contains("manual") && text.contains("2 linhas") && text.contains("Investigar"), "{text}");
+        assert!(text.contains("manual") && text.contains("2 lines") && text.contains("Investigate"), "{text}");
         assert_eq!(said["needs_measure"], true);
         // They stay out of the measure: the same 404 answer, and nothing measured for the selection.
         assert!(store.latest_measure(&key, &run).unwrap().is_none());
-        assert!(store.hotspots(&key, &run).unwrap_err().to_string().starts_with("Ainda não há medição"));
+        assert!(store.hotspots(&key, &run).unwrap_err().to_string().starts_with("No whole measure"));
         let demo = symbol_id(&store, &key, &run, "demo");
         let suggested = store.suggest_envelope(&key, &run, std::slice::from_ref(&demo)).unwrap();
         assert_eq!(suggested["measured"], false);
@@ -1923,7 +1931,7 @@ mod tests {
     /// a change, whatever its result (`measuredOrigins`, in the page). Found in the audit of steps 6 and 7.
     #[test]
     fn manual_counts_read_the_run_investigar_shows() {
-        const NO_MEASURE: &str = "esta edition não tem essa medição";
+        const NO_MEASURE: &str = "this edition has no such measure";
         let profile = |argv: Value| json!({ "project_root": ".", "commands": { "manual": { "argv": argv, "repeat": 1 } } });
         let good = json!(["git", "grep", "-h", "librarian-measure", "--", "src/printed.txt"]);
         let (_scratch, store, key, root) = project_with(&[("src/app.py", PY_APP), ("src/lib.rs", "pub fn a() {}
@@ -2022,7 +2030,7 @@ mod tests {
         // the prose answer left in step 1 (DS1), and H3 says so. A bundle edited after the question is
         // still refused first, by the check every question has.
         let refused = store.verify_for_send(&key, run_id, "01").err().unwrap().to_string();
-        assert!(refused.starts_with("H3: Pergunta em prosa"), "{refused}");
+        assert!(refused.starts_with("PROSE_QUESTION_NOT_CHECKED"), "{refused}");
         let bundle = store.turn_dir(&key, run_id, "01").unwrap().join("prepared/bundle/query.json");
         let original = fs::read(&bundle).unwrap();
         fs::write(&bundle, b"{}\n").unwrap();
@@ -2092,12 +2100,12 @@ mod tests {
         wrong["claims"][0]["citations"][0]["quote"] = json!("let direction = x * 2.0;");
         let rejected = record_answer(&store, &key, &run, "01", "manual", &wrong.to_string()).unwrap();
         assert_eq!(rejected["check"]["report"]["mechanical_status"], "rejected");
-        assert_eq!(rejected["check"]["report"]["issues"][0]["code"], "quote_mismatch");
+        assert_eq!(rejected["check"]["report"]["issues"][0]["code"], "QUOTE_MISMATCH");
         // strict_text: the text may only state lines and code its own citations show.
         let mut beyond = answer.clone();
         beyond["claims"][0]["text"] = json!("`ray_from_pixel` devolve `direction` na linha 6.");
         let issues = &record_answer(&store, &key, &run, "01", "manual", &beyond.to_string()).unwrap()["check"]["report"]["issues"];
-        assert_eq!(issues, &json!([{"claim_id": "C1", "code": "text_cites_uncited_line"}]));
+        assert_eq!(issues, &json!([{"claim_id": "C1", "code": "TEXT_CITES_UNCITED_LINE"}]));
         let sends = &store.turn(&key, &run, "01").unwrap()["sends"];
         assert_eq!(sends.as_array().unwrap().len(), 3);
         assert!(sends[1]["directory"].as_str().unwrap().ends_with("02-manual"));
@@ -2140,7 +2148,7 @@ mod tests {
         let mut whole = answer.clone();
         whole["claims"][0]["location"]["operation_start_line"] = json!(4);
         let issues = &record_answer(&store, &key, &run, "01", "manual", &whole.to_string()).unwrap()["check"]["report"]["issues"];
-        assert_eq!(issues, &json!([{"claim_id": "C1", "code": "location_operation_includes_declaration"}]));
+        assert_eq!(issues, &json!([{"claim_id": "C1", "code": "LOCATION_OPERATION_INCLUDES_DECLARATION"}]));
         assert_eq!(query["precise_location"], true);
 
         // Prose questions keep the Graph Engine query and are not checked.
@@ -2175,16 +2183,16 @@ mod tests {
         record_answer(&store, &key, &run, "01", "manual", &answer.to_string()).unwrap();
         record_answer(&store, &key, &run, "01", "manual", &wrong.to_string()).unwrap();
         let review = |send: &str, approved: bool, note: &str| store.review(&key, &run, "01", send, "C1", approved, note);
-        let refusal = |result: Result<Value>| result.err().unwrap().to_string();
+        let refusal = |result: Result<Value>| brief(&result.err().unwrap().to_string());
 
         // Gate 1 runs the check again; a person cannot approve an answer the checker refused.
-        assert!(refusal(review("02-manual", true, "Parece certo.")).starts_with("Portão 1"));
-        assert!(refusal(review("01-manual", true, "  ")).contains("nota"));
-        assert!(refusal(store.review(&key, &run, "01", "01-manual", "C9", true, "x")).contains("C9"));
+        assert!(refusal(review("02-manual", true, "Parece certo.")).starts_with("mechanical: "));
+        assert!(refusal(review("01-manual", true, "  ")).contains("REVIEW_NOTE_MISSING"));
+        assert!(refusal(store.review(&key, &run, "01", "01-manual", "C9", true, "x")).contains("CLAIM_NOT_FOUND"));
 
         let promoted = review("01-manual", true, "A linha 5 calcula direction a partir de x.").unwrap();
         assert_eq!(promoted["fact_id"], "F1");
-        assert!(refusal(review("01-manual", true, "De novo.")).contains("já foi promovido como F1"));
+        assert!(refusal(review("01-manual", true, "De novo.")).contains("FACT_ALREADY_PROMOTED"));
         let facts = store.facts(&key, &run).unwrap();
         let fact = &facts["facts"][0];
         assert_eq!((fact["id"].as_str(), fact["status"].as_str()), (Some("F1"), Some("current")));
@@ -2204,13 +2212,13 @@ mod tests {
         let mut unlinked: Value = serde_json::from_slice(&original).unwrap();
         unlinked["link"] = Value::Null;
         fs::write(&summary, serde_json::to_vec(&unlinked).unwrap()).unwrap();
-        assert!(refusal(review("03-manual", true, "Igual ao F1.")).contains("sem vínculo"));
+        assert!(refusal(review("03-manual", true, "Igual ao F1.")).contains("send_link: send_without_link"));
         fs::write(&summary, &original).unwrap();
         fs::write(third.join("query.json"), b"{}\n").unwrap();
-        assert!(refusal(review("03-manual", true, "Igual ao F1.")).contains("query preservada"));
+        assert!(refusal(review("03-manual", true, "Igual ao F1.")).contains("send_link: preserved_query"));
         // An answer edited after its check is refused before any gate.
         fs::write(third.join("response.txt"), wrong.to_string()).unwrap();
-        assert!(refusal(review("03-manual", false, "x")).contains("difere da que foi conferida"));
+        assert!(refusal(review("03-manual", false, "x")).contains("RESPONSE_MISMATCH"));
 
         // Rejecting revokes the promotion; approving again makes a new fact, never reuses F1.
         assert_eq!(review("01-manual", false, "A direção não é só x * 2.").unwrap()["revoked"], "F1");
@@ -2225,7 +2233,7 @@ mod tests {
         assert_ne!(rechecked["edition"], facts["edition"]);
         let statuses: Vec<_> = rechecked["facts"].as_array().unwrap().iter().map(|f| f["status"].as_str().unwrap().to_owned()).collect();
         assert_eq!(statuses, ["revoked", "stale"]);
-        assert!(rechecked["facts"][1]["status_reason"].as_str().unwrap().contains("src/lib.rs:4–5"));
+        assert_eq!(rechecked["facts"][1]["status_reason"], json!({ "check": "quote_changed", "path": "src/lib.rs", "start_line": 4, "end_line": 5 }));
         assert_eq!(store.facts(&key, &run).unwrap()["facts"][1]["status"], "current");
 
         // The declaration the model left uncited is cited by the Librarian, and the fact says so.
@@ -2261,7 +2269,7 @@ mod tests {
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
         // Nothing passed yet: there is nothing to continue from.
-        assert!(store.continue_turn(&key, &run, "01", "E agora?").err().unwrap().to_string().contains("nada para continuar"));
+        assert!(store.continue_turn(&key, &run, "01", "E agora?").err().unwrap().to_string().contains("NOTHING_TO_CONTINUE"));
         let answer = json!({"schema_version": 1, "claims": [{
             "id": "C1", "kind": "FACT", "text": "`ray_from_pixel` calcula `direction` na linha 5 de src/lib.rs.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 4, "end_line": 5,
@@ -2391,7 +2399,7 @@ mod tests {
         fs::write(&context, &original).unwrap();
         let reviews = fs::read_dir(&send).unwrap().filter_map(|e| e.ok()).map(|e| e.path().join("reviews.jsonl")).find(|p| p.exists());
         let refused = store.review(&key, &run, "01", "01-manual", "H1", true, "Devolver direto é o mesmo valor.").unwrap_err().to_string();
-        assert!(refused.starts_with("Fato de mudança: nenhum é aprovado até o passo 8"), "{refused}");
+        assert!(refused.starts_with("CHANGE_FACT_NOT_ACCEPTED"), "{refused}");
         assert_eq!(fs::read_dir(&send).unwrap().filter_map(|e| e.ok()).map(|e| e.path().join("reviews.jsonl")).find(|p| p.exists()), reviews);
         assert!(store.facts(&key, &run).unwrap()["facts"].as_array().unwrap().is_empty());
     }
@@ -2437,7 +2445,7 @@ mod tests {
         let criteria = store.turn_dir(key, run, "01").unwrap().join(CRITERIA);
         fs::write(&criteria, "- Qualquer resposta serve.\n").unwrap();
         // A new question binds its criteria in its package: H1 finds them changed first.
-        assert!(store.verify_for_send(key, run, "01").err().unwrap().to_string().contains("H1: criteria"));
+        assert!(store.verify_for_send(key, run, "01").err().unwrap().to_string().contains(r#""part":"criteria""#));
     }
 
     #[test]
@@ -2488,7 +2496,7 @@ mod tests {
         // A file head needs a declaration beside it, and lines before the file's first declaration.
         assert!(store.ask_gathered(&key, &run, "x", &["header:src/lib.rs".into()], false, None).is_err());
         let headless = store.ask_gathered(&key, &run, "x", &[nodes[0].clone(), "header:src/lib.rs".into()], true, None).unwrap();
-        assert!(headless["prepare_error"].as_str().unwrap().contains("no lines before"));
+        assert!(headless["prepare_error"].as_str().unwrap().contains("head_empty"));
         assert_eq!(headless["gathered"]["with_facts"], true);
     }
 
@@ -2517,7 +2525,7 @@ mod tests {
         assert!(english["question"].as_str().unwrap().contains("English words"));
         assert_eq!(english["evidence"]["code_terms"], query["evidence"]["code_terms"]);
         language("fr");
-        assert!(store.suggest_lexicon(&key, &run).unwrap_err().to_string().contains("Idioma do projeto desconhecido: fr"));
+        assert!(store.suggest_lexicon(&key, &run).unwrap_err().to_string().contains("language_unknown"));
         language("");
 
         let answer = "Aqui está:\n```json\n{\"groups\": [[\"raio\", \"raios\", \"ray\"], [\"banco\", \"dados\"], \
@@ -2527,11 +2535,11 @@ mod tests {
         assert_eq!((proposal["accepted"].as_u64(), proposal["rejected"].as_u64()), (Some(1), Some(3)));
         let report = proposal["report"].as_array().unwrap();
         assert_eq!(report[0]["words"], json!(["raio", "raios", "ray"]));
-        assert_eq!(report[1]["notes"], json!(["nenhuma palavra existe no código"]));
+        assert_eq!(report[1]["notes"], json!([{ "check": "no_word_in_code" }]));
         // Multi-word items are dropped, accents folded; the rest of the group survives.
         assert_eq!(report[2]["words"], json!(["camera"]));
         assert_eq!(report[2]["status"], "rejected");
-        assert!(report[3]["notes"][0].as_str().unwrap().contains("já está em outro grupo"));
+        assert_eq!(report[3]["notes"][0]["check"], "word_in_another_group");
         assert_eq!(proposal["lexicon"]["groups"], json!([["raio", "raios", "ray"]]));
         assert_eq!(proposal["stop_report"], json!([]));
 
@@ -2544,17 +2552,17 @@ mod tests {
         let pair = |w: &str, s: &str| (w.to_owned(), s.to_owned());
         assert_eq!(verdict, [pair("fica", "accepted"), pair("camera", "rejected"), pair("let", "accepted"),
             pair("raio", "rejected"), pair("duas palavras", "rejected"), pair("onde", "rejected")]);
-        assert_eq!(proposal["stop_report"][2]["notes"], json!(["\"let\" aparece no corpo do código"]));
+        assert_eq!(proposal["stop_report"][2]["notes"], json!([{ "check": "word_in_code_bodies", "word": "let" }]));
         // A stop word inside a group is dropped from it: "para" never reaches the search.
         assert_eq!(proposal["report"][1]["words"], json!(["for", "camera"]));
-        assert_eq!(proposal["report"][1]["notes"], json!(["\"para\" é stop word"]));
+        assert_eq!(proposal["report"][1]["notes"], json!([{ "check": "word_is_stop_word", "word": "para" }]));
         assert_eq!(proposal["lexicon"]["stop_words"], json!(["fica", "let"]));
         assert_eq!((proposal["stop_accepted"].as_u64(), proposal["stop_rejected"].as_u64()), (Some(2), Some(4)));
         let cut = "{\"groups\": [[\"raio\", \"ray\"]], \"stop_words\": [\"fica\", \"ho";
         let proposal = store.check_lexicon(&key, &run, manual["id"].as_str().unwrap(), cut).unwrap()["proposal"].clone();
         assert_eq!((proposal["accepted"].as_u64(), proposal["rejected"].as_u64()), (Some(1), Some(0)));
         assert!(store.check_lexicon(&key, &run, "../x", answer).is_err());
-        assert!(store.check_lexicon(&key, &run, manual["id"].as_str().unwrap(), "sem json").unwrap()["proposal"]["error"].is_string());
+        assert!(store.check_lexicon(&key, &run, manual["id"].as_str().unwrap(), "sem json").unwrap()["proposal"]["error"]["id"] == "LEXICON_PROPOSAL_REFUSED");
 
         // Export: a dry run lists the files; only the real run writes them into the project.
         let plan = store.export_profile(&key, true).unwrap();
@@ -2605,9 +2613,9 @@ mod tests {
         let listed = store.commands(&key).unwrap();
         let sha = listed["commands"][0]["sha256"].as_str().unwrap().to_owned();
         assert_eq!(listed["commands"][0]["approved"], Value::Null);
-        assert!(refusal(store.execute(&key, &run, "probe", None)).contains("sem aprovação"));
-        assert!(refusal(store.approve_command(&key, "probe", "0")).contains("mudou"));
-        assert!(refusal(store.approve_command(&key, "other", &sha)).contains("não declarado"));
+        assert!(refusal(store.execute(&key, &run, "probe", None)).contains("not approved"));
+        assert!(refusal(store.approve_command(&key, "probe", "0")).contains("changed in the profile"));
+        assert!(refusal(store.approve_command(&key, "other", &sha)).contains("not declared"));
         store.approve_command(&key, "probe", &sha).unwrap();
 
         let done = store.execute(&key, &run, "probe", None).unwrap();
@@ -2651,7 +2659,7 @@ mod tests {
         // The same change again reuses its copy; a claim with no derived change is refused.
         store.execute(&key, &run, "probe", Some(&change)).unwrap();
         let none = crate::execution::ChangeRef { turn, send, claim: "C9".into() };
-        assert!(refusal(store.execute(&key, &run, "probe", Some(&none))).contains("não tem mudança derivada"));
+        assert!(refusal(store.execute(&key, &run, "probe", Some(&none))).contains("has no derived change"));
 
         // A source that differs only in line endings is the same text, recorded as such.
         let lib = root.join("src/lib.rs");
@@ -2665,18 +2673,18 @@ mod tests {
         let mut edited = profile.clone();
         edited["commands"]["probe"]["repeat"] = json!(3);
         fs::write(root.join(PROFILE), edited.to_string()).unwrap();
-        assert!(refusal(store.execute(&key, &run, "probe", None)).contains("sem aprovação"));
+        assert!(refusal(store.execute(&key, &run, "probe", None)).contains("not approved"));
         // An edition read from uncommitted changes has no faithful copy.
         fs::write(root.join("src/lib.rs"), "pub struct Camera;\n").unwrap();
         let dirty = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
         store.approve_command(&key, "probe", &sha).unwrap();
-        assert!(refusal(store.execute(&key, &dirty, "probe", None)).contains("difere da edition"));
+        assert!(refusal(store.execute(&key, &dirty, "probe", None)).contains("differs from the edition"));
         // Outputs stay inside the copy.
         let mut outside = edited.clone();
         outside["commands"]["write"]["outputs"] = json!(["../x.txt"]);
         fs::write(root.join(PROFILE), outside.to_string()).unwrap();
-        assert!(refusal(store.commands(&key)).contains("fora da cópia"));
+        assert!(refusal(store.commands(&key)).contains("outside the copy"));
         let _ = fs::remove_dir_all(Path::new(done["copy"].as_str().unwrap()).parent().unwrap());
     }
 
@@ -2699,7 +2707,7 @@ mod tests {
         assert!(sources(&store.inventory(&key, &run).unwrap()).contains(&"project".to_owned()));
         // A rule the inventory cannot read is refused with the profile's name.
         fs::write(root.join(PROFILE), json!({ "inventory": { "rules": [{ "id": "x", "operation": "x", "match": "guess" }] } }).to_string()).unwrap();
-        assert!(store.inventory(&key, &run).unwrap_err().to_string().contains("inventory inválido"));
+        assert!(store.inventory(&key, &run).unwrap_err().to_string().contains("profile_inventory"));
     }
 
     #[test]
@@ -2838,8 +2846,8 @@ librarian-measure calls=5 at=src/lib.rs:7
         assert_eq!(x["comparison"]["counters"]["deleted"], json!(["calls@src/lib.rs:7"]), "{x:#}");
         let (passed, why) = crate::ladder::verdict(std::slice::from_ref(&x));
         assert!(!passed);
-        assert!(why.iter().any(|w| w == "src/lib.rs:7 apaga a instrução de contagem"), "{why:?}");
-        assert!(why.iter().any(|w| w == "contagem: calls@src/lib.rs:7 sumiu da medição: o contador foi apagado"), "{why:?}");
+        assert!(why.iter().any(|w| w == "src/lib.rs:7 deletes the counting statement"), "{why:?}");
+        assert!(why.iter().any(|w| w == "contagem: calls@src/lib.rs:7 left the measure: the counter was deleted"), "{why:?}");
         // What was recorded is what the gate read.
         let saved = store.executions(&key, &run).unwrap().into_iter().last().unwrap();
         assert_eq!(saved["measurement_issues"], x["measurement_issues"]);
@@ -2903,7 +2911,7 @@ librarian-measure memory_mb=100
         // A declaration the gate could not read stops the run instead of being ignored.
         fs::write(root.join(PROFILE), json!({ "project_root": ".", "commands": profile["commands"], "measures": { "memory_mb": { "better": "menos" } } }).to_string()).unwrap();
         let wrong = store.execute(&key, &run, "medir", Some(&change)).unwrap_err().to_string();
-        assert!(wrong.contains("measures inválido"), "{wrong}");
+        assert!(wrong.contains("invalid measures"), "{wrong}");
     }
 
     #[test]
@@ -2941,7 +2949,7 @@ librarian-measure memory_mb=100
         // After it: the answer comes from the count.
         let heavy = store.performance_question(&key, &run, "Quais funções pesam?").unwrap();
         assert!(heavy["needs_measure"].is_null());
-        assert!(heavy["answer"][0].as_str().unwrap().contains("demo (5 chamadas"), "{heavy:#}");
+        assert!(heavy["answer"][0].as_str().unwrap().contains("demo (5 calls"), "{heavy:#}");
         assert_eq!(store.performance_question(&key, &run, "Bom dia").unwrap()["route"]["intent"], Value::Null);
         // And the page can show what was inserted and what the program printed.
         let how = store.measure_detail(&key, &run).unwrap();
@@ -3225,7 +3233,7 @@ librarian-measure memory_mb=100
         let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         // Still the same "no measure" answer, the one the route turns into a 404.
-        assert!(store.hotspots(&key, &run).unwrap_err().to_string().starts_with("Ainda não há medição"));
+        assert!(store.hotspots(&key, &run).unwrap_err().to_string().starts_with("No whole measure"));
         let demo = symbol_id(&store, &key, &run, "demo");
         let out = store.suggest_envelope(&key, &run, std::slice::from_ref(&demo)).unwrap();
         assert_eq!(out["measured"], false);
@@ -3283,8 +3291,8 @@ librarian-measure memory_mb=100
         record_counts(&store, &key, &run, &[("src/lib.rs:1", 10., Some(9000.)), ("src/lib.rs:15", 700., Some(2.))]);
         let answer = store.performance_question(&key, &run, "Quais funções pesam?").unwrap();
         let lines: Vec<&str> = answer["answer"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
-        assert!(lines[0].starts_with("Maior contagem observada: C::metodo (700 chamadas"), "{lines:#?}");
-        assert!(lines[1].starts_with("Maior tempo instrumentado observado, como referência: roda (9.000 ms de tempo instrumentado, 10 chamadas)"), "{lines:#?}");
+        assert!(lines[0].starts_with("Highest observed count: C::metodo (700 calls"), "{lines:#?}");
+        assert!(lines[1].starts_with("Highest instrumented time observed, for reference: roda (9.000 ms of instrumented time, 10 calls)"), "{lines:#?}");
         claims_nothing_it_has_no_data_for(&all_text(&answer));
     }
 
@@ -3309,8 +3317,8 @@ librarian-measure memory_mb=100
         let answer = store.performance_question(&key, &run, "Otimize o com_dict").unwrap();
         assert_eq!((answer["route"]["intent"].as_str(), answer["route"]["function"].as_str()), (Some("optimize"), Some("com_dict")));
         let text = answer["answer"].to_string();
-        assert!(text.contains("com_dict está sem cobertura nesta medição") && text.contains("não quer dizer que ela não rodou"), "{text}");
-        assert!(!text.contains("0 chamadas") && !text.contains("não rodou neste comando"), "{text}");
+        assert!(text.contains("com_dict has no coverage in this measure") && text.contains("does not mean it did not run"), "{text}");
+        assert!(!text.contains("0 calls") && !text.contains("não rodou neste comando"), "{text}");
         // There is nothing to send about a function the measure did not see.
         assert_eq!((answer["facts"].as_array().unwrap().len(), answer["changes"].as_array().unwrap().len()), (0, 0));
     }
@@ -3321,14 +3329,14 @@ librarian-measure memory_mb=100
         let hot = store.hotspots(&key, &run).unwrap();
         assert_eq!(coverage_of(&hot, &symbol_id(&store, &key, &run, "contada_sem_rodar")).0, "counted_no_passes");
         let idle = store.performance_question(&key, &run, "Otimize o contada_sem_rodar").unwrap()["answer"].to_string();
-        assert!(idle.contains("recebeu a instrução e a medição não imprimiu contagem para ela; isso não prova que a função não rodou"), "{idle}");
-        assert!(!idle.contains("sem cobertura"), "{idle}");
+        assert!(idle.contains("got the statement and the measure printed no count for it; that does not prove the function did not run"), "{idle}");
+        assert!(!idle.contains("no coverage"), "{idle}");
         let unseen = store.performance_question(&key, &run, "Otimize o com_dict").unwrap()["answer"].to_string();
-        assert!(unseen.contains("sem cobertura") && !unseen.contains("recebeu a instrução"), "{unseen}");
+        assert!(unseen.contains("no coverage") && !unseen.contains("got the statement"), "{unseen}");
         // A printed zero is a line and no pass: another reading, and neither ranking lists it.
         record_counts(&store, &key, &run, &[("src/lib.rs:1", 0., Some(3.)), ("src/lib.rs:15", 4., Some(1.))]);
         let zero = store.performance_question(&key, &run, "Otimize o roda").unwrap();
-        assert!(zero["answer"].to_string().contains("A instrução de entrada de roda contou zero nesta medição; isso não prova que a função não rodou"), "{zero:#}");
+        assert!(zero["answer"].to_string().contains("The entry statement of roda counted zero in this measure; that does not prove the function did not run"), "{zero:#}");
         assert_eq!(zero["changes"].as_array().unwrap().len(), 0);
         let heavy = store.performance_question(&key, &run, "Quais funções pesam?").unwrap()["answer"].to_string();
         assert!(!heavy.contains("roda ("), "{heavy}");
@@ -3373,7 +3381,7 @@ librarian-measure memory_mb=100
         store.approve_command(&key, "manual", &sha).unwrap();
         let manual = store.execute(&key, &run, "manual", None).unwrap();
         assert_eq!(manual["summary"]["stats"]["calls@src/app.py:1"]["median"], 999.);
-        assert!(store.hotspots(&key, &run).unwrap_err().to_string().starts_with("Ainda não há medição"));
+        assert!(store.hotspots(&key, &run).unwrap_err().to_string().starts_with("No whole measure"));
         assert_eq!(store.performance_question(&key, &run, "Quais funções pesam?").unwrap()["needs_measure"], true);
     }
 
@@ -3445,13 +3453,13 @@ librarian-measure memory_mb=100
             assert!(answer["route"]["function"].is_null());
             assert_eq!((answer["facts"].as_array().unwrap().len(), answer["changes"].as_array().unwrap().len()), (0, 0), "{answer:#}");
             let lines = answer["answer"].to_string();
-            assert!(lines.contains("Maior contagem observada: roda") && lines.contains("não escolhe o alvo: diga qual função, por exemplo: otimize o roda"), "{lines}");
+            assert!(lines.contains("Highest observed count: roda") && lines.contains("does not choose the target: say which function, for example: optimize roda"), "{lines}");
             claims_nothing_it_has_no_data_for(&all_text(&answer));
         }
         // No calls at all: it says so, instead of comparing with a number.
         record_counts(&store, &key, &run, &[]);
         let none = store.performance_question(&key, &run, "Onde dá para otimizar?").unwrap();
-        assert!(none["answer"].to_string().contains("Nenhuma função teve contagem acima de zero nesta medição"), "{none:#}");
+        assert!(none["answer"].to_string().contains("No function had a count above zero in this measure"), "{none:#}");
         // And the limit is gone from what decides it, in the server and in the page.
         for (file, text) in [("questions.rs", include_str!("questions.rs")), ("index.html", include_str!("../web/index.html"))] {
             assert!(!text.contains("FREQUENT") && !text.contains("1e6"), "{file}");
@@ -3474,8 +3482,8 @@ librarian-measure memory_mb=100
         let text = python["answer"].to_string();
         // A line without time says so, and the answer does not stop at the functions it lists.
         // Printed by the project: its passes, whatever the language, and with no time on record.
-        assert!(text.contains("ajuda (40 passagens pela linha 4, de um contador do próprio projeto (pode não ser quantas vezes a função foi chamada), tempo instrumentado não registrado)"), "{text}");
-        assert!(text.contains(&format!("{} sem cobertura", hot["coverage"]["no_coverage"])), "{text}");
+        assert!(text.contains("ajuda (40 passes through line 4, from the project's own counter (may not be how many times the function was called), instrumented time not recorded)"), "{text}");
+        assert!(text.contains(&format!("{} without coverage", hot["coverage"]["no_coverage"])), "{text}");
     }
 
     /// What goes to a model: counts and instrumented time under their names, what the time is not,
@@ -3486,27 +3494,27 @@ librarian-measure memory_mb=100
         record_counts(&store, &key, &run, &[("src/app.py:4", 40., Some(9000.)), ("src/app.py:1", 2., Some(1.)), ("src/lib.rs:1", 500., Some(3.))]);
         let answer = store.performance_question(&key, &run, "Otimize o ajuda").unwrap();
         let change = answer["changes"][0]["text"].as_str().unwrap();
-        assert!(change.starts_with("ajuda: 40 passagens observadas pela linha 4, de um contador do próprio projeto (pode não ser quantas vezes a função foi chamada) nesta medição, 9.000 ms de tempo instrumentado; quem a chama, pelo nome escrito: sem_chave."), "{change}");
-        assert!(change.contains("não é o custo próprio da função nem diz quantas vezes ela rodou"), "{change}");
+        assert!(change.starts_with("ajuda: 40 passes observed through line 4, from the project's own counter (may not be how many times the function was called) in this measure, 9.000 ms of instrumented time; who calls it, by the written name: sem_chave."), "{change}");
+        assert!(change.contains("is not the function's own cost nor how many times it ran"), "{change}");
         // The summary keeps a printed zero, no line and no coverage apart, and none is "did not run".
         let coverage = store.hotspots(&key, &run).unwrap()["coverage"].clone();
         let n = |field: &str| coverage[field].as_u64().unwrap();
         let no_line = coverage["zero_evidence"]["no_line"].as_u64().unwrap();
         assert!(no_line > 0, "{coverage:#}");
-        assert!(change.contains(&format!("Esta medição tem contagem ou instrução em {} de {} funções: {} com contagem acima de zero; {} com zero impresso; {no_line} que receberam a instrução e não imprimiram linha; {} sem cobertura. Nenhum desses casos prova que a função não rodou.",
+        assert!(change.contains(&format!("This measure has a count or a statement in {} of {} functions: {} with a count above zero; {} with a printed zero; {no_line} that got the statement and printed no line; {} without coverage. None of these cases proves the function did not run.",
             n("counted"), n("total"), n("counted_and_ran"), n("counted_no_passes") - no_line, n("no_coverage"))), "{change}");
-        for false_claim in ["não rodaram neste comando", "não rodou neste comando", "não executaram", "não foram chamadas"] {
+        for false_claim in ["não rodaram neste comando", "não rodou neste comando", "não executaram", "não foram calls"] {
             assert!(!change.contains(false_claim), "{false_claim:?} em {change}");
         }
         let fact = answer["facts"][0]["text"].as_str().unwrap();
-        assert!(fact.starts_with("sem_chave chama ajuda na linha 2 (`ajuda`). A medição contou 2 passagens pela linha 1, de um contador do próprio projeto (pode não ser quantas vezes a função foi chamada) de sem_chave e 40 passagens pela linha 4,"), "{fact}");
+        assert!(fact.starts_with("sem_chave calls ajuda at line 2 (`ajuda`). The measure counted 2 passes through line 1, from the project's own counter (may not be how many times the function was called) of sem_chave and 40 passes through line 4,"), "{fact}");
         let told = answer["answer"].to_string();
-        assert!(told.contains("com a contagem observada de cada chamador (não as chamadas feitas a ela): sem_chave (2)"), "{told}");
+        assert!(told.contains("with the observed count of each caller (not the calls made to it): sem_chave (2)"), "{told}");
         claims_nothing_it_has_no_data_for(&all_text(&answer));
         // With no time on record, no number stands in for it.
         record_counts(&store, &key, &run, &[("src/lib.rs:1", 500., None)]);
         let change = store.performance_question(&key, &run, "Otimize o roda").unwrap()["changes"][0]["text"].as_str().unwrap().to_owned();
-        assert!(change.contains("tempo instrumentado não registrado") && !change.contains("0 ms"), "{change}");
+        assert!(change.contains("instrumented time not recorded") && !change.contains("0 ms"), "{change}");
     }
 
     /// With several counted lines, no text calls a line's count the function's calls; with one, the
@@ -3523,24 +3531,24 @@ librarian-measure memory_mb=100
         assert_eq!(of_roda, [700., 30.]);
         assert_eq!(crate::instrument::calls_by_symbol(hot["rows"].as_array().unwrap())[&roda], 700.);
 
-        let warned = "pode não ser quantas vezes a função foi chamada";
+        let warned = "may not be how many times the function was called";
         let heavy = store.performance_question(&key, &run, "Quais funções pesam?").unwrap()["answer"].to_string();
-        assert!(heavy.contains(&format!("roda (700 passagens pela linha 1 (uma de 2 linhas contadas; {warned})")), "{heavy}");
-        assert!(!heavy.contains("700 chamadas") && !heavy.contains("30 chamadas"), "{heavy}");
+        assert!(heavy.contains(&format!("roda (700 passes through line 1 (one of 2 counted lines; {warned})")), "{heavy}");
+        assert!(!heavy.contains("700 calls") && !heavy.contains("30 calls"), "{heavy}");
         // One line: as before.
-        assert!(heavy.contains("C::metodo (9 chamadas"), "{heavy}");
+        assert!(heavy.contains("C::metodo (9 calls"), "{heavy}");
 
         let named = store.performance_question(&key, &run, "Otimize o roda").unwrap();
         let change = named["changes"][0]["text"].as_str().unwrap();
-        assert!(change.starts_with(&format!("roda: 700 passagens observadas pela linha 1 (uma de 2 linhas contadas; {warned}) nesta medição")), "{change}");
-        assert!(!change.contains("700 chamadas"), "{change}");
+        assert!(change.starts_with(&format!("roda: 700 passes observed through line 1 (one of 2 counted lines; {warned}) in this measure")), "{change}");
+        assert!(!change.contains("700 calls"), "{change}");
         assert!(named["answer"][0].as_str().unwrap().contains(warned), "{named:#}");
 
         // A question about a line: the caller has two, the target one.
         let fact = store.performance_question(&key, &run, "Otimize o ajuda").unwrap()["facts"][0]["text"].as_str().unwrap().to_owned();
-        assert!(fact.contains(&format!("A medição contou 80 passagens pela linha 1 (uma de 2 linhas contadas; {warned}) de sem_chave e 40 passagens pela linha 4,")), "{fact}");
+        assert!(fact.contains(&format!("The measure counted 80 passes through line 1 (one of 2 counted lines; {warned}) of sem_chave and 40 passes through line 4,")), "{fact}");
         let single = store.performance_question(&key, &run, "Otimize o C::metodo").unwrap()["changes"][0]["text"].as_str().unwrap().to_owned();
-        assert!(single.starts_with("C::metodo: 9 chamadas observadas nesta medição"), "{single}");
+        assert!(single.starts_with("C::metodo: 9 calls observed in this measure"), "{single}");
     }
 
     /// The same record through the real flow: the statement at the entry reads as calls, and a line
@@ -3555,17 +3563,17 @@ librarian-measure memory_mb=100
         assert_eq!(kind("src/lib.rs:23"), "own_counter");
         assert_eq!(kind("src/app.py:4"), "own_counter");
         let entry = store.performance_question(&key, &run, "Otimize o roda").unwrap();
-        assert!(entry["answer"][0].as_str().unwrap().starts_with("roda: 10 chamadas observadas nesta medição"), "{entry:#}");
-        assert!(entry["changes"][0]["text"].as_str().unwrap().starts_with("roda: 10 chamadas observadas nesta medição"), "{entry:#}");
+        assert!(entry["answer"][0].as_str().unwrap().starts_with("roda: 10 calls observed in this measure"), "{entry:#}");
+        assert!(entry["changes"][0]["text"].as_str().unwrap().starts_with("roda: 10 calls observed in this measure"), "{entry:#}");
         let own = store.performance_question(&key, &run, "Otimize o ja_conta").unwrap();
         for text in [own["answer"][0].as_str().unwrap(), own["changes"][0]["text"].as_str().unwrap()] {
-            assert!(text.starts_with("ja_conta: 5 passagens observadas pela linha 23, de um contador do próprio projeto"), "{text}");
-            assert!(!text.contains("5 chamadas"), "{text}");
+            assert!(text.starts_with("ja_conta: 5 passes observed through line 23, from the project's own counter"), "{text}");
+            assert!(!text.contains("5 calls"), "{text}");
         }
         // A zero off the entry is not "did not run".
         record_counts(&store, &key, &run, &[("src/lib.rs:23", 0., None), ("src/lib.rs:1", 3., None)]);
         let zero = store.performance_question(&key, &run, "Otimize o ja_conta").unwrap()["answer"].to_string();
-        assert!(zero.contains("A linha contada de ja_conta não teve passagens nesta medição, o que não prova que a função não rodou"), "{zero}");
+        assert!(zero.contains("The counted line of ja_conta had no passes in this measure, which does not prove the function did not run"), "{zero}");
         assert!(!zero.contains("não rodou neste comando"), "{zero}");
     }
 
@@ -3603,8 +3611,8 @@ librarian-measure memory_mb=100
         assert_eq!((row["calls"].as_f64(), row["count_kind"].as_str()), (Some(30.), Some("own_counter")));
         let answer = store.performance_question(&key, &run, "Otimize o percorre").unwrap();
         let text = all_text(&answer);
-        assert!(text.contains("percorre: 30 passagens observadas pela linha 3"), "{text}");
-        assert!(!text.contains("30 chamadas"), "{text}");
+        assert!(text.contains("percorre: 30 passes observed through line 3"), "{text}");
+        assert!(!text.contains("30 calls"), "{text}");
         claims_nothing_it_has_no_data_for(&text);
     }
 
@@ -3625,8 +3633,8 @@ librarian-measure memory_mb=100
         assert_eq!(calls_of(&hot), calls_of(&before));
         let answer = store.performance_question(&key, &run, "Otimize o roda").unwrap();
         for text in [answer["answer"][0].as_str().unwrap(), answer["changes"][0]["text"].as_str().unwrap()] {
-            assert!(text.starts_with("roda: contagem observada de 10 nesta medição"), "{text}");
-            assert!(!text.contains("10 chamadas") && !text.contains("10 passagens"), "{text}");
+            assert!(text.starts_with("roda: observed count of 10 in this measure"), "{text}");
+            assert!(!text.contains("10 calls") && !text.contains("10 passes"), "{text}");
         }
         // Two functions on one line of the plan share one series: not the calls of either.
         record["instrumentation"]["functions"] = functions;
@@ -3702,11 +3710,11 @@ librarian-measure memory_mb=100
             assert_eq!(answer["route"]["target"]["symbol"], stripe.as_str(), "{question}");
             assert_eq!(answer["route"]["function"], "Default for Stripe::default", "{question}");
             let text = answer["answer"].to_string();
-            assert!(text.contains("Default for Stripe::default recebeu a instrução e a medição não imprimiu contagem"), "{text}");
+            assert!(text.contains("Default for Stripe::default got the statement and the measure printed no count"), "{text}");
             assert!(!text.contains("Sphere") && !text.contains("500"), "{text}");
             // Only its own evidence: Sphere's passes would add a sentence here, under this name.
             assert_eq!(answer["answer"].as_array().unwrap().len(), 1, "{text}");
-            assert!(!text.contains("mediana"), "{text}");
+            assert!(!text.contains("median"), "{text}");
             assert_eq!((answer["facts"].as_array().unwrap().len(), answer["changes"].as_array().unwrap().len()), (0, 0));
         }
     }
@@ -3725,10 +3733,10 @@ librarian-measure memory_mb=100
         measure_it(&store, &key, &run);
         let on_sphere = asked(&store, "Otimize o Sphere::default");
         assert_eq!(on_sphere["route"]["target"]["symbol"], sphere.as_str());
-        assert!(on_sphere["answer"][0].as_str().unwrap().starts_with("Default for Sphere::default: 500 chamadas observadas nesta medição"), "{on_sphere:#}");
+        assert!(on_sphere["answer"][0].as_str().unwrap().starts_with("Default for Sphere::default: 500 calls observed in this measure"), "{on_sphere:#}");
         let change = &on_sphere["changes"][0];
         assert_eq!((change["symbol"].as_str(), change["nodes"][0].as_str()), (Some(sphere.as_str()), Some(sphere.as_str())));
-        assert!(change["text"].as_str().unwrap().starts_with("Default for Sphere::default: 500 chamadas"), "{change:#}");
+        assert!(change["text"].as_str().unwrap().starts_with("Default for Sphere::default: 500 calls"), "{change:#}");
         // The counts change hands, and no target does.
         for (question, id) in [("Otimize o Stripe::default", &stripe), ("Otimize o Sphere::default", &sphere)] {
             record_counts(&store, &key, &run, &[("src/lib.rs:3", 900., None), ("src/lib.rs:9", 0., None)]);
@@ -3741,7 +3749,7 @@ librarian-measure memory_mb=100
         record_counts(&store, &key, &run, &[("src/lib.rs:3", 900., None), ("src/lib.rs:9", 0., None)]);
         let moved = asked(&store, "Otimize o Stripe::default");
         assert_eq!(moved["changes"][0]["symbol"], stripe.as_str());
-        assert!(moved["answer"][0].as_str().unwrap().starts_with("Default for Stripe::default: 900 chamadas"), "{moved:#}");
+        assert!(moved["answer"][0].as_str().unwrap().starts_with("Default for Stripe::default: 900 calls"), "{moved:#}");
     }
 
     #[test]
@@ -3762,20 +3770,20 @@ librarian-measure memory_mb=100
             let many = asked("Otimize default");
             unresolved(&many, "ambiguous");
             let text = many["answer"].to_string();
-            assert!(text.contains("O nome default combina com 2 funções: Default for Sphere::default (src/lib.rs), Default for Stripe::default (src/lib.rs)."), "{text}");
-            assert!(text.contains("não escolhe: diga qual"), "{text}");
+            assert!(text.contains("The name default matches 2 functions: Default for Sphere::default (src/lib.rs), Default for Stripe::default (src/lib.rs)."), "{text}");
+            assert!(text.contains("does not choose: say which"), "{text}");
             // Not found: said so, with what shares the last part as a suggestion and not as an answer.
             let none = asked("Otimize o Cube::default");
             unresolved(&none, "not_found");
             let text = none["answer"].to_string();
-            assert!(text.contains("Não encontrei a função Cube::default nesta edition") && text.contains("Com o mesmo último nome: Default for Sphere::default"), "{text}");
+            assert!(text.contains("No function Cube::default in this edition") && text.contains("With the same last name: Default for Sphere::default"), "{text}");
             unresolved(&asked("Otimize o Stripe::nada"), "not_found");
-            assert!(!asked("Otimize o Stripe::nada")["answer"].to_string().contains("mesmo último nome"));
+            assert!(!asked("Otimize o Stripe::nada")["answer"].to_string().contains("same last name"));
             // The same name twice: there is no way to write the difference, and the answer says so.
             let twice = asked("Otimize igual");
             unresolved(&twice, "ambiguous");
             let text = twice["answer"].to_string();
-            assert!(text.contains("igual (src/a.rs), igual (src/b.rs)") && text.contains("não consegue separá-las pelo arquivo"), "{text}");
+            assert!(text.contains("igual (src/a.rs), igual (src/b.rs)") && text.contains("cannot tell them apart by file"), "{text}");
             // One function with the name: it is the target. A part of a name is not.
             assert_eq!(asked("Otimize a unica")["route"]["function"], "unica");
             assert_eq!(asked("Otimize a unic")["route"]["intent"], Value::Null);
@@ -3859,40 +3867,40 @@ librarian-measure memory_mb=100
             assert_eq!((answer["route"]["target"]["status"].as_str(), answer["route"]["target"]["written"].as_str()), (Some("not_found"), Some("Cube::nada")), "{question}");
             assert_eq!(part(&answer, "Stripe::default")["symbol"], stripe.as_str());
             let text = answer["answer"].to_string();
-            assert!(text.contains("Não encontrei a função Cube::nada nesta edition"), "{text}");
-            assert!(text.contains("Também pedida, e encontrada: Default for Stripe::default (src/lib.rs)") && text.contains("Nada foi montado com só uma parte do pedido"), "{text}");
+            assert!(text.contains("No function Cube::nada in this edition"), "{text}");
+            assert!(text.contains("Also asked for, and found: Default for Stripe::default (src/lib.rs)") && text.contains("Nothing was put together with only part of the request"), "{text}");
         }
         // Two that exist: both named, one at a time, with the same reading as before this rule.
         let two = asked("Otimize Stripe::default e Sphere::default");
         nothing_built(&two);
         assert_eq!(two["route"]["target"]["status"], "ambiguous");
         assert_eq!((part(&two, "Stripe::default")["symbol"].as_str(), part(&two, "Sphere::default")["symbol"].as_str()), (Some(stripe.as_str()), Some(sphere.as_str())));
-        assert!(two["answer"].to_string().contains("A pergunta nomeia 2 funções: Default for Stripe::default (src/lib.rs), Default for Sphere::default (src/lib.rs). O Librarian trata uma por vez"), "{two:#}");
+        assert!(two["answer"].to_string().contains("The question names 2 functions: Default for Stripe::default (src/lib.rs), Default for Sphere::default (src/lib.rs). The Librarian takes one at a time"), "{two:#}");
         // Two that do not.
         let none = asked("Otimize Cube::nada e Bola::nada");
         nothing_built(&none);
         assert_eq!((none["route"]["target"]["status"].as_str(), none["route"]["target"]["written"].as_str()), (Some("not_found"), Some("Cube::nada e Bola::nada")));
         let text = none["answer"].to_string();
-        assert!(text.contains("Não encontrei a função Cube::nada") && text.contains("Não encontrei a função Bola::nada"), "{text}");
-        assert!(!text.contains("Também pedida"), "{text}");
+        assert!(text.contains("No function Cube::nada") && text.contains("No function Bola::nada"), "{text}");
+        assert!(!text.contains("Also asked for"), "{text}");
         // Two that are each ambiguous: `Stripe::nome` is in two impls, and so is `Sphere::nome`.
         let open = asked("Otimize Stripe::nome e Sphere::nome");
         nothing_built(&open);
         assert_eq!((open["route"]["target"]["status"].as_str(), open["route"]["target"]["written"].as_str()), (Some("ambiguous"), Some("Stripe::nome e Sphere::nome")));
         let text = open["answer"].to_string();
-        assert!(text.contains("O nome Stripe::nome combina com 2 funções") && text.contains("O nome Sphere::nome combina com 2 funções"), "{text}");
+        assert!(text.contains("The name Stripe::nome matches 2 functions") && text.contains("The name Sphere::nome matches 2 functions"), "{text}");
         // One that exists and one that is ambiguous.
         let mixed = asked("Otimize Stripe::default e Sphere::nome");
         nothing_built(&mixed);
         assert_eq!((mixed["route"]["target"]["status"].as_str(), mixed["route"]["target"]["written"].as_str()), (Some("ambiguous"), Some("Sphere::nome")));
         let text = mixed["answer"].to_string();
-        assert!(text.contains("O nome Sphere::nome combina com 2 funções") && text.contains("Também pedida, e encontrada: Default for Stripe::default"), "{text}");
+        assert!(text.contains("The name Sphere::nome matches 2 functions") && text.contains("Also asked for, and found: Default for Stripe::default"), "{text}");
         // One name: as it was, in the answer and in what goes to a model.
         let one = asked("Otimize o Sphere::default");
         assert_eq!(one["route"]["target"]["symbol"], sphere.as_str());
         assert!(one["route"]["target"].get("targets").is_none());
         assert_eq!(one["changes"].as_array().unwrap().len(), 1);
-        assert!(one["answer"][0].as_str().unwrap().starts_with("Default for Sphere::default: 500 chamadas observadas"), "{one:#}");
+        assert!(one["answer"][0].as_str().unwrap().starts_with("Default for Sphere::default: 500 calls observed"), "{one:#}");
         // A file beside the name is not a second name, and neither is the same name written twice.
         for question in ["Otimize Sphere::default em src/lib.rs", "Otimize Sphere::default em lib.rs", "Otimize Sphere::default e Default for Sphere::default"] {
             assert_eq!(asked(question)["route"]["target"]["symbol"], sphere.as_str(), "{question}");
@@ -3908,7 +3916,7 @@ librarian-measure memory_mb=100
         assert_eq!(asked("Otimize o K.em_classe")["route"]["target"]["symbol"], method.as_str());
         assert_eq!(asked("Otimize em_classe")["route"]["target"]["symbol"], method.as_str());
         assert_eq!(asked("Otimize o Outra.em_classe")["route"]["target"]["status"], "not_found");
-        assert!(asked("Otimize em_classe")["answer"].to_string().contains("K.em_classe está sem cobertura"));
+        assert!(asked("Otimize em_classe")["answer"].to_string().contains("K.em_classe has no coverage"));
     }
 
     /// The evidence of a function with no pass observed, as `coverage.functions` gives it.
@@ -3955,14 +3963,14 @@ librarian-measure memory_mb=100
         assert_eq!(hot["coverage"]["zero_evidence"], json!({ "entry_zero": 1, "no_line": 1 }));
         let answer = store.performance_question(&key, &run, "Otimize o monta").unwrap();
         let text = answer["answer"].to_string();
-        assert!(text.contains("A instrução de entrada de monta contou zero nesta medição; isso não prova que a função não rodou, porque o programa pode zerar as contagens"), "{text}");
+        assert!(text.contains("The entry statement of monta counted zero in this measure; that does not prove the function did not run, because the program may reset the counts"), "{text}");
         assert!(!text.contains("não rodou neste comando"), "{text}");
         assert_eq!(answer["changes"].as_array().unwrap().len(), 0);
         // The two have different words, and neither is said to have not run.
         let silent = store.performance_question(&key, &run, "Otimize o nunca").unwrap()["answer"].to_string();
-        assert!(silent.contains("nunca recebeu a instrução e a medição não imprimiu contagem para ela"), "{silent}");
+        assert!(silent.contains("nunca got the statement and the measure printed no count for it"), "{silent}");
         let summary = store.performance_question(&key, &run, "Otimize o trabalha").unwrap()["changes"][0]["text"].as_str().unwrap().to_owned();
-        assert!(summary.contains("1 com contagem acima de zero; 1 com zero impresso; 1 que receberam a instrução e não imprimiram linha;"), "{summary}");
+        assert!(summary.contains("1 with a count above zero; 1 with a printed zero; 1 that got the statement and printed no line;"), "{summary}");
     }
 
     #[test]
@@ -3998,7 +4006,7 @@ librarian-measure memory_mb=100
         let hot = store.hotspots(&key, &run).unwrap();
         assert_eq!(zero_of_function(&hot, &id("roda")).1, "several_zero");
         let text = store.performance_question(&key, &run, "Otimize o roda").unwrap()["answer"].to_string();
-        assert!(text.contains("Nenhuma das linhas contadas de roda teve passagens nesta medição, o que não prova"), "{text}");
+        assert!(text.contains("None of the counted lines of roda had passes in this measure, which does not prove"), "{text}");
         record_counts(&store, &key, &run, &[("src/lib.rs:1", 0., None), ("src/lib.rs:2", 7., None)]);
         assert_eq!(zero_of_function(&store.hotspots(&key, &run).unwrap(), &id("roda")).0, "counted_and_ran");
     }
@@ -4021,7 +4029,7 @@ librarian-measure memory_mb=100
         assert_eq!(zero_of_function(&hot, &contada).0, "no_coverage");
         assert_eq!(zero_of_function(&hot, &contada).1, Value::Null);
         let text = store.performance_question(&key, &run, "Otimize o roda").unwrap()["answer"].to_string();
-        assert!(text.contains("roda tem contagem observada de zero nesta medição, e a origem não permite dizer se a função rodou"), "{text}");
+        assert!(text.contains("roda has an observed count of zero in this measure, and its origin does not tell whether the function ran"), "{text}");
 
         // Two functions on one source line, one series. With a zero: unknown. With passes: whose they
         // are the record cannot say, so the other one has no evidence of its own.
@@ -4061,8 +4069,8 @@ librarian-measure memory_mb=100
         assert_eq!(crate::instrument::calls_by_symbol(hot["rows"].as_array().unwrap())[&roda], 0.);
         let answer = store.performance_question(&key, &run, "Otimize o roda").unwrap();
         let text = answer["answer"].to_string();
-        assert!(text.contains("A mediana das repetições de roda é zero, mas ao menos uma repetição observou passagens"), "{text}");
-        assert!(!text.contains("5 chamadas") && !text.contains("contou zero"), "{text}");
+        assert!(text.contains("The median of the repetitions of roda is zero, but at least one repetition observed passes"), "{text}");
+        assert!(!text.contains("5 calls") && !text.contains("counted zero"), "{text}");
         // Reading does not touch what was recorded.
         assert_eq!(on_disk, fs::read(&file).unwrap());
     }
@@ -4119,7 +4127,7 @@ librarian-measure memory_mb=100
 
     fn found(catalog: &Catalog, name: &str, ran: &[&str]) -> Vec<String> {
         let ran: Vec<String> = ran.iter().map(|r| (*r).to_owned()).collect();
-        crate::lacuna::resolve(catalog, &[name.to_owned()], &[], &ran, 10).iter().map(|(id, _)| catalog.symbols()[id].qualified_name.clone()).collect()
+        crate::gap_cycle::resolve_gap_names(catalog, &[name.to_owned()], &[], &ran, 10).iter().map(|(id, _)| catalog.symbols()[id].qualified_name.clone()).collect()
     }
 
     #[test]
@@ -4307,7 +4315,7 @@ librarian-measure memory_mb=100
         bytes.push(b'\n');
         fs::write(&file, bytes).unwrap();
         let error = store.verify_suggestion(&key, &run, out["suggestion"].as_str().unwrap()).unwrap_err().to_string();
-        assert!(error.contains("mudou"), "{error}");
+        assert!(error.contains("suggestion_measure"), "{error}");
     }
 
     #[test]
@@ -4348,7 +4356,7 @@ librarian-measure memory_mb=100
         assert!(error.contains("holds bytes of"), "{error}");
         // The route finds another file where its record goes: an error, and the file stays.
         let error = store.suggest_envelope(&key, &run, std::slice::from_ref(&node)).unwrap_err().to_string();
-        assert!(error.contains("outros bytes"), "{error}");
+        assert!(error.contains("WRITE_CONFLICT"), "{error}");
         assert_eq!(fs::read(&file).unwrap(), changed);
         // A name that is not a hash reads nothing.
         for name in ["../../run".to_owned(), sha.to_uppercase()] {
@@ -4367,7 +4375,7 @@ librarian-measure memory_mb=100
         let other_sha = hash(&other);
         fs::write(file.with_file_name(format!("{other_sha}.json")), &other).unwrap();
         let error = store.verify_suggestion(&key, &run, &other_sha).unwrap_err().to_string();
-        assert!(error.contains("outra edition"), "{error}");
+        assert!(error.contains("SUGGESTION_OTHER_EDITION"), "{error}");
     }
 
     #[test]
@@ -4400,7 +4408,7 @@ librarian-measure memory_mb=100
         let dir = scratch.0.join("publicar");
         publish_immutable(&dir, "a.json", b"primeiro").unwrap();
         publish_immutable(&dir, "a.json", b"primeiro").unwrap();
-        assert!(publish_immutable(&dir, "a.json", b"segundo").unwrap_err().to_string().contains("outros bytes"));
+        assert!(publish_immutable(&dir, "a.json", b"segundo").unwrap_err().to_string().contains("WRITE_CONFLICT"));
         assert_eq!(fs::read(dir.join("a.json")).unwrap(), b"primeiro");
         // Another writer gets there after the first look and before the link, whatever it wrote.
         let target = dir.join("b.json");
@@ -4408,7 +4416,7 @@ librarian-measure memory_mb=100
             fs::write(&target, b"do outro")?;
             file.write_all(bytes)
         });
-        assert!(error.unwrap_err().to_string().contains("outros bytes"));
+        assert!(error.unwrap_err().to_string().contains("WRITE_CONFLICT"));
         assert_eq!(fs::read(&target).unwrap(), b"do outro");
         let same = dir.join("c.json");
         publish_with(&dir, "c.json", b"igual", |file, bytes| {
@@ -4507,7 +4515,7 @@ librarian-measure memory_mb=100
         fs::write(&file, &b).unwrap();
         let error = store.suggest_with(&key, &run, std::slice::from_ref(&node), Ok(Some(read))).unwrap_err().to_string();
         // 4. The check before answering finds the change, and nothing is answered.
-        assert!(error.contains("mudou"), "{error}");
+        assert!(error.contains("suggestion_measure"), "{error}");
         // 5. What was published is A's record: A's counts, A's hash; B's hash is nowhere in it.
         let files = record_files(&store, &key, &run);
         assert_eq!(files.len(), 1);
@@ -4757,7 +4765,7 @@ librarian-measure memory_mb=100
             let mut changed = fs::read(&file).unwrap();
             changed.push(b'\n');
             fs::write(&file, &changed).unwrap();
-            assert!(store.suggest_with(&key, &run, std::slice::from_ref(&node), Ok(Some(read))).unwrap_err().to_string().contains("mudou"));
+            assert!(store.suggest_with(&key, &run, std::slice::from_ref(&node), Ok(Some(read))).unwrap_err().to_string().contains("suggestion_measure"));
         }
     }
 
@@ -4974,7 +4982,7 @@ librarian-measure memory_mb=100
         // A selection of the format before is not read as a new one: nothing is created.
         let older = json!({ "kind": "selection", "summary": "x", "selection": { "format_version": 1, "seeds": [nodes[0]] } });
         let refused = store.ask_gathered(&key, &run, "O que muda?", &nodes, false, Some(older)).unwrap_err().to_string();
-        assert!(refused.starts_with("Seleção recusada (forma: kind não é selection_record)"), "{refused}");
+        assert!(refused.starts_with("SELECTION_REFUSED") && refused.contains("kind is not selection_record"), "{refused}");
         assert!(!store.run_dir(&key, &run).unwrap().join("turns").exists());
         let mut page = Page::new(&store, &key, &run);
         page.toggle(&nodes[0]);
@@ -5153,7 +5161,7 @@ librarian-measure memory_mb=100
 
     #[test]
     fn a_package_that_cannot_be_made_is_marked_and_its_question_is_never_sent() {
-        for (stage, code) in [("composition", "composition_failed"), ("persistence", "persistence_failed")] {
+        for (stage, code) in [("composition", "COMPOSITION_FAILED"), ("persistence", "PACKAGE_NOT_PERSISTED")] {
             let (_scratch, store, key, _) = opened();
             let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
             FAIL_EVIDENCE_AT.with(|f| f.set(Some(stage)));
@@ -5324,7 +5332,7 @@ librarian-measure memory_mb=100
         let composition = prepare::prepare(&catalog, &request).unwrap().composition;
         let refused = store.evidence_package(&key, &run, &catalog, &dir, &composition, &Asked::client("Onde a câmera calcula a direção dos raios?"), None,
             format_now() == AnswerFormat::Claims, settings.instructions.as_deref(), None, None, PackageFormat::WRITTEN);
-        assert_eq!(refused, Err("provenance_failed"));
+        assert_eq!(refused, Err("PROVENANCE_FAILED"));
     }
 
     #[test]
@@ -5414,10 +5422,45 @@ librarian-measure memory_mb=100
     }
 
     /// Why a send of the turn is refused ("" when it is not), and the package bytes untouched.
+    /// A refusal in a few words, from the catalog entry its text shows (RD-54, RD-102): the check's level,
+    /// what it found and what caused it, each by its identifier.
+    fn brief(text: &str) -> String {
+        let Some((id, _)) = text.split_once(": ") else { return text.to_owned() };
+        if !id.bytes().all(|b| b.is_ascii_uppercase() || b == b'_') {
+            return text.to_owned();
+        }
+        let details = text.split_once(" {").and_then(|(_, d)| serde_json::from_str::<Value>(&format!("{{{d}")).ok()).unwrap_or(Value::Null);
+        brief_of(id, &details)
+    }
+
+    fn brief_of(id: &str, d: &Value) -> String {
+        let mut out: Vec<String> = vec![];
+        let text = |key: &str| d[key].as_str().map(str::to_owned);
+        out.extend(text("level"));
+        out.push(text("check").or_else(|| text("part")).unwrap_or_else(|| id.to_owned()));
+        if d["check"].is_string() {
+            out.extend(text("part"));
+        }
+        for key in ["what", "id", "code"] {
+            out.extend(text(key));
+        }
+        match &d["cause"] {
+            Value::String(cause) => out.push(brief(cause)),
+            Value::Object(cause) => out.push(brief_value(&Value::Object(cause.clone()))),
+            _ => {}
+        }
+        out.join(": ")
+    }
+
+    /// The same, from the entry as a route sends it.
+    fn brief_value(entry: &Value) -> String {
+        brief_of(entry["id"].as_str().unwrap_or_default(), &entry["details"])
+    }
+
     fn refusal_of(store: &Store, key: &str, run: &str, turn: &str) -> String {
         let file = store.turn_dir(key, run, turn).unwrap().join(EVIDENCE);
         let before = fs::read(&file).ok();
-        let why = store.verify_for_send(key, run, turn).err().map(|e| e.to_string()).unwrap_or_default();
+        let why = store.verify_for_send(key, run, turn).err().map(|e| brief(&e.to_string())).unwrap_or_default();
         assert_eq!(fs::read(&file).ok(), before, "a check rewrites nothing");
         why
     }
@@ -5431,7 +5474,7 @@ librarian-measure memory_mb=100
             let (question, bytes, _) = package_of(&store, &key, &run, &turn);
             if format == AnswerFormat::Prose {
                 // H1 and H2 pass; H3 says the prose answer left in step 1.
-                assert!(refusal_of(&store, &key, &run, &turn).starts_with("H3: Pergunta em prosa"));
+                assert!(refusal_of(&store, &key, &run, &turn).starts_with("rebuild: PROSE_QUESTION_NOT_CHECKED"));
                 continue;
             }
             let link = store.verify_for_send(&key, &run, &turn).unwrap().link;
@@ -5444,63 +5487,63 @@ librarian-measure memory_mb=100
         type Case = (&'static str, AnswerFormat, Box<dyn Fn(&Store, &str, &str, &str)>, &'static str);
         let cases: Vec<Case> = vec![
             // 2–4: the mark and the bytes.
-            ("pacote ausente", AnswerFormat::Claims, Box::new(|s, k, r, t| fs::remove_file(s.turn_dir(k, r, t).unwrap().join(EVIDENCE)).unwrap()), "H1: pacote ausente"),
+            ("pacote ausente", AnswerFormat::Claims, Box::new(|s, k, r, t| fs::remove_file(s.turn_dir(k, r, t).unwrap().join(EVIDENCE)).unwrap()), "integrity: package_missing"),
             ("pacote adulterado", AnswerFormat::Claims, Box::new(|s, k, r, t| {
                 let file = s.turn_dir(k, r, t).unwrap().join(EVIDENCE);
                 let text = fs::read_to_string(&file).unwrap().replacen("\"route\": \"search\"", "\"route\": \"chain\"", 1);
                 fs::write(file, text).unwrap();
-            }), "H1: o pacote não é o que a marca nomeia"),
-            ("hash da marca", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["sha256"] = json!(hash(b"x")))), "H1: o pacote não é o que a marca nomeia"),
-            ("hash da marca inválido", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["sha256"] = json!("zz"))), "H1: hash da marca inválido"),
+            }), "integrity: package_not_the_marked_one"),
+            ("hash da marca", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["sha256"] = json!(hash(b"x")))), "integrity: package_not_the_marked_one"),
+            ("hash da marca inválido", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["sha256"] = json!("zz"))), "integrity: mark_hash_invalid"),
             // 5–6: the package's own form.
-            ("campo removido", AnswerFormat::Claims, Box::new(|s, k, r, t| forge_value(s, k, r, t, |p| { p.as_object_mut().unwrap().remove("selection"); })), "H1: pacote ilegível"),
-            ("campo desconhecido", AnswerFormat::Claims, Box::new(|s, k, r, t| forge_value(s, k, r, t, |p| p["extra"] = json!(1))), "H1: pacote"),
-            ("forma de gravação", AnswerFormat::Claims, Box::new(|s, k, r, t| forge_bytes(s, k, r, t, |b| b.extend_from_slice(b"\n"))), "H1: pacote fora da forma"),
+            ("campo removido", AnswerFormat::Claims, Box::new(|s, k, r, t| forge_value(s, k, r, t, |p| { p.as_object_mut().unwrap().remove("selection"); })), "integrity: package_unreadable"),
+            ("campo desconhecido", AnswerFormat::Claims, Box::new(|s, k, r, t| forge_value(s, k, r, t, |p| p["extra"] = json!(1))), "integrity: package_"),
+            ("forma de gravação", AnswerFormat::Claims, Box::new(|s, k, r, t| forge_bytes(s, k, r, t, |b| b.extend_from_slice(b"\n"))), "integrity: package_not_in_written_form"),
             // 7–9: what it binds.
-            ("request vinculado", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.bound.request_sha256 = Sha256Hex::try_from(hash(b"x")).unwrap())), "H1: request difere"),
-            ("busca ausente", AnswerFormat::Prose, Box::new(|s, k, r, t| fs::remove_file(s.turn_dir(k, r, t).unwrap().join("prepared/search.json")).unwrap()), "H1: search difere"),
-            ("contexto claims ausente", AnswerFormat::Claims, Box::new(|s, k, r, t| fs::remove_file(s.turn_dir(k, r, t).unwrap().join("claims/context.json")).unwrap()), "H1: claims_context difere"),
-            ("contexto claims nulo", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.bound.claims_context_sha256 = None)), "H1: claims_context difere"),
-            ("contexto em prosa", AnswerFormat::Prose, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.bound.claims_context_sha256 = Some(p.bound.dossier_sha256.clone()))), "H1: claims_context difere"),
-            ("critérios inventados", AnswerFormat::Prose, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.bound.criteria_sha256 = Some(p.bound.dossier_sha256.clone()))), "H1: criteria difere"),
-            ("query de prosa no lugar da de claims", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.query.sha256 = p.bound.bundle_query_sha256.clone())), "H1: query difere"),
-            ("representação trocada", AnswerFormat::Prose, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["answer_format"] = json!("claims"))), "H1: representation difere"),
-            ("request de outro turno", AnswerFormat::Claims, { let h = other_request.clone(); Box::new(move |s, k, r, t| forge(s, k, r, t, |p| p.bound.request_sha256 = Sha256Hex::try_from(h.clone()).unwrap())) }, "H1: request difere"),
+            ("request vinculado", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.bound.request_sha256 = Sha256Hex::try_from(hash(b"x")).unwrap())), "integrity: request"),
+            ("busca ausente", AnswerFormat::Prose, Box::new(|s, k, r, t| fs::remove_file(s.turn_dir(k, r, t).unwrap().join("prepared/search.json")).unwrap()), "integrity: search"),
+            ("contexto claims ausente", AnswerFormat::Claims, Box::new(|s, k, r, t| fs::remove_file(s.turn_dir(k, r, t).unwrap().join("claims/context.json")).unwrap()), "integrity: claims_context"),
+            ("contexto claims nulo", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.bound.claims_context_sha256 = None)), "integrity: claims_context"),
+            ("contexto em prosa", AnswerFormat::Prose, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.bound.claims_context_sha256 = Some(p.bound.dossier_sha256.clone()))), "integrity: claims_context"),
+            ("critérios inventados", AnswerFormat::Prose, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.bound.criteria_sha256 = Some(p.bound.dossier_sha256.clone()))), "integrity: criteria"),
+            ("query de prosa no lugar da de claims", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.query.sha256 = p.bound.bundle_query_sha256.clone())), "integrity: query"),
+            ("representação trocada", AnswerFormat::Prose, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["answer_format"] = json!("claims"))), "integrity: representation"),
+            ("request de outro turno", AnswerFormat::Claims, { let h = other_request.clone(); Box::new(move |s, k, r, t| forge(s, k, r, t, |p| p.bound.request_sha256 = Sha256Hex::try_from(h.clone()).unwrap())) }, "integrity: request"),
             // 10–12: fichas and units.
-            ("unidade removida", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { p.units.pop(); })), "H1: UnknownReference"),
-            ("ficha removida", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { let last = p.units.last().unwrap().evidence_id.clone(); p.fichas.retain(|f| f.unit != last); })), "H1: Unlinked"),
-            ("ficha em unidade inexistente", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.fichas[0].unit = evidence::UnitId("E99".into()))), "H1: "),
-            ("ficha fora da janela", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { let end = p.units[0].window_end_line; let f = p.fichas.iter_mut().find(|f| f.unit == p.units[0].evidence_id).unwrap(); f.start_line = end + 1; f.end_line = end + 1; })), "H1: FichaOutside"),
-            ("ficha em outro caminho", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.fichas[0].path = "src/outro.rs".into())), "H1: FichaOutside"),
-            ("unidade duplicada", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { let u = p.units[0].clone(); p.units.push(u); })), "H1: Duplicate"),
-            ("excerpt em prosa", AnswerFormat::Prose, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.units[0].excerpt_sha256 = Some(p.units[0].text_sha256.clone()))), "H1: Shape"),
+            ("unidade removida", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { p.units.pop(); })), "integrity: structure: UnknownReference"),
+            ("ficha removida", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { let last = p.units.last().unwrap().evidence_id.clone(); p.fichas.retain(|f| f.unit != last); })), "integrity: structure: Unlinked"),
+            ("ficha em unidade inexistente", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.fichas[0].unit = evidence::UnitId("E99".into()))), "integrity: "),
+            ("ficha fora da janela", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { let end = p.units[0].window_end_line; let f = p.fichas.iter_mut().find(|f| f.unit == p.units[0].evidence_id).unwrap(); f.start_line = end + 1; f.end_line = end + 1; })), "integrity: structure: FichaOutside"),
+            ("ficha em outro caminho", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.fichas[0].path = "src/outro.rs".into())), "integrity: structure: FichaOutside"),
+            ("unidade duplicada", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { let u = p.units[0].clone(); p.units.push(u); })), "integrity: structure: Duplicate"),
+            ("excerpt em prosa", AnswerFormat::Prose, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.units[0].excerpt_sha256 = Some(p.units[0].text_sha256.clone()))), "integrity: structure: Shape"),
             // 5.4: the edition and the versions it names.
-            ("edition de outra origem", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.edition.origin = format!("edition:{}", hash(b"x")))), "H1: a edition do pacote"),
-            ("catálogo de outra edition", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.edition.catalog_sha256 = Sha256Hex::try_from(hash(b"x")).unwrap())), "H1: a edition do pacote"),
-            ("regras desconhecidas", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.versions.rules = evidence::RulesVersion("outra".into()))), "H1: regras outra desconhecidas"),
-            ("pergunta registrada outra", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["asked"]["original"] = json!("Outra?"))), "H1: a pergunta registrada não é a do pacote"),
+            ("edition de outra origem", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.edition.origin = format!("edition:{}", hash(b"x")))), "integrity: edition_differs"),
+            ("catálogo de outra edition", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.edition.catalog_sha256 = Sha256Hex::try_from(hash(b"x")).unwrap())), "integrity: edition_differs"),
+            ("regras desconhecidas", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.versions.rules = evidence::RulesVersion("outra".into()))), "integrity: rules_unknown"),
+            ("pergunta registrada outra", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["asked"]["original"] = json!("Outra?"))), "integrity: question_differs"),
             // 13–14: marks that are not a package's.
-            ("evidence.error", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"] = json!({ "error": "persistence_failed" }))), "não tem pacote de evidências (persistence_failed)"),
-            ("formato desconhecido", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["format_version"] = json!(3))), "H1: marca do pacote em formato desconhecido"),
-            ("formato em texto", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["format_version"] = json!("2"))), "H1: marca do pacote em formato desconhecido"),
+            ("evidence.error", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"] = json!({ "error": "PACKAGE_NOT_PERSISTED" }))), "PACKAGE_MISSING: PACKAGE_NOT_PERSISTED"),
+            ("formato desconhecido", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["format_version"] = json!(3))), "integrity: mark_format_unknown"),
+            ("formato em texto", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["format_version"] = json!("2"))), "integrity: mark_format_unknown"),
             // P1: the mark's format is the package's, and format 2 tells the two measures compared.
-            ("marca formato 1 de pacote formato 2", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["format_version"] = json!(1))), "H1: o formato da marca não é o do pacote"),
+            ("marca formato 1 de pacote formato 2", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["format_version"] = json!(1))), "integrity: mark_format_differs"),
             ("pacote e marca formato 1 com campo do formato 2", AnswerFormat::Claims, Box::new(|s, k, r, t| {
                 forge(s, k, r, t, |p| p.format_version = PackageFormat::V1);
                 remark(s, k, r, t, |q| q["evidence"]["format_version"] = json!(1));
-            }), "H1: Shape { what: \"measure divergence\""),
-            ("divergência adulterada", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.measure.measure_divergence = Some(MeasureDivergence::Diverges {}))), "H1: Shape { what: \"measure divergence\""),
-            ("divergência ausente", AnswerFormat::Prose, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.measure.measure_divergence = None)), "H1: pacote ilegível (measure has measure_diverges (format 1) or measure_divergence (format 2), exactly one"),
-            ("os dois campos", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.measure.measure_diverges = Some(false))), "H1: pacote ilegível (measure has measure_diverges (format 1) or measure_divergence (format 2), exactly one"),
+            }), "integrity: structure: Shape { what: \"measure divergence\""),
+            ("divergência adulterada", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.measure.measure_divergence = Some(MeasureDivergence::Diverges {}))), "integrity: structure: Shape { what: \"measure divergence\""),
+            ("divergência ausente", AnswerFormat::Prose, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.measure.measure_divergence = None)), "integrity: package_unreadable: measure has measure_diverges (format 1) or measure_divergence (format 2), exactly one"),
+            ("os dois campos", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.measure.measure_diverges = Some(false))), "integrity: package_unreadable: measure has measure_diverges (format 1) or measure_divergence (format 2), exactly one"),
             ("measure_diverges no lugar do campo do formato 2", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| {
                 p.measure.measure_divergence = None;
                 p.measure.measure_diverges = Some(false);
-            })), "H1: Shape { what: \"measure divergence\""),
-            ("divergência nula no arquivo", AnswerFormat::Claims, Box::new(|s, k, r, t| forge_value(s, k, r, t, |v| v["measure"]["measure_divergence"] = Value::Null)), "H1: pacote ilegível (invalid type: null"),
-            ("marca com campo a mais", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["extra"] = json!(1))), "H1: marca do pacote em formato desconhecido"),
-            ("marca sem hash", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"] = json!({ "format_version": 1, "sha": "x" }))), "H1: hash da marca inválido"),
-            ("marca que não é objeto", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"] = json!("ok"))), "H1: marca do pacote ilegível"),
-            ("marca nula", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"] = Value::Null)), "H1: marca do pacote ilegível"),
+            })), "integrity: structure: Shape { what: \"measure divergence\""),
+            ("divergência nula no arquivo", AnswerFormat::Claims, Box::new(|s, k, r, t| forge_value(s, k, r, t, |v| v["measure"]["measure_divergence"] = Value::Null)), "integrity: package_unreadable: invalid type: null"),
+            ("marca com campo a mais", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"]["extra"] = json!(1))), "integrity: mark_format_unknown"),
+            ("marca sem hash", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"] = json!({ "format_version": 1, "sha": "x" }))), "integrity: mark_hash_invalid"),
+            ("marca que não é objeto", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"] = json!("ok"))), "integrity: mark_unreadable"),
+            ("marca nula", AnswerFormat::Claims, Box::new(|s, k, r, t| remark(s, k, r, t, |q| q["evidence"] = Value::Null)), "integrity: mark_unreadable"),
         ];
         for (name, format, change, expected) in cases {
             let turn = fresh(&store, &key, &run, format);
@@ -5508,11 +5551,11 @@ librarian-measure memory_mb=100
             let whole = refusal_of(&store, &key, &run, &turn);
             match format {
                 AnswerFormat::Claims => assert_eq!(whole, "", "{name}: whole before"),
-                AnswerFormat::Prose => assert!(whole.starts_with("H3: Pergunta em prosa"), "{name}: whole before: {whole}"),
+                AnswerFormat::Prose => assert!(whole.starts_with("rebuild: PROSE_QUESTION_NOT_CHECKED"), "{name}: whole before: {whole}"),
             }
             change(&store, &key, &run, &turn);
             let why = refusal_of(&store, &key, &run, &turn);
-            assert!(why.contains(expected) && why.ends_with("nada foi enviado"), "{name}: {why}");
+            assert!(why.contains(expected), "{name}: {why}");
         }
     }
 
@@ -5546,7 +5589,7 @@ librarian-measure memory_mb=100
                 q.as_object_mut().unwrap().remove("asked");
             });
             if format == AnswerFormat::Prose {
-                assert!(store.verify_for_send(&key, &run, &turn).err().unwrap().to_string().starts_with("Pergunta em prosa"));
+                assert!(store.verify_for_send(&key, &run, &turn).err().unwrap().to_string().starts_with("PROSE_QUESTION_NOT_CHECKED"));
                 continue;
             }
             let link = store.verify_for_send(&key, &run, &turn).unwrap().link;
@@ -5579,24 +5622,24 @@ librarian-measure memory_mb=100
         let sha = |b: &[u8]| Sha256Hex::try_from(hash(b)).unwrap();
         type Case = (&'static str, AnswerFormat, Box<dyn Fn(&mut EvidencePackage)>, &'static str);
         let cases: Vec<Case> = vec![
-            ("fonte divergente", AnswerFormat::Claims, Box::new(move |p| p.units[0].source_sha256 = sha(b"x")), "H2: SourceDiffers"),
-            ("fonte de outro id", AnswerFormat::Claims, Box::new(|p| p.units[0].source_id = "S99".into()), "H2: SourceDiffers"),
-            ("excerpt alterado", AnswerFormat::Claims, Box::new(move |p| p.units[0].excerpt_sha256 = Some(sha(b"x"))), "H2: TextDiffers"),
-            ("texto alterado", AnswerFormat::Prose, Box::new(move |p| p.units[0].text_sha256 = sha(b"x")), "H2: TextDiffers"),
-            ("texto de claims alterado", AnswerFormat::Claims, Box::new(move |p| p.units[0].text_sha256 = sha(b"x")), "H2: TextDiffers"),
+            ("fonte divergente", AnswerFormat::Claims, Box::new(move |p| p.units[0].source_sha256 = sha(b"x")), "sources: units: SourceDiffers"),
+            ("fonte de outro id", AnswerFormat::Claims, Box::new(|p| p.units[0].source_id = "S99".into()), "sources: units: SourceDiffers"),
+            ("excerpt alterado", AnswerFormat::Claims, Box::new(move |p| p.units[0].excerpt_sha256 = Some(sha(b"x"))), "sources: units: TextDiffers"),
+            ("texto alterado", AnswerFormat::Prose, Box::new(move |p| p.units[0].text_sha256 = sha(b"x")), "sources: units: TextDiffers"),
+            ("texto de claims alterado", AnswerFormat::Claims, Box::new(move |p| p.units[0].text_sha256 = sha(b"x")), "sources: units: TextDiffers"),
             ("linhas deslocadas", AnswerFormat::Prose, Box::new(|p| {
                 let unit = &mut p.units[0];
                 (unit.window_start_line, unit.window_end_line, unit.start_line, unit.end_line) = (unit.window_start_line + 1, unit.window_end_line + 1, unit.start_line + 1, unit.end_line + 1);
                 let id = unit.evidence_id.clone();
                 p.fichas.iter_mut().filter(|f| f.unit == id).for_each(|f| (f.start_line, f.end_line) = (f.start_line + 1, f.end_line + 1));
-            }), "H2: "),
-            ("fim de claims deslocado", AnswerFormat::Claims, Box::new(|p| p.units[0].end_line -= 1), "H2: TextDiffers"),
-            ("janela fora do arquivo", AnswerFormat::Prose, Box::new(|p| { p.units[0].window_end_line = 100_000; p.units[0].end_line = 100_000; }), "H2: Normalization"),
+            }), "sources: "),
+            ("fim de claims deslocado", AnswerFormat::Claims, Box::new(|p| p.units[0].end_line -= 1), "sources: units: TextDiffers"),
+            ("janela fora do arquivo", AnswerFormat::Prose, Box::new(|p| { p.units[0].window_end_line = 100_000; p.units[0].end_line = 100_000; }), "sources: units: Normalization"),
             ("snapshot inexistente", AnswerFormat::Claims, Box::new(|p| {
                 let unit = p.units[0].evidence_id.clone();
                 p.units[0].path = "src/nao.rs".into();
                 p.fichas.iter_mut().filter(|f| f.unit == unit).for_each(|f| f.path = "src/nao.rs".into());
-            }), "H2: snapshot de src/nao.rs indisponível"),
+            }), "sources: snapshot_unavailable"),
         ];
         for (name, format, change, expected) in cases {
             let turn = fresh(&store, &key, &run, format);
@@ -5610,12 +5653,12 @@ librarian-measure memory_mb=100
         let snapshot = edition.join("snapshots").join(&catalog.source_by_path(&package.units[0].path).unwrap().sha256);
         let kept = fs::read(&snapshot).unwrap();
         fs::write(&snapshot, [kept.as_slice(), b"\n"].concat()).unwrap();
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H2: edition indisponível"));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("sources: edition_unavailable"));
         fs::write(&snapshot, &kept).unwrap();
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
         let away = edition.with_extension("fora");
         fs::rename(&edition, &away).unwrap();
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H2: edition indisponível"));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("sources: edition_unavailable"));
         fs::rename(&away, &edition).unwrap();
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
     }
@@ -5690,13 +5733,13 @@ librarian-measure memory_mb=100
         // 29, 34, 38: a package changed where only making it again tells.
         type Case = (&'static str, AnswerFormat, Box<dyn Fn(&mut EvidencePackage)>, &'static str);
         let cases: Vec<Case> = vec![
-            ("campos reordenados", AnswerFormat::Claims, Box::new(|p| p.query.fields.swap(0, 1)), "H3: o código atual não refaz query"),
-            ("campo a menos", AnswerFormat::Claims, Box::new(|p| { p.query.fields.pop(); }), "H3: o código atual não refaz query"),
-            ("limite alterado", AnswerFormat::Claims, Box::new(move |p| p.query.limits[0].text_sha256 = sha(b"x")), "H3: o código atual não refaz query"),
-            ("contrato fixo alterado", AnswerFormat::Claims, Box::new(move |p| p.query.fixed_contract_sha256 = sha(b"x")), "H3: o código atual não refaz query"),
-            ("commit do projeto", AnswerFormat::Claims, Box::new(|p| p.edition.git_head = Some("0".repeat(40))), "H3: o código atual não refaz edition"),
-            ("rota", AnswerFormat::Claims, Box::new(|p| p.route = evidence::Route::Chain), "H3: o código atual não refaz route"),
-            ("fichas invertidas", AnswerFormat::Claims, Box::new(|p| p.fichas.reverse()), "H3: o código atual não refaz fichas"),
+            ("campos reordenados", AnswerFormat::Claims, Box::new(|p| p.query.fields.swap(0, 1)), "rebuild: package_differs: query"),
+            ("campo a menos", AnswerFormat::Claims, Box::new(|p| { p.query.fields.pop(); }), "rebuild: package_differs: query"),
+            ("limite alterado", AnswerFormat::Claims, Box::new(move |p| p.query.limits[0].text_sha256 = sha(b"x")), "rebuild: package_differs: query"),
+            ("contrato fixo alterado", AnswerFormat::Claims, Box::new(move |p| p.query.fixed_contract_sha256 = sha(b"x")), "rebuild: package_differs: query"),
+            ("commit do projeto", AnswerFormat::Claims, Box::new(|p| p.edition.git_head = Some("0".repeat(40))), "rebuild: package_differs: edition"),
+            ("rota", AnswerFormat::Claims, Box::new(|p| p.route = evidence::Route::Chain), "rebuild: package_differs: route"),
+            ("fichas invertidas", AnswerFormat::Claims, Box::new(|p| p.fichas.reverse()), "rebuild: package_differs: fichas"),
         ];
         for (name, format, change, expected) in cases {
             let turn = fresh(&store, &key, &run, format);
@@ -5718,13 +5761,13 @@ librarian-measure memory_mb=100
         // 30, 35, 36: the query files changed, the package bound to them: H1 and H2 pass, H3 does not.
         let turn = fresh(&store, &key, &run, AnswerFormat::Claims);
         rebind(&store, &key, &run, &turn, "prepared/bundle/query.json", |t| t.replacen("\"instructions\": [\n    \"", "\"instructions\": [\n    \"Outra. ", 1));
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H3: "), "instrução fixa");
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("rebuild: "), "instrução fixa");
         let turn = fresh(&store, &key, &run, AnswerFormat::Claims);
         rebind(&store, &key, &run, &turn, "prepared/bundle/query.json", |t| { assert!(t.contains(RAY)); t.replacen(RAY, "Outra?", 1) });
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H3: "), "query do bundle");
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("rebuild: "), "query do bundle");
         let turn = fresh(&store, &key, &run, AnswerFormat::Claims);
         rebind(&store, &key, &run, &turn, "claims/query.json", |t| t.replacen(RAY, "Outra?", 1));
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H3: "), "query de claims");
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("rebuild: "), "query de claims");
         // 28: whole, the query and the package are made again as they are.
         let turn = fresh(&store, &key, &run, AnswerFormat::Claims);
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
@@ -5772,17 +5815,17 @@ librarian-measure memory_mb=100
             let turn = ask();
             reask(&store, &key, &run, &turn, |o, s| change(o, s));
             let why = refusal_of(&store, &key, &run, &turn);
-            assert!(why.starts_with("H3: "), "{name}: {why}");
+            assert!(why.starts_with("rebuild: "), "{name}: {why}");
         }
         // The rule is the server's declaration: the package must say the one recorded (H1); that the
         // text is the one the rule writes is checked with the ladder's inputs, not here.
         let turn = ask();
         forge(&store, &key, &run, &turn, |p| p.query.server_suffixes[0].rule = RetryRule::MechanicalRefused);
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: a pergunta registrada"));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: question_differs"));
         // Without the forger's care, H1 already sees it.
         let turn = ask();
         remark(&store, &key, &run, &turn, |q| q["asked"]["suffixes"].as_array_mut().unwrap().swap(0, 1));
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: a pergunta registrada"));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: question_differs"));
     }
 
     #[test]
@@ -5806,7 +5849,7 @@ librarian-measure memory_mb=100
         FAIL_EVIDENCE_AT.with(|f| f.set(Some("send_record")));
         let pasted = store.paste_answer(&key, &run, &turn, &ray_fact());
         FAIL_EVIDENCE_AT.with(|f| f.set(None));
-        assert!(pasted.unwrap_err().to_string().contains("não está vinculada"));
+        assert!(pasted.unwrap_err().to_string().contains("send_record"));
         let after: Vec<_> = fs::read_dir(&sends).unwrap().map(|e| e.unwrap().path()).collect();
         assert!(after.iter().filter(|d| !before.contains(d)).all(|d| !d.join("send.json").exists()));
         assert_eq!(before.iter().map(|d| fs::read(d.join("send.json")).unwrap()).collect::<Vec<_>>(), kept);
@@ -5840,14 +5883,14 @@ librarian-measure memory_mb=100
         // 42 first, while the send is there: the approval stops at gate 2; a rejection is only recorded.
         tampered(&turn);
         let review = store.review(&key, &run, &turn, "01-manual", "C1", true, "A linha 5 calcula direction.");
-        assert!(review.unwrap_err().to_string().starts_with("Portão 2: a pergunta não confere mais: H2:"));
+        assert!(brief(&review.unwrap_err().to_string()).starts_with("send_link: question_does_not_check: sources: "));
         assert!(store.facts(&key, &run).unwrap()["facts"].as_array().unwrap().is_empty());
         // 41: /api/paste.
-        assert!(store.paste_answer(&key, &run, &turn, &ray_fact()).unwrap_err().to_string().starts_with("H2:"));
+        assert!(store.paste_answer(&key, &run, &turn, &ray_fact()).unwrap_err().to_string().contains(r#""level":"sources""#));
         assert_eq!(sends(&turn), 1);
         // 43: /api/continue checks the question it continues from, and makes no new one.
         let turns = store.turns(&key, &run).unwrap().as_array().unwrap().len();
-        assert!(store.continue_turn(&key, &run, &turn, "E o que vem depois?").unwrap_err().to_string().starts_with("H2:"));
+        assert!(store.continue_turn(&key, &run, &turn, "E o que vem depois?").unwrap_err().to_string().contains(r#""level":"sources""#));
         assert_eq!(store.turns(&key, &run).unwrap().as_array().unwrap().len(), turns);
         // Whole, the same routes go on: a continuation has its own package.
         let whole = fresh(&store, &key, &run, AnswerFormat::Claims);
@@ -5866,7 +5909,7 @@ librarian-measure memory_mb=100
         fs::write(&file, serde_json::to_vec_pretty(&summary).unwrap()).unwrap();
         store.review(&key, &run, &whole, "01-manual", "C1", false, "Revisão.").unwrap();
         let again = store.review(&key, &run, &whole, "01-manual", "C1", true, "A linha 5 calcula direction.");
-        assert!(again.unwrap_err().to_string().contains("o pacote de evidências da pergunta não é o vinculado ao envio"));
+        assert!(again.unwrap_err().to_string().contains("package_not_linked"));
     }
 
     #[test]
@@ -5880,11 +5923,11 @@ librarian-measure memory_mb=100
         let dir = store.turn_dir(&key, &run, &turn).unwrap();
         let question: Value = serde_json::from_slice(&fs::read(dir.join("question.json")).unwrap()).unwrap();
         assert!(question["claims_error"].is_string());
-        assert_eq!(question["evidence"], json!({ "error": "claims_not_prepared" }));
+        assert_eq!(question["evidence"], json!({ "error": "PREPARED_QUERY_MISSING" }));
         assert!(!dir.join(EVIDENCE).exists() && !dir.join("claims/query.json").exists());
         assert!(dir.join("prepared/bundle/query.json").is_file(), "the bundle was prepared");
         let refused = |store: &Store| {
-            assert!(store.verify_for_send(&key, &run, &turn).err().unwrap().to_string().contains("claims_not_prepared"));
+            assert!(store.verify_for_send(&key, &run, &turn).err().unwrap().to_string().contains("PREPARED_QUERY_MISSING"));
             assert!(store.paste_answer(&key, &run, &turn, &ray_fact()).is_err());
             assert!(store.continue_turn(&key, &run, &turn, "E depois?").is_err());
             assert!(!dir.join("sends").exists());
@@ -5903,23 +5946,23 @@ librarian-measure memory_mb=100
         let x = || Sha256Hex::try_from(hash(b"x")).unwrap();
         type Case = (&'static str, AnswerFormat, Box<dyn Fn(&Store, &str, &str, &str)>, &'static str);
         let cases: Vec<Case> = vec![
-            ("dossiê vinculado", AnswerFormat::Claims, Box::new(move |s, k, r, t| forge(s, k, r, t, |p| p.bound.dossier_sha256 = x())), "H1: dossier difere"),
-            ("query do bundle vinculada", AnswerFormat::Claims, Box::new(move |s, k, r, t| forge(s, k, r, t, |p| p.bound.bundle_query_sha256 = x())), "H1: bundle_query difere"),
+            ("dossiê vinculado", AnswerFormat::Claims, Box::new(move |s, k, r, t| forge(s, k, r, t, |p| p.bound.dossier_sha256 = x())), "integrity: dossier"),
+            ("query do bundle vinculada", AnswerFormat::Claims, Box::new(move |s, k, r, t| forge(s, k, r, t, |p| p.bound.bundle_query_sha256 = x())), "integrity: bundle_query"),
             ("contexto claims ausente e nulo", AnswerFormat::Claims, Box::new(|s, k, r, t| {
                 fs::remove_file(s.turn_dir(k, r, t).unwrap().join("claims/context.json")).unwrap();
                 forge(s, k, r, t, |p| p.bound.claims_context_sha256 = None);
-            }), "H1: claims_context difere"),
-            ("texto da pessoa no pacote", AnswerFormat::Claims, Box::new(move |s, k, r, t| forge(s, k, r, t, |p| p.query.person_text.sha256 = x())), "H1: a pergunta registrada"),
+            }), "integrity: claims_context"),
+            ("texto da pessoa no pacote", AnswerFormat::Claims, Box::new(move |s, k, r, t| forge(s, k, r, t, |p| p.query.person_text.sha256 = x())), "integrity: question_differs"),
             ("registro do texto sem a pergunta", AnswerFormat::Claims, Box::new(|s, k, r, t| {
                 remark(s, k, r, t, |q| q["asked"]["original"] = json!("Outra?"));
                 forge(s, k, r, t, |p| p.query.person_text.sha256 = Sha256Hex::try_from(hash(b"Outra?")).unwrap());
-            }), "H1: a pergunta registrada"),
-            ("ficha duplicada", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { let f = p.fichas[0].clone(); p.fichas.push(f); })), "H1: Duplicate"),
-            ("fim da prosa antes da janela", AnswerFormat::Prose, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.units[0].end_line -= 1)), "H1: Shape"),
-            ("início fora da janela", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.units[0].start_line += 1)), "H1: Shape"),
-            ("classe code sem a unidade", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { p.query.code.units.pop(); })), "H1: Unlinked"),
+            }), "integrity: question_differs"),
+            ("ficha duplicada", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { let f = p.fichas[0].clone(); p.fichas.push(f); })), "integrity: structure: Duplicate"),
+            ("fim da prosa antes da janela", AnswerFormat::Prose, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.units[0].end_line -= 1)), "integrity: structure: Shape"),
+            ("início fora da janela", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| p.units[0].start_line += 1)), "integrity: structure: Shape"),
+            ("classe code sem a unidade", AnswerFormat::Claims, Box::new(|s, k, r, t| forge(s, k, r, t, |p| { p.query.code.units.pop(); })), "integrity: structure: Unlinked"),
             // The bytes of the query, beyond what its fields say, are the prepared ones (H3).
-            ("query do bundle com outros bytes", AnswerFormat::Prose, Box::new(|s, k, r, t| rebind(s, k, r, t, "prepared/bundle/query.json", |q| format!("{} \n", q.trim_end()))), "H3: "),
+            ("query do bundle com outros bytes", AnswerFormat::Prose, Box::new(|s, k, r, t| rebind(s, k, r, t, "prepared/bundle/query.json", |q| format!("{} \n", q.trim_end()))), "rebuild: "),
         ];
         for (name, format, change, expected) in cases {
             let turn = fresh(&store, &key, &run, format);
@@ -6197,18 +6240,18 @@ librarian-measure memory_mb=100
         let mut reversed = page.gathered.clone();
         reversed.reverse();
         if reversed != page.gathered {
-            assert!(refused(&origin, &reversed).contains("included não é a lista de nodes"));
+            assert!(refused(&origin, &reversed).contains("included is not the question's nodes"));
         }
         let change = |edit: &dyn Fn(&mut Value)| { let mut o = origin.clone(); edit(&mut o["selection"]); o };
-        assert!(refused(&change(&|s| s["format_version"] = json!(1)), &page.gathered).contains("format_version não é 2"));
-        assert!(refused(&change(&|s| { s.as_object_mut().unwrap().remove("format_version"); }), &page.gathered).contains("format_version não é 2"));
-        assert!(refused(&change(&|s| s["included"][0]["role"] = json!("dono")), &page.gathered).contains("forma"));
+        assert!(refused(&change(&|s| s["format_version"] = json!(1)), &page.gathered).contains("format_version is not 2"));
+        assert!(refused(&change(&|s| { s.as_object_mut().unwrap().remove("format_version"); }), &page.gathered).contains("format_version is not 2"));
+        assert!(refused(&change(&|s| s["included"][0]["role"] = json!("dono")), &page.gathered).contains("shape"));
         // The suggestions it cites must be this run's records, as written.
         let record_file = |sha: &str| store.run_dir(&key, &run).unwrap().join(SUGGESTIONS).join(format!("{sha}.json"));
         let cited = page.suggestions[0].as_str().unwrap().to_owned();
         let stored = fs::read(record_file(&cited)).unwrap();
-        assert!(refused(&change(&|s| s["suggestions"][0] = json!("abc")), &page.gathered).contains("forma"));
-        assert!(refused(&change(&|s| s["suggestions"][0] = json!("0".repeat(64))), &page.gathered).contains(&format!("sugestão {}", "0".repeat(64))));
+        assert!(refused(&change(&|s| s["suggestions"][0] = json!("abc")), &page.gathered).contains("shape"));
+        assert!(refused(&change(&|s| s["suggestions"][0] = json!("0".repeat(64))), &page.gathered).contains(&format!("suggestion {}", "0".repeat(64))));
         // A file named by a hash its bytes do not have.
         let other = "1".repeat(64);
         fs::write(record_file(&other), &stored).unwrap();
@@ -6224,7 +6267,7 @@ librarian-measure memory_mb=100
         let mut other_format: Value = serde_json::from_slice(&stored).unwrap();
         other_format["format_version"] = json!(2);
         let format_bytes = { let mut b = serde_json::to_vec_pretty(&other_format).unwrap(); b.push(b'\n'); b };
-        for (bytes, why) in [(other_edition.to_bytes().unwrap(), "é de outra edition"), (other_rules.to_bytes().unwrap(), "regras envelope-0"), (format_bytes, "malformed suggestion record")] {
+        for (bytes, why) in [(other_edition.to_bytes().unwrap(), "SUGGESTION_OTHER_EDITION"), (other_rules.to_bytes().unwrap(), "rules envelope-0"), (format_bytes, "malformed suggestion record")] {
             let sha = hash(&bytes);
             fs::write(record_file(&sha), &bytes).unwrap();
             assert!(refused(&change(&|s| s["suggestions"][0] = json!(sha)), &page.gathered).contains(why), "{why}");
@@ -6235,11 +6278,11 @@ librarian-measure memory_mb=100
         let before = files_of(&store, &key, &other_run);
         let (status, body) = api(&store, "/api/gathered-question", &json!({ "key": key, "run": other_run, "question": "O que muda?", "nodes": page.gathered, "origin": origin }));
         assert_eq!((status, files_of(&store, &key, &other_run) == before), (400, true), "{body}");
-        assert!(body.to_string().contains(&format!("sugestão {cited}")), "{body}");
+        assert!(body.to_string().contains(&format!("suggestion {cited}")), "{body}");
         // An origin that says selection has one; one with a selection says selection or ladder.
-        assert!(refused(&json!({ "kind": "selection", "summary": "x" }), &page.gathered).contains("origem selection sem seleção"));
-        assert!(refused(&json!({ "kind": "hot", "summary": "x", "selection": origin["selection"] }), &page.gathered).contains("só uma origem selection ou ladder"));
-        assert!(refused(&json!({ "kind": "selection", "summary": "x", "selection": null }), &page.gathered).contains("não é um objeto"));
+        assert!(refused(&json!({ "kind": "selection", "summary": "x" }), &page.gathered).contains("selection_origin_without_selection"));
+        assert!(refused(&json!({ "kind": "hot", "summary": "x", "selection": origin["selection"] }), &page.gathered).contains("selection_only_with_selection_or_ladder_origin"));
+        assert!(refused(&json!({ "kind": "selection", "summary": "x", "selection": null }), &page.gathered).contains("is not an object"));
     }
 
     #[test]
@@ -6253,14 +6296,14 @@ librarian-measure memory_mb=100
         let mut changed = kept.clone();
         changed.insert(1, b' ');
         fs::write(&file, &changed).unwrap();
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: registro de seleção: o registro"), "{}", refusal_of(&store, &key, &run, &turn));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: selection_record_unreadable: record"), "{}", refusal_of(&store, &key, &run, &turn));
         fs::remove_file(&file).unwrap();
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: registro de seleção ausente"));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: selection_record_missing"));
         fs::write(&file, &kept).unwrap();
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
         // The question saying it sent another selection.
         remark(&store, &key, &run, &turn, |q| q["gathered"]["origin"]["selection"]["seeds"] = json!([]));
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: a seleção da pergunta não é a do registro"));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: selection_differs"));
         remark(&store, &key, &run, &turn, |q| q["gathered"]["origin"]["selection"]["seeds"] = json!(page.seeds));
         // A record rewritten whole and bound by the forger: H1 agrees, the code does not make it again.
         let mut forged = SelectionRecord::from_bytes(&kept, &hash(&kept)).unwrap();
@@ -6268,7 +6311,7 @@ librarian-measure memory_mb=100
         let bytes = forged.to_bytes().unwrap();
         fs::write(&file, &bytes).unwrap();
         forge(&store, &key, &run, &turn, |p| p.selection.as_mut().unwrap().record_sha256 = Sha256Hex::try_from(hash(&bytes)).unwrap());
-        assert_eq!(refusal_of(&store, &key, &run, &turn), "H3: o código atual não refaz o registro de seleção; nada foi enviado");
+        assert_eq!(refusal_of(&store, &key, &run, &turn), "rebuild: selection_record_differs");
         // A suggestion it cites, gone since: the record cannot be made again.
         fs::write(&file, &kept).unwrap();
         forge(&store, &key, &run, &turn, |p| p.selection.as_mut().unwrap().record_sha256 = Sha256Hex::try_from(hash(&kept)).unwrap());
@@ -6276,11 +6319,11 @@ librarian-measure memory_mb=100
         let suggestion = store.run_dir(&key, &run).unwrap().join(SUGGESTIONS).join(format!("{}.json", page.suggestions[0].as_str().unwrap()));
         let saved = fs::read(&suggestion).unwrap();
         fs::remove_file(&suggestion).unwrap();
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H3: registro de seleção não refeito"));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("rebuild: selection_record_not_made_again"));
         fs::write(&suggestion, saved).unwrap();
         // A package naming the record's suggestions in another way than the record does.
         forge(&store, &key, &run, &turn, |p| p.selection.as_mut().unwrap().suggestions.insert(0, Sha256Hex::try_from("0".repeat(64)).unwrap()));
-        assert_eq!(refusal_of(&store, &key, &run, &turn), "H1: o registro de seleção não é o que o pacote diz; nada foi enviado");
+        assert_eq!(refusal_of(&store, &key, &run, &turn), "integrity: selection_record_differs");
         forge(&store, &key, &run, &turn, |p| { p.selection.as_mut().unwrap().suggestions.remove(0); });
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
         // A record of another edition, bound by the forger.
@@ -6289,18 +6332,18 @@ librarian-measure memory_mb=100
         let bytes = elsewhere.to_bytes().unwrap();
         fs::write(&file, &bytes).unwrap();
         forge(&store, &key, &run, &turn, |p| p.selection.as_mut().unwrap().record_sha256 = Sha256Hex::try_from(hash(&bytes)).unwrap());
-        assert_eq!(refusal_of(&store, &key, &run, &turn), "H1: a seleção da pergunta não é a do registro; nada foi enviado");
+        assert_eq!(refusal_of(&store, &key, &run, &turn), "integrity: selection_differs");
         fs::write(&file, &kept).unwrap();
         forge(&store, &key, &run, &turn, |p| p.selection.as_mut().unwrap().record_sha256 = Sha256Hex::try_from(hash(&kept)).unwrap());
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
         // A record no package names, or a package naming none with a basis that needs one.
         forge(&store, &key, &run, &turn, |p| p.selection = None);
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: Shape { what: \"selection basis\""));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: structure: Shape { what: \"selection basis\""));
         // A forger who also makes the comparison of the two measures agree with the basis (format 2).
         forge(&store, &key, &run, &turn, |p| p.measure.selection_basis = MeasureSelectionBasis::NotApplicable {});
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: Shape { what: \"measure divergence\""));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: structure: Shape { what: \"measure divergence\""));
         forge(&store, &key, &run, &turn, |p| p.measure.measure_divergence = Some(MeasureDivergence::NotApplicable {}));
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: registro de seleção que o pacote não nomeia"));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: selection_record_not_named"));
     }
 
     #[test]
@@ -6338,12 +6381,12 @@ librarian-measure memory_mb=100
         FAIL_EVIDENCE_AT.with(|f| f.set(Some("selection")));
         let error = store.ask_gathered(&key, &run, "O que muda?", &page.gathered, false, Some(page.origin())).unwrap_err().to_string();
         FAIL_EVIDENCE_AT.with(|f| f.set(None));
-        assert!(error.contains("selection_persistence_failed"), "{error}");
+        assert!(error.contains("SELECTION_NOT_PERSISTED"), "{error}");
         let dir = store.turn_dir(&key, &run, "01").unwrap();
         let question: Value = serde_json::from_slice(&fs::read(dir.join("question.json")).unwrap()).unwrap();
-        assert_eq!(question["evidence"], json!({ "error": "selection_persistence_failed" }));
+        assert_eq!(question["evidence"], json!({ "error": "SELECTION_NOT_PERSISTED" }));
         assert!(!dir.join(EVIDENCE).exists() && !dir.join(SELECTION).exists());
-        assert!(store.verify_for_send(&key, &run, "01").err().unwrap().to_string().contains("selection_persistence_failed"));
+        assert!(store.verify_for_send(&key, &run, "01").err().unwrap().to_string().contains("SELECTION_NOT_PERSISTED"));
         assert!(!dir.join("sends").exists());
     }
 
@@ -6402,7 +6445,7 @@ librarian-measure memory_mb=100
         let before = files_of(&store, &key, &run);
         for (path, body) in &cases {
             let (status, answer) = api(&store, path, body);
-            assert_eq!((status, answer["error"].as_str().unwrap_or_default()), (400, "O campo notes não é aceito; nada foi criado nem enviado"), "{path} {body}");
+            assert_eq!((status, answer["error"]["details"]["check"].as_str().unwrap_or_default()), (400, "notes_not_accepted"), "{path} {body}");
         }
         // No question, no record, no package, no send, no execution.
         assert_eq!(files_of(&store, &key, &run), before);
@@ -6413,13 +6456,13 @@ librarian-measure memory_mb=100
         // The check of a selection, which the ladder calls itself, refuses them too, wherever they are.
         let mut origin = page.origin();
         origin["notes"] = json!([]);
-        assert_eq!(store.accept_selection(&key, &run, &page.gathered, Some(&origin)).err().map(|e| e.to_string()).as_deref(), Some("O campo notes não é aceito; nada foi criado nem enviado"));
+        assert_eq!(store.accept_selection(&key, &run, &page.gathered, Some(&origin)).err().map(|e| e.to_string()).as_deref(), Some(r#"INVALID_REQUEST: The request is malformed. {"check":"notes_not_accepted","field":"notes"}"#));
         // And so does a round, which the ladder asks with an origin it already took.
         let before = files_of(&store, &key, &run);
         let round = store.ask_gathered_parts(&key, &run, "x", &[], &page.gathered, false, Some(json!({ "kind": "hot", "notes": "x" })), None, &[]);
-        assert_eq!(round.err().map(|e| e.to_string()).as_deref(), Some("O campo notes não é aceito; nada foi criado nem enviado"));
+        assert_eq!(round.err().map(|e| e.to_string()).as_deref(), Some(r#"INVALID_REQUEST: The request is malformed. {"check":"notes_not_accepted","field":"notes"}"#));
         let path = store.ask_path(&key, &run, "x", std::slice::from_ref(&page.gathered[0]), &page.gathered[0], &json!({ "a": { "notes": [] } }));
-        assert_eq!(path.err().map(|e| e.to_string()).as_deref(), Some("O campo notes não é aceito; nada foi criado nem enviado"));
+        assert_eq!(path.err().map(|e| e.to_string()).as_deref(), Some(r#"INVALID_REQUEST: The request is malformed. {"check":"notes_not_accepted","field":"notes"}"#));
         assert_eq!(files_of(&store, &key, &run), before);
     }
 
@@ -6445,7 +6488,8 @@ librarian-measure memory_mb=100
         let suffix = crate::gate_suffix(&["x".into()], 1);
         // A node beyond the client's that is not recorded as the server's is not taken for the client's.
         let unrecorded = store.ask_gathered_parts(&key, &run, "Como acelerar?", std::slice::from_ref(&suffix), &nodes, false, Some(origin.clone()), Some(&accepted), &[]);
-        assert_eq!(unrecorded.err().map(|e| e.to_string()).as_deref(), Some("Complementação recusada (as declarações da cliente não são as da seleção); nenhuma pergunta foi criada"));
+        let why = unrecorded.err().map(|e| e.to_string()).unwrap_or_default();
+        assert!(why.starts_with("SELECTION_REFUSED") && why.contains("client_declarations_not_the_selection"), "{why}");
         let round = store.ask_gathered_parts(&key, &run, "Como acelerar?", std::slice::from_ref(&suffix), &nodes, false, Some(origin.clone()), Some(&accepted), &additions).unwrap();
         let turn = round["id"].as_str().unwrap();
         fs::write(&suggestion, saved).unwrap();
@@ -6464,15 +6508,15 @@ librarian-measure memory_mb=100
         assert_eq!(package.server_additions, additions);
         for ficha in package.fichas.iter().filter(|f| f.symbol_id.is_some()) {
             let id = ficha.symbol_id.as_ref().unwrap();
-            let expected = if *id == added || additions.iter().any(|a| a.symbol_id == *id) { evidence::DeclaredBy::ServerLacuna } else { evidence::DeclaredBy::Client };
+            let expected = if *id == added || additions.iter().any(|a| a.symbol_id == *id) { evidence::DeclaredBy::ServerGap } else { evidence::DeclaredBy::Client };
             assert_eq!(ficha.declared_by, expected, "{id}");
         }
         assert!(package.fichas.iter().any(|f| f.declared_by == evidence::DeclaredBy::Client));
         // And it is checked before a send, against the client's nodes, not the round's.
         assert_eq!(refusal_of(&store, &key, &run, turn), "");
         // A round that would carry a selection it was not given, or none for the one it says, is not made.
-        assert!(store.ask_gathered_parts(&key, &run, "x", &[], &nodes, false, Some(origin.clone()), None, &additions).unwrap_err().to_string().contains("não foi conferida"));
-        assert!(store.ask_gathered_parts(&key, &run, "x", &[], &nodes, false, None, Some(&accepted), &additions).unwrap_err().to_string().contains("não foi conferida"));
+        assert!(store.ask_gathered_parts(&key, &run, "x", &[], &nodes, false, Some(origin.clone()), None, &additions).unwrap_err().to_string().contains("origin_selection_not_checked"));
+        assert!(store.ask_gathered_parts(&key, &run, "x", &[], &nodes, false, None, Some(&accepted), &additions).unwrap_err().to_string().contains("origin_selection_not_checked"));
     }
 
     /// A claims answer with one LACUNA and nothing else.
@@ -6480,12 +6524,12 @@ librarian-measure memory_mb=100
         json!({ "schema_version": 1, "claims": [{ "id": "C1", "kind": "LACUNA", "text": text, "citations": [], "premises": [], "verification_plan": null, "location": null }] }).to_string()
     }
 
-    /// What a lacuna round adds for these names, as the ladder adds it: `ladder::resolve` over what
+    /// What a lacuna round adds for these names, as the ladder adds it: `gap_cycle::resolve` over what
     /// is gathered, nothing measured, with the round and the send that asked.
     fn additions_for(catalog: &Catalog, turn: &str, send: &str, round: usize, names: &[String], gathered: &[String]) -> Vec<ServerAddition> {
-        crate::lacuna::resolve(catalog, names, gathered, &[], crate::lacuna::lacuna_room(gathered.len())).into_iter().map(|(id, name)| ServerAddition {
-            declared_by: evidence::ServerLacunaDeclared::ServerLacuna, round, from_turn: turn.into(), from_send: send.into(), symbol_id: id, for_name: name,
-            reason: evidence::AdditionReason::LacunaName, decided_by_rule: evidence::AdditionRule::LadderResolve,
+        crate::gap_cycle::resolve_gap_names(catalog, names, gathered, &[], crate::gap_cycle::gap_room(gathered.len())).into_iter().map(|(id, name)| ServerAddition {
+            declared_by: evidence::ServerGapDeclared::ServerGap, round, from_turn: turn.into(), from_send: send.into(), symbol_id: id, for_name: name,
+            reason: evidence::AdditionReason::GapName, decided_by_rule: evidence::AdditionRule::GapCycleResolve,
         }).collect()
     }
 
@@ -6506,7 +6550,7 @@ librarian-measure memory_mb=100
 
     /// Questions as the ladder's LACUNA rounds recorded them before 18/11 (no route makes them since; their
     /// records are still read and checked): the first over the client's selection, each answered with a
-    /// LACUNA as a person pastes one, and each next one with what `ladder::resolve` finds for it, the
+    /// LACUNA as a person pastes one, and each next one with what `gap_cycle::resolve` finds for it, the
     /// server's, until a LACUNA finds nothing new. Returns the questions made.
     fn recorded_rounds(store: &Store, key: &str, run: &str, page: &Page, lacunas: &[&str]) -> Vec<String> {
         let mut origin = page.origin();
@@ -6519,14 +6563,14 @@ librarian-measure memory_mb=100
             let sent = record_answer(store, key, run, &turn, "manual", &lacuna_answer(text)).unwrap();
             let send = Path::new(sent["directory"].as_str().unwrap()).file_name().unwrap().to_string_lossy().into_owned();
             made.push(turn.clone());
-            let names = crate::lacuna::lacuna_names(text);
-            let added = crate::lacuna::resolve(&catalog, &names, &nodes, &[], crate::lacuna::lacuna_room(nodes.len()));
+            let names = crate::gap_cycle::gap_names(text);
+            let added = crate::gap_cycle::resolve_gap_names(&catalog, &names, &nodes, &[], crate::gap_cycle::gap_room(nodes.len()));
             if added.is_empty() {
                 break;
             }
             additions.extend(added.iter().map(|(id, name)| ServerAddition {
-                declared_by: evidence::ServerLacunaDeclared::ServerLacuna, round: i + 1, from_turn: turn.clone(), from_send: send.clone(), symbol_id: id.clone(), for_name: name.clone(),
-                reason: evidence::AdditionReason::LacunaName, decided_by_rule: evidence::AdditionRule::LadderResolve,
+                declared_by: evidence::ServerGapDeclared::ServerGap, round: i + 1, from_turn: turn.clone(), from_send: send.clone(), symbol_id: id.clone(), for_name: name.clone(),
+                reason: evidence::AdditionReason::GapName, decided_by_rule: evidence::AdditionRule::GapCycleResolve,
             }));
             nodes.extend(added.into_iter().map(|(id, _)| id));
         }
@@ -6549,8 +6593,8 @@ librarian-measure memory_mb=100
         let made = recorded_rounds(&store, &key, &run, &page, &["Faltam `helper` e `scale` para responder.", "Falta `Camera`, e ainda `helper`.", "Falta `helper`."]);
         assert_eq!(made, ["01", "02", "03"]);
         let addition = |round: usize, turn: &str, symbol: String, name: &str| ServerAddition {
-            declared_by: evidence::ServerLacunaDeclared::ServerLacuna, round, from_turn: turn.into(), from_send: "01-manual".into(), symbol_id: symbol, for_name: name.into(),
-            reason: evidence::AdditionReason::LacunaName, decided_by_rule: evidence::AdditionRule::LadderResolve,
+            declared_by: evidence::ServerGapDeclared::ServerGap, round, from_turn: turn.into(), from_send: "01-manual".into(), symbol_id: symbol, for_name: name.into(),
+            reason: evidence::AdditionReason::GapName, decided_by_rule: evidence::AdditionRule::GapCycleResolve,
         };
         // Round 1 adds what the LACUNA of 01 asked for, in the order resolved; round 2 what that of 02
         // asked for and was not there yet (`helper` was): `Camera` and its `impl`.
@@ -6571,7 +6615,7 @@ librarian-measure memory_mb=100
             // The client's declaration is the client's; what the server added is the server's.
             for ficha in package.fichas.iter().filter(|f| f.symbol_id.is_some()) {
                 let added = expected.iter().any(|a| Some(&a.symbol_id) == ficha.symbol_id.as_ref());
-                assert_eq!(ficha.declared_by, if added { evidence::DeclaredBy::ServerLacuna } else { evidence::DeclaredBy::Client }, "{turn} {}", ficha.reference.0);
+                assert_eq!(ficha.declared_by, if added { evidence::DeclaredBy::ServerGap } else { evidence::DeclaredBy::Client }, "{turn} {}", ficha.reference.0);
             }
             // Every question goes with the record the client's selection was accepted as.
             assert_eq!(selection_of(turn), selection_of("01"));
@@ -6603,25 +6647,26 @@ librarian-measure memory_mb=100
         // Out of the order added, twice, or one of the client's: not what a round adds.
         let mut swapped = ids(&good);
         swapped.swap(1, 2);
-        assert!(refused(swapped, good.clone()).contains("não são as últimas da pergunta"));
+        assert!(refused(swapped, good.clone()).contains("additions_not_last_in_order"));
         let twice = changed(&|a| { let x = a[0].clone(); a.push(x); });
-        assert!(refused(ids(&twice), twice).contains("já estava na pergunta"));
+        assert!(refused(ids(&twice), twice).contains("already_in_question"));
         let clients = changed(&|a| a[0].symbol_id = page.gathered[0].clone());
         let mut nodes = page.gathered.clone();
         nodes.extend(clients.iter().map(|a| a.symbol_id.clone()));
-        assert_eq!(refused(nodes, clients), format!("Complementação recusada ({} já estava na pergunta); nenhuma pergunta foi criada", page.gathered[0]));
+        let why = refused(nodes, clients);
+        assert!(why.starts_with("SELECTION_REFUSED") && why.contains("already_in_question") && why.contains(&page.gathered[0]), "{why}");
         // Not asked for by that LACUNA, not found for the name, not from a send there is, round zero.
         let unasked = changed(&|a| a[1].for_name = "outro".into());
-        assert!(refused(ids(&unasked), unasked).contains("não é o que a LACUNA de 01/01-manual pediu"));
+        assert!(refused(ids(&unasked), unasked.clone()).contains("GAP_COMPLEMENT_NOT_REQUESTED") && refused(ids(&unasked), unasked).contains("01/01-manual"));
         let camera = symbol_id(&store, &key, &run, "Camera");
         let unfound = changed(&|a| a[1].symbol_id = camera.clone());
-        assert!(refused(ids(&unfound), unfound).contains("não é o que a LACUNA"));
+        assert!(refused(ids(&unfound), unfound).contains("GAP_COMPLEMENT_NOT_REQUESTED"));
         let unsent = changed(&|a| for x in a.iter_mut() { x.from_send = "02-manual".into(); });
-        assert!(refused(ids(&unsent), unsent).contains("envio 01/02-manual indisponível"));
+        assert!(refused(ids(&unsent), unsent).contains("01/02-manual"));
         let zero = changed(&|a| for x in a.iter_mut() { x.round = 0; });
-        assert!(refused(ids(&zero), zero).contains("não é o que a LACUNA"));
+        assert!(refused(ids(&zero), zero).contains("GAP_COMPLEMENT_NOT_REQUESTED"));
         // A node beyond the client's with no record of who added it.
-        assert!(refused(ids(&good), vec![]).contains("as declarações da cliente não são as da seleção"));
+        assert!(refused(ids(&good), vec![]).contains("client_declarations_not_the_selection"));
         // The real ones are taken.
         let round = store.ask_gathered_parts(&key, &run, "x", &[], &ids(&good), false, Some(origin.clone()), accepted.as_ref(), &good).unwrap()["id"].as_str().unwrap().to_owned();
         assert_eq!(package_of(&store, &key, &run, &round).2.server_additions, good);
@@ -6643,7 +6688,7 @@ librarian-measure memory_mb=100
         let as_value = |a: &[ServerAddition]| serde_json::to_value(a).unwrap();
         // The question saying other additions than its package.
         remark(&store, &key, &run, &turn, |q| q["gathered"]["server_additions"].as_array_mut().unwrap().reverse());
-        assert_eq!(refusal_of(&store, &key, &run, &turn), "H1: as complementações não são as da pergunta; nada foi enviado");
+        assert_eq!(refusal_of(&store, &key, &run, &turn), "integrity: additions_differ");
         remark(&store, &key, &run, &turn, |q| q["gathered"]["server_additions"] = as_value(&good));
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
         // Both changed alike, to what the LACUNA did not ask for: its check refuses it.
@@ -6651,28 +6696,28 @@ librarian-measure memory_mb=100
         other[1].for_name = "outro".into();
         remark(&store, &key, &run, &turn, |q| q["gathered"]["server_additions"] = as_value(&other));
         forge(&store, &key, &run, &turn, |p| p.server_additions = other.clone());
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: complementação: "), "{}", refusal_of(&store, &key, &run, &turn));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: gap_complement: "), "{}", refusal_of(&store, &key, &run, &turn));
         remark(&store, &key, &run, &turn, |q| q["gathered"]["server_additions"] = as_value(&good));
         forge(&store, &key, &run, &turn, |p| p.server_additions = good.clone());
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
         // An added declaration's ficha said to be the client's.
-        forge(&store, &key, &run, &turn, |p| { p.fichas.iter_mut().find(|f| f.declared_by == evidence::DeclaredBy::ServerLacuna).unwrap().declared_by = evidence::DeclaredBy::Client; });
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: Shape { what: \"ficha declared_by\""));
-        forge(&store, &key, &run, &turn, |p| for f in p.fichas.iter_mut() { if good.iter().any(|a| Some(&a.symbol_id) == f.symbol_id.as_ref()) { f.declared_by = evidence::DeclaredBy::ServerLacuna; } });
+        forge(&store, &key, &run, &turn, |p| { p.fichas.iter_mut().find(|f| f.declared_by == evidence::DeclaredBy::ServerGap).unwrap().declared_by = evidence::DeclaredBy::Client; });
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: structure: Shape { what: \"ficha declared_by\""));
+        forge(&store, &key, &run, &turn, |p| for f in p.fichas.iter_mut() { if good.iter().any(|a| Some(&a.symbol_id) == f.symbol_id.as_ref()) { f.declared_by = evidence::DeclaredBy::ServerGap; } });
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
         // Additions taken out of both the question and the package, the nodes kept: the client's
         // part would hold the server's declarations.
         remark(&store, &key, &run, &turn, |q| { q["gathered"].as_object_mut().unwrap().remove("server_additions"); });
         forge(&store, &key, &run, &turn, |p| { p.server_additions.clear(); for f in p.fichas.iter_mut() { f.declared_by = if f.kind == evidence::FichaKind::ReviewedFact { f.declared_by } else { evidence::DeclaredBy::Client }; } });
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: complementação: as declarações da cliente não são as da seleção"), "{}", refusal_of(&store, &key, &run, &turn));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: gap_complement: client_declarations_not_the_selection"), "{}", refusal_of(&store, &key, &run, &turn));
         remark(&store, &key, &run, &turn, |q| q["gathered"]["server_additions"] = as_value(&good));
-        forge(&store, &key, &run, &turn, |p| { p.server_additions = good.clone(); for f in p.fichas.iter_mut() { if good.iter().any(|a| Some(&a.symbol_id) == f.symbol_id.as_ref()) { f.declared_by = evidence::DeclaredBy::ServerLacuna; } } });
+        forge(&store, &key, &run, &turn, |p| { p.server_additions = good.clone(); for f in p.fichas.iter_mut() { if good.iter().any(|a| Some(&a.symbol_id) == f.symbol_id.as_ref()) { f.declared_by = evidence::DeclaredBy::ServerGap; } } });
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
         // The send whose LACUNA asked for them, gone: what it asked for can no longer be shown.
         let sent = store.turn_dir(&key, &run, &first).unwrap().join("sends/01-manual/send.json");
         let kept = fs::read(&sent).unwrap();
         fs::remove_file(&sent).unwrap();
-        assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: complementação: envio 01/01-manual indisponível"));
+        assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: gap_complement: NOT_FOUND: send: 01/01-manual"));
         fs::write(&sent, kept).unwrap();
         // The package made from the question's record: the additions and the fichas, byte for byte.
         let (_, bytes, _) = package_of(&store, &key, &run, &turn);
@@ -6786,14 +6831,14 @@ librarian-measure memory_mb=100
         let before = sends(&store);
         // The package changed after the question: every route that uses it refuses, and nothing is sent.
         forge(&store, &key, &run, &turn, |p| p.units[0].text_sha256 = Sha256Hex::try_from("0".repeat(64)).unwrap());
-        let why = |(status, body): (u16, Value)| { assert_eq!(status, 400, "{body}"); body["error"].as_str().unwrap().to_owned() };
-        assert!(why(api(&store, "/api/paste", &json!({ "key": key, "run": run, "turn": turn, "text": fact_answer("C1") }))).starts_with("H2: TextDiffers"));
+        let why = |(status, body): (u16, Value)| { assert_eq!(status, 400, "{body}"); brief_value(&body["error"]) };
+        assert!(why(api(&store, "/api/paste", &json!({ "key": key, "run": run, "turn": turn, "text": fact_answer("C1") }))).starts_with("sources: units: TextDiffers"));
         assert_eq!(sends(&store), before, "no send was made");
-        assert!(why(review("02-manual", "approved")).starts_with("Portão 2: a pergunta não confere mais: H2: TextDiffers"));
+        assert!(why(review("02-manual", "approved")).starts_with("send_link: question_does_not_check: sources: units: TextDiffers"));
         // A rejection is only recorded: it promotes nothing, so it needs no check (Passo 9).
         assert_eq!(review("02-manual", "rejected").0, 200);
         let turns = turn_ids(&store, &key, &run);
-        assert!(why(api(&store, "/api/continue", &json!({ "key": key, "run": run, "turn": turn, "question": "E depois?" }))).starts_with("H2: TextDiffers"));
+        assert!(why(api(&store, "/api/continue", &json!({ "key": key, "run": run, "turn": turn, "question": "E depois?" }))).starts_with("sources: units: TextDiffers"));
         assert_eq!(turn_ids(&store, &key, &run), turns, "no question was made");
     }
 
@@ -6820,7 +6865,7 @@ librarian-measure memory_mb=100
         assert_eq!(recorded_rounds(&store, &key, &run, &page, &["Falta `helper`.", "Falta `helper`."]), ["01", "02"]);
         assert_eq!(refusal_of(&store, &key, &run, "02"), "");
         assert_eq!(api_with(&store, "DELETE", "/api/turn", &json!({ "key": key, "run": run, "turn": "01" })).0, 200);
-        assert!(refusal_of(&store, &key, &run, "02").starts_with("H1: complementação: Pergunta desconhecida: 01"), "{}", refusal_of(&store, &key, &run, "02"));
+        assert!(refusal_of(&store, &key, &run, "02").starts_with("integrity: gap_complement: NOT_FOUND: question: 01"), "{}", refusal_of(&store, &key, &run, "02"));
     }
 
     #[test]
@@ -7114,7 +7159,7 @@ librarian-measure memory_mb=100
         assert_eq!(statuses(&other), ["passed", "passed", "passed"]);
         // A question, a run or a project that is not there: the route's usual refusal, nothing else.
         let (status, missing) = evidence_of(&store, &key, &run, "99");
-        assert_eq!((status, missing["error"].as_str()), (400, Some("Pergunta desconhecida: 99")));
+        assert_eq!((status, brief_value(&missing["error"])), (400, "NOT_FOUND: question: 99".to_owned()));
         assert_eq!(api_with(&store, "GET", &format!("/api/evidence?key={key}&run=nada&turn={with}"), &Value::Null).0, 400);
         assert_eq!(api_with(&store, "GET", &format!("/api/evidence?key={key}&run={run}"), &Value::Null).0, 400);
     }
@@ -7135,7 +7180,7 @@ librarian-measure memory_mb=100
         forge(&store, &key, &run, &changed, |p| p.units[0].text_sha256 = Sha256Hex::try_from("0".repeat(64)).unwrap());
         let (_, answer) = evidence_of(&store, &key, &run, &changed);
         assert_eq!(statuses(&answer), ["passed", "refused", "not_run"]);
-        assert!(answer["checks"]["h2"]["why"].as_str().unwrap().starts_with("H2: TextDiffers"));
+        assert!(brief_value(&answer["checks"]["h2"]["why"]).starts_with("sources: units: TextDiffers"));
         assert_eq!(answer["h4"]["status"], "reproduced", "H4 says nothing of the package's integrity");
         // A package that is not one: null as recorded, refused by H1, and no H4 rather than "not applicable".
         let unreadable = store.ask_gathered(&key, &run, "O que muda?", &page.gathered, false, Some(page.origin())).unwrap()["id"].as_str().unwrap().to_owned();
@@ -7143,24 +7188,24 @@ librarian-measure memory_mb=100
         let (_, answer) = evidence_of(&store, &key, &run, &unreadable);
         assert_eq!((&answer["package"], &answer["h4"]), (&Value::Null, &Value::Null));
         assert_eq!(statuses(&answer), ["refused", "not_run", "not_run"]);
-        assert!(answer["checks"]["h1"]["why"].as_str().unwrap().starts_with("H1: o pacote não é o que a marca nomeia"));
+        assert!(brief_value(&answer["checks"]["h1"]["why"]).starts_with("integrity: package_not_the_marked_one"));
         // A selection's record that is not one: null as recorded, refused by H1; the suggestions are still made again.
         let record = store.ask_gathered(&key, &run, "O que muda?", &page.gathered, false, Some(page.origin())).unwrap()["id"].as_str().unwrap().to_owned();
         fs::write(store.turn_dir(&key, &run, &record).unwrap().join(SELECTION), b"{").unwrap();
         let (_, answer) = evidence_of(&store, &key, &run, &record);
         assert_eq!(answer["selection"], Value::Null);
         assert_eq!(statuses(&answer), ["refused", "not_run", "not_run"]);
-        assert!(answer["checks"]["h1"]["why"].as_str().unwrap().starts_with("H1: registro de seleção: o registro"));
+        assert!(brief_value(&answer["checks"]["h1"]["why"]).starts_with("integrity: selection_record_unreadable: record"));
         assert_eq!(answer["h4"]["status"], "reproduced");
         // A question whose package could not be made: its mark says so, and H1 refuses with it.
         FAIL_EVIDENCE_AT.with(|f| f.set(Some("composition")));
         let failed = store.ask_gathered(&key, &run, "O que muda?", &page.gathered, false, None).unwrap_err().to_string();
         FAIL_EVIDENCE_AT.with(|f| f.set(None));
-        let failed = failed.split_whitespace().nth(2).unwrap().to_owned();
+        let failed = serde_json::from_str::<Value>(&format!("{{{}", failed.split_once(" {").unwrap().1)).unwrap()["question"].as_str().unwrap().to_owned();
         let (_, answer) = evidence_of(&store, &key, &run, &failed);
-        assert_eq!((&answer["mark"], &answer["package"]), (&json!({ "error": "composition_failed" }), &Value::Null));
+        assert_eq!((&answer["mark"], &answer["package"]), (&json!({ "error": "COMPOSITION_FAILED" }), &Value::Null));
         assert_eq!(statuses(&answer), ["refused", "not_run", "not_run"]);
-        assert!(answer["checks"]["h1"]["why"].as_str().unwrap().contains("composition_failed"));
+        assert!(brief_value(&answer["checks"]["h1"]["why"]).contains("COMPOSITION_FAILED"));
     }
 
     #[test]
@@ -7404,7 +7449,7 @@ librarian-measure memory_mb=100
             MeasureDivergence::NotComparable { reasons: vec![reason(MeasureSide::AtQuestion, Incomparable::Unreadable)] },
             MeasureDivergence::NotComparable { reasons: vec![] }] {
             forge(&store, &key, &run, &turn, |p| p.measure.measure_divergence = Some(wrong.clone()));
-            assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: Shape { what: \"measure divergence\""), "{wrong:?}");
+            assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: structure: Shape { what: \"measure divergence\""), "{wrong:?}");
         }
         forge(&store, &key, &run, &turn, |p| p.measure.measure_divergence = Some(MeasureDivergence::Diverges {}));
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
@@ -7427,7 +7472,7 @@ librarian-measure memory_mb=100
         for wrong in [vec![reason(MeasureSide::SelectionBasis, Incomparable::Unreadable)], vec![reason(MeasureSide::AtQuestion, Incomparable::NotRecorded)],
             vec![reason(MeasureSide::AtQuestion, Incomparable::Unreadable), reason(MeasureSide::SelectionBasis, Incomparable::Unreadable)]] {
             forge(&store, &key, &run, &turn, |p| p.measure.measure_divergence = Some(MeasureDivergence::NotComparable { reasons: wrong.clone() }));
-            assert!(refusal_of(&store, &key, &run, &turn).starts_with("H1: Shape { what: \"measure divergence\""), "{wrong:?}");
+            assert!(refusal_of(&store, &key, &run, &turn).starts_with("integrity: structure: Shape { what: \"measure divergence\""), "{wrong:?}");
         }
     }
 
@@ -7485,7 +7530,7 @@ librarian-measure memory_mb=100
         let (key, run) = (manifest["key"].as_str().unwrap(), manifest["run"].as_str().unwrap());
         // A format 1 package saying true: that format never wrote it, and H3 makes false again.
         forge(&store, key, run, "01", |p| p.measure.measure_diverges = Some(true));
-        assert_eq!(refusal_of(&store, key, run, "01"), "H3: o código atual não refaz measure do pacote; nada foi enviado");
+        assert_eq!(refusal_of(&store, key, run, "01"), "rebuild: package_differs: measure");
         forge(&store, key, run, "01", |p| p.measure.measure_diverges = Some(false));
         assert_eq!(refusal_of(&store, key, run, "01"), "");
         // Turned into format 2 with the state worked out, and its mark with it: H3 makes format 2 again,
@@ -7500,11 +7545,11 @@ librarian-measure memory_mb=100
         // The mark alone says 2: refused before anything else.
         let (_scratch, store, _) = format_1_store();
         remark(&store, key, run, "01", |q| q["evidence"]["format_version"] = json!(2));
-        assert_eq!(refusal_of(&store, key, run, "01"), "H1: o formato da marca não é o do pacote; nada foi enviado");
+        assert_eq!(refusal_of(&store, key, run, "01"), "integrity: mark_format_differs");
         // H2 as before: a unit whose text the snapshot does not give is refused by H2, in format 1 too.
         let (_scratch, store, _) = format_1_store();
         forge(&store, key, run, "01", |p| p.units[0].text_sha256 = Sha256Hex::try_from("0".repeat(64)).unwrap());
-        assert!(refusal_of(&store, key, run, "01").starts_with("H2: TextDiffers"));
+        assert!(refusal_of(&store, key, run, "01").starts_with("sources: units: TextDiffers"));
     }
 
     // P1 (Piloto 1b): facts about a declaration whose excerpt starts at an annotation line

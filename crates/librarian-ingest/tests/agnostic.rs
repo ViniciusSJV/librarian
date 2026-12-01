@@ -76,7 +76,7 @@ fn package() -> EvidencePackage {
             Ficha {
                 reference: FichaRef("E2".into()), kind: FichaKind::Symbol, unit: UnitId("CTX_1".into()),
                 symbol_id: Some("sym:b".into()), chunk_id: Some("chunk:b".into()), path: "src/a".into(), start_line: 5, end_line: 6,
-                role: None, reasons: vec![], reason_status: ReasonStatus::NotRecorded, declared_by: DeclaredBy::ServerLacuna,
+                role: None, reasons: vec![], reason_status: ReasonStatus::NotRecorded, declared_by: DeclaredBy::ServerGap,
             },
             Ficha {
                 reference: FichaRef("F1".into()), kind: FichaKind::ReviewedFact, unit: UnitId("CTX_1".into()),
@@ -125,8 +125,8 @@ fn package() -> EvidencePackage {
         },
         selection: Some(SelectionReference { record_format: SelectionRecordFormat, record_sha256: hash('7'), suggestions: vec![hash('5')], declared_by: ServerDeclared::Server }),
         server_additions: vec![ServerAddition {
-            declared_by: ServerLacunaDeclared::ServerLacuna, round: 1, from_turn: "12".into(), from_send: "01-provedor".into(), symbol_id: "sym:b".into(), for_name: "b".into(),
-            reason: AdditionReason::LacunaName, decided_by_rule: AdditionRule::LadderResolve,
+            declared_by: ServerGapDeclared::ServerGap, round: 1, from_turn: "12".into(), from_send: "01-provedor".into(), symbol_id: "sym:b".into(), for_name: "b".into(),
+            reason: AdditionReason::GapName, decided_by_rule: AdditionRule::GapCycleResolve,
         }],
         bound: BoundArtifacts { request_sha256: hash('8'), search_sha256: hash('9'), dossier_sha256: hash('a'), bundle_query_sha256: hash('b'), claims_context_sha256: Some(hash('c')), criteria_sha256: Some(hash('d')) },
     }
@@ -209,8 +209,8 @@ fn the_package_serializes_to_the_names_and_values_of_the_contract() {
     }));
     assert_eq!(value["selection"], json!({ "record_format": 2, "record_sha256": text('7'), "suggestions": [text('5')], "declared_by": "server" }));
     assert_eq!(value["server_additions"][0], json!({
-        "declared_by": "server_lacuna", "round": 1, "from_turn": "12", "from_send": "01-provedor", "symbol_id": "sym:b", "for_name": "b",
-        "reason": "lacuna_name", "decided_by_rule": "ladder::resolve",
+        "declared_by": "server_gap", "round": 1, "from_turn": "12", "from_send": "01-provedor", "symbol_id": "sym:b", "for_name": "b",
+        "reason": "gap_name", "decided_by_rule": "gap_cycle::resolve",
     }));
     assert_eq!(value["bound"], json!({ "request_sha256": text('8'), "search_sha256": text('9'), "dossier_sha256": text('a'), "bundle_query_sha256": text('b'), "claims_context_sha256": text('c'), "criteria_sha256": text('d') }));
 }
@@ -371,11 +371,11 @@ fn who_declared_each_thing_is_kept_apart() {
     // The link to a selection record is the server's: it checked the record; a client cannot be its author.
     assert!(with(&["selection", "declared_by"], json!("client")).is_err());
     assert!(with(&["query", "server_suffixes", "0", "declared_by"], json!("client")).is_err());
-    assert!(with(&["query", "server_suffixes", "0", "declared_by"], json!("server_lacuna")).is_err());
+    assert!(with(&["query", "server_suffixes", "0", "declared_by"], json!("server_gap")).is_err());
     assert!(with(&["server_additions", "0", "declared_by"], json!("client")).is_err());
     assert!(with(&["server_additions", "0", "declared_by"], json!("server_retry")).is_err());
     assert!(with(&["query", "person_text", "provenance"], json!("edition_verified")).is_err());
-    assert!(with(&["fichas", "0", "declared_by"], json!("server_lacuna")).is_ok());
+    assert!(with(&["fichas", "0", "declared_by"], json!("server_gap")).is_ok());
     assert!(with(&["fichas", "0", "declared_by"], json!("alguem")).is_err());
     // Several additions keep their order and their own origin.
     let suffixes = package().query.server_suffixes;
@@ -433,7 +433,7 @@ fn package_literal() -> Value {
             { "ref": "E1", "kind": "symbol", "unit": "CTX_1", "symbol_id": "sym:a", "chunk_id": "chunk:a", "path": "src/a", "start_line": 3, "end_line": 9, "role": "target",
               "reasons": [{ "code": "chosen", "for_target": "a", "fields": [], "lines": [] }], "reason_status": "verified_against_suggestion", "declared_by": "client" },
             { "ref": "E2", "kind": "symbol", "unit": "CTX_1", "symbol_id": "sym:b", "chunk_id": "chunk:b", "path": "src/a", "start_line": 5, "end_line": 6, "role": null,
-              "reasons": [], "reason_status": "not_recorded", "declared_by": "server_lacuna" },
+              "reasons": [], "reason_status": "not_recorded", "declared_by": "server_gap" },
             { "ref": "F1", "kind": "reviewed_fact", "unit": "CTX_1", "symbol_id": null, "chunk_id": null, "path": "src/a", "start_line": 5, "end_line": 5, "role": null,
               "reasons": [], "reason_status": "server_recorded", "declared_by": "server" },
         ],
@@ -464,7 +464,7 @@ fn package_literal() -> Value {
             "measure_diverges": true,
         },
         "selection": { "record_format": 2, "record_sha256": text('7'), "suggestions": [text('5')], "declared_by": "server" },
-        "server_additions": [{ "declared_by": "server_lacuna", "round": 1, "from_turn": "12", "from_send": "01-provedor", "symbol_id": "sym:b", "for_name": "b", "reason": "lacuna_name", "decided_by_rule": "ladder::resolve" }],
+        "server_additions": [{ "declared_by": "server_gap", "round": 1, "from_turn": "12", "from_send": "01-provedor", "symbol_id": "sym:b", "for_name": "b", "reason": "gap_name", "decided_by_rule": "gap_cycle::resolve" }],
         "bound": { "request_sha256": text('8'), "search_sha256": text('9'), "dossier_sha256": text('a'), "bundle_query_sha256": text('b'), "claims_context_sha256": text('c'), "criteria_sha256": text('d') },
     })
 }
@@ -499,10 +499,10 @@ fn every_value_of_every_enum_is_exactly_the_written_one() {
     each(vec![(Route::Search, "search"), (Route::Gathered, "gathered"), (Route::Chain, "chain"), (Route::Path, "path")]);
     each(vec![(OriginKind::Selection, "selection"), (OriginKind::Ladder, "ladder"), (OriginKind::Hot, "hot"), (OriginKind::Loop, "loop"), (OriginKind::Operation, "operation")]);
     each(vec![(Representation::Claims, "claims"), (Representation::Prose, "prose")]);
-    each(vec![(DeclaredBy::Client, "client"), (DeclaredBy::Server, "server"), (DeclaredBy::ServerLacuna, "server_lacuna")]);
+    each(vec![(DeclaredBy::Client, "client"), (DeclaredBy::Server, "server"), (DeclaredBy::ServerGap, "server_gap")]);
     each(vec![(ClientDeclared::Client, "client")]);
     each(vec![(ServerRetryDeclared::ServerRetry, "server_retry")]);
-    each(vec![(ServerLacunaDeclared::ServerLacuna, "server_lacuna")]);
+    each(vec![(ServerGapDeclared::ServerGap, "server_gap")]);
     each(vec![(FichaKind::Symbol, "symbol"), (FichaKind::FileHead, "file_head"), (FichaKind::ReviewedFact, "reviewed_fact")]);
     each(vec![(FichaRole::Target, "target"), (FichaRole::Origin, "origin"), (FichaRole::Cost, "cost"), (FichaRole::Path, "path"), (FichaRole::Support, "support"), (FichaRole::Constraint, "constraint")]);
     each(vec![
@@ -527,8 +527,8 @@ fn every_value_of_every_enum_is_exactly_the_written_one() {
     each(vec![(LimitProvenance::SystemFixed, "system_fixed"), (LimitProvenance::SystemGenerated, "system_generated"), (LimitProvenance::UnverifiedClientText, "unverified_client_text"), (LimitProvenance::NotAvailable, "not_available")]);
     each(vec![(QuoteCheckedAgainst::Edition, "edition")]);
     each(vec![(ReviewedFactProvenance::AcervoQuotesChecked, "acervo_quotes_checked"), (ReviewedFactProvenance::RecordNotAvailable, "record_not_available")]);
-    each(vec![(AdditionReason::LacunaName, "lacuna_name")]);
-    each(vec![(AdditionRule::LadderResolve, "ladder::resolve")]);
+    each(vec![(AdditionReason::GapName, "gap_name")]);
+    each(vec![(AdditionRule::GapCycleResolve, "gap_cycle::resolve")]);
     // The versions are numbers, not names, and each artifact has its own.
     pinned(PackageFormat::V1, json!(1));
     pinned(PackageFormat::V2, json!(2));
@@ -2849,120 +2849,120 @@ fn a_selection_has_exactly_the_written_names_and_codes() {
         (SelectionCheck::Absorption, "absorption"), (SelectionCheck::IncludedBytes, "included_bytes")]);
     // A reason's code is one `envelope.rs` gives, `called_measured` among them; no other.
     pinned(ReasonCode::CalledMeasured, json!("called_measured"));
-    refused_as(|v| v["included"][0]["reasons"][0]["code"] = json!("measured_call"), "forma");
-    refused_as(|v| v["left_out"][0]["why"] = json!("cold"), "forma");
-    refused_as(|v| v["included"][0]["provenance"] = json!("human"), "forma");
-    refused_as(|v| v["included"][0]["decision"] = json!("kept"), "forma");
-    refused_as(|v| v["included"][0]["role"] = json!("owner"), "forma");
+    refused_as(|v| v["included"][0]["reasons"][0]["code"] = json!("measured_call"), "shape");
+    refused_as(|v| v["left_out"][0]["why"] = json!("cold"), "shape");
+    refused_as(|v| v["included"][0]["provenance"] = json!("human"), "shape");
+    refused_as(|v| v["included"][0]["decision"] = json!("kept"), "shape");
+    refused_as(|v| v["included"][0]["role"] = json!("owner"), "shape");
 }
 
 #[test]
 fn a_selection_out_of_the_contract_is_refused() {
     // The version and the kind: a format 1, or none, is not read as this one.
-    refused_as(|v| v["format_version"] = json!(1), "forma: format_version não é 2");
-    refused_as(|v| { v.as_object_mut().unwrap().remove("format_version"); }, "forma: format_version não é 2");
-    refused_as(|v| v["kind"] = json!("selection"), "forma: kind não é selection_record");
-    refused_as(|v| { v.as_object_mut().unwrap().remove("kind"); }, "forma: kind não é selection_record");
+    refused_as(|v| v["format_version"] = json!(1), "shape: format_version is not 2");
+    refused_as(|v| { v.as_object_mut().unwrap().remove("format_version"); }, "shape: format_version is not 2");
+    refused_as(|v| v["kind"] = json!("selection"), "shape: kind is not selection_record");
+    refused_as(|v| { v.as_object_mut().unwrap().remove("kind"); }, "shape: kind is not selection_record");
     // Unknown fields, `notes` among them, at the top and in a source.
-    refused_as(|v| v["extra"] = json!(1), "forma: unknown field `extra`");
-    refused_as(|v| v["notes"] = json!([]), "forma: unknown field `notes`");
-    refused_as(|v| v["included"][0]["notes"] = json!(""), "forma: unknown field `notes`");
-    refused_as(|v| v["gaps"][0]["notes"] = json!(""), "forma: unknown field `notes`");
-    refused_as(|v| v["included"][1]["reasons"][0]["notes"] = json!(""), "forma: unknown field `notes`");
+    refused_as(|v| v["extra"] = json!(1), "shape: unknown field `extra`");
+    refused_as(|v| v["notes"] = json!([]), "shape: unknown field `notes`");
+    refused_as(|v| v["included"][0]["notes"] = json!(""), "shape: unknown field `notes`");
+    refused_as(|v| v["gaps"][0]["notes"] = json!(""), "shape: unknown field `notes`");
+    refused_as(|v| v["included"][1]["reasons"][0]["notes"] = json!(""), "shape: unknown field `notes`");
     // A field missing, at the top and in a source; a null is not a missing field, and the reverse.
     for field in ["suggestions", "seeds", "suggested_from", "measured", "budget_bytes", "suggested_bytes", "included_bytes", "included", "removed", "left_out", "not_joined", "gaps"] {
-        refused_as(|v| { v.as_object_mut().unwrap().remove(field); }, "forma: missing field");
+        refused_as(|v| { v.as_object_mut().unwrap().remove(field); }, "shape: missing field");
     }
     for field in ["id", "name", "path", "kind", "start_line", "end_line", "role", "bytes", "calls", "reasons", "facts", "left_out_why", "provenance", "decision", "decision_scope"] {
-        refused_as(|v| { v["included"][2].as_object_mut().unwrap().remove(field); }, "forma: missing field");
+        refused_as(|v| { v["included"][2].as_object_mut().unwrap().remove(field); }, "shape: missing field");
     }
-    refused_as(|v| v["included"][0]["reasons"] = Value::Null, "forma");
+    refused_as(|v| v["included"][0]["reasons"] = Value::Null, "shape");
     // `why`: only in left_out, and never null there.
-    refused_as(|v| v["included"][0]["why"] = json!("budget"), "forma: why fora do lugar em included");
-    refused_as(|v| v["removed"][0]["why"] = Value::Null, "forma: why fora do lugar em removed");
-    refused_as(|v| v["left_out"][0]["why"] = Value::Null, "forma: why fora do lugar em left_out");
-    refused_as(|v| { v["left_out"][1].as_object_mut().unwrap().remove("why"); }, "forma: why fora do lugar em left_out");
+    refused_as(|v| v["included"][0]["why"] = json!("budget"), "shape: why out of place in included");
+    refused_as(|v| v["removed"][0]["why"] = Value::Null, "shape: why out of place in removed");
+    refused_as(|v| v["left_out"][0]["why"] = Value::Null, "shape: why out of place in left_out");
+    refused_as(|v| { v["left_out"][1].as_object_mut().unwrap().remove("why"); }, "shape: why out of place in left_out");
     // Types.
-    refused_as(|v| v["budget_bytes"] = json!("6144"), "forma: invalid type");
-    refused_as(|v| v["measured"] = json!(1), "forma: invalid type");
-    refused_as(|v| v["included"][0]["start_line"] = json!("10"), "forma: invalid type");
-    refused_as(|v| v["included"][0]["bytes"] = json!(-1), "forma: invalid value");
-    refused_as(|v| v["suggestions"][0] = json!("abc"), "forma: not a lowercase SHA-256");
-    refused_as(|v| v["seeds"] = json!("a"), "forma: invalid type");
-    assert_eq!(SelectionInput::from_value(&json!([])).unwrap_err(), SelectionRefusal::Shape("a seleção não é um objeto".into()));
+    refused_as(|v| v["budget_bytes"] = json!("6144"), "shape: invalid type");
+    refused_as(|v| v["measured"] = json!(1), "shape: invalid type");
+    refused_as(|v| v["included"][0]["start_line"] = json!("10"), "shape: invalid type");
+    refused_as(|v| v["included"][0]["bytes"] = json!(-1), "shape: invalid value");
+    refused_as(|v| v["suggestions"][0] = json!("abc"), "shape: not a lowercase SHA-256");
+    refused_as(|v| v["seeds"] = json!("a"), "shape: invalid type");
+    assert_eq!(SelectionInput::from_value(&json!([])).unwrap_err(), SelectionRefusal::Shape("the selection is not an object".into()));
 }
 
 #[test]
 fn the_included_sources_are_the_questions_nodes_in_their_order() {
     let sent = selection_sent();
-    assert_eq!(refusal(&sent, &["b", "a", "header:src/a.rs", "c"]), "included não é a lista de nodes da pergunta, na mesma ordem");
-    assert_eq!(refusal(&sent, &["a", "b", "header:src/a.rs"]), "included não é a lista de nodes da pergunta, na mesma ordem");
-    assert_eq!(refusal(&sent, &["a", "b", "header:src/a.rs", "c", "d"]), "included não é a lista de nodes da pergunta, na mesma ordem");
+    assert_eq!(refusal(&sent, &["b", "a", "header:src/a.rs", "c"]), "included is not the question's nodes, in the same order");
+    assert_eq!(refusal(&sent, &["a", "b", "header:src/a.rs"]), "included is not the question's nodes, in the same order");
+    assert_eq!(refusal(&sent, &["a", "b", "header:src/a.rs", "c", "d"]), "included is not the question's nodes, in the same order");
     // The same sources in another order: not the order of the question's nodes.
-    refused_as(|v| v["included"].as_array_mut().unwrap().swap(0, 1), "included não é a lista de nodes");
+    refused_as(|v| v["included"].as_array_mut().unwrap().swap(0, 1), "included is not the question's nodes");
 }
 
 #[test]
 fn each_source_is_in_exactly_one_list() {
     // Twice: in one list or in two.
-    refused_as(|v| { let d = v["left_out"][0].clone(); v["left_out"].as_array_mut().unwrap().push(d); }, "d aparece mais de uma vez");
-    refused_as(|v| { let mut d = v["left_out"][0].clone(); d.as_object_mut().unwrap().remove("why"); v["not_joined"].as_array_mut().unwrap().push(d); }, "d aparece mais de uma vez");
+    refused_as(|v| { let d = v["left_out"][0].clone(); v["left_out"].as_array_mut().unwrap().push(d); }, "d appears more than once");
+    refused_as(|v| { let mut d = v["left_out"][0].clone(); d.as_object_mut().unwrap().remove("why"); v["not_joined"].as_array_mut().unwrap().push(d); }, "d appears more than once");
     // In a list it cannot be in.
     refused_as(|v| { let mut d = v["left_out"].as_array_mut().unwrap().remove(0); d.as_object_mut().unwrap().remove("why"); v["not_joined"].as_array_mut().unwrap().push(d); },
-        "partição: d está em not_joined");
+        "partition: d is in not_joined");
     refused_as(|v| { let mut e = v["left_out"].as_array_mut().unwrap().remove(1); e.as_object_mut().unwrap().remove("why"); v["removed"].as_array_mut().unwrap().push(e); },
-        "partição: e está em removed sem decisão de remoção");
+        "partition: e is in removed without a removal decision");
     refused_as(|v| { let mut e = v["left_out"].as_array_mut().unwrap().remove(1); e.as_object_mut().unwrap().remove("why"); e["decision"] = json!("removed"); e["decision_scope"] = json!("single");
         v["removed"].as_array_mut().unwrap().push(e); }, "");
     // A source a cited suggestion mentions, in no list.
-    refused_as(|v| { v["left_out"].as_array_mut().unwrap().remove(1); }, "partição: e é mencionada por uma sugestão citada e não está em nenhuma lista");
+    refused_as(|v| { v["left_out"].as_array_mut().unwrap().remove(1); }, "partition: e is mentioned by a cited suggestion and is in no list");
     // The seeds: among the included, once.
-    refused_as(|v| v["seeds"] = json!(["a", "m"]), "semente m fora de included ou repetida");
-    refused_as(|v| v["seeds"] = json!(["a", "a"]), "semente a fora de included ou repetida");
+    refused_as(|v| v["seeds"] = json!(["a", "m"]), "seed m outside included or repeated");
+    refused_as(|v| v["seeds"] = json!(["a", "a"]), "seed a outside included or repeated");
     refused_as(|v| v["seeds"] = json!([]), "");
 }
 
 #[test]
 fn each_source_is_one_the_edition_has_with_its_data() {
-    refused_as(|v| v["removed"][0]["id"] = json!("zz"), "edition: zz: não existe nesta edition");
+    refused_as(|v| v["removed"][0]["id"] = json!("zz"), "edition: zz: does not exist in this edition");
     let mut unknown = selection_sent();
     unknown["included"][3]["id"] = json!("zz");
-    assert_eq!(refusal(&unknown, &["a", "b", "header:src/a.rs", "zz"]), "edition: zz: não existe nesta edition");
-    refused_as(|v| v["included"][2]["path"] = json!("src/b.rs"), "edition: header:src/a.rs: caminho");
-    refused_as(|v| v["included"][0]["start_line"] = json!(11), "edition: a: linhas");
-    refused_as(|v| v["left_out"][0]["end_line"] = json!(8), "edition: d: linhas");
+    assert_eq!(refusal(&unknown, &["a", "b", "header:src/a.rs", "zz"]), "edition: zz: does not exist in this edition");
+    refused_as(|v| v["included"][2]["path"] = json!("src/b.rs"), "edition: header:src/a.rs: path");
+    refused_as(|v| v["included"][0]["start_line"] = json!(11), "edition: a: lines");
+    refused_as(|v| v["left_out"][0]["end_line"] = json!(8), "edition: d: lines");
     refused_as(|v| v["included"][1]["kind"] = json!("enum"), "edition: b: kind");
-    refused_as(|v| v["included"][1]["name"] = json!("C"), "edition: b: nome");
+    refused_as(|v| v["included"][1]["name"] = json!("C"), "edition: b: name");
     refused_as(|v| v["included"][3]["bytes"] = json!(71), "edition: c: bytes");
     // The sum is the server's, from those bytes.
-    refused_as(|v| v["included_bytes"] = json!(261), "included_bytes não é a soma dos bytes incluídos");
-    refused_as(|v| v["included_bytes"] = json!(290), "included_bytes não é a soma dos bytes incluídos");
+    refused_as(|v| v["included_bytes"] = json!(261), "included_bytes is not the sum of the included bytes");
+    refused_as(|v| v["included_bytes"] = json!(290), "included_bytes is not the sum of the included bytes");
 }
 
 #[test]
 fn what_each_source_says_is_what_the_cited_suggestions_give_in_the_order_given() {
     // The latest suggestion that mentions a source gives its role, count and facts.
-    refused_as(|v| v["included"][1]["role"] = json!("origin"), "b: role difere");
-    refused_as(|v| v["included"][3]["calls"] = json!(8.0), "c: calls difere");
-    refused_as(|v| v["included"][0]["calls"] = Value::Null, "a: calls difere");
-    refused_as(|v| v["included"][1]["facts"] = json!([]), "b: facts difere");
+    refused_as(|v| v["included"][1]["role"] = json!("origin"), "b: role differs");
+    refused_as(|v| v["included"][3]["calls"] = json!(8.0), "c: calls differs");
+    refused_as(|v| v["included"][0]["calls"] = Value::Null, "a: calls differs");
+    refused_as(|v| v["included"][1]["facts"] = json!([]), "b: facts differs");
     // The reasons of every one, in the order learnt; why it was kept out first, and why now.
-    refused_as(|v| { v["included"][3]["reasons"].as_array_mut().unwrap().pop(); }, "c: reasons difere");
-    refused_as(|v| v["included"][1]["reasons"].as_array_mut().unwrap().swap(0, 1), "b: reasons difere");
-    refused_as(|v| v["included"][3]["left_out_why"] = json!("test"), "c: left_out_why difere");
-    refused_as(|v| v["included"][3]["left_out_why"] = Value::Null, "c: left_out_why difere");
-    refused_as(|v| v["left_out"][1]["why"] = json!("budget"), "partição: e está em left_out");
-    refused_as(|v| v["included"][1]["provenance"] = json!("left_out"), "b: provenance difere");
-    refused_as(|v| v["included"][3]["provenance"] = json!("suggested"), "c: provenance difere");
+    refused_as(|v| { v["included"][3]["reasons"].as_array_mut().unwrap().pop(); }, "c: reasons differs");
+    refused_as(|v| v["included"][1]["reasons"].as_array_mut().unwrap().swap(0, 1), "b: reasons differs");
+    refused_as(|v| v["included"][3]["left_out_why"] = json!("test"), "c: left_out_why differs");
+    refused_as(|v| v["included"][3]["left_out_why"] = Value::Null, "c: left_out_why differs");
+    refused_as(|v| v["left_out"][1]["why"] = json!("budget"), "partition: e is in left_out");
+    refused_as(|v| v["included"][1]["provenance"] = json!("left_out"), "b: provenance differs");
+    refused_as(|v| v["included"][3]["provenance"] = json!("suggested"), "c: provenance differs");
     // The gaps of all, each once, in order.
-    refused_as(|v| { v["gaps"].as_array_mut().unwrap().pop(); }, "gaps: a união das lacunas difere");
-    refused_as(|v| v["gaps"].as_array_mut().unwrap().swap(0, 1), "gaps: a união das lacunas difere");
-    refused_as(|v| { let g = v["gaps"][0].clone(); v["gaps"].as_array_mut().unwrap().push(g); }, "gaps: a união das lacunas difere");
+    refused_as(|v| { v["gaps"].as_array_mut().unwrap().pop(); }, "gaps: the union of the gaps differs");
+    refused_as(|v| v["gaps"].as_array_mut().unwrap().swap(0, 1), "gaps: the union of the gaps differs");
+    refused_as(|v| { let g = v["gaps"][0].clone(); v["gaps"].as_array_mut().unwrap().push(g); }, "gaps: the union of the gaps differs");
     // The last suggestion's budget, bytes, measure and start.
-    refused_as(|v| v["budget_bytes"] = json!(6143), "última sugestão: budget_bytes difere");
-    refused_as(|v| v["suggested_bytes"] = json!(190), "última sugestão: suggested_bytes difere");
-    refused_as(|v| v["measured"] = json!(false), "última sugestão: measured difere");
-    refused_as(|v| v["suggested_from"] = json!(["a"]), "última sugestão: suggested_from difere");
+    refused_as(|v| v["budget_bytes"] = json!(6143), "last suggestion: budget_bytes differs");
+    refused_as(|v| v["suggested_bytes"] = json!(190), "last suggestion: suggested_bytes differs");
+    refused_as(|v| v["measured"] = json!(false), "last suggestion: measured differs");
+    refused_as(|v| v["suggested_from"] = json!(["a"]), "last suggestion: suggested_from differs");
     // The suggestions in another order give other sources: not what was sent.
     let mut swapped = selection_sent();
     swapped["suggestions"] = json!([s2_sha(), s1_sha()]);
@@ -2974,7 +2974,7 @@ fn what_each_source_says_is_what_the_cited_suggestions_give_in_the_order_given()
     twice_out["left_out"][1]["why"] = json!("budget");
     assert!(check_sent(&twice_out, &SENT_NODES, &[s1(), again.clone()]).is_ok());
     twice_out["left_out"][1]["left_out_why"] = json!("budget");
-    assert_eq!(check_sent(&twice_out, &SENT_NODES, &[s1(), again]).unwrap_err().to_string(), "e: left_out_why difere do que as sugestões dão");
+    assert_eq!(check_sent(&twice_out, &SENT_NODES, &[s1(), again]).unwrap_err().to_string(), "e: left_out_why differs from what the suggestions give");
     // A gap a suggestion gives twice is kept twice, as the page keeps it: it filters each suggestion's
     // gaps by those known before it, not by those of the same suggestion.
     let mut twice = s1();
@@ -2983,28 +2983,28 @@ fn what_each_source_says_is_what_the_cited_suggestions_give_in_the_order_given()
     sent["gaps"] = json!([gap_one(), gap_one(), gap_two()]);
     assert!(check_sent(&sent, &SENT_NODES, &[twice.clone(), s2()]).is_ok());
     sent["gaps"] = json!([gap_one(), gap_two()]);
-    assert_eq!(check_sent(&sent, &SENT_NODES, &[twice, s2()]).unwrap_err().to_string(), "gaps: a união das lacunas difere do que as sugestões dão");
+    assert_eq!(check_sent(&sent, &SENT_NODES, &[twice, s2()]).unwrap_err().to_string(), "gaps: the union of the gaps differs from what the suggestions give");
     // A suggestion more or less than those cited.
-    assert!(check_sent(&selection_sent(), &SENT_NODES, &[s2()]).unwrap_err().to_string().starts_with("forma: sugestões citadas e lidas não conferem"));
+    assert!(check_sent(&selection_sent(), &SENT_NODES, &[s2()]).unwrap_err().to_string().starts_with("shape: the cited and the read suggestions do not agree"));
     let mut none = selection_sent();
     none["suggestions"] = json!([]);
-    assert!(check_sent(&none, &SENT_NODES, &[]).unwrap_err().to_string().starts_with("forma: nenhuma sugestão citada"));
+    assert!(check_sent(&none, &SENT_NODES, &[]).unwrap_err().to_string().starts_with("shape: no suggestion cited"));
 }
 
 #[test]
 fn what_only_the_client_can_say_is_taken_when_nothing_contradicts_it() {
     // A source added by hand and never suggested: what the graph shows of it, nothing else.
-    refused_as(|v| v["removed"][0]["name"] = json!("M"), "m: dados de uma fonte manual nunca sugerida difere");
-    refused_as(|v| v["removed"][0]["bytes"] = json!(10), "m: dados de uma fonte manual nunca sugerida difere");
-    refused_as(|v| v["removed"][0]["provenance"] = json!("suggested"), "declaração: m: nenhuma sugestão citada menciona esta fonte");
+    refused_as(|v| v["removed"][0]["name"] = json!("M"), "m: data of a manual source never suggested differs");
+    refused_as(|v| v["removed"][0]["bytes"] = json!(10), "m: data of a manual source never suggested differs");
+    refused_as(|v| v["removed"][0]["provenance"] = json!("suggested"), "declaration: m: no cited suggestion mentions this source");
     // A source by hand exists through an action: it has a decision.
-    refused_as(|v| { v["included"][0]["decision"] = Value::Null; v["included"][0]["decision_scope"] = Value::Null; }, "declaração: a: fonte manual sem decisão");
+    refused_as(|v| { v["included"][0]["decision"] = Value::Null; v["included"][0]["decision_scope"] = Value::Null; }, "declaration: a: manual source without a decision");
     // Decisions: both or neither; never `removed` for what is in, always for what was taken out.
-    refused_as(|v| v["included"][1]["decision_scope"] = Value::Null, "declaração: b: decision e decision_scope");
-    refused_as(|v| v["included"][1]["decision_scope"] = json!("all"), "forma");
-    refused_as(|v| v["included"][1]["decision"] = json!("removed"), "partição: b está em included com decisão de remoção");
-    refused_as(|v| v["removed"][0]["decision"] = json!("included"), "partição: m está em removed sem decisão de remoção");
-    refused_as(|v| { v["left_out"][0]["decision"] = json!("included"); v["left_out"][0]["decision_scope"] = json!("single"); }, "partição: d está em left_out");
+    refused_as(|v| v["included"][1]["decision_scope"] = Value::Null, "declaration: b: decision and decision_scope");
+    refused_as(|v| v["included"][1]["decision_scope"] = json!("all"), "shape");
+    refused_as(|v| v["included"][1]["decision"] = json!("removed"), "partition: b is in included with a removal decision");
+    refused_as(|v| v["removed"][0]["decision"] = json!("included"), "partition: m is in removed without a removal decision");
+    refused_as(|v| { v["left_out"][0]["decision"] = json!("included"); v["left_out"][0]["decision_scope"] = json!("single"); }, "partition: d is in left_out");
     // An included source with no decision of its own is the client's to say.
     refused_as(|v| { v["included"][2]["decision"] = Value::Null; v["included"][2]["decision_scope"] = Value::Null; }, "");
     // The same sources, the person taking out also what S1 brought: `b` and the file head. The file
@@ -3031,8 +3031,8 @@ fn what_only_the_client_can_say_is_taken_when_nothing_contradicts_it() {
     };
     assert_eq!(out(["m", "b", "header:src/a.rs"], "suggested"), "");
     assert_eq!(out(["m", "header:src/a.rs", "b"], "manual"), "");
-    assert_eq!(out(["m", "b", "header:src/a.rs"], "manual"), "declaração: header:src/a.rs: manual, mas uma sugestão anterior já a mencionava");
-    assert_eq!(out(["m", "header:src/a.rs", "b"], "suggested"), "declaração: b: fora da ordem em que as sugestões a trouxeram");
+    assert_eq!(out(["m", "b", "header:src/a.rs"], "manual"), "declaration: header:src/a.rs: manual, but an earlier suggestion already mentioned it");
+    assert_eq!(out(["m", "header:src/a.rs", "b"], "suggested"), "declaration: b: out of the order the suggestions brought it in");
     // In one suggestion, its items come before what it left out: `b` before `e`.
     let both = |order: [&str; 3]| {
         let mut v = selection_sent();
@@ -3052,9 +3052,9 @@ fn what_only_the_client_can_say_is_taken_when_nothing_contradicts_it() {
         refusal(&v, &["a", "header:src/a.rs", "c"])
     };
     assert_eq!(both(["m", "b", "e"]), "");
-    assert_eq!(both(["m", "e", "b"]), "declaração: b: fora da ordem em que as sugestões a trouxeram");
+    assert_eq!(both(["m", "e", "b"]), "declaration: b: out of the order the suggestions brought it in");
     // The order of what stayed out is the order learnt.
-    refused_as(|v| v["left_out"].as_array_mut().unwrap().swap(0, 1), "declaração: d: fora da ordem");
+    refused_as(|v| v["left_out"].as_array_mut().unwrap().swap(0, 1), "declaration: d: out of the order");
 }
 
 #[test]
@@ -3067,10 +3067,10 @@ fn the_record_keeps_what_was_sent_and_tells_what_was_checked_from_what_was_said(
     // The same input, the same bytes; read back only by its own hash and in its own form.
     assert_eq!(SelectionRecord::new(format!("edition:{}", text('1')), "envelope-1", input.clone(), &[&one, &two]).to_bytes().unwrap(), bytes);
     assert_eq!(SelectionRecord::from_bytes(&bytes, &sha).unwrap(), record);
-    assert!(SelectionRecord::from_bytes(&bytes, &text('0')).unwrap_err().starts_with("o registro"));
+    assert!(SelectionRecord::from_bytes(&bytes, &text('0')).unwrap_err().starts_with("record "));
     let mut spaced = bytes.clone();
     spaced.insert(1, b' ');
-    assert_eq!(SelectionRecord::from_bytes(&spaced, &librarian_ingest::hash(&spaced)).unwrap_err(), "registro fora da forma em que é gravado");
+    assert_eq!(SelectionRecord::from_bytes(&spaced, &librarian_ingest::hash(&spaced)).unwrap_err(), "record not in the form it is written in");
     assert!(!String::from_utf8_lossy(&bytes).contains(&sha));
     let value: Value = serde_json::from_slice(&bytes).unwrap();
     let names = |v: &Value| v.as_object().unwrap().keys().cloned().collect::<Vec<_>>();
@@ -3135,13 +3135,13 @@ fn what_a_lacuna_round_added_is_the_servers_once_and_has_its_ficha() {
     // The added declaration's ficha said to be the client's, or another's said to be the server's.
     assert_eq!(refused(&|p| p.fichas[1].declared_by = DeclaredBy::Client), shape("ficha declared_by", "E2"));
     assert_eq!(refused(&|p| p.fichas[1].declared_by = DeclaredBy::Server), shape("ficha declared_by", "E2"));
-    assert_eq!(refused(&|p| p.fichas[0].declared_by = DeclaredBy::ServerLacuna), shape("ficha declared_by", "E1"));
+    assert_eq!(refused(&|p| p.fichas[0].declared_by = DeclaredBy::ServerGap), shape("ficha declared_by", "E1"));
     // Nothing added: no ficha is the server's lacuna's.
     assert_eq!(refused(&|p| { p.server_additions.clear(); p.fichas[1].declared_by = DeclaredBy::Client; }), Ok(()));
     assert_eq!(refused(&|p| p.server_additions.clear()), shape("ficha declared_by", "E2"));
     // The record of an addition has exactly the written names.
-    assert_eq!(serde_json::to_value(&whole.server_additions[0]).unwrap(), json!({ "declared_by": "server_lacuna", "round": 1, "from_turn": "12", "from_send": "01-provedor",
-        "symbol_id": "sym:b", "for_name": "b", "reason": "lacuna_name", "decided_by_rule": "ladder::resolve" }));
+    assert_eq!(serde_json::to_value(&whole.server_additions[0]).unwrap(), json!({ "declared_by": "server_gap", "round": 1, "from_turn": "12", "from_send": "01-provedor",
+        "symbol_id": "sym:b", "for_name": "b", "reason": "gap_name", "decided_by_rule": "gap_cycle::resolve" }));
 }
 
 /// A4: the same functions of the contract, U1 to U6, on neutral fixtures, with nothing that depends on

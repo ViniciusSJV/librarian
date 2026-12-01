@@ -1,6 +1,7 @@
 //! Neutral graph contract: a projection of the verified graph, never a source of new relations.
 //! Every v2 edge corresponds to exactly one edge of the graph built from the same catalog.
 use crate::resolve::{Resolution, Resolver};
+use librarian_core::catalog::{Basis, CallKind, Id, Notice};
 use super::Evidence;
 use crate::{hash, Catalog, Result};
 use serde::{Deserialize, Serialize};
@@ -23,8 +24,8 @@ pub struct Node {
     /// how many. Absent in graphs of profiles before G6 and when candidates were drawn.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub ambiguous_candidates: Option<usize>,
-    /// Step 2.3a: on a receiver_type occurrence, the rule that gave the written type (`parametro`,
-    /// `anotacao`, `self`, `construtor`, `caminho`, `retorno`, `campo`, `item`, `variante`).
+    /// Step 2.3a: on a receiver_type occurrence, the rule that gave the written type (`parameter`,
+    /// `annotation`, `self`, `constructor`, `path`, `return`, `field`, `item`, `variant`).
     /// Absent in graphs of profiles before v9 and on every other node.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub type_rule: Option<String>,
@@ -117,7 +118,7 @@ impl Graph {
 
     pub fn verify(&self, catalog: &Catalog) -> Result<()> {
         if *self != Self::build(catalog) {
-            return Err("Graph does not match verified snapshots and graph version".into());
+            return Err(Notice::new(Id::GraphMismatch).into());
         }
         Ok(())
     }
@@ -185,7 +186,7 @@ impl Graph {
     /// envelope and "Medir tudo" still read this one.
     pub fn used_by(&self, seed: &str, depth: usize, max_nodes: usize) -> Result<UsedBy> {
         if self.nodes.get(seed).is_none_or(|n| n.category != "symbol") || !(1..=6).contains(&depth) || !(1..=300).contains(&max_nodes) {
-            return Err("The seed must be a symbol; depth 1..6, nodes 1..300".into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "seed_or_limits").with("depth", "1..6").with("max_nodes", "1..300").into());
         }
         let mut candidates_into: BTreeMap<&str, Vec<&Edge>> = BTreeMap::new();
         let mut candidate_count: BTreeMap<&str, usize> = BTreeMap::new();
@@ -362,8 +363,8 @@ pub struct CallLink {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub via: Option<String>,
     /// Step 2.3c (DEC-41): for a link settled by the receiver's written type (`basis: type`), the
-    /// rule that gave the type: the one its receiver_type recorded (`parametro`, `self`, ...),
-    /// `caminho` for `T::f(..)`, or `retorno` and `campo` when the 2.3c decided. Absent otherwise.
+    /// rule that gave the type: the one its receiver_type recorded (`parameter`, `self`, ...),
+    /// `path` for `T::f(..)`, or `return` and `field` when the 2.3c decided. Absent otherwise.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub type_rule: Option<String>,
     /// Step 2.4c (DEC-44): for the bodies of a dispatched call, the static type's method, when it is
@@ -379,29 +380,29 @@ pub(crate) struct Answer<'g> {
     /// The one target settled; or every candidate, when `resolution` is `homonym`. With the candidate edge.
     pub targets: Vec<(&'g str, Option<&'g Edge>)>,
     pub resolution: &'static str,
-    pub basis: &'static str,
+    pub basis: Basis,
     /// How many declarations the call counts as its candidates.
     pub count: usize,
     pub decorates: bool,
     pub abstract_method: Option<&'g str>,
     /// Without targets: the reason and the candidates it counts.
-    pub unresolved: Option<(&'static str, usize)>,
+    pub unresolved: Option<(Id, usize)>,
 }
 
 impl<'g> Answer<'g> {
     /// The relation to a target and, for an instantiation, the declaration it runs.
-    pub fn relation(&self, graph: &Graph, resolver: &Resolver<'g>, to: &str) -> (&'static str, Option<&'g str>) {
+    pub fn relation(&self, graph: &Graph, resolver: &Resolver<'g>, to: &str) -> (CallKind, Option<&'g str>) {
         if self.decorates {
-            return ("decorates", None);
+            return (CallKind::Decorates, None);
         }
         if self.resolution != "homonym" && crate::resolve::INSTANTIATED.contains(&graph.nodes[to].kind.as_str()) {
-            return ("instantiates", resolver.instance_entry(to));
+            return (CallKind::Instantiates, resolver.instance_entry(to));
         }
-        ("calls", None)
+        (CallKind::Calls, None)
     }
 
     pub fn type_rule(&self, resolver: &Resolver<'g>, observer: &str, occurrence: &str) -> Option<String> {
-        (self.basis == "type").then(|| resolver.type_rule(observer, occurrence)).flatten()
+        (self.basis == Basis::Type).then(|| resolver.type_rule(observer, occurrence)).flatten()
     }
 }
 
@@ -415,22 +416,22 @@ pub(crate) fn answer<'g>(graph: &'g Graph, resolver: &Resolver<'g>, observer: &s
     // One target settled by the rule; or every candidate edge, as homonyms.
     let out_of_chain = matches!(resolved, Resolution::OutOfChain);
     let overrides = matches!(resolved, Resolution::Overrides(_));
-    let (targets, resolution, basis): (Vec<(&'g str, Option<&'g Edge>)>, &'static str, &'static str) = match resolved {
+    let (targets, resolution, basis): (Vec<(&'g str, Option<&'g Edge>)>, &'static str, Basis) = match resolved {
         Resolution::Linked(how, targets) if targets.len() == 1 => {
             (vec![(targets[0], edges.iter().copied().find(|e| e.to == targets[0]))], how.as_str(), how.basis())
         }
         // Ruled out by the receiver's written type (step 2.2): no link.
-        Resolution::NoCandidate | Resolution::OutOfChain => (vec![], "homonym", "graph_edge"),
+        Resolution::NoCandidate | Resolution::OutOfChain => (vec![], "homonym", Basis::Name),
         // Steps 2.4b and 2.4c (DEC-43, DEC-44): the bodies that may run, as homonyms, by the type.
         Resolution::Overrides(targets) => {
-            (targets.into_iter().map(|t| (t, resolver.candidates(occurrence).iter().copied().find(|e| e.to == t))).collect(), "homonym", "type")
+            (targets.into_iter().map(|t| (t, resolver.candidates(occurrence).iter().copied().find(|e| e.to == t))).collect(), "homonym", Basis::Type)
         }
-        _ => (edges.iter().map(|e| (e.to.as_str(), Some(*e))).collect(), "homonym", "graph_edge"),
+        _ => (edges.iter().map(|e| (e.to.as_str(), Some(*e))).collect(), "homonym", Basis::Name),
     };
     // No candidate edge and nothing settled: what the graph recorded says why.
     let unresolved = targets.is_empty().then_some(match written.ambiguous_candidates {
-        Some(count) if !out_of_chain => ("above_candidate_limit", count),
-        _ => ("no_candidate_in_project", 0),
+        Some(count) if !out_of_chain => (Id::AboveCandidateLimit, count),
+        _ => (Id::NoCandidateInProject, 0),
     });
     // Above the limit, a type link counts the declarations the graph recorded.
     // A dispatched call counts its bodies (steps 2.4b and 2.4c).
@@ -449,7 +450,7 @@ impl Graph {
     pub fn calls_from(&self, seed: &str, depth: usize, max_nodes: usize, syntax: &CallSyntax,
         chosen: &BTreeMap<String, String>) -> Result<Calls> {
         if self.nodes.get(seed).is_none_or(|n| n.category != "symbol") || !(1..=6).contains(&depth) || !(1..=300).contains(&max_nodes) {
-            return Err("The seed must be a symbol; depth 1..6, nodes 1..300".into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "seed_or_limits").with("depth", "1..6").with("max_nodes", "1..300").into());
         }
         let resolver = Resolver::new(self, syntax);
         let mut observed: BTreeMap<&str, Vec<&Edge>> = BTreeMap::new();
@@ -524,7 +525,7 @@ impl Graph {
                             occurrence: (*occurrence).to_owned(),
                             occurrence_kind: written.kind.clone(),
                             text: written.label.clone(),
-                            reason: reason.into(),
+                            reason: reason.as_str().into(),
                             candidates,
                             resolution: None,
                             to: None,
@@ -546,7 +547,7 @@ impl Graph {
                                     occurrence: (*occurrence).to_owned(),
                                     occurrence_kind: written.kind.clone(),
                                     text: written.label.clone(),
-                                    reason: "node_limit".into(),
+                                    reason: Id::NodeLimit.as_str().into(),
                                     candidates: count,
                                     resolution: Some(resolution.into()),
                                     to: Some(to.to_owned()),
@@ -560,7 +561,7 @@ impl Graph {
                             nodes.push(node(to, layer));
                         }
                         let (relation, runs) = answer.relation(self, &resolver, to);
-                        let (decorates, instantiates) = (relation == "decorates", relation == "instantiates");
+                        let (decorates, instantiates) = (relation == CallKind::Decorates, relation == CallKind::Instantiates);
                         // An instantiation is followed into what it runs, never into the body of the
                         // declaration it builds (DEC-39). A decorator's call runs when the `def`
                         // runs, not when the decorated declaration does: never followed (DEC-40).
@@ -587,8 +588,8 @@ impl Graph {
                             candidates: count,
                             resolution: resolution.into(),
                             candidate_edge: edge.map(|e| e.id.clone()),
-                            basis: basis.into(),
-                            relation: relation.into(),
+                            basis: basis.as_str().into(),
+                            relation: relation.as_str().into(),
                             runs: runs.map(str::to_owned),
                             via: via.clone(),
                             type_rule: answer.type_rule(&resolver, observer, occurrence),

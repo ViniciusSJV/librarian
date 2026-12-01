@@ -141,29 +141,29 @@ pub fn edition_origin(catalog: &Catalog) -> librarian_ingest::Result<String> {
 pub fn build(input: &BuildInput) -> Result<Vec<u8>, &'static str> {
     let catalog = input.catalog;
     // What a lacuna round added: those fichas are the server's.
-    let additions = input.origin.additions.clone().map_err(|_| "server_additions_unreadable")?;
+    let additions = input.origin.additions.clone().map_err(|_| "SERVER_ADDITIONS_UNREADABLE")?;
     let mut composition = input.composition.clone();
     for seed in &mut composition.fichas {
         if seed.symbol_id.as_ref().is_some_and(|id| additions.iter().any(|a| a.symbol_id == *id)) {
-            seed.declared_by = DeclaredBy::ServerLacuna;
+            seed.declared_by = DeclaredBy::ServerGap;
         }
     }
     let composition = &composition;
     fn read(bytes: Option<&[u8]>) -> Result<&[u8], &'static str> {
-        bytes.ok_or("artifact_unreadable")
+        bytes.ok_or("ARTIFACT_UNREADABLE")
     }
     let request_bytes = read(input.prepared.request)?;
     let search = read(input.prepared.search)?;
     let dossier = read(input.prepared.dossier)?;
-    let bundle_query = std::str::from_utf8(read(input.prepared.bundle_query)?).map_err(|_| "artifact_unreadable")?;
+    let bundle_query = std::str::from_utf8(read(input.prepared.bundle_query)?).map_err(|_| "ARTIFACT_UNREADABLE")?;
     let (context_bytes, claims_query) = match input.claims {
-        Some(files) => (Some(read(files.context)?), Some(std::str::from_utf8(read(files.query)?).map_err(|_| "artifact_unreadable")?)),
+        Some(files) => (Some(read(files.context)?), Some(std::str::from_utf8(read(files.query)?).map_err(|_| "ARTIFACT_UNREADABLE")?)),
         None => (None, None),
     };
     let criteria = match input.criteria {
         Criteria::Absent => None,
         Criteria::Present(bytes) => Some(bytes),
-        Criteria::Unreadable => return Err("artifact_unreadable"),
+        Criteria::Unreadable => return Err("ARTIFACT_UNREADABLE"),
     };
     // The sources the fichas and the quotes are in, as the edition has them.
     let mut paths: Vec<&str> = composition.fichas.iter().map(|f| f.path.as_str()).collect();
@@ -173,24 +173,24 @@ pub fn build(input: &BuildInput) -> Result<Vec<u8>, &'static str> {
         if snapshots.iter().any(|s| s.path == path) {
             continue;
         }
-        let source = catalog.source_by_path(path).ok_or("snapshot_unavailable")?;
-        let bytes = catalog.source_bytes(path).ok_or("snapshot_unavailable")?;
+        let source = catalog.source_by_path(path).ok_or("SNAPSHOT_UNAVAILABLE")?;
+        let bytes = catalog.source_bytes(path).ok_or("SNAPSHOT_UNAVAILABLE")?;
         snapshots.push(SnapshotInput { source_id: &source.id, path: &source.path, sha256: &source.sha256, bytes });
     }
     // Claims: the context's evidence is what the form is checked against.
-    let context: Option<Value> = context_bytes.map(serde_json::from_slice).transpose().map_err(|_| "claims_context_unreadable")?;
+    let context: Option<Value> = context_bytes.map(serde_json::from_slice).transpose().map_err(|_| "CLAIMS_CONTEXT_UNREADABLE")?;
     let items: Vec<ClaimsEvidence> = match &context {
-        Some(context) => context["evidence"].as_array().ok_or("claims_context_unreadable")?.iter().map(|e| Some(ClaimsEvidence {
+        Some(context) => context["evidence"].as_array().ok_or("CLAIMS_CONTEXT_UNREADABLE")?.iter().map(|e| Some(ClaimsEvidence {
             id: e["id"].as_str()?, path: e["path"].as_str()?, start_line: e["start_line"].as_u64()? as usize, end_line: e["end_line"].as_u64()? as usize, excerpt: e["excerpt"].as_str()?,
-        })).collect::<Option<Vec<_>>>().ok_or("claims_context_unreadable")?,
+        })).collect::<Option<Vec<_>>>().ok_or("CLAIMS_CONTEXT_UNREADABLE")?,
         None => vec![],
     };
     let claims = input.claims.is_some();
     let form = if claims { Form::Claims(&items) } else { Form::Prose };
     let composition_input = CompositionInput { query_json: bundle_query, seeds: &composition.fichas, radius: composition.radius, form, snapshots: &snapshots };
-    let composed = evidence::compose(&composition_input).map_err(|_| "composition_failed")?;
+    let composed = evidence::compose(&composition_input).map_err(|_| "COMPOSITION_FAILED")?;
     // Each reviewed fact's line in the acervo, in its exact bytes, when it is there.
-    let lines = input.fact_lines.map_err(|_| "acervo_unreadable")?;
+    let lines = input.fact_lines.map_err(|_| "FACTS_UNREADABLE")?;
     let records: Vec<FactRecord> = composition.reviewed.iter()
         .filter_map(|fact| lines.iter().find(|(id, _)| *id == fact.id).map(|(_, line)| FactRecord { fact_id: &fact.id, bytes: line }))
         .collect();
@@ -204,7 +204,7 @@ pub fn build(input: &BuildInput) -> Result<Vec<u8>, &'static str> {
         snapshots: &snapshots,
         fact_records: &records,
         project_instructions: input.project_instructions,
-    }).map_err(|_| "provenance_failed")?;
+    }).map_err(|_| "PROVENANCE_FAILED")?;
     let at_question = input.at_question.clone()?;
     // A selection checked at the entry is named by its record, and rests on its last suggestion's
     // measure. A package made before selections were checked said only that none was tied to it.
@@ -217,15 +217,15 @@ pub fn build(input: &BuildInput) -> Result<Vec<u8>, &'static str> {
         }),
     };
     let manifest = catalog.manifest();
-    let report: Value = serde_json::from_slice(search).map_err(|_| "artifact_unreadable")?;
-    let sha = |bytes: &[u8]| Sha256Hex::try_from(hash(bytes)).map_err(|_| "artifact_unreadable");
+    let report: Value = serde_json::from_slice(search).map_err(|_| "ARTIFACT_UNREADABLE")?;
+    let sha = |bytes: &[u8]| Sha256Hex::try_from(hash(bytes)).map_err(|_| "ARTIFACT_UNREADABLE");
     let package = EvidencePackage {
         kind: PackageKind::EvidencePackage,
         format_version: input.format,
         versions: Versions { normalization: Normalization::LinesV1, rules: RulesVersion(envelope::RULES_VERSION.to_owned()), builder: crate::identity::identity() },
         edition: EditionIdentity {
-            origin: edition_origin(catalog).map_err(|_| "edition_unreadable")?,
-            catalog_sha256: Sha256Hex::try_from(report["catalog_sha256"].as_str().unwrap_or_default().to_owned()).map_err(|_| "edition_unreadable")?,
+            origin: edition_origin(catalog).map_err(|_| "EDITION_UNREADABLE")?,
+            catalog_sha256: Sha256Hex::try_from(report["catalog_sha256"].as_str().unwrap_or_default().to_owned()).map_err(|_| "EDITION_UNREADABLE")?,
             extractor: manifest.extractor.clone(),
             git_head: manifest.git.head.clone(),
             git_dirty: manifest.git.dirty,
@@ -255,7 +255,7 @@ pub fn build(input: &BuildInput) -> Result<Vec<u8>, &'static str> {
             criteria_sha256: criteria.map(sha).transpose()?,
         },
     };
-    let mut bytes = serde_json::to_vec_pretty(&package).map_err(|_| "serialization_failed")?;
+    let mut bytes = serde_json::to_vec_pretty(&package).map_err(|_| "SERIALIZATION_FAILED")?;
     bytes.push(b'\n');
     Ok(bytes)
 }

@@ -351,10 +351,10 @@ fn an_annotation_types_the_receiver_for_the_whole_function() {
     let s = setup();
     // `c: Cliente | None`, reassigned by a call from outside the project (HC-F6).
     assert_eq!(resolved(&s, "n_param", "c.salvar()"), r("type", &["Cliente.salvar"]));
-    assert_eq!(rules(&s, "n_param"), [pair("c", "parametro")]);
+    assert_eq!(rules(&s, "n_param"), [pair("c", "parameter")]);
     // `x: Repo = ..`, a variable's annotation.
     assert_eq!(resolved(&s, "n_anot", "x.salvar()"), r("type", &["Repo.salvar"]));
-    assert_eq!(rules(&s, "n_anot"), [pair("x", "anotacao")]);
+    assert_eq!(rules(&s, "n_anot"), [pair("x", "annotation")]);
 }
 
 #[test]
@@ -363,7 +363,7 @@ fn a_constructor_types_the_receiver() {
     assert_eq!(resolved(&s, "n_ctor", "a.salvar()"), r("type", &["Cliente.salvar"]));
     assert_eq!(resolved(&s, "n_modulo", "f.valor()"), r("type", &["Form.valor"]));
     assert_eq!(resolved(&s, "n_direto", "Cliente(1).salvar()"), r("type", &["Cliente.salvar"]));
-    assert_eq!(rules(&s, "n_ctor"), [pair("a", "construtor")]);
+    assert_eq!(rules(&s, "n_ctor"), [pair("a", "constructor")]);
     // Assignments that disagree give no type.
     assert_eq!(resolved(&s, "n_conflito", "a.salvar()").0, "homonym");
 }
@@ -374,7 +374,7 @@ fn a_field_of_init_and_self_in_a_closure_type_the_receiver() {
     // `self.repo = repo` with `repo: Repo`, and `self.cliente = Cliente(1)`, in `__init__`.
     assert_eq!(resolved(&s, "Servico.gravar", "self.repo.salvar()"), r("type", &["Repo.salvar"]));
     assert_eq!(resolved(&s, "Servico.gravar", "self.cliente.salvar()"), r("type", &["Cliente.salvar"]));
-    assert_eq!(rules(&s, "Servico.gravar"), [pair("self.cliente", "campo"), pair("self.repo", "campo")]);
+    assert_eq!(rules(&s, "Servico.gravar"), [pair("self.cliente", "field"), pair("self.repo", "field")]);
     assert_eq!(resolved(&s, "Servico.aninhado.dentro", "self.cliente.salvar()"), r("type", &["Cliente.salvar"]));
 }
 
@@ -460,10 +460,10 @@ fn rust_receiver_types_record_their_rule() {
     let s = setup();
     assert_eq!(
         rules(&s, "usa"),
-        [pair("a", "anotacao"), pair("b", "caminho"), pair("c", "construtor"), pair("d", "retorno"), pair("q", "parametro")]
+        [pair("a", "annotation"), pair("b", "path"), pair("c", "constructor"), pair("d", "return"), pair("q", "parameter")]
     );
-    assert_eq!(rules(&s, "impl Caixa::tudo"), [pair("p", "item"), pair("self", "self"), pair("self.ponto", "campo"), pair("self.pontos", "campo")]);
-    assert_eq!(rules(&s, "forma"), [pair("ponto", "variante")]);
+    assert_eq!(rules(&s, "impl Caixa::tudo"), [pair("p", "item"), pair("self", "self"), pair("self.ponto", "field"), pair("self.pontos", "field")]);
+    assert_eq!(rules(&s, "forma"), [pair("ponto", "variant")]);
 }
 
 #[test]

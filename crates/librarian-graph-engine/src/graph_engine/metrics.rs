@@ -1,4 +1,4 @@
-//! Contagens lógicas da conferência, não tráfego físico do disco.
+//! Logical counts of the checks, not physical disk traffic.
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::sync::{Mutex, OnceLock};
@@ -11,7 +11,7 @@ struct Counts {
 static ENABLED: OnceLock<bool> = OnceLock::new();
 static COUNTS: Mutex<BTreeMap<String, Counts>> = Mutex::new(BTreeMap::new());
 fn enabled() -> bool {
-    *ENABLED.get_or_init(|| std::env::var("BIBLIOTECARIO_METRICS").as_deref() == Ok("1"))
+    *ENABLED.get_or_init(|| std::env::var("LIBRARIAN_METRICS").as_deref() == Ok("1"))
 }
 pub fn add(category: &str, bytes: usize) {
     if !enabled() {
@@ -32,8 +32,8 @@ pub fn emit() {
         .map(|(k, v)| (k.as_str(), json!({"calls":v.calls,"bytes":v.bytes})))
         .collect();
     eprintln!(
-        "BIBLIOTECARIO_METRICS {}",
-        json!({"schema_version":1,"counts":values,"scope":"Bytes entregues à aplicação nas leituras instrumentadas de conferência; não I/O físico. Não inclui dossiê, pergunta, parecer ou escrita. Relatório apenas ao concluir com sucesso."})
+        "LIBRARIAN_METRICS {}",
+        json!({"schema_version":1,"counts":values,"scope":"Bytes handed to the application by the instrumented reads of the checks; not physical I/O. Does not include the dossier, the question, the review or writes. Reported only on success."})
     );
 }
 pub struct Report;

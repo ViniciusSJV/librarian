@@ -1,5 +1,6 @@
 //! Declared nature of a source, independent of language. The only place that knows the
 //! v0.1 `kind` aliases; everything else decides by `Nature`.
+use librarian_core::catalog::{Id, Notice};
 use super::Source;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -23,7 +24,7 @@ const LEGACY_METADATA_SCOPE: &str = "Os metadados exportados são declarações 
 const METADATA_SCOPE: &str = "Os metadados exportados são declarações do dossiê, não verificações de origem ou execução. O campo legado executed é omitido para fontes de código.";
 
 /// Unknown `content` values and contradictions with a legacy `kind` are refused.
-pub fn of(source: &Source) -> Result<Nature, String> {
+pub fn of(source: &Source) -> Result<Nature, Notice> {
     let legacy = LEGACY_KINDS
         .iter()
         .find(|(kind, _)| source.kind.as_deref() == Some(kind))
@@ -35,13 +36,10 @@ pub fn of(source: &Source) -> Result<Nature, String> {
         "code" => Nature::Code,
         "execution_record" => Nature::ExecutionRecord,
         "document" => Nature::Document,
-        other => return Err(format!("{}: content desconhecido \"{other}\".", source.id)),
+        other => return Err(Notice::new(Id::DossierInvalid).with("check", "content_unknown").with("source", source.id.as_str()).with("content", other)),
     };
     if legacy.is_some_and(|nature| nature != declared) {
-        return Err(format!(
-            "{}: content \"{content}\" contradiz o kind declarado.",
-            source.id
-        ));
+        return Err(Notice::new(Id::DossierInvalid).with("check", "content_contradicts_kind").with("source", source.id.as_str()).with("content", content));
     }
     Ok(declared)
 }

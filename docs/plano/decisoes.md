@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-91)
+# Decisões da reestruturação (RD-1 a RD-105)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -1216,6 +1216,137 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - Onde entra: PLANO, "Depois do passo 8"; `CLAUDE.md` (a regra "até lá").
 
 **Onde entra no repositório:** `docs/plano/PLANO.md`; `CLAUDE.md`.
+
+## RD-92
+
+**O que está gravado fica como está até o passo 5 (usuário, 01/12/2026: decisão 1 da Parada 1 do passo 2, opção A):**
+
+- **O caso:** a razão da RD-82 (não mudar bytes conferidos antes do passo 5) vale também para os outros textos e códigos que entram no query, no bundle, no pacote, na sugestão e no `facts.jsonl`: estão em 28 arquivos de fixture (entre eles as `legacy-v0.1`, que dizem "não regenere") e em até 88 arquivos da `.studio` (`docs/reports/passo-02/parada-1.md`, seção 2.3).
+- **Decidido:** ficam como estão até o passo 5, como as instruções. Os identificadores deles entram no catálogo agora; a troca acontece quando o passo 5 refaz esses formatos (e, na saída da busca, quando ela mudar, depois do passo 8). O passo 2 traduz o resto: erros, recusas, logs, valores calculados na hora. Regra da Parada 2: se um teste de bytes fixados quebra com a tradução de um texto, o texto é gravado e volta.
+- **Recusada:** B (traduzir tudo agora, regravando as 28 fixtures e tirando o H1 a H3 das 14 perguntas).
+- **Também ficam, e não mudam nunca dentro de um perfil:** os textos de escopo do perfil no manifesto da edition (`crates/librarian-ingest/src/lib.rs:432-433`); mudar um caractere fecha toda edition gravada e o portão reprova (`parada-1.md`, R2). O que eles dizem vira lacuna ou selo no passo 5.
+- **Consequência:** o `grep` do critério de pronto acha esses textos, justificados por esta decisão (`parada-2.md`, seção 6).
+
+**Onde entra no repositório:** `docs/plano/spec-02-ingles-e-catalogo.md` ("Fechamento"); `docs/plano/spec-05-lacunas-e-selos.md` (item 10); `docs/reports/passo-02/parada-1.md` e `parada-2.md`.
+
+## RD-93
+
+**A resposta de erro de uma rota é a entrada do catálogo sob `error` (usuário, 01/12/2026: decisão 2, opção A):**
+
+- `{"error": {"id", "kind", "message", "details"}}`; a página traduz pelo `id` e aceita também `error` em texto (a `tela-estado`). Um erro de biblioteca (`std::io`, `serde_json`) sai como `INTERNAL_ERROR`, com o texto em `details.cause`. O status HTTP de cada rota fica o de antes.
+- **Recusada:** B (a entrada solta no corpo, sem a chave `error`).
+
+**Onde entra no repositório:** `crates/librarian-studio/src/http.rs`, `main.rs`; `crates/librarian-studio/web/index.html`.
+
+## RD-94
+
+**A entrada que volta por uma rota vai com o próprio tipo (usuário, 01/12/2026: decisão 3, opção A; ajusta a RD-60):**
+
+- `error` quando o pedido está malformado; `refusal` quando uma conferência recusou (a aprovação de fato, a colagem, a conferência do pacote). O agente continua sabendo se corrige o pedido ou revê a resposta, que é o motivo da RD-60.
+- **Recusada:** B (tudo o que volta por rota é `error`, com a recusa em `details`).
+
+**Onde entra no repositório:** `crates/librarian-core/src/catalog.rs` (o `Kind`); `docs/plano/spec-05-lacunas-e-selos.md` (o resultado do portão de claims).
+
+## RD-95
+
+**O `basis` fechado: `name`, `receiver`, `type`, `import`, `scope` (usuário, 01/12/2026: decisão 4, opção A; fecha o "Para depois" da RD-58):**
+
+- O `graph_edge` de antes se divide em `name` (o nome escrito; `unique`, `trait`, `chosen` e o homônimo por nome) e `receiver` (`self.m()` e o contêiner de quem chama). A escolha da pessoa não é origem (o visto, passo 6); a execução observada fica fora (RD-19).
+- O schema ganha `$defs.Basis`, e o `basis` do veredito passa a apontar para ele. O `/api/calls` passa a dar estes nomes.
+- **Recusada:** B (os 4 nomes do código, com `graph_edge`).
+
+**Onde entra no repositório:** `docs/plano/contrato/delivery-v0.schema.json` e a cópia em `docs/plano/desenho.md`, seção 10; `crates/librarian-ingest/src/resolve.rs` (`How::basis`); `crates/librarian-core/src/catalog.rs` (`Basis`).
+
+## RD-96
+
+**O `reason` do `/api/calls` passa ao catálogo no passo 2 (usuário, 01/12/2026: decisão 5, opção A):**
+
+- `NO_CANDIDATE_IN_PROJECT`, `ABOVE_CANDIDATE_LIMIT`, `NODE_LIMIT`. O leitor do portão traduz de volta aos nomes de antes num lugar só (`tools/precisao/lib.js`, `readCalls`), com a prova de que o veredito é igual sobre a linha de base (`parada-2.md`, seção 4). A página passa a aceitar o `reason` novo (as chaves `path.unresolved.*`).
+- **Recusada:** B (o `reason` em minúsculas até o passo 7).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph/v2.rs`; `tools/precisao/` (`lib.js`, `portao.js`, `estrato-unique.js`, `gabarito/librarian.js`); `crates/librarian-studio/web/index.html`; baterias 2.2 e g3.
+
+## RD-97
+
+**O `CatalogId` do schema lista todos os `gap` e `cut` do catálogo (usuário, 01/12/2026: decisão 6, opção A; fecha o "Para depois" da RD-58):**
+
+- 30 identificadores (22 `gap` e 8 `cut`). A descrição deixa de citar `refusal` (RD-60). Um teste confere que o catálogo do código e o do schema são iguais (`crates/librarian-core/tests/catalog.rs`).
+- **Recusada:** B (só os que a entrega pode levar).
+
+**Onde entra no repositório:** `docs/plano/contrato/delivery-v0.schema.json` e a cópia em `docs/plano/desenho.md`, seção 10; `crates/librarian-core/`.
+
+## RD-98
+
+**Os nomes novos do catálogo (usuário, 01/12/2026: decisão 7, opção A, com um nome a mais):**
+
+- O motivo das tracejadas de tipo só inferido (passo 4b, RD-76): `RECEIVER_TYPE_NOT_WRITTEN`.
+- `OUT_OF_PROJECT_DISCARDED` sai da lista (RD-62: o porquê vai no `basis`). `TEST_LEFT_OUT` e `TESTS_EXCLUDED` viram um só, `TEST_CODE_LEFT_OUT`. Entram `FILE_TYPE_NOT_EXTRACTED`, `CAPTURE_CHECK_FAILED`, `CHANGE_FACT_NOT_ACCEPTED`, `PROSE_QUESTION_NOT_CHECKED`, `CLAIMS_CHECK_MISSING` e `CLAIM_NOT_FOUND`; as frases da seção 3 da Parada 1.
+- **Acrescentado pelo usuário, porque o v0 fecha no passo 2:** `TEST_ONLY_CANDIDATE` (`gap`), "The only matching declaration is test code; production code is not linked to it with certainty.", para o passo 4 (spec-04, item 2). Conferido na Parada 2: a spec-04 não nomeia motivo para esse caso, e o item 2 vale para toda ligação, não só para o `unique` (`spec-04-marca-de-teste-e-unique.md:28`); o `SINGLE_SAME_NAME_CANDIDATE` cobre só o nome. O catálogo fica com 133 identificadores.
+
+**Onde entra no repositório:** `crates/librarian-core/src/catalog.rs`; o schema; `docs/plano/spec-04-marca-de-teste-e-unique.md` e `spec-04b-tipo-escrito.md` (os motivos).
+
+## RD-99
+
+**O catálogo mora no `librarian-core` (usuário, 01/12/2026: decisão 8, opção A):**
+
+- O `llm-engine`, o `evidence` e o `studio` passam a depender dele por caminho; o `core` passa a usar o `serde_json` (já no lock). O `Cargo.lock` mudou uma vez, sem baixar nada (4 linhas).
+- **Recusada:** B (um crate novo `librarian-catalog`).
+
+**Onde entra no repositório:** `crates/librarian-core/`; os `Cargo.toml`; `Cargo.lock`.
+
+## RD-100
+
+**O código sem rota é traduzido no lugar, sem identificador (usuário, 01/12/2026: decisão 9, opção A; cumpre a RD-81):**
+
+- `questions.rs`, `execution.rs`, `instrument.rs`, `ladder.rs`. O que eles gravam (os limites e motivos da medição no registro da sugestão, o `LIMITS` da execução) fica pela RD-92.
+- **Recusada:** B (um identificador por mensagem).
+
+**Onde entra no repositório:** `crates/librarian-studio/src/`.
+
+## RD-101
+
+**Os nomes em inglês do ciclo da lacuna (usuário, 01/12/2026: decisão 10, opção A; cumpre a RD-42):**
+
+- Módulo `gap_cycle` (no `evidence` e no `studio`); `gap_names`, `resolve_gap_names`, `gap_room`, `send_outcome`, `check_gap_additions`; os valores gravados `gap_cycle::resolve`, `gap_name`, `server_gap`, sem `alias` (nenhum registro os tinha). A palavra `LACUNA` da resposta em claims fica até o passo 5.
+
+**Onde entra no repositório:** `crates/librarian-evidence/src/gap_cycle.rs`; `crates/librarian-studio/src/gap_cycle.rs`; `crates/librarian-ingest/src/evidence.rs`.
+
+## RD-102
+
+**Os nomes das conferências (usuário, 01/12/2026: decisão 11, opção A; cumpre a RD-39):**
+
+- H1 `integrity`, H2 `sources`, H3 `rebuild`, H4 `suggestion_replay`; o "Portão 1" é a conferência `mechanical` e o "Portão 2" a `send_link`, no `details.level` das recusas. Os campos `h1` a `h4` da resposta do `/api/evidence` ficam até o front novo (passo 8).
+
+**Onde entra no repositório:** `crates/librarian-evidence/src/check.rs` (`Level`); `crates/librarian-studio/src/facts.rs`, `store.rs`.
+
+## RD-103
+
+**O `type_rule` em inglês (usuário, 01/12/2026: decisão 12, opção A):**
+
+- `parameter`, `annotation`, `constructor`, `path`, `return`, `field`, `item`, `variant`, `property`, `class`; `self`, `super` e `cls` ficam.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/extractors/rust.rs`, `python_types.rs`; `resolve.rs`; baterias 2.4c e 2.4d-0.
+
+## RD-104
+
+**As pequenas da Parada 1 do passo 2 (usuário, 01/12/2026: decisão 13, opção A):**
+
+- `BIBLIOTECARIO_METRICS` vira `LIBRARIAN_METRICS`; o nome padrão de um projeto novo sem nome, `projeto`, vira `project` (os projetos já criados não mudam); `PERMISSION_NOT_GRANTED` já no passo 2, com `details.permission` (o item da conferência ganha um `details` opcional); `BibliotecarioFact` fica (sem uso; pendência).
+- **Acrescentado pela sessão na Parada 2** (não é decisão do usuário): o rótulo da pasta do usuário no `browse`, antes "Pasta do usuário" (`crates/librarian-studio/src/store.rs`), passa a ser o código `home`, e a página o traduz (`browse.home`).
+- **Junto (condição do usuário):** `lits.js`, `cruza.js` e `issues.js` ficam em `docs/reports/passo-02/dados/`, com o comando de cada um no relatório, para o `grep` de português do critério de pronto poder ser refeito nos próximos passos.
+
+**Onde entra no repositório:** `crates/librarian-graph-engine/src/graph_engine/metrics.rs`; `crates/librarian-studio/src/store.rs`; `crates/librarian-llm-engine/src/claims.rs`; `docs/reports/passo-02/dados/`.
+
+## RD-105
+
+**Os dois códigos de marca que faltavam viram entradas do catálogo (usuário, 01/12/2026: decisão da Parada 2 do passo 2, opção A, com a regra da RD-92):**
+
+- **O caso:** quando o pacote ou o registro da seleção não podem ser gravados, a marca da pergunta gravava `{"error": "persistence_failed"}` ou `{"error": "selection_persistence_failed"}` (`crates/librarian-studio/src/store.rs:923-924`, `:1613-1615`); a Parada 1 não os listou, porque o método só lia `package.rs`.
+- **Decidido:** `PACKAGE_NOT_PERSISTED` e `SELECTION_NOT_PERSISTED` (tipo `error`; o v0 não muda, porque o tipo `error` não está no schema da entrega). Pela RD-92, se o valor estivesse gravado em algum registro, ficaria como está até o passo 5.
+- **Conferido** (só leitura, `git grep` nas fixtures e `grep -r` na `.studio`): nenhum arquivo grava os dois códigos; só o `store.rs` os escrevia. Trocados já. O catálogo passa a 135 identificadores (35 `error`).
+- **Recusadas:** B (`WRITE_FAILED` para os dois, perdendo a distinção); C (deixar até o passo 5).
+
+**Onde entra no repositório:** `crates/librarian-core/src/catalog.rs`; `crates/librarian-studio/src/store.rs`; `crates/librarian-studio/web/index.html`; `docs/reports/passo-02/parada-2.md`, seção 8.
 
 ---
 

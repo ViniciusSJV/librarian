@@ -721,7 +721,7 @@ impl Occurrences {
                 if let syn::FnArg::Typed(typed) = input {
                     if let (syn::Pat::Ident(ident), Some(ty)) = (typed.pat.as_ref(), self.written(&typed.ty)) {
                         types.insert(ident.ident.to_string(), ty);
-                        rules.insert(ident.ident.to_string(), "parametro");
+                        rules.insert(ident.ident.to_string(), "parameter");
                         if is_reference(&typed.ty) {
                             refs.insert(ident.ident.to_string());
                         }
@@ -844,14 +844,14 @@ impl Occurrences {
             syn::Expr::Paren(p) => self.rule_of(&p.expr),
             syn::Expr::Reference(r) => self.rule_of(&r.expr),
             syn::Expr::Path(p) if p.path.is_ident("self") => "self",
-            syn::Expr::Path(p) => p.path.get_ident().and_then(|i| self.rules.last()?.get(&i.to_string()).copied()).unwrap_or("anotacao"),
-            syn::Expr::Field(_) => "campo",
+            syn::Expr::Path(p) => p.path.get_ident().and_then(|i| self.rules.last()?.get(&i.to_string()).copied()).unwrap_or("annotation"),
+            syn::Expr::Field(_) => "field",
             syn::Expr::Call(call) => match call.func.as_ref() {
-                syn::Expr::Path(p) if self.v7 && p.path.segments.len() == 1 => "retorno",
-                _ => "caminho",
+                syn::Expr::Path(p) if self.v7 && p.path.segments.len() == 1 => "return",
+                _ => "path",
             },
-            syn::Expr::Struct(_) => "construtor",
-            _ => "anotacao",
+            syn::Expr::Struct(_) => "constructor",
+            _ => "annotation",
         }
     }
 
@@ -1003,7 +1003,7 @@ impl<'ast> Visit<'ast> for Occurrences {
                 let owner = owner.ident.to_string();
                 let owner = if owner == "Self" { self.impl_name.clone() } else { Some(owner) };
                 if let Some(ty) = owner.and_then(|o| self.shapes.variants.get(&(o, variant.ident.to_string())).cloned()) {
-                    self.bind(ident.ident.to_string(), ty, false, "variante");
+                    self.bind(ident.ident.to_string(), ty, false, "variant");
                 }
             }
         }
@@ -1115,12 +1115,12 @@ impl<'ast> Visit<'ast> for Occurrences {
         // v6: after the value, so `let x = x.f()` reads the earlier `x`.
         if self.v6 {
             let (pat, written, by_reference, rule) = match &value.pat {
-                syn::Pat::Type(typed) => (typed.pat.as_ref(), self.written(&typed.ty), is_reference(&typed.ty), "anotacao"),
+                syn::Pat::Type(typed) => (typed.pat.as_ref(), self.written(&typed.ty), is_reference(&typed.ty), "annotation"),
                 pat => (
                     pat,
                     value.init.as_ref().and_then(|i| self.type_of(&i.expr)),
                     value.init.as_ref().is_some_and(|i| self.by_reference(&i.expr)),
-                    value.init.as_ref().map_or("anotacao", |i| self.rule_of(&i.expr)),
+                    value.init.as_ref().map_or("annotation", |i| self.rule_of(&i.expr)),
                 ),
             };
             if let (syn::Pat::Ident(ident), Some(ty)) = (pat, written) {

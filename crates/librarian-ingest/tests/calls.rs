@@ -123,9 +123,9 @@ fn calls_are_followed_only_where_the_written_name_points_to_one_declaration() {
     let step = |a: &str, b: &str, r: &'static str, basis: &'static str| (a.to_owned(), b.to_owned(), r, basis);
     assert_eq!(path, [
         step("render", "impl World::color_at", "type", "type"),
-        step("impl World::color_at", "impl World::hit", "receiver", "graph_edge"),
-        step("impl World::color_at", "impl World::shade", "unique", "graph_edge"),
-        step("impl World::shade", "lighting", "unique", "graph_edge"),
+        step("impl World::color_at", "impl World::hit", "receiver", "receiver"),
+        step("impl World::color_at", "impl World::shade", "unique", "name"),
+        step("impl World::shade", "lighting", "unique", "name"),
     ]);
     assert_eq!(calls.links[0].candidates, 2);
     let layers: Vec<_> = calls.nodes.iter().map(|n| (n.label.clone(), n.layer)).collect();

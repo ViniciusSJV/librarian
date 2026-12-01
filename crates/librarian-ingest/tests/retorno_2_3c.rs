@@ -414,7 +414,7 @@ fn python_a_return_types_the_receiver_in_the_same_file_and_across_files() {
     let s = setup();
     assert_eq!(resolved(&s, "mesmo", "p.fechar()"), r("type", &["Pedido.fechar"]));
     assert_eq!(resolved(&s, "entre_arquivos", "p.fechar()"), r("type", &["Pedido.fechar"]));
-    assert_eq!(type_rule(&s, "mesmo", "p.fechar()").as_deref(), Some("retorno"));
+    assert_eq!(type_rule(&s, "mesmo", "p.fechar()").as_deref(), Some("return"));
     // `f(..).m()` and `self.x = f(..)` (Q4).
     assert_eq!(resolved(&s, "direto", "novo_pedido().fechar()"), r("type", &["Pedido.fechar"]));
     assert_eq!(resolved(&s, "Servico.usa", "self.pedido.fechar()"), r("type", &["Pedido.fechar"]));
@@ -436,7 +436,7 @@ fn python_a_methods_return_an_optional_and_self() {
 fn python_a_field_of_a_class_of_another_file() {
     let s = setup();
     assert_eq!(resolved(&s, "campo", "r.pedido.fechar()"), r("type", &["Pedido.fechar"]));
-    assert_eq!(type_rule(&s, "campo", "r.pedido.fechar()").as_deref(), Some("campo"));
+    assert_eq!(type_rule(&s, "campo", "r.pedido.fechar()").as_deref(), Some("field"));
 }
 
 #[test]
@@ -500,7 +500,7 @@ fn a_persons_choice_does_not_reach_the_binding_call() {
 fn rust_let_x_t_f_takes_the_return_of_f_not_t() {
     let s = setup();
     assert_eq!(resolved(&s, "r_self", "p.fechar()"), r("type", &["impl Pedido::fechar"]));
-    assert_eq!(type_rule(&s, "r_self", "p.fechar()").as_deref(), Some("retorno"));
+    assert_eq!(type_rule(&s, "r_self", "p.fechar()").as_deref(), Some("return"));
     // `Pedido::nota_nova() -> Nota`: until 2.3c the path gave `Pedido`.
     assert_eq!(resolved(&s, "r_outro", "n.fechar()"), r("type", &["impl Nota::fechar"]));
     // `let x = f(..)` with `f` in another file, returning a reference.

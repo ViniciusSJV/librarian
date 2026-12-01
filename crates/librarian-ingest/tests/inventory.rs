@@ -216,11 +216,11 @@ fn loops_show_what_they_hold_directly_and_through_calls() {
 
     // The text summary names each place as path:line.
     let text = inventory::summary(&found);
-    assert!(text.contains("pela cadeia: zone_of (app/service.py:29) → database app/service.py:15  address.area"), "{text}");
+    assert!(text.contains("through the chain: zone_of (app/service.py:29) → database app/service.py:15  address.area"), "{text}");
     // heavy walks `addresses`, and the outer loop passes it the same list at every turn (3b).
     let whole = outer.loops_through_calls[0].whole_each_turn.as_ref().unwrap();
     assert_eq!((whole.parameter.as_str(), whole.argument.as_str()), ("addresses", "addresses"));
-    assert!(text.contains("[percorre addresses inteira a cada volta: recebe addresses]"), "{text}");
+    assert!(text.contains("[walks addresses whole each turn: receives addresses]"), "{text}");
 }
 
 // Steps 3b and 3c (profile v6): what changes from one turn to the next, and `in` on a list.
@@ -296,7 +296,7 @@ fn a_whole_collection_each_turn_and_a_search_in_a_list_are_marked() {
         "29 [x for x in xs] -",
     ]);
     let summary = inventory::summary(&found);
-    assert!(summary.contains("direto: list_scan app/report.py:30  row in routed  (lista atribuída na linha 20)"), "{summary}");
+    assert!(summary.contains("direct: list_scan app/report.py:30  row in routed  (list assigned at line 20)"), "{summary}");
 }
 
 #[test]
@@ -304,8 +304,8 @@ fn project_rules_are_checked() {
     let project = Project::new();
     let catalog = project.edition();
     let bad = |rules: serde_json::Value| inventory::inventory(&catalog, &serde_json::from_value(rules).unwrap()).unwrap_err().to_string();
-    assert!(bad(json!({ "rules": [{ "id": "math.call", "operation": "x", "match": "module_write" }] })).contains("built-in"));
-    assert!(bad(json!({ "rules": [{ "id": "a", "operation": "x", "match": "call", "names": [] }] })).contains("matches no name"));
+    assert!(bad(json!({ "rules": [{ "id": "math.call", "operation": "x", "match": "module_write" }] })).contains("rule_repeated"));
+    assert!(bad(json!({ "rules": [{ "id": "a", "operation": "x", "match": "call", "names": [] }] })).contains("rule_matches_no_name"));
     assert!(serde_json::from_value::<RuleSet>(json!({ "rules": [{ "id": "a", "operation": "x", "match": "guess" }] })).is_err());
     // Without project rules, only the built-in ones apply.
     let plain = inventory::inventory(&catalog, &RuleSet::default()).unwrap();

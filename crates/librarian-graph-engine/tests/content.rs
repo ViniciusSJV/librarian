@@ -14,7 +14,7 @@ fn dossier(sources: Value) -> String {
 }
 
 fn select(sources: Value) -> Result<Value, String> {
-    let prepared = prepare_query(&dossier(sources), None, &["F1"], 0, |_| Ok(None))?;
+    let prepared = prepare_query(&dossier(sources), None, &["F1"], 0, |_| Ok(None)).map_err(|e| e.to_string())?;
     Ok(serde_json::from_str(prepared.selection_json()).unwrap())
 }
 
@@ -56,7 +56,7 @@ fn execution_records_are_declared_by_content() {
         "execution": {"id": "R1", "command": "pytest", "started_at": "a", "finished_at": "b", "exit_code": 0},
         "lines": ["Comando: pytest"]
     }]));
-    assert!(refused.unwrap_err().contains("execution exige"));
+    assert!(refused.unwrap_err().contains("execution_not_a_record"));
 }
 
 #[test]
@@ -76,10 +76,10 @@ fn documents_and_undeclared_sources_keep_declared_metadata() {
 #[test]
 fn unknown_or_contradictory_content_is_refused() {
     let unknown = select(json!([{"id": "S", "content": "codigo", "lines": ["x"]}]));
-    assert!(unknown.unwrap_err().contains("content desconhecido"));
+    assert!(unknown.unwrap_err().contains("content_unknown"));
     // A legacy kind keeps its meaning; content may only agree with it.
     let contradiction = select(json!([{"id": "S", "kind": "test_run", "content": "code", "lines": ["x"]}]));
-    assert!(contradiction.unwrap_err().contains("contradiz"));
+    assert!(contradiction.unwrap_err().contains("content_contradicts_kind"));
     let agreement = select(json!([{"id": "S", "kind": "test_run", "content": "execution_record", "lines": ["x"]}]));
     assert!(agreement.is_ok());
 }

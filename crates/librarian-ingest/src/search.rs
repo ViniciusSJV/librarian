@@ -130,13 +130,13 @@ impl<'a> SearchIndex<'a> {
             for term in group {
                 let normalized = tokens(term);
                 if normalized.len() != 1 {
-                    return Err("Each alias must normalize to one lexical token".into());
+                    return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::LexiconInvalid).with("check", "alias_not_one_token").into());
                 }
                 set.insert(normalized[0].clone());
             }
             for term in &set {
                 if aliases.insert(term.clone(), set.clone()).is_some() {
-                    return Err(format!("Overlapping alias group: {term}").into());
+                    return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::LexiconInvalid).with("check", "overlapping_alias_group").with("term", term.as_str()).into());
                 }
             }
         }
@@ -203,7 +203,7 @@ impl<'a> SearchIndex<'a> {
             || !(1..=10).contains(&top)
             || depth > 3
         {
-            return Err("Question required (<=8192 bytes), top 1..10, depth 0..3".into());
+            return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InvalidRequest).with("check", "question_or_limits").with("question_bytes", "1..8192").with("top", "1..10").with("depth", "0..3").into());
         }
         // Synonyms in the same question count once, preventing plural repetition from inflating coverage.
         let mut groups: BTreeMap<String, (String, BTreeSet<String>)> = BTreeMap::new();
@@ -300,7 +300,7 @@ fn hit(catalog: &Catalog, id: String, score: usize, reasons: Vec<MatchReason>, b
     let symbol = &catalog.symbols[&id];
     let chunk = &catalog.chunks[&symbol.chunk_id];
     let source = &catalog.sources[&symbol.source_id];
-    let text = std::str::from_utf8(catalog.excerpt(&symbol.chunk_id).ok_or("Chunk without excerpt")?)?;
+    let text = std::str::from_utf8(catalog.excerpt(&symbol.chunk_id).ok_or(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InternalError).with("check", "excerpt_missing"))?)?;
     let mut end = text.len().min(4000).min(*budget);
     while !text.is_char_boundary(end) {
         end -= 1;

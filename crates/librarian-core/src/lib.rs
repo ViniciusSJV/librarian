@@ -55,6 +55,8 @@ mod tests {
     }
 }
 
+pub mod catalog;
+
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, PartialEq, Eq, Serialize, Deserialize, Clone, Default)]

@@ -8,6 +8,7 @@
 //! `counted`, and `coverage`, whose `functions` say for each one its `coverage_state`, its
 //! `exclusion_reason` and its `zero_evidence`. The facts of each item are the acervo's, attached by
 //! whoever keeps it before the record is made; they are recorded as given and never made again.
+use librarian_core::catalog::{Id, Notice};
 use crate::{keeper::Keeper, package::edition_origin};
 use librarian_ingest::{
     envelope, evidence::{self, EvidencePackage, InventoryRuleEntry, InventoryRuleOrigin, NotReplayable, Reproduction, Sha256Hex, SuggestionInput,
@@ -100,11 +101,11 @@ pub fn verify(keeper: &dyn Keeper, catalog: &Catalog, sha256: &str) -> Result<Su
     let sha256 = Sha256Hex::try_from(sha256.to_owned())?;
     let record = SuggestionRecord::from_bytes(&keeper.suggestion(sha256.as_str())?, sha256.as_str())?;
     if record.edition_origin != edition_origin(catalog)? {
-        return Err(format!("Sugestão {} é de outra edition", sha256.as_str()).into());
+        return Err(Notice::new(Id::SuggestionOtherEdition).with("suggestion", sha256.as_str()).into());
     }
     if let SuggestionMeasure::Ok { execution, execution_sha256 } = &record.measure {
         if Sha256Hex::try_from(hash(&keeper.execution(execution)?))? != *execution_sha256 {
-            return Err(format!("Sugestão {}: a execução {execution} mudou", sha256.as_str()).into());
+            return Err(Notice::new(Id::RecordUnreadable).with("what", "suggestion_measure").with("suggestion", sha256.as_str()).with("execution", execution.as_str()).into());
         }
     }
     Ok(record)

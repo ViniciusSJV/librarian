@@ -37,7 +37,7 @@ pub fn accept(keeper: &dyn Keeper, catalog: &Catalog, nodes: &[String], input: S
         let suggestion = |why: String| SelectionRefusal::Suggestion { sha256: sha256.as_str().to_owned(), why };
         let record = suggestion::verify(keeper, catalog, sha256.as_str()).map_err(|e| suggestion(e.to_string()))?;
         if record.rules_version.0 != envelope::RULES_VERSION {
-            return Err(suggestion(format!("regras {} não são as desta versão", record.rules_version.0)).into());
+            return Err(suggestion(format!("rules {} are not this version's", record.rules_version.0)).into());
         }
         records.push(record);
     }

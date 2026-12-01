@@ -92,7 +92,7 @@ const WORST = ['nao_depende', 'correto', 'suspeito', 'errado'];
 
 /** What /api/calls answers for each call of `owner`, with its text and line. */
 async function callsOf(api, key, run, G, owner) {
-  const c = await api('POST', '/api/calls', { key, run, node: owner, depth: 1, chosen: {} });
+  const c = L.readCalls(await api('POST', '/api/calls', { key, run, node: owner, depth: 1, chosen: {} }));
   const by = new Map();
   for (const l of c.links) {
     const o = by.get(l.occurrence) ?? { text: l.text, line: l.evidence.start_line, resolution: l.resolution, candidates: l.candidates, targets: [], relation: l.relation ?? 'calls' };
@@ -217,6 +217,7 @@ async function project(ask, root, lang, key, run) {
   const calls = new Map();
   const api = async (method, url, body) => {
     const r = await ask(method, url, body);
+    if (url === '/api/calls') L.readCalls(r);
     if (url === '/api/calls' && body.depth === 1) calls.set(body.node, r);
     return r;
   };

@@ -8,7 +8,7 @@
 pub mod check;
 pub mod identity;
 pub mod keeper;
-pub mod lacuna;
+pub mod gap_cycle;
 pub mod package;
 pub mod selection;
 pub mod suggestion;

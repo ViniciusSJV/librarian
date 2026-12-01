@@ -15,11 +15,11 @@ fn run() -> Result<(), String> {
     let prepared = prepare_query(&dossier, Some(&question), &ids, radius, |source| {
         // This consumer requires file-backed editions; the generic API also allows inline sources.
         if source.path.is_none() || source.sha256.is_none() {
-            return Err(format!("{}: file path and hash required", source.id));
+            return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InvalidRequest).with("check", "file_path_and_hash_required").with("source", source.id.as_str()));
         }
         checks.validate(source)
-    })?;
-    prepared.write_bundle(Path::new(&args[3]), &args[1], &args[2])?;
+    }).map_err(|e| e.to_string())?;
+    prepared.write_bundle(Path::new(&args[3]), &args[1], &args[2]).map_err(|e| e.to_string())?;
     Ok(())
 }
 

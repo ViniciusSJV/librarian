@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 01/12/2026 (fim do passo 1).
+**Atualizado em:** 01/12/2026 (fim do passo 2).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 91**, em [decisoes.md](decisoes.md) (RD-1 a RD-91; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 105**, em [decisoes.md](decisoes.md) (RD-1 a RD-105; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -35,15 +35,22 @@
   - **Conferido:** `cargo test --workspace --locked` saída 0 (524 passam, 1 ignorado); as 10 baterias com uma rodada isolada sem falha; o portão **APROVADO**, igual à linha de base; a `.studio` original inalterada.
   - **READMEs novos** (pt-BR e inglês) e a capa ajustada (RD-90). A limpeza dos `.md` antigos e a documentação nova ficam para depois do passo 8 (RD-91).
 
+- **Passo 2, inglês e catálogo: fechado em 01/12/2026** ([spec-02](spec-02-ingles-e-catalogo.md), com a seção "Fechamento"). Relatórios [parada-1.md](../reports/passo-02/parada-1.md) (o catálogo proposto e as decisões 1 a 13) e [parada-2.md](../reports/passo-02/parada-2.md) (o código); decisões RD-92 a RD-105. Fontes do portão `5ac2085f…` (241 arquivos).
+  - **O catálogo** mora em `crates/librarian-core/src/catalog.rs`: 135 identificadores (22 `gap`, 8 `cut`, 66 `refusal`, 4 `adjustment`, 35 `error`), cada um com tipo e frase fixa em inglês; os 13 selos, o `basis`, o `call_kind` e o `relation_kind` também. Um teste confere que ele é o do schema.
+  - **O contrato v0 está fechado:** o `CatalogId` (30 `gap` e `cut`) e o `basis` (`name`, `receiver`, `type`, `import`, `scope`) viraram listas fechadas (RD-95, RD-97). Daqui em diante, mudança no contrato é versão nova (RD-74).
+  - **Toda rota que falha** devolve `{"error": {id, kind, message, details}}` (RD-93, RD-94); a página traduz pelo identificador, de um lugar só.
+  - **O que está gravado ficou como estava** (RD-92): os textos e códigos do query, do bundle, do pacote, da sugestão e do `facts.jsonl` passam ao catálogo no passo 5 (spec-05, item 10). Os scripts do `grep` de português estão em `docs/reports/passo-02/dados/`.
+  - **Conferido:** `cargo test --workspace --locked` saída 0 (530 passam, 1 ignorado); as 10 baterias com uma rodada isolada sem falha (945 verificações); o portão **APROVADO**, igual à linha de base, também com o leitor novo sobre o binário do passo 1; a `.studio` original inalterada.
+
 ## Próximo trabalho
 
-1. **Passo 2** ([spec-02](spec-02-ingles-e-catalogo.md)), com autorização do usuário. Atenção à RD-82: o texto de instruções e o `language` ficam fora da tradução.
+1. **Passo 3** ([spec-03](spec-03-ids.md)), com autorização do usuário.
 
 Ordem dos passos: 1, 2, 3, 4, 4b, 5, 6, 7, 8 ([PLANO](PLANO.md)).
 
 ## Congelado até o passo 8 (RD-27)
 
-O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff: o código fica e funciona, sem melhora. O passo 2 traduz os textos deles (RD-61).
+O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff: o código fica e funciona, sem melhora. O passo 2 traduziu os textos deles (RD-61), menos o que está gravado (RD-92).
 
 ## Dados fora do Git
 

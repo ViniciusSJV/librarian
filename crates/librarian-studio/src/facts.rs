@@ -7,6 +7,7 @@
 //! Layout: sends/<NN>/reviews.jsonl (each decision), projects/<key>/facts.jsonl (promotions and
 //! revocations).
 use crate::store::{safe_id, stamp, Store, Verified};
+use librarian_core::catalog::{Id, Notice};
 use librarian_ingest::{hash, prepare, Catalog, Result};
 use librarian_llm_engine::claims::{self, Claim, Context, Kind, Resolution};
 use serde_json::{json, Value};
@@ -19,7 +20,7 @@ use std::{
 const FACTS: &str = "facts.jsonl";
 const REVIEWS: &str = "reviews.jsonl";
 pub const AUTHORSHIP: &str = "revisão humana no Librarian Studio";
-const LIMITS: &str = "Fato revisado por uma pessoa, com as citações conferidas contra a edition. Vigente quer dizer que os trechos citados continuam iguais nas mesmas linhas; não quer dizer que o sentido foi conferido de novo.";
+const LIMITS: &str = "A fact reviewed by a person, with its citations checked against the edition. Current means the cited excerpts are still the same at the same lines; it does not mean the meaning was checked again.";
 
 impl Store {
     /// Records one person's decision on one claim of a send. `approved` passes every gate and
@@ -38,19 +39,19 @@ impl Store {
             "decision": if approved { "approved" } else { "rejected" }, "note": note, "reviewed": stamp() });
         if approved {
             if let Some(fact) = &active {
-                return Err(format!("{claim_id} já foi promovido como {}", fact["id"].as_str().unwrap_or("?")).into());
+                return Err(Notice::new(Id::FactAlreadyPromoted).with("claim_id", claim_id).with("fact_id", fact["id"].clone()).into());
             }
             if note.is_empty() {
-                return Err("Escreva na nota por que o item é verdadeiro; a aprovação fica registrada com ela".into());
+                return Err(Notice::new(Id::ReviewNoteMissing).into());
             }
             // Step 1 (RD-43): gate 3 (the Ruler ran the change) left with the Ruler. A change fact will
             // rest on the experiments agent's execution record; until step 8, none is approved.
             if matches!(claim.kind, Kind::Hypothesis) {
-                return Err("Fato de mudança: nenhum é aprovado até o passo 8 (o Portão 3 saiu com a Régua); a decisão não foi registrada".into());
+                return Err(Notice::new(Id::ChangeFactNotAccepted).into());
             }
             let link = gates(verified, &send_dir, &claim)?;
             let id = format!("F{}", self.facts_log(key)?.iter().filter(|e| e["event"] == "promoted").count() + 1);
-            let location = claim.location.as_ref().ok_or("Portão 1: FACT sem location")?;
+            let location = claim.location.as_ref().ok_or(Notice::new(Id::FactWithoutLocation).with("level", "mechanical"))?;
             let mut fact = json!({
                 "format_version": 1, "event": "promoted", "id": id, "kind": "FACT",
                 "statement": claim.text, "authorship": AUTHORSHIP,
@@ -93,7 +94,7 @@ impl Store {
                 let mut fact = fact.clone();
                 let revoked = log.iter().rev().find(|e| e["event"] == "revoked" && e["id"] == fact["id"]);
                 let (status, reason) = match revoked {
-                    Some(r) => ("revoked", Some(format!("Revogado em {}: {}", r["reviewed"].as_str().unwrap_or("?"), r["note"].as_str().unwrap_or("")))),
+                    Some(r) => ("revoked", Some(json!({ "check": "revoked", "at": r["reviewed"], "note": r["note"] }))),
                     // A change is applied when every line it adds is in the edition's file; until then it is
                     // proposed while the code it cites is unchanged.
                     None if fact["kind"] == "CHANGE" => match (applied(&catalog, fact["diff"].as_str().unwrap_or_default()), recheck(&catalog, &fact["citations"])) {
@@ -151,38 +152,38 @@ impl Store {
     }
 }
 
-/// Gates 1 and 2, recomputed now instead of trusting the stored records: the question still
+/// The send_link and mechanical checks (gates 1 and 2 before RD-39), recomputed now instead of trusting the stored records: the question still
 /// verifies, the send was linked to that same query, the preserved query has the linked
 /// hash, and the preserved answer, resolved as the check reads it, passes the mechanical check
 /// against the verified context.
 fn gates(verified: Result<Verified>, send_dir: &Path, claim: &Claim) -> Result<Value> {
     // A FACT, or a HYPOTHESIS that carries a change (refused before this since step 1, RD-43).
     if !matches!(claim.kind, Kind::Fact | Kind::Hypothesis) {
-        return Err("Só FACT, ou HYPOTHESIS com mudança, vira fato; LACUNA e INFERENCE não são promovidos".into());
+        return Err(Notice::new(Id::KindNotPromotable).with("kind", serde_json::to_value(&claim.kind).unwrap_or_default()).into());
     }
     let summary: Value = serde_json::from_slice(&fs::read(send_dir.join("send.json"))?)?;
     let link = summary["link"].clone();
     if !link.is_object() {
-        return Err("Portão 2: envio sem vínculo com o bundle (anterior à L3); pergunte e envie de novo".into());
+        return Err(Notice::new(Id::SendLinkMismatch).with("level", "send_link").with("check", "send_without_link").into());
     }
-    let verified = verified.map_err(|e| format!("Portão 2: a pergunta não confere mais: {e}"))?;
+    let verified = verified.map_err(|e| Notice::new(Id::SendLinkMismatch).with("level", "send_link").with("check", "question_does_not_check").caused_by(e.as_ref()))?;
     if verified.link()["query_sha256"] != link["query_sha256"] {
-        return Err("Portão 2: a query da pergunta não é mais a que foi enviada".into());
+        return Err(Notice::new(Id::QueryMismatch).with("level", "send_link").with("part", "question_query").into());
     }
     // The package checked now is the one the send was linked to (none, for an older question).
     if verified.link()["evidence_sha256"] != link["evidence_sha256"] {
-        return Err("Portão 2: o pacote de evidências da pergunta não é o vinculado ao envio".into());
+        return Err(Notice::new(Id::SendLinkMismatch).with("level", "send_link").with("check", "package_not_linked").into());
     }
     let sent = ["query.json", "attempt/query.json"].iter().map(|f| send_dir.join(f)).find(|p| p.is_file())
-        .ok_or("Portão 2: a query enviada não foi preservada")?;
+        .ok_or(Notice::new(Id::SendLinkMismatch).with("level", "send_link").with("check", "sent_query_not_preserved"))?;
     if link["query_sha256"].as_str() != Some(hash(&fs::read(sent)?).as_str()) {
-        return Err("Portão 2: a query preservada no envio difere do vínculo".into());
+        return Err(Notice::new(Id::QueryMismatch).with("level", "send_link").with("part", "preserved_query").into());
     }
-    let context = verified.into_context().ok_or("Portão 1: só perguntas em claims têm conferência mecânica")?;
+    let context = verified.into_context().ok_or(Notice::new(Id::MechanicalCheckFailed).with("level", "mechanical").with("check", "question_not_in_claims"))?;
     let text = fs::read_to_string(response_path(send_dir)?)?;
     let report = claims::check(&context, &crate::claims::resolved(&context, &text).0)?;
     if report.mechanical_status != "passed" {
-        return Err("Portão 1: a resposta não passa na conferência mecânica".into());
+        return Err(Notice::new(Id::MechanicalCheckFailed).with("level", "mechanical").with("check", "answer_refused").into());
     }
     Ok(link)
 }
@@ -193,9 +194,9 @@ fn gates(verified: Result<Verified>, send_dir: &Path, claim: &Claim) -> Result<V
 fn preserved_claim(send_dir: &Path, claim_id: &str, context: Option<&Context>) -> Result<(Claim, String, Vec<Resolution>)> {
     let text = fs::read_to_string(response_path(send_dir)?)?;
     let response_sha256 = hash(text.as_bytes());
-    let check: Value = serde_json::from_slice(&fs::read(send_dir.join("check.json")).map_err(|_| "Envio sem conferência de claims")?)?;
+    let check: Value = serde_json::from_slice(&fs::read(send_dir.join("check.json")).map_err(|_| Notice::new(Id::ClaimsCheckMissing))?)?;
     if check["response_sha256"].as_str() != Some(response_sha256.as_str()) {
-        return Err("A resposta preservada difere da que foi conferida".into());
+        return Err(Notice::new(Id::ResponseMismatch).into());
     }
     let (body, resolutions) = match context {
         Some(context) => {
@@ -204,19 +205,19 @@ fn preserved_claim(send_dir: &Path, claim_id: &str, context: Option<&Context>) -
         }
         None => (claims::extract_fenced(&text).unwrap_or(&text).to_owned(), vec![]),
     };
-    let parsed: claims::Response = serde_json::from_str(&body).map_err(|_| "A resposta não é um JSON de claims legível")?;
-    let claim = parsed.claims.into_iter().find(|c| c.id == claim_id).ok_or_else(|| format!("Item desconhecido: {claim_id}"))?;
+    let parsed: claims::Response = serde_json::from_str(&body).map_err(|_| Notice::new(Id::ResponseUnreadable))?;
+    let claim = parsed.claims.into_iter().find(|c| c.id == claim_id).ok_or_else(|| Notice::new(Id::ClaimNotFound).with("claim_id", claim_id))?;
     Ok((claim, response_sha256, resolutions.into_iter().filter(|r| r.claim_id == claim_id).collect()))
 }
 
 fn response_path(send_dir: &Path) -> Result<std::path::PathBuf> {
     Ok(["response.txt", "attempt/response.txt"].iter().map(|f| send_dir.join(f)).find(|p| p.is_file())
-        .ok_or("A resposta do envio não foi preservada")?)
+        .ok_or(Notice::new(Id::ResponseNotPreserved))?)
 }
 
 /// Every cited quote is still the text of the same lines of the same file. Nothing is moved
 /// or searched for: a line that shifted makes the fact stale.
-fn recheck(catalog: &Catalog, citations: &Value) -> std::result::Result<(), String> {
+fn recheck(catalog: &Catalog, citations: &Value) -> std::result::Result<(), Value> {
     for citation in citations.as_array().into_iter().flatten() {
         let line = |name: &str| citation[name].as_u64().unwrap_or(0) as usize;
         prepare::check_quote(catalog, citation["path"].as_str().unwrap_or_default(), line("start_line"), line("end_line"),

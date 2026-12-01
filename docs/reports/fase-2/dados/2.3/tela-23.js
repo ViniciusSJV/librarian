@@ -97,8 +97,8 @@ const SEEDS = require('./seeds.json');
 const CASES = [
   { name: 'check.ping (tipo por anotação, HC-F6)', root: HC, where: 'hc/api/views.py:255', res: 'type', to: /^Check\.ping$/, basis: 'type', edgeNull: false, n: 1, relation: 'calls' },
   { name: 'fields.add (construtor, acima do teto, HC-51)', root: HC, where: 'hc/integrations/rocketchat/transport.py:37', res: 'type', to: /^SlackFields\.add$/, basis: 'type', edgeNull: true, n: 29, relation: 'calls' },
-  { name: 'TransportError (instancia, roda o __init__)', root: HC, where: 'hc/integrations/github/transport.py:53', res: 'unique', to: /^TransportError$/, basis: 'graph_edge', edgeNull: false, n: 1, relation: 'instantiates', runs: /^TransportError\.__init__$/ },
-  { name: 'forms.WebhookForm (modulo.Classe, instancia, sem __init__)', root: HC, where: 'hc/integrations/webhook/views.py:21', res: 'unique', to: /^WebhookForm$/, basis: 'graph_edge', edgeNull: false, n: 1, relation: 'instantiates', runs: null },
+  { name: 'TransportError (instancia, roda o __init__)', root: HC, where: 'hc/integrations/github/transport.py:53', res: 'unique', to: /^TransportError$/, basis: 'name', edgeNull: false, n: 1, relation: 'instantiates', runs: /^TransportError\.__init__$/ },
+  { name: 'forms.WebhookForm (modulo.Classe, instancia, sem __init__)', root: HC, where: 'hc/integrations/webhook/views.py:21', res: 'unique', to: /^WebhookForm$/, basis: 'name', edgeNull: false, n: 1, relation: 'instantiates', runs: null },
   { name: 'Object::Cone (variante pelo caminho)', root: RT, where: 'src/object.rs:80', res: 'type', to: /^Object::Cone$/, basis: 'type', edgeNull: false, n: 2, relation: 'instantiates', runs: null },
 ];
 async function unresolvedOf(p, seed) {

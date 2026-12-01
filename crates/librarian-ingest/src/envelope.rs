@@ -171,7 +171,7 @@ pub fn header(catalog: &Catalog, path: &str) -> Option<(usize, usize)> {
 /// Every declaration a change to the chosen ones may need in view, with why; nothing is cut here.
 pub fn candidates(catalog: &Catalog, chosen: &[String], measure: Option<&Measure>) -> Result<Candidates> {
     if chosen.is_empty() || chosen.iter().any(|id| !catalog.symbols.contains_key(id)) {
-        return Err("Choose at least one declaration of this edition".into());
+        return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InvalidRequest).with("check", "no_declaration_of_edition").into());
     }
     let mut suggestion = Candidates { items: vec![], gaps: vec![], limits: vec![] };
     let qualified = |id: &str| catalog.symbols[id].qualified_name.clone();
@@ -519,40 +519,40 @@ pub fn behavior(catalog: &Catalog, found: &Inventory, selection: &Selection) -> 
     out
 }
 
-const NOTE_ROLES: [(&str, &str); 6] = [("target", "alvo da mudança"), ("origin", "origem: declara ou escreve o que um alvo lê"), ("cost", "custo: rodou na medição, é chamado por um alvo"),
-    ("path", "caminho: chama um alvo"), ("support", "apoio: tipo ou topo de arquivo para compreender os alvos"), ("constraint", "restrição")];
+const NOTE_ROLES: [(&str, &str); 6] = [("target", "target of the change"), ("origin", "origin: declares or writes what a target reads"), ("cost", "cost: ran in the measure, is called by a target"),
+    ("path", "path: calls a target"), ("support", "support: a type or file head to understand the targets"), ("constraint", "constraint")];
 
 /// What the model reads about the selection, as lines of the evidence's limits: the role of each
 /// source, what the graph did not settle, what is written and must be kept. Roles come from fixed
 /// rules: they say why a source is there, never that it behaves in some way.
 pub fn notes(selection: &Selection) -> Vec<Note> {
     let role = |code: &str| NOTE_ROLES.iter().find(|(c, _)| *c == code).map_or(code.to_owned(), |(_, text)| (*text).to_owned());
-    let mut out = vec![Note { id: String::new(), text: "Os papéis abaixo vêm de regras sobre o grafo e a medição: dizem por que cada trecho está aqui, não como ele se comporta.".into() }];
+    let mut out = vec![Note { id: String::new(), text: "The roles below come from rules over the graph and the measure: they say why each excerpt is here, not how it behaves.".into() }];
     for entry in &selection.items {
-        let calls = entry.calls.map_or(String::new(), |c| format!("; {c} chamadas na medição"));
-        out.push(Note { id: entry.item.id.clone(), text: format!("Papel de {} ({}:{}-{}): {}{calls}.", entry.item.name, entry.item.path, entry.item.start_line, entry.item.end_line, role(&entry.role)) });
+        let calls = entry.calls.map_or(String::new(), |c| format!("; {c} calls in the measure"));
+        out.push(Note { id: entry.item.id.clone(), text: format!("Role of {} ({}:{}-{}): {}{calls}.", entry.item.name, entry.item.path, entry.item.start_line, entry.item.end_line, role(&entry.role)) });
     }
     for gap in &selection.gaps {
-        let place = gap.line.map_or(String::new(), |l| format!(" em {}:{l}", gap.path));
+        let place = gap.line.map_or(String::new(), |l| format!(" at {}:{l}", gap.path));
         let text = match gap.code.as_str() {
-            "homonym_call" if gap.candidates.is_empty() => format!("Não resolvido: em {}, a chamada `{}`{place} combina com {} declarações.", gap.for_target, gap.text, gap.count.unwrap_or(0)),
-            "homonym_call" => format!("Não resolvido: em {}, a chamada `{}`{place} pode ser {}.", gap.for_target, gap.text, gap.candidates.join(" ou ")),
-            "homonym_type" => format!("Não resolvido: em {}, o tipo `{}`{place} pode ser {}.", gap.for_target, gap.text, gap.candidates.join(" ou ")),
-            "write_not_followed" => format!("Não resolvido: o campo `{}` também é escrito por receptores de tipo desconhecido ({} lugares, como {}).", gap.for_target, gap.count.unwrap_or(0), gap.text),
-            "field_without_writer" => format!("Não resolvido: {} lê `{}`, e não foi achado quem o escreve.", gap.for_target, gap.text),
-            "origin_left_out" => format!("Fora da evidência por falta de espaço: {}, origem de um valor de {}{place}. Se precisar dele, responda com uma LACUNA.", gap.text, gap.for_target),
+            "homonym_call" if gap.candidates.is_empty() => format!("Not resolved: in {}, the call `{}`{place} matches {} declarations.", gap.for_target, gap.text, gap.count.unwrap_or(0)),
+            "homonym_call" => format!("Not resolved: in {}, the call `{}`{place} may be {}.", gap.for_target, gap.text, gap.candidates.join(" or ")),
+            "homonym_type" => format!("Not resolved: in {}, the type `{}`{place} may be {}.", gap.for_target, gap.text, gap.candidates.join(" or ")),
+            "write_not_followed" => format!("Not resolved: the field `{}` is also written by receivers of unknown type ({} places, such as {}).", gap.for_target, gap.count.unwrap_or(0), gap.text),
+            "field_without_writer" => format!("Not resolved: {} reads `{}`, and no writer of it was found.", gap.for_target, gap.text),
+            "origin_left_out" => format!("Left out of the evidence for lack of room: {}, origin of a value of {}{place}. If you need it, answer with a LACUNA.", gap.text, gap.for_target),
             _ => continue,
         };
         out.push(Note { id: String::new(), text });
     }
     for b in selection.behavior.iter().filter(|b| b.kind != "test") {
-        let what = match b.kind.as_str() { "loop" => "laço", "operation" => "operação", _ => "escreve" };
+        let what = match b.kind.as_str() { "loop" => "loop", "operation" => "operation", _ => "writes" };
         let detail = if b.detail.is_empty() { String::new() } else { format!(" ({})", b.detail) };
-        out.push(Note { id: String::new(), text: format!("Escrito em {}, {}:{}: {what}{detail} `{}`.", b.name, b.path, b.line, b.text.split_whitespace().collect::<Vec<_>>().join(" ")) });
+        out.push(Note { id: String::new(), text: format!("Written in {}, {}:{}: {what}{detail} `{}`.", b.name, b.path, b.line, b.text.split_whitespace().collect::<Vec<_>>().join(" ")) });
     }
     let tests: BTreeSet<&str> = selection.behavior.iter().filter(|b| b.kind == "test").map(|b| b.text.as_str()).collect();
     if !tests.is_empty() {
-        out.push(Note { id: String::new(), text: format!("O portão roda os testes que chamam estes trechos, entre eles: {}.", tests.iter().take(5).copied().collect::<Vec<_>>().join(", ")) });
+        out.push(Note { id: String::new(), text: format!("The gate runs the tests that call these excerpts, among them: {}.", tests.iter().take(5).copied().collect::<Vec<_>>().join(", ")) });
     }
     out
 }

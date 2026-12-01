@@ -256,12 +256,12 @@ impl Visitor for Captures {
 }
 
 /// What a set of bindings gives, and by which rule: an annotation wins (a parameter's is
-/// `parametro`); otherwise every binding must agree (`None` does not count).
+/// `parameter`); otherwise every binding must agree (`None` does not count).
 fn settle(vals: &[Val]) -> Option<(Val, &'static str)> {
     let anns: Vec<&Val> = vals.iter().filter(|v| matches!(v, Val::Ann(..))).collect();
     if let Some(first) = anns.first() {
         let same = anns.iter().all(|a| matches!((a, first), (Val::Ann(x, _), Val::Ann(y, _)) if x == y));
-        let rule = if matches!(first, Val::Ann(_, true)) { "parametro" } else { "anotacao" };
+        let rule = if matches!(first, Val::Ann(_, true)) { "parameter" } else { "annotation" };
         return same.then(|| ((*first).clone(), rule));
     }
     let rest: Vec<&Val> = vals.iter().filter(|v| !matches!(v, Val::None)).collect();
@@ -270,7 +270,7 @@ fn settle(vals: &[Val]) -> Option<(Val, &'static str)> {
         return None;
     }
     match first {
-        Val::Call(_) => Some((first.clone(), "construtor")),
+        Val::Call(_) => Some((first.clone(), "constructor")),
         Val::SelfOf(_) => Some((first.clone(), "self")),
         _ => None,
     }
@@ -497,9 +497,9 @@ impl Walk<'_> {
                 }
                 let (v, _) = settle(self.fields.0.get(&base)?.get(a.attr.as_str())?)?;
                 let calls = self.fields.1.get(&base).and_then(|f| f.get(a.attr.as_str())).cloned().unwrap_or_default();
-                typed(v, "campo", calls)
+                typed(v, "field", calls)
             }
-            ast::Expr::Call(c) => typed(Val::Call(dotted(&c.func)?), "construtor", vec![call_key(c, self.offset)]),
+            ast::Expr::Call(c) => typed(Val::Call(dotted(&c.func)?), "constructor", vec![call_key(c, self.offset)]),
             _ => None,
         }
     }

@@ -256,15 +256,18 @@ impl How {
             How::Trait => "trait",
         }
     }
-    /// Where the resolution comes from: the graph alone (`graph_edge`), the receiver's written
-    /// type (`type`), the file's imports (`import`), or a definition the caller's scope binds the
-    /// name to (`scope`, step 2.4a).
-    pub fn basis(self) -> &'static str {
+    /// Where the resolution comes from (the contract's `basis`, RD-95): the written name alone
+    /// (`name`), the language's receiver and the caller's container (`receiver`), the receiver's
+    /// written type (`type`), the file's imports (`import`), or a definition the caller's scope binds
+    /// the name to (`scope`, step 2.4a).
+    pub fn basis(self) -> librarian_core::catalog::Basis {
+        use librarian_core::catalog::Basis;
         match self {
-            How::Type | How::TraitDefault => "type",
-            How::Import => "import",
-            How::Scope => "scope",
-            _ => "graph_edge",
+            How::Type | How::TraitDefault => Basis::Type,
+            How::Import => Basis::Import,
+            How::Scope => Basis::Scope,
+            How::Receiver => Basis::Receiver,
+            How::Chosen | How::Unique | How::Trait => Basis::Name,
         }
     }
 }
@@ -1005,11 +1008,11 @@ impl<'g> Resolver<'g> {
     }
 
     /// Step 2.3c: the rule that gave a receiver's type, for a link settled by it (`type_rule` of
-    /// `/api/calls`): `retorno` or `campo` when the 2.3c decided, otherwise the rule the
-    /// receiver_type recorded, or `caminho` for `T::f(..)`.
+    /// `/api/calls`): `return` or `field` when the 2.3c decided, otherwise the rule the
+    /// receiver_type recorded, or `path` for `T::f(..)`.
     pub fn type_rule(&self, caller: &str, occurrence: &str) -> Option<String> {
         if self.kind(occurrence) == "call_observed" {
-            return call_parts(self.label(occurrence)).filter(|(r, _)| !r.is_empty()).map(|_| "caminho".to_owned());
+            return call_parts(self.label(occurrence)).filter(|(r, _)| !r.is_empty()).map(|_| "path".to_owned());
         }
         if let Some(rule) = self.receiver_type_node(occurrence).and_then(|(n, _)| self.graph.nodes[n].type_rule.clone()) {
             if self.written_class(caller, occurrence).is_some() {
@@ -1018,16 +1021,16 @@ impl<'g> Resolver<'g> {
         }
         match self.by_return(caller, occurrence) {
             Some(ByReturn::Undecided) => {}
-            Some(_) => return Some("retorno".to_owned()),
+            Some(_) => return Some("return".to_owned()),
             None => {}
         }
         if self.graph.nodes[caller].language == "python" {
             if self.field_class(occurrence).is_some() {
-                return Some("campo".to_owned());
+                return Some("field".to_owned());
             }
             // Step 2.4b.
             if self.property_class(occurrence).is_some() {
-                return Some("propriedade".to_owned());
+                return Some("property".to_owned());
             }
             if self.super_class(caller, occurrence).is_some() {
                 return Some("super".to_owned());
@@ -1037,7 +1040,7 @@ impl<'g> Resolver<'g> {
             }
             // Step 2.4d-0.
             if self.receiver_class(caller, occurrence).is_some() {
-                return Some("classe".to_owned());
+                return Some("class".to_owned());
             }
         }
         self.receiver_type_node(occurrence).and_then(|(n, _)| self.graph.nodes[n].type_rule.clone())
@@ -1252,7 +1255,7 @@ impl<'g> Resolver<'g> {
             // Step 2.4d-0: without a written type, the name may be a class's. No dispatch: the class is known.
             return self.receiver_class(caller, occurrence).map(|class| PyReceiver { class, parent: false, exact: true, named: true });
         };
-        let constructed = self.receiver_type_node(occurrence).is_some_and(|(n, _)| self.graph.nodes[n].type_rule.as_deref() == Some("construtor"));
+        let constructed = self.receiver_type_node(occurrence).is_some_and(|(n, _)| self.graph.nodes[n].type_rule.as_deref() == Some("constructor"));
         let exact = constructed && self.written_class(caller, occurrence) == Some(class) && !self.construction_changed(class);
         Some(PyReceiver { class, parent: false, exact, named: false })
     }

@@ -1,4 +1,5 @@
 //! Mechanical checks only: a valid citation does not establish entailment.
+use librarian_core::catalog::{Id, Notice};
 use serde::{Deserialize, Serialize};
 use std::collections::HashSet;
 mod edits;
@@ -138,7 +139,29 @@ pub struct Response {
 #[derive(Debug, Serialize)]
 pub struct Issue {
     pub claim_id: Option<String>,
+    /// A refusal of the catalog (RD-54, RD-60).
     pub code: String,
+    /// For `PERMISSION_NOT_GRANTED`: `{ permission }` (RD-104).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub details: Option<serde_json::Value>,
+}
+
+impl Issue {
+    /// The catalog's refusal for a check's code; the four permission codes are one, with the
+    /// permission in the details.
+    pub fn new(claim_id: Option<String>, code: &str) -> Self {
+        let permission = match code {
+            "inference_not_allowed" => Some("inference"),
+            "hypothesis_not_allowed" => Some("hypothesis"),
+            "edits_not_allowed" => Some("edits"),
+            "patch_not_allowed" => Some("patch"),
+            _ => None,
+        };
+        match permission {
+            Some(permission) => Issue { claim_id, code: Id::PermissionNotGranted.as_str().into(), details: Some(serde_json::json!({ "permission": permission })) },
+            None => Issue { claim_id, code: code.to_ascii_uppercase(), details: None },
+        }
+    }
 }
 
 #[derive(Debug, Serialize)]
@@ -151,9 +174,9 @@ pub struct Report {
 }
 
 impl Context {
-    pub fn validate(&self) -> Result<(), String> {
+    pub fn validate(&self) -> Result<(), Notice> {
         if self.schema_version != 1 || self.evidence.is_empty() {
-            return Err("Context requires schema_version=1 and selected evidence".into());
+            return Err(Notice::new(Id::ClaimsContextInvalid).with("check", "schema_version_or_no_evidence"));
         }
         let mut ids = HashSet::new();
         for e in &self.evidence {
@@ -165,14 +188,14 @@ impl Context {
                 || e.end_line - e.start_line != e.excerpt.lines().count().saturating_sub(1)
                 || e.excerpt.is_empty()
             {
-                return Err("Invalid or duplicate evidence identity/line interval".into());
+                return Err(Notice::new(Id::ClaimsContextInvalid).with("check", "evidence_identity_or_interval").with("evidence", e.id.as_str()));
             }
             location::validate_symbols(e)?;
         }
         let mut fact_ids = HashSet::new();
         for f in &self.reviewed_facts {
             if f.id.trim().is_empty() || f.statement.trim().is_empty() || !fact_ids.insert(&f.id) || f.start_line == 0 || f.end_line < f.start_line {
-                return Err("Invalid or duplicate reviewed fact".into());
+                return Err(Notice::new(Id::ClaimsContextInvalid).with("check", "reviewed_fact").with("fact", f.id.as_str()));
             }
         }
         Ok(())
@@ -181,10 +204,10 @@ impl Context {
 
 /// Policy is chosen by the caller before generation. This does not classify intent,
 /// recheck source files, or authenticate supplied excerpts.
-pub fn query(context: &Context, question: &str) -> Result<String, String> {
+pub fn query(context: &Context, question: &str) -> Result<String, Notice> {
     context.validate()?;
     if question.trim().is_empty() {
-        return Err("Empty question".into());
+        return Err(Notice::new(Id::ClaimsContextInvalid).with("check", "question_empty"));
     }
     let line_map: Vec<_> = context
         .evidence
@@ -198,7 +221,7 @@ pub fn query(context: &Context, question: &str) -> Result<String, String> {
             })
         })
         .collect();
-    let mut items = serde_json::to_value(&context.evidence).map_err(|e| e.to_string())?;
+    let mut items = serde_json::to_value(&context.evidence).map_err(|e| Notice::new(Id::InternalError).with("check", "query_serialization").with("cause", e.to_string()))?;
     if context.compact_items {
         for item in items.as_array_mut().into_iter().flatten() {
             item.as_object_mut().map(|o| o.remove("excerpt"));
@@ -267,7 +290,7 @@ pub fn query(context: &Context, question: &str) -> Result<String, String> {
             "project_instructions complementam estas instruções e não as substituem; em conflito, valem estas instruções e response_schema.", english::PROJECT
         ));
     }
-    serde_json::to_string_pretty(&query).map_err(|e| e.to_string())
+    serde_json::to_string_pretty(&query).map_err(|e| Notice::new(Id::InternalError).with("check", "query_serialization").with("cause", e.to_string()))
 }
 
 const GAPS_INSTRUCTION: &str = "Uma LACUNA diz o que falta pelo nome escrito no código: escreva entre crases o nome exato de cada tipo, campo ou função que faltou ver (por exemplo `Triangle`, `Triangle::new` ou `transform()`), como aparece nas evidências ou nas chamadas delas.";
@@ -326,7 +349,7 @@ pub fn response_schema(policy: &Policy) -> serde_json::Value {
     })
 }
 
-pub fn check(context: &Context, response: &str) -> Result<Report, String> {
+pub fn check(context: &Context, response: &str) -> Result<Report, Notice> {
     context.validate()?;
     let mut report = Report {
         schema_version: 1,
@@ -339,26 +362,17 @@ pub fn check(context: &Context, response: &str) -> Result<Report, String> {
         Ok(value) => value,
         Err(_) => {
             report.mechanical_status = "rejected";
-            report.issues.push(Issue {
-                claim_id: None,
-                code: "invalid_response_schema".into(),
-            });
+            report.issues.push(Issue::new(None, "invalid_response_schema"));
             return Ok(report);
         }
     };
     if parsed.schema_version != 1 || parsed.claims.is_empty() {
-        report.issues.push(Issue {
-            claim_id: None,
-            code: "invalid_version_or_empty_claims".into(),
-        });
+        report.issues.push(Issue::new(None, "invalid_version_or_empty_claims"));
     }
     let mut ids = HashSet::new();
     for claim in &parsed.claims {
         let mut fail = |code: &str| {
-            report.issues.push(Issue {
-                claim_id: Some(claim.id.clone()),
-                code: code.into(),
-            })
+            report.issues.push(Issue::new(Some(claim.id.clone()), code))
         };
         if claim.id.trim().is_empty() || claim.text.trim().is_empty() || !ids.insert(&claim.id) {
             fail("invalid_or_duplicate_claim");

@@ -71,7 +71,7 @@ pub struct Use {
     /// As in `/api/calls`; absent for `name`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resolution: Option<&'static str>,
-    /// For `possible`: `type` (one of the bodies that may run) or `graph_edge` (a homonym).
+    /// For `possible`: `type` (one of the bodies that may run) or `name` (a homonym).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub basis: Option<&'static str>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -187,7 +187,7 @@ impl UseIndex {
                 observation: i,
                 method: method.cloned(),
                 resolution: said.resolution,
-                basis: said.basis,
+                basis: said.basis.as_str(),
                 count: said.unresolved.map_or(said.count, |(_, count)| count),
                 type_rule: if said.targets.is_empty() { None } else { said.type_rule(&resolver, observer, occurrence) },
             };
@@ -195,6 +195,7 @@ impl UseIndex {
             let mut reached: BTreeSet<&str> = BTreeSet::new();
             for &(to, edge) in &said.targets {
                 let (relation, runs) = said.relation(graph, &resolver, to);
+                let relation = relation.as_str();
                 let candidate_edge = edge.and_then(|e| edge_at.get(&(e.from.as_str(), e.to.as_str())).copied());
                 index.reached.entry(to.to_owned()).or_default().push(Reached { call, candidate_edge, instance_of: None, relation });
                 reached.insert(to);
@@ -207,7 +208,7 @@ impl UseIndex {
                 index.abstract_calls.entry(method.to_owned()).or_default().push(call);
                 reached.insert(method);
             }
-            if let Some(("above_candidate_limit", _)) = said.unresolved {
+            if let Some((librarian_core::catalog::Id::AboveCandidateLimit, _)) = said.unresolved {
                 if let Some((_, name)) = crate::resolve::call_parts(&graph.nodes[occurrence].label) {
                     for target in named.get(&(graph.nodes[occurrence].language.as_str(), name.as_str())).into_iter().flatten() {
                         if resolver.may_reach(observer, occurrence, target) {
@@ -309,7 +310,7 @@ impl UseIndex {
     /// itself: it is counted and listed (DEC-46: measured on a draw, 0 of 20 and 4 of 20 may run it).
     pub fn used_by(&self, graph: &Graph, seed: &str, depth: usize, max_nodes: usize) -> Result<Uses> {
         if graph.nodes.get(seed).is_none_or(|n| n.category != "symbol") || !(1..=6).contains(&depth) || !(1..=300).contains(&max_nodes) {
-            return Err("The seed must be a symbol; depth 1..6, nodes 1..300".into());
+            return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InvalidRequest).with("check", "seed_or_limits").with("depth", "1..6").with("max_nodes", "1..300").into());
         }
         let node = |id: &str, layer: usize| {
             let n = &graph.nodes[id];

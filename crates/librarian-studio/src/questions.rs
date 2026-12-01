@@ -13,7 +13,7 @@ const INTENTS: [&str; 3] = ["optimize", "where", "heavy"];
 /// How many functions an answer lists. Only the length of the text: nothing is classified by it.
 const LISTED: usize = 5;
 /// How to read a measure's numbers: it goes with every answer and every change sent to a model.
-const READING: &str = "Como ler: chamadas são a contagem da instrução que o Medir tudo pôs na entrada da função; passagens e contagem observada são de uma linha e podem não ser quantas vezes a função foi chamada; o tempo instrumentado é inclusivo (conta o que a função chama), somado das threads e inflado pela própria contagem, então não é o custo próprio da função nem diz quantas vezes ela rodou.";
+const READING: &str = "How to read: calls are the count of the statement Measure all put at the function's entry; passes and observed count are of one line and may not be how many times the function was called; instrumented time is inclusive (it counts what the function calls), summed over threads and inflated by the counting itself, so it is not the function's own cost nor how many times it ran.";
 
 const OPTIMIZE: &[&str] = &["otimize", "otimizar", "otimiza", "otimizacao", "melhore", "acelere", "acelerar", "optimize", "speed"];
 const WHERE: &[&str] = &["onde", "where"];
@@ -189,11 +189,11 @@ fn unresolved(target: &Value) -> Vec<String> {
         let found: Vec<String> = parts.iter().filter(|p| p["status"] == "resolved")
             .map(|p| format!("{} ({})", p["name"].as_str().unwrap_or("?"), p["path"].as_str().unwrap_or("?"))).collect();
         if found.len() == parts.len() {
-            return vec![format!("A pergunta nomeia {} funções: {}. O Librarian trata uma por vez: pergunte sobre cada uma.", found.len(), found.join(", "))];
+            return vec![format!("The question names {} functions: {}. The Librarian takes one at a time: ask about each.", found.len(), found.join(", "))];
         }
         let mut out: Vec<String> = parts.iter().filter(|p| p["status"] != "resolved").flat_map(unresolved).collect();
         if !found.is_empty() {
-            out.push(format!("Também pedida, e encontrada: {}. Nada foi montado com só uma parte do pedido: pergunte sobre uma função por vez.", found.join(", ")));
+            out.push(format!("Also asked for, and found: {}. Nothing was put together with only part of the request: ask about one function at a time.", found.join(", ")));
         }
         return out;
     }
@@ -202,16 +202,16 @@ fn unresolved(target: &Value) -> Vec<String> {
     let names: Vec<String> = found.iter().take(LISTED).map(|f| format!("{} ({})", f["name"].as_str().unwrap_or("?"), f["path"].as_str().unwrap_or("?"))).collect();
     let more = if found.len() > LISTED { format!(", e mais {}", found.len() - LISTED) } else { String::new() };
     if target["status"] == "not_found" {
-        let mut out = vec![format!("Não encontrei a função {written} nesta edition. O Librarian não troca o alvo por outra função com nome parecido.")];
+        let mut out = vec![format!("No function {written} in this edition. The Librarian does not swap the target for another function with a similar name.")];
         if !names.is_empty() {
-            out.push(format!("Com o mesmo último nome: {}{more}. Diga qual, com o nome inteiro.", names.join(", ")));
+            out.push(format!("With the same last name: {}{more}. Say which, with the whole name.", names.join(", ")));
         }
         return out;
     }
     let same = found.windows(2).all(|w| w[0]["name"] == w[1]["name"]);
-    vec![format!("O nome {written} combina com {} funções: {}{more}. {}", found.len(), names.join(", "),
-        if same { "Elas têm o mesmo nome, e a pergunta não consegue separá-las pelo arquivo.".to_owned() }
-        else { format!("O Librarian não escolhe: diga qual, por exemplo: otimize o {}.", found[0]["name"].as_str().unwrap_or("?")) })]
+    vec![format!("The name {written} matches {} functions: {}{more}. {}", found.len(), names.join(", "),
+        if same { "They have the same name, and the question cannot tell them apart by file.".to_owned() }
+        else { format!("The Librarian does not choose: say which, for example: optimize {}.", found[0]["name"].as_str().unwrap_or("?")) })]
 }
 
 /// The intent, the words that decided it and the function the question names, if any.
@@ -261,26 +261,26 @@ fn counted(row: &Value, rows: &[&Value], seen: &str) -> String {
     let at = row["at"].as_str().and_then(|a| a.rsplit_once(':')).map_or("?", |(_, line)| line);
     let n = int(calls(row));
     match row["count_kind"].as_str() {
-        Some("entry_calls") => format!("{n} chamadas{seen}"),
-        Some("own_counter") => format!("{n} passagens{seen} pela linha {at}, de um contador do próprio projeto (pode não ser quantas vezes a função foi chamada)"),
+        Some("entry_calls") => format!("{n} calls{seen}"),
+        Some("own_counter") => format!("{n} passes{seen} through line {at}, from the project's own counter (may not be how many times the function was called)"),
         Some("several_lines") => {
             let lines = rows.iter().filter(|r| r["symbol"] == row["symbol"]).count();
-            format!("{n} passagens{seen} pela linha {at} (uma de {lines} linhas contadas; pode não ser quantas vezes a função foi chamada)")
+            format!("{n} passes{seen} through line {at} (one of {lines} counted lines; may not be how many times the function was called)")
         }
-        _ => format!("contagem observada de {n}"),
+        _ => format!("observed count of {n}"),
     }
 }
 
 /// The instrumented time as written in a text. A line with none has none: not zero.
 fn time(row: &Value) -> String {
-    row["cpu_ms"].as_f64().map_or("tempo instrumentado não registrado".to_owned(), |ms| format!("{} ms de tempo instrumentado", int(ms)))
+    row["cpu_ms"].as_f64().map_or("instrumented time not recorded".to_owned(), |ms| format!("{} ms of instrumented time", int(ms)))
 }
 
 /// What the measure observed in the whole project, for a text that lists only part of it.
 fn coverage_note(coverage: &Value) -> String {
     let n = |field: &str| coverage[field].as_u64().unwrap_or(0);
     let no_line = coverage["zero_evidence"]["no_line"].as_u64().unwrap_or(0);
-    format!("Esta medição tem contagem ou instrução em {} de {} funções: {} com contagem acima de zero; {} com zero impresso; {no_line} que receberam a instrução e não imprimiram linha; {} sem cobertura. Nenhum desses casos prova que a função não rodou.",
+    format!("This measure has a count or a statement in {} of {} functions: {} with a count above zero; {} with a printed zero; {no_line} that got the statement and printed no line; {} without coverage. None of these cases proves the function did not run.",
         n("counted"), n("total"), n("counted_and_ran"), n("counted_no_passes").saturating_sub(no_line), n("no_coverage"))
 }
 
@@ -289,15 +289,15 @@ fn coverage_note(coverage: &Value) -> String {
 fn rankings(rows: &[&Value]) -> Vec<String> {
     let ran: Vec<&Value> = rows.iter().copied().filter(|r| calls(r) > 0.).collect();
     if ran.is_empty() {
-        return vec!["Nenhuma função teve contagem acima de zero nesta medição.".to_owned()];
+        return vec!["No function had a count above zero in this measure.".to_owned()];
     }
     let name = |r: &Value| short(r["name"].as_str().unwrap_or("?")).to_owned();
     let mut timed: Vec<&Value> = ran.iter().copied().filter(|r| r["cpu_ms"].is_number()).collect();
     timed.sort_by(|a, b| b["cpu_ms"].as_f64().unwrap_or(0.).total_cmp(&a["cpu_ms"].as_f64().unwrap_or(0.)));
-    let mut out = vec![format!("Maior contagem observada: {}.",
+    let mut out = vec![format!("Highest observed count: {}.",
         ran.iter().take(LISTED).map(|r| format!("{} ({}, {})", name(r), counted(r, rows, ""), time(r))).collect::<Vec<_>>().join(", "))];
     if !timed.is_empty() {
-        out.push(format!("Maior tempo instrumentado observado, como referência: {}.",
+        out.push(format!("Highest instrumented time observed, for reference: {}.",
             timed.iter().take(LISTED).map(|r| format!("{} ({}, {})", name(r), time(r), counted(r, rows, ""))).collect::<Vec<_>>().join(", ")));
     }
     out
@@ -310,18 +310,18 @@ fn without_calls(symbol: &str, name: &str, coverage: &Value) -> Vec<String> {
     let zeros: BTreeSet<&str> = found.iter().filter_map(|f| f["zero_evidence"].as_str()).collect();
     let states: BTreeSet<&str> = found.iter().filter_map(|f| f["coverage_state"].as_str()).collect();
     let mut out: Vec<String> = zeros.iter().map(|zero| match *zero {
-        "entry_zero" => format!("A instrução de entrada de {name} contou zero nesta medição; isso não prova que a função não rodou, porque o programa pode zerar as contagens durante a execução."),
-        "no_line" => format!("{name} recebeu a instrução e a medição não imprimiu contagem para ela; isso não prova que a função não rodou."),
-        "own_zero" => format!("A linha contada de {name} não teve passagens nesta medição, o que não prova que a função não rodou."),
-        "several_zero" => format!("Nenhuma das linhas contadas de {name} teve passagens nesta medição, o que não prova que a função não rodou."),
-        _ => format!("{name} tem contagem observada de zero nesta medição, e a origem não permite dizer se a função rodou."),
+        "entry_zero" => format!("The entry statement of {name} counted zero in this measure; that does not prove the function did not run, because the program may reset the counts while running."),
+        "no_line" => format!("{name} got the statement and the measure printed no count for it; that does not prove the function did not run."),
+        "own_zero" => format!("The counted line of {name} had no passes in this measure, which does not prove the function did not run."),
+        "several_zero" => format!("None of the counted lines of {name} had passes in this measure, which does not prove the function did not run."),
+        _ => format!("{name} has an observed count of zero in this measure, and its origin does not tell whether the function ran."),
     }).collect();
     // The median of the repetitions is zero and one of them is not.
     if states.contains("counted_and_ran") {
-        out.push(format!("A mediana das repetições de {name} é zero, mas ao menos uma repetição observou passagens. Isso prova que houve passagem; o maior valor não é quantas vezes a função foi chamada."));
+        out.push(format!("The median of the repetitions of {name} is zero, but at least one repetition observed passes. That proves there was a pass; the highest value is not how many times the function was called."));
     }
     if states.contains("no_coverage") || out.is_empty() {
-        out.push(format!("{name} está sem cobertura nesta medição: a medição não observou essa função, o que não quer dizer que ela não rodou, nem que rodou."));
+        out.push(format!("{name} has no coverage in this measure: the measure did not observe this function, which does not mean it did not run, nor that it ran."));
     }
     out
 }
@@ -350,10 +350,10 @@ impl Store {
             let lines: u64 = manual.iter().filter_map(|m| m["lines"].as_u64()).sum();
             let commands: Vec<&str> = manual.iter().filter_map(|m| m["command"].as_str()).collect();
             let answer = if manual.is_empty() {
-                "Para responder, o Librarian precisa saber quantas vezes cada função roda, e esta edition não tem essa medição.".to_owned()
+                "To answer, the Librarian needs to know how many times each function runs, and this edition has no such measure.".to_owned()
             } else {
-                format!("Esta edition não tem Medir tudo, de onde esta resposta sai. {} imprimiu contagens manuais em {lines} {}, que ficam fora desta resposta: veja-as em Investigar.",
-                    commands.iter().map(|c| format!("«{c}»")).collect::<Vec<_>>().join(", "), if lines == 1 { "linha" } else { "linhas" })
+                format!("This edition has no Measure all, where this answer comes from. {} printed manual counts on {lines} {}, which stay out of this answer: see them in Investigate.",
+                    commands.iter().map(|c| format!("«{c}»")).collect::<Vec<_>>().join(", "), if lines == 1 { "line" } else { "lines" })
             };
             return Ok(json!({ "route": route, "needs_measure": needs_measure, "facts": [], "changes": [], "answer": [answer] }));
         }
@@ -373,7 +373,7 @@ impl Store {
             Some("where") if route["function"].is_null() => {
                 answer.extend(rankings(&rows));
                 if let Some(first) = rows.iter().find(|r| calls(r) > 0.).and_then(|r| r["name"].as_str()) {
-                    answer.push(format!("O Librarian não escolhe o alvo: diga qual função, por exemplo: otimize o {}.", short(first)));
+                    answer.push(format!("The Librarian does not choose the target: say which function, for example: optimize {}.", short(first)));
                 }
                 answer.push(coverage_note(coverage));
             }
@@ -392,36 +392,36 @@ impl Store {
                 if callers.is_empty() {
                     callers.extend(all.first().copied());
                 }
-                answer.push(format!("{name}: {} nesta medição, {}.", counted(target, &rows, " observadas"), time(target)));
+                answer.push(format!("{name}: {} in this measure, {}.", counted(target, &rows, " observed"), time(target)));
                 if !callers.is_empty() {
                     let left = all.len() - callers.len();
-                    answer.push(format!("Quem a chama, pelo nome escrito, com a contagem observada de cada chamador (não as chamadas feitas a ela): {}.{}",
+                    answer.push(format!("Who calls it, by the written name, with the observed count of each caller (not the calls made to it): {}.{}",
                         callers.iter().map(|c| format!("{} ({})", short(c["name"].as_str().unwrap_or("?")), int(calls(c)))).collect::<Vec<_>>().join(", "),
-                        if left > 0 { format!(" Outros {left} chamadores têm contagem menor que 5% da dela e ficaram de fora.") } else { String::new() }));
+                        if left > 0 { format!(" Another {left} callers have a count below 5% of its count and were left out.") } else { String::new() }));
                 }
                 for c in &callers {
                     let Some(row) = rows.iter().find(|r| r["symbol"] == c["symbol"]) else { continue };
                     let caller = short(row["name"].as_str().unwrap_or("?"));
                     for line in row["calls_out"].as_array().into_iter().flatten().filter(|l| l["targets"].as_array().into_iter().flatten().any(|t| t["symbol"] == target["symbol"])) {
-                        let reaches = if c["homonyms"] == true { "pode chamar, pelo nome escrito," } else { "chama" };
+                        let reaches = if c["homonyms"] == true { "may call, by the written name," } else { "calls" };
                         let of_target = if target["count_kind"] == "entry_calls" { int(calls(target)) } else { counted(target, &rows, "") };
                         facts.push(fact(&row["symbol"], format!(
-                            "{caller} {reaches} {name} na linha {} (`{}`). A medição contou {} de {caller} e {of_target} de {name}. O que essa linha calcula a cada vez, e de quais valores ela depende? Cite a linha {}.",
+                            "{caller} {reaches} {name} at line {} (`{}`). The measure counted {} of {caller} and {of_target} of {name}. What does that line compute each time, and on which values does it depend? Cite line {}.",
                             line["line"], line["text"].as_str().unwrap_or(""), counted(row, &rows, ""), line["line"])));
                     }
                 }
                 let mut nodes = vec![target["symbol"].clone()];
                 nodes.extend(callers.iter().map(|c| c["symbol"].clone()));
                 changes.push(json!({ "to": "ladder", "symbol": target["symbol"], "nodes": nodes, "text": format!(
-                    "{name}: {} nesta medição, {}{}. {READING} {} O que dá para mudar para ela trabalhar menos, sem mudar as saídas nem o resultado dos testes? Proponha até três mudanças diferentes, uma por HYPOTHESIS.",
-                    counted(target, &rows, " observadas"), time(target),
-                    if callers.is_empty() { String::new() } else { format!("; quem a chama, pelo nome escrito: {}", callers.iter().map(|c| short(c["name"].as_str().unwrap_or("?"))).collect::<Vec<_>>().join(" e ")) },
+                    "{name}: {} in this measure, {}{}. {READING} {} What can change so it works less, without changing the outputs or the test results? Propose up to three different changes, one per HYPOTHESIS.",
+                    counted(target, &rows, " observed"), time(target),
+                    if callers.is_empty() { String::new() } else { format!("; who calls it, by the written name: {}", callers.iter().map(|c| short(c["name"].as_str().unwrap_or("?"))).collect::<Vec<_>>().join(" and ")) },
                     coverage_note(coverage)) }));
             }
-            _ => answer.push("Não reconheci a pergunta. Pergunte, por exemplo: quais funções pesam? onde otimizar? otimize o Groups::intersect.".to_owned()),
+            _ => answer.push("The question was not recognized. Ask, for example: which functions weigh? where to optimize? optimize Groups::intersect.".to_owned()),
         }
         Ok(json!({ "route": route, "answer": answer, "facts": facts, "changes": changes, "execution": hot["execution"],
-            "limits": ["A rota sai de regras sobre as palavras da pergunta, depois do léxico do projeto; nenhum modelo escolhe.", READING] }))
+            "limits": ["The route comes from rules over the words of the question, after the project's lexicon; no model chooses.", READING] }))
     }
 }
 

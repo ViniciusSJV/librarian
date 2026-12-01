@@ -2,6 +2,7 @@
 //! edition, its query, and the mechanical check of each answer. A passed check means the answer
 //! points at real lines in the requested shape; its meaning stays pending.
 //! Layout inside a turn: claims/{context.json, query.json}; each send gets a check.json.
+use librarian_core::catalog::{Id, Notice};
 use librarian_ingest::{hash, Catalog, Result};
 use librarian_llm_engine::claims::{self, Context, Evidence, Policy, ReviewedFact, Symbol};
 use serde_json::{json, Value};
@@ -18,15 +19,15 @@ pub fn context(catalog: &Catalog, query: &Value, policy: Policy, project_instruc
     let (windows, selections) = match evidence["contexts"].as_array() {
         Some(blocks) => {
             let selections: Vec<&Value> =
-                evidence["selections"].as_array().ok_or("Query sem selections")?.iter().collect();
+                evidence["selections"].as_array().ok_or(invalid("query_without_selections"))?.iter().collect();
             let mut windows = vec![];
             for block in blocks {
                 let source = selections
                     .iter()
                     .map(|s| &s["source"])
                     .find(|s| s["id"] == block["source_id"])
-                    .ok_or("Bloco de contexto sem fonte")?;
-                let id = block["id"].as_str().ok_or("Bloco de contexto sem id")?;
+                    .ok_or(invalid("context_block_without_source"))?;
+                let id = block["id"].as_str().ok_or(invalid("context_block_without_id"))?;
                 windows.push((id.to_owned(), text(&source["path"])?, block));
             }
             (windows, selections)
@@ -39,12 +40,12 @@ pub fn context(catalog: &Catalog, query: &Value, policy: Policy, project_instruc
     };
     let mut items = vec![];
     for (id, path, window) in windows {
-        let start = window["start_line"].as_u64().ok_or("Janela sem start_line")? as usize;
+        let start = window["start_line"].as_u64().ok_or(invalid("window_without_start_line"))? as usize;
         let mut lines = vec![];
-        for (offset, line) in window["lines"].as_array().ok_or("Janela sem lines")?.iter().enumerate() {
+        for (offset, line) in window["lines"].as_array().ok_or(invalid("window_without_lines"))?.iter().enumerate() {
             // Numbered lines must agree with the window; plain ones are counted from start_line.
             if line.get("number").is_some_and(|n| n.as_u64() != Some((start + offset) as u64)) {
-                return Err(format!("{id}: numeração diferente da janela").into());
+                return Err(invalid("numbering_differs_from_window").with("window", id.as_str()).into());
             }
             lines.push(text(line.get("text").unwrap_or(line))?);
         }
@@ -72,7 +73,7 @@ pub fn context(catalog: &Catalog, query: &Value, policy: Policy, project_instruc
     let mut reviewed_facts = vec![];
     for selection in selections.iter().filter(|s| s["fact_id"].as_str().is_some_and(|id| id.starts_with('F'))) {
         let source = &selection["source"];
-        let line = source["line"].as_u64().ok_or("Ficha F sem linha")? as usize;
+        let line = source["line"].as_u64().ok_or(invalid("reviewed_fact_without_line"))? as usize;
         reviewed_facts.push(ReviewedFact {
             id: text(&selection["fact_id"])?,
             statement: text(&selection["statement"])?,
@@ -167,8 +168,13 @@ fn identifier_column(line: &str, name: &str) -> Option<usize> {
     })
 }
 
+/// A prepared query the claims context cannot be made from.
+fn invalid(check: &str) -> Notice {
+    Notice::new(Id::ClaimsContextInvalid).with("check", check)
+}
+
 fn text(value: &Value) -> Result<String> {
-    Ok(value.as_str().ok_or("Texto esperado na query preparada")?.to_owned())
+    Ok(value.as_str().ok_or(invalid("text_expected_in_prepared_query"))?.to_owned())
 }
 
 fn pretty(value: &impl serde::Serialize) -> Result<Vec<u8>> {
@@ -233,7 +239,7 @@ pub fn verify(catalog: &Catalog, turn: &Path) -> Result<Context> {
     let policy = Policy { allow_inference: recorded.policy.allow_inference, allow_hypothesis: recorded.policy.allow_hypothesis };
     let (context, query) = derive(catalog, turn, policy, recorded.project_instructions.clone(), Rules { strict_text: recorded.strict_text, precise_location: recorded.precise_location, allow_patch: recorded.allow_patch, allow_edits: recorded.allow_edits, name_gaps: recorded.name_gaps, language: recorded.language.clone() , compact_items: recorded.compact_items })?;
     if fs::read(dir.join("context.json"))? != context || fs::read(dir.join("query.json"))? != query {
-        return Err("Contexto ou query de claims difere do bundle conferido; nada foi enviado".into());
+        return Err(Notice::new(Id::QueryMismatch).with("part", "claims_context_or_query").into());
     }
     Ok(recorded)
 }

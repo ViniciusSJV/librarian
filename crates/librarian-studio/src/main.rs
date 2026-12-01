@@ -9,12 +9,13 @@ mod facts;
 mod http;
 mod instrument;
 mod ladder;
-mod lacuna;
+mod gap_cycle;
 mod lexicon;
 mod questions;
 mod store;
 
 use http::{Request, Response};
+use librarian_core::catalog::{notice_for, Id, Notice};
 #[cfg(test)]
 use librarian_ingest::evidence::RetryRule;
 use librarian_ingest::graph::{uses::UseIndex, v2};
@@ -48,9 +49,9 @@ fn main() {
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
         match (arg.as_str(), args.next()) {
-            ("--port", Some(value)) => port = value.parse().expect("--port precisa de um número"),
+            ("--port", Some(value)) => port = value.parse().expect("--port needs a number"),
             _ => {
-                eprintln!("Uso: librarian_studio [--port 8765]");
+                eprintln!("Usage: librarian_studio [--port 8765]");
                 std::process::exit(2);
             }
         }
@@ -59,7 +60,7 @@ fn main() {
     let root = std::env::var_os("LIBRARIAN_ROOT")
         .map(PathBuf::from)
         .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../.."));
-    let root = root.canonicalize().expect("Raiz do Librarian não encontrada");
+    let root = root.canonicalize().expect("Librarian root not found");
     let app = Arc::new(App {
         port,
         viewer: root.join("crates/librarian-studio/web/index.html"),
@@ -68,17 +69,17 @@ fn main() {
         uses: Mutex::new(None),
     });
     let listener = TcpListener::bind(("127.0.0.1", port)).unwrap_or_else(|e| {
-        eprintln!("Não foi possível escutar em 127.0.0.1:{port}: {e}");
+        eprintln!("Could not listen on 127.0.0.1:{port}: {e}");
         std::process::exit(1);
     });
-    println!("Librarian Studio em http://127.0.0.1:{port}/  (Ctrl+C encerra)");
-    println!("Dados: {}", store::display(&app.store.dir));
+    println!("Librarian Studio at http://127.0.0.1:{port}/  (Ctrl+C stops)");
+    println!("Data: {}", store::display(&app.store.dir));
     for stream in listener.incoming().flatten() {
         let app = Arc::clone(&app);
         thread::spawn(move || {
             let response = match http::read(&stream) {
                 Ok(request) => handle(&app, &request),
-                Err(e) => Response::error(400, e),
+                Err(e) => Response::error(400, &e),
             };
             let _ = http::write(&stream, &response);
         });
@@ -89,24 +90,24 @@ fn handle(app: &App, request: &Request) -> Response {
     // Same-machine only: a page from another site must not drive the studio (DNS rebinding, CSRF).
     let own = [format!("127.0.0.1:{}", app.port), format!("localhost:{}", app.port)];
     if !request.header("host").is_some_and(|h| own.iter().any(|o| o == h)) {
-        return Response::error(403, "Host não permitido");
+        return Response::error(403, &Notice::new(Id::HostNotAllowed));
     }
     if let Some(origin) = request.header("origin") {
         if !own.iter().any(|o| origin == format!("http://{o}")) {
-            return Response::error(403, "Origem não permitida");
+            return Response::error(403, &Notice::new(Id::OriginNotAllowed));
         }
     }
     match route(app, request) {
         Ok(response) => response,
-        Err(e) => Response::error(400, e.to_string()),
+        Err(e) => Response::error(400, &notice_for(e.as_ref())),
     }
 }
 
 fn route(app: &App, req: &Request) -> Result<Response> {
     let store = &app.store;
-    let param = |name: &str| req.param(name).ok_or(format!("Parâmetro ausente: {name}"));
+    let param = |name: &str| req.param(name).ok_or(Notice::new(Id::InvalidRequest).with("check", "parameter_missing").with("field", name));
     let field = |body: &Value, name: &str| -> Result<String> {
-        Ok(body[name].as_str().ok_or(format!("Campo ausente: {name}"))?.to_owned())
+        Ok(body[name].as_str().ok_or(Notice::new(Id::InvalidRequest).with("check", "field_missing").with("field", name))?.to_owned())
     };
     let ok = |value: Value| Ok(Response::json(200, &value));
     match (req.method.as_str(), req.path.as_str()) {
@@ -122,7 +123,7 @@ fn route(app: &App, req: &Request) -> Result<Response> {
         }
         ("POST", "/api/generate") => ok(store.generate(&field(&req.json()?, "key")?)?),
         ("GET", "/api/used-by") => {
-            let depth = param("depth")?.parse()?;
+            let depth = param("depth")?.parse().map_err(|_| Notice::new(Id::InvalidRequest).with("check", "not_a_number").with("field", "depth"))?;
             let (key, run) = (param("key")?, param("run")?);
             let graph = graph(app, key, run)?;
             let uses = uses(app, key, run, &graph)?;
@@ -132,7 +133,7 @@ fn route(app: &App, req: &Request) -> Result<Response> {
             // P1b: what a symbol calls; `chosen` maps a call occurrence to the homonym the person picked.
             let body = req.json()?;
             let (key, run) = (field(&body, "key")?, field(&body, "run")?);
-            let depth = body["depth"].as_u64().ok_or("depth precisa ser um número")? as usize;
+            let depth = body["depth"].as_u64().ok_or(Notice::new(Id::InvalidRequest).with("check", "not_a_number").with("field", "depth"))? as usize;
             let chosen: std::collections::BTreeMap<String, String> = serde_json::from_value(body["chosen"].clone()).unwrap_or_default();
             let syntax = librarian_ingest::Catalog::load(&store.edition(&key, &run)?)?.call_syntax();
             let graph = graph(app, &key, &run)?;
@@ -187,7 +188,7 @@ fn route(app: &App, req: &Request) -> Result<Response> {
             let approved = match body["decision"].as_str() {
                 Some("approved") => true,
                 Some("rejected") => false,
-                _ => return Err("decision deve ser approved ou rejected".into()),
+                _ => return Err(Notice::new(Id::InvalidRequest).with("check", "decision_invalid").with("field", "decision").into()),
             };
             let (key, run, turn) = (field(&body, "key")?, field(&body, "run")?, field(&body, "turn")?);
             let note = body["note"].as_str().unwrap_or_default();
@@ -203,7 +204,7 @@ fn route(app: &App, req: &Request) -> Result<Response> {
             // The words are proposed in the project's language; the request is only written, for a
             // person to take to a model (LS1): no model is called from here (step 1, RD-5).
             if body["profile"].as_str().is_some_and(|p| p != "manual") {
-                return Err("O léxico só monta o pedido (manual): o envio a um modelo saiu do Librarian; nada foi enviado".into());
+                return Err(Notice::new(Id::InvalidRequest).with("check", "lexicon_profile_not_manual").with("field", "profile").into());
             }
             ok(store.suggest_lexicon(&field(&body, "key")?, &field(&body, "run")?)?)
         }
@@ -216,7 +217,7 @@ fn route(app: &App, req: &Request) -> Result<Response> {
             let body = req.json()?;
             ok(store.export_profile(&field(&body, "key")?, body["dry_run"] != false)?)
         }
-        _ => Ok(Response::error(404, format!("Rota desconhecida: {} {}", req.method, req.path))),
+        _ => Ok(Response::error(404, &Notice::new(Id::UnknownRoute).with("method", req.method.as_str()).with("path", req.path.as_str()))),
     }
 }
 
@@ -226,7 +227,7 @@ const USED_BY_NODES: usize = 120;
 /// The run's graph-v2, parsed once and kept while the same run is asked about.
 fn graph(app: &App, key: &str, run: &str) -> Result<Arc<v2::Graph>> {
     let id = (key.to_owned(), run.to_owned());
-    let mut cached = app.graph.lock().map_err(|_| "cache do grafo indisponível")?;
+    let mut cached = app.graph.lock().map_err(|_| Notice::new(Id::InternalError).with("check", "graph_cache"))?;
     if let Some((cached_id, graph)) = cached.as_ref() {
         if *cached_id == id {
             return Ok(Arc::clone(graph));
@@ -240,7 +241,7 @@ fn graph(app: &App, key: &str, run: &str) -> Result<Arc<v2::Graph>> {
 /// The inverse of the rule over a run's calls, built on the first "Onde é usado?" of the run.
 fn uses(app: &App, key: &str, run: &str, graph: &v2::Graph) -> Result<Arc<UseIndex>> {
     let id = (key.to_owned(), run.to_owned());
-    let mut cached = app.uses.lock().map_err(|_| "cache dos usos indisponível")?;
+    let mut cached = app.uses.lock().map_err(|_| Notice::new(Id::InternalError).with("check", "uses_cache"))?;
     if let Some((cached_id, uses)) = cached.as_ref() {
         if *cached_id == id {
             return Ok(Arc::clone(uses));

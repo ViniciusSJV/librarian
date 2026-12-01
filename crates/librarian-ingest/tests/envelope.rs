@@ -442,11 +442,11 @@ fn the_notes_say_why_each_source_is_there_and_what_is_open() {
     selection.behavior = envelope::behavior(&catalog, &found, &selection);
     let notes = envelope::notes(&selection);
     let has = |piece: &str| notes.iter().any(|n| n.text.contains(piece));
-    assert!(notes.iter().any(|n| n.id == chosen[0] && n.text.contains("alvo da mudança")), "{notes:#?}");
-    assert!(has("Não resolvido: em impl Scene::sum, a chamada"), "{notes:#?}");
-    assert!(has("receptores de tipo desconhecido"), "{notes:#?}");
-    assert!(has("laço"), "{notes:#?}");
-    assert!(has("escreve"), "{notes:#?}");
+    assert!(notes.iter().any(|n| n.id == chosen[0] && n.text.contains("target of the change")), "{notes:#?}");
+    assert!(has("Not resolved: in impl Scene::sum, the call"), "{notes:#?}");
+    assert!(has("receivers of unknown type"), "{notes:#?}");
+    assert!(has("loop"), "{notes:#?}");
+    assert!(has("writes"), "{notes:#?}");
     // Rules say why a source is there; the first line says they do not describe behavior.
-    assert!(notes[0].text.contains("não como ele se comporta"));
+    assert!(notes[0].text.contains("not how it behaves"));
 }

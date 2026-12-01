@@ -206,7 +206,7 @@ fn the_bodies_are_reported_by_the_type_and_any_of_them_may_be_chosen() {
     let calls = s.graph.calls_from(&seed, 2, 100, &s.syntax, &BTreeMap::new()).unwrap();
     let links: Vec<_> = calls.links.iter().filter(|l| l.from == seed).collect();
     assert_eq!(links.len(), 13);
-    assert!(links.iter().all(|l| l.resolution == "homonym" && l.candidates == 13 && l.candidate_edge.is_none() && l.basis == "type" && l.type_rule.as_deref() == Some("parametro")));
+    assert!(links.iter().all(|l| l.resolution == "homonym" && l.candidates == 13 && l.candidate_edge.is_none() && l.basis == "type" && l.type_rule.as_deref() == Some("parameter")));
     assert!(calls.unresolved.is_empty());
     let (occurrence, base) = (links[0].occurrence.clone(), symbol(&s.graph, "Base.m"));
     let calls = s.graph.calls_from(&seed, 2, 100, &s.syntax, &BTreeMap::from([(occurrence, base.clone())])).unwrap();

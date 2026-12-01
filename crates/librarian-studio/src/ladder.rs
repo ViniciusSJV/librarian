@@ -99,16 +99,16 @@ fn measurement_issues(diff: &str, statement: Option<&str>, protect: &[String], h
     let mut issues = vec![];
     for file in file_changes(diff) {
         if protect.iter().any(|p| file.path == *p || file.path.starts_with(p.as_str())) {
-            issues.push(format!("{} faz parte da medição e não pode mudar", file.path));
+            issues.push(format!("{} is part of the measure and cannot change", file.path));
         }
         let Some(statement) = statement else { continue };
         for (line, _) in file.removed.iter().filter(|(_, text)| text.contains(statement)) {
             if !goes_with_function(&file, *line, holder_start) {
-                issues.push(format!("{}:{line} apaga a instrução de contagem", file.path));
+                issues.push(format!("{}:{line} deletes the counting statement", file.path));
             }
         }
         if file.added.iter().any(|text| text.contains(statement)) {
-            issues.push(format!("{} acrescenta a instrução de contagem", file.path));
+            issues.push(format!("{} adds the counting statement", file.path));
         }
     }
     issues
@@ -157,7 +157,7 @@ pub fn worse(executions: &[Value]) -> Vec<String> {
         for (series, s, improved) in project_numbers(x) {
             if improved < 0. && moved(s, improved) {
                 let means = x["measures"][series]["means"].as_str().map(|m| format!(" ({m})")).unwrap_or_default();
-                found.push(format!("{name}: {series}{means} piorou {:.0}%", -improved));
+                found.push(format!("{name}: {series}{means} got {:.0}% worse", -improved));
             }
         }
     }
@@ -189,7 +189,7 @@ pub fn verdict(executions: &[Value]) -> (bool, Vec<String>) {
             }
         }
         for series in comparison["counters"]["deleted"].as_array().into_iter().flatten().filter_map(Value::as_str) {
-            why.push(format!("{name}: {series} sumiu da medição: o contador foi apagado"));
+            why.push(format!("{name}: {series} left the measure: the counter was deleted"));
         }
         // Still written and no longer reached: its count went to zero.
         if comparison["counters"]["stopped"].as_u64().unwrap_or(0) > 0 {
@@ -197,7 +197,7 @@ pub fn verdict(executions: &[Value]) -> (bool, Vec<String>) {
         }
         if let Some(outputs) = comparison["outputs"].as_object() {
             for (file, same) in outputs.iter().filter(|(_, v)| *v != "same") {
-                why.push(format!("{name}: {file} mudou ({same})"));
+                why.push(format!("{name}: {file} changed ({same})"));
             }
         }
         if project_numbers(x).iter().any(|(_, s, improved)| *improved > 0. && moved(s, *improved)) {
@@ -208,13 +208,13 @@ pub fn verdict(executions: &[Value]) -> (bool, Vec<String>) {
             if change <= -5. {
                 dropped = true;
             } else if change >= 5. {
-                why.push(format!("{name}: {series} subiu {change:+}%"));
+                why.push(format!("{name}: {series} rose {change:+}%"));
             }
         }
     }
     if why.is_empty() && !dropped {
         let declared = executions.iter().any(|x| x["measures"].as_object().is_some_and(|m| !m.is_empty()));
-        why.push(if declared { "nem contagem, nem tempo, nem medida declarada melhoraram" } else { "nem contagem nem tempo caíram" }.into());
+        why.push(if declared { "neither count, nor time, nor a declared measure improved" } else { "neither count nor time fell" }.into());
     }
     (why.is_empty(), why)
 }
@@ -276,17 +276,17 @@ mod tests {
         let r4 = round(include_str!("fixtures/rodada4.json"));
         // Evidence: the command that counts proves nothing about time.
         let (_, why) = verdict(r4["executions"].as_array().unwrap());
-        assert_eq!(why, ["nem contagem nem tempo caíram"]);
+        assert_eq!(why, ["neither count nor time fell"]);
         // The vanished series, with no statement declared anywhere.
         let (passed, why) = verdict(&reviewed(&r4, None, &[]));
         assert!(!passed);
-        assert!(why.iter().any(|w| w == "medir-contagem: calls@src/groups.rs:89 sumiu da medição: o contador foi apagado"), "{why:?}");
+        assert!(why.iter().any(|w| w == "medir-contagem: calls@src/groups.rs:89 left the measure: the counter was deleted"), "{why:?}");
         // The declared statement, even with no series to compare.
         let mut alone = r4["executions"][0].clone();
         review(&mut alone, None, r4["diff"].as_str().unwrap(), STATEMENT, &[], |_, line| Some(line - 1));
         let (passed, why) = verdict(&[alone]);
         assert!(!passed);
-        assert!(why.iter().any(|w| w == "src/groups.rs:89 apaga a instrução de contagem"), "{why:?}");
+        assert!(why.iter().any(|w| w == "src/groups.rs:89 deletes the counting statement"), "{why:?}");
     }
 
     #[test]
@@ -324,13 +324,13 @@ mod tests {
         let mut real = json!({ "name": "tempo", "summary": { "succeeded": 5, "attempted": 5, "stats": { "total_ms": { "median": 40. } } },
             "comparison": { "stats": { "total_ms": { "change_pct": -8., "ranges_overlap": true } } } });
         // Before any review: only the evidence of each command.
-        assert_eq!(verdict(&[counting.clone(), real.clone()]).1, ["nem contagem nem tempo caíram"]);
+        assert_eq!(verdict(&[counting.clone(), real.clone()]).1, ["neither count nor time fell"]);
         review(&mut counting, Some(&series(true)), diff, Some("librarian_count()"), &[], |_, line| Some(line - 1));
         review(&mut real, Some(&json!({ "total_ms": { "median": 43. } })), diff, Some("librarian_count()"), &[], |_, line| Some(line - 1));
         let (passed, why) = verdict(&[counting, real]);
         assert!(!passed);
-        assert!(why.iter().any(|w| w == "app/routes.py:41 apaga a instrução de contagem"), "{why:?}");
-        assert!(why.iter().any(|w| w == "contagem: calls@app/routes.py:41 sumiu da medição: o contador foi apagado"), "{why:?}");
+        assert!(why.iter().any(|w| w == "app/routes.py:41 deletes the counting statement"), "{why:?}");
+        assert!(why.iter().any(|w| w == "contagem: calls@app/routes.py:41 left the measure: the counter was deleted"), "{why:?}");
     }
 
     #[test]
@@ -355,11 +355,11 @@ mod tests {
         let protect = renderer_protect();
         let touch = |path: &str| format!("--- a/{path}\n+++ b/{path}\n@@ -1 +1 @@\n-a\n+b\n");
         for path in ["librarian.json", "src/count.rs", "src/bin/cena_video.rs"] {
-            assert_eq!(measurement_issues(&touch(path), None, &protect, &|_, _| None), [format!("{path} faz parte da medição e não pode mudar")]);
+            assert_eq!(measurement_issues(&touch(path), None, &protect, &|_, _| None), [format!("{path} is part of the measure and cannot change")]);
         }
         assert!(measurement_issues(&touch("src/matrix.rs"), None, &protect, &|_, _| None).is_empty());
         let added = "--- a/src/m.rs\n+++ b/src/m.rs\n@@ -1 +1,2 @@\n fn a() {\n+    crate::count!();\n";
-        assert_eq!(measurement_issues(added, STATEMENT, &[], &|_, _| None), ["src/m.rs acrescenta a instrução de contagem"]);
+        assert_eq!(measurement_issues(added, STATEMENT, &[], &|_, _| None), ["src/m.rs adds the counting statement"]);
         // A statement in the context lines of the diff is not touched.
         let context = "--- a/src/m.rs\n+++ b/src/m.rs\n@@ -1,2 +1,2 @@\n     crate::count!();\n-    a();\n+    b();\n";
         assert!(measurement_issues(context, STATEMENT, &[], &|_, _| None).is_empty());
@@ -388,14 +388,14 @@ mod tests {
             x
         };
         // What Python showed: memory −77% refused because nobody said memory is a measure.
-        assert_eq!(verdict(&[x("memory_end_mb", -77., false, None)]).1, ["nem contagem nem tempo caíram"]);
+        assert_eq!(verdict(&[x("memory_end_mb", -77., false, None)]).1, ["neither count nor time fell"]);
         assert!(verdict(&[x("memory_end_mb", -77., false, Some("lower"))]).0);
         assert!(verdict(&[x("queries_per_plan", -49., false, Some("lower"))]).0);
         assert_eq!(gain(&[x("memory_end_mb", -77., false, Some("lower"))]), 77.);
         // The direction is the project's; noise and a small change prove nothing.
         assert!(verdict(&[x("plans_per_s", 30., false, Some("higher"))]).0);
         assert!(!verdict(&[x("plans_per_s", -30., false, Some("higher"))]).0);
-        assert_eq!(verdict(&[x("memory_end_mb", -77., true, Some("lower"))]).1, ["nem contagem, nem tempo, nem medida declarada melhoraram"]);
+        assert_eq!(verdict(&[x("memory_end_mb", -77., true, Some("lower"))]).1, ["neither count, nor time, nor a declared measure improved"]);
         assert!(!verdict(&[x("memory_end_mb", -8., false, Some("lower"))]).0);
         // A number in a command that counts includes its counters.
         let mut counting = x("memory_end_mb", -77., false, Some("lower"));
@@ -417,7 +417,7 @@ mod tests {
                 "plan_p95_ms": { "change_pct": 30., "ranges_overlap": true },
                 "wall_ms": { "change_pct": 90., "ranges_overlap": false } } } });
         assert_eq!(verdict(std::slice::from_ref(&change)), (true, vec![]));
-        assert_eq!(worse(&[change]), ["medir: memory_end_mb (memória no fim) piorou 22%", "medir: plans_per_s piorou 12%", "medir: read_p50_ms piorou 38%"]);
+        assert_eq!(worse(&[change]), ["medir: memory_end_mb (memória no fim) got 22% worse", "medir: plans_per_s got 12% worse", "medir: read_p50_ms got 38% worse"]);
     }
 
     #[test]

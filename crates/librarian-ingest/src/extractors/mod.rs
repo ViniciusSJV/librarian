@@ -23,8 +23,8 @@ pub(crate) struct Occurrence {
     /// A block (a loop, a `with`) spans its body, but its label is only the head, up to here.
     /// None labels the whole range.
     pub label_end: Option<usize>,
-    /// Step 2.3a: for a receiver_type, the rule that gave the type (`parametro`, `anotacao`,
-    /// `self`, `construtor`, `caminho`, `retorno`, `campo`, `item`, `variante`). None before v9.
+    /// Step 2.3a: for a receiver_type, the rule that gave the type (`parameter`, `annotation`,
+    /// `self`, `constructor`, `path`, `return`, `field`, `item`, `variant`). None before v9.
     pub rule: Option<&'static str>,
 }
 

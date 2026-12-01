@@ -2,19 +2,19 @@
 //! declarations the catalog finds for them and the room a gathered question still has. Moved out
 //! of `ladder` in step 1, unchanged, because the Evidence Builder's keeper and the lacuna rounds
 //! use it and the ladder left the surface (RD-23). The value recorded for these additions
-//! (`ladder::resolve`, `librarian-ingest/src/evidence.rs`) is renamed in step 2, not here.
+//! (`gap_cycle::resolve`, `librarian-ingest/src/evidence.rs`) is renamed in step 2, not here.
 /// The names a LACUNA asks for and the declarations they point to are the Evidence Builder's.
-pub use librarian_evidence::lacuna::{lacuna_names, resolve};
+pub use librarian_evidence::gap_cycle::{gap_names, resolve_gap_names};
 use serde_json::Value;
 
 /// A gathered question holds at most 16 declarations: what a LACUNA can still add to it.
-pub fn lacuna_room(gathered: usize) -> usize {
+pub fn gap_room(gathered: usize) -> usize {
     16usize.saturating_sub(gathered).min(10)
 }
 
 /// A send's usable changes (each HYPOTHESIS with a derived diff, no issue of its own and no
 /// issue of the whole answer), its LACUNA texts and its issue codes.
-pub fn outcome(summary: &Value) -> (Vec<String>, Vec<String>, Vec<String>) {
+pub fn send_outcome(summary: &Value) -> (Vec<String>, Vec<String>, Vec<String>) {
     let check = &summary["check"];
     let issues: Vec<&Value> = check["report"]["issues"].as_array().into_iter().flatten().collect();
     let general = issues.iter().any(|i| i["claim_id"].is_null());
@@ -32,9 +32,9 @@ mod tests {
 
     #[test]
     fn a_full_question_has_no_room_for_a_lacuna() {
-        assert_eq!(lacuna_room(16), 0);
-        assert_eq!(lacuna_room(17), 0);
-        assert_eq!(lacuna_room(15), 1);
-        assert_eq!(lacuna_room(2), 10);
+        assert_eq!(gap_room(16), 0);
+        assert_eq!(gap_room(17), 0);
+        assert_eq!(gap_room(15), 1);
+        assert_eq!(gap_room(2), 10);
     }
 }

@@ -323,7 +323,7 @@ fn resolved(s: &Setup, caller: &str, text: &str) -> (String, Vec<String>, usize)
         Resolution::Linked(how, targets) => (how.as_str().to_owned(), labels(targets), graph),
         Resolution::Homonym(targets) | Resolution::Overrides(targets) => ("homonym".to_owned(), labels(targets), graph),
         Resolution::AboveLimit(n) => (format!("above_candidate_limit {n}"), vec![], graph),
-        Resolution::NoCandidate | Resolution::OutOfChain => ("no_candidate_in_project".to_owned(), vec![], graph),
+        Resolution::NoCandidate | Resolution::OutOfChain => ("NO_CANDIDATE_IN_PROJECT".to_owned(), vec![], graph),
     }
 }
 
@@ -335,9 +335,9 @@ fn r(how: &str, targets: &[&str], graph: usize) -> (String, Vec<String>, usize) 
 fn a_method_call_never_reaches_a_free_function() {
     let s = setup();
     // Python: `c` is a parameter, not a module; `send` is only a free function.
-    assert_eq!(resolved(&s, "metodo", "c.send(1)"), r("no_candidate_in_project", &[], 1));
+    assert_eq!(resolved(&s, "metodo", "c.send(1)"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
     // Rust: `model.lines()` with the free function `lines` (RT-15/16).
-    assert_eq!(resolved(&s, "n_forma", "model.lines()"), r("no_candidate_in_project", &[], 1));
+    assert_eq!(resolved(&s, "n_forma", "model.lines()"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
 }
 
 #[test]
@@ -366,11 +366,11 @@ fn a_module_receiver_reaches_that_modules_functions() {
 fn a_receiver_bound_to_an_import_from_outside_the_project_reaches_nothing() {
     let s = setup();
     // `import time`: the project's method `Admin.time` is not it.
-    assert_eq!(resolved(&s, "externo", "time.time()"), r("no_candidate_in_project", &[], 1));
+    assert_eq!(resolved(&s, "externo", "time.time()"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
     // `from django.contrib import auth`: neither the functions nor the method `login`.
-    assert_eq!(resolved(&s, "externo_from", "auth.login(1)"), r("no_candidate_in_project", &[], 3));
+    assert_eq!(resolved(&s, "externo_from", "auth.login(1)"), r("NO_CANDIDATE_IN_PROJECT", &[], 3));
     // The receiver is the result of a class from outside the project: its methods are not the project's.
-    assert_eq!(resolved(&s, "externo_chamada", "TimestampSigner().sign(1)"), r("no_candidate_in_project", &[], 1));
+    assert_eq!(resolved(&s, "externo_chamada", "TimestampSigner().sign(1)"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
 }
 
 #[test]
@@ -386,7 +386,7 @@ fn a_local_binding_wins_over_an_import() {
         ("sombra_except", "emails.send(1)"),
         ("sombra_comprehension", "emails.send(1)"),
     ] {
-        assert_eq!(resolved(&s, caller, text), r("no_candidate_in_project", &[], 1), "{caller}");
+        assert_eq!(resolved(&s, caller, text), r("NO_CANDIDATE_IN_PROJECT", &[], 1), "{caller}");
     }
 }
 
@@ -396,23 +396,23 @@ fn a_plain_call_never_reaches_a_method() {
     // Python: the free function among a function and a method.
     assert_eq!(resolved(&s, "simples", "salvar_tudo"), r("unique", &["salvar_tudo"], 2));
     // Only a method has the name.
-    assert_eq!(resolved(&s, "so_metodo", "gravar"), r("no_candidate_in_project", &[], 1));
+    assert_eq!(resolved(&s, "so_metodo", "gravar"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
     // A nested function is a function, not a method.
     assert_eq!(resolved(&s, "aninhada", "interna"), r("unique", &["aninhada.interna"], 1));
     // In a class body, a plain name is the class's own function.
     assert_eq!(resolved(&s, "ComCorpo.valor", "_ajuda"), r("unique", &["ComCorpo._ajuda"], 1));
     // Rust: `drop(x)` is not `impl Drop for Guard::drop`.
-    assert_eq!(resolved(&s, "n_espelho", "drop"), r("no_candidate_in_project", &[], 1));
+    assert_eq!(resolved(&s, "n_espelho", "drop"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
 }
 
 #[test]
 fn the_receivers_written_type_rules_a_unique_candidate_out() {
     let s = setup();
     // A type from outside the project, and an inherent method of a project type.
-    assert_eq!(resolved(&s, "n_vec", "v.len()"), r("no_candidate_in_project", &[], 1));
-    assert_eq!(resolved(&s, "impl Groups::len", "self.children.len()"), r("no_candidate_in_project", &[], 1));
+    assert_eq!(resolved(&s, "n_vec", "v.len()"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
+    assert_eq!(resolved(&s, "impl Groups::len", "self.children.len()"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
     // A project type that has no such method.
-    assert_eq!(resolved(&s, "n_outro", "o.len()"), r("no_candidate_in_project", &[], 1));
+    assert_eq!(resolved(&s, "n_outro", "o.len()"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
     // The type agrees: the label stays.
     assert_eq!(resolved(&s, "n_proprio", "g.len()"), r("unique", &["impl Groups::len"], 1));
 }
@@ -481,9 +481,9 @@ fn calls_reports_the_admitted_candidates() {
     // `import`: one admitted candidate, its edge, basis `import`.
     assert_eq!(report("modulo_homonimo", "emails.login(1)"), [x("import", 1, "import", true)]);
     // Ruled out by the form: no candidate, never a link.
-    assert_eq!(report("externo_from", "auth.login(1)"), [x("no_candidate_in_project", 0, "", false)]);
+    assert_eq!(report("externo_from", "auth.login(1)"), [x("NO_CANDIDATE_IN_PROJECT", 0, "", false)]);
     // A homonym lists only what the form reaches.
-    assert_eq!(report("n_vec", "v.len()"), [x("no_candidate_in_project", 0, "", false)]);
+    assert_eq!(report("n_vec", "v.len()"), [x("NO_CANDIDATE_IN_PROJECT", 0, "", false)]);
     // `receiver` above the limit: no candidate edge, the recorded count.
-    assert_eq!(report("impl S4::chama", "self.go()"), [x("receiver", 9, "graph_edge", false)]);
+    assert_eq!(report("impl S4::chama", "self.go()"), [x("receiver", 9, "receiver", false)]);
 }

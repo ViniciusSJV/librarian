@@ -267,13 +267,13 @@ pub struct Unfollowed {
 }
 
 const LIMITS: &[&str] = &[
-    "Operações são achadas por regras declaradas sobre nomes escritos; o que nenhuma regra cobre fica fora e é contado (calls_unmatched).",
-    "Uma operação dentro de um laço é estrutura: não diz quantas vezes o laço roda, nem quanto tempo a operação leva. Isso exige medição.",
-    "Cadeias seguem chamadas sem homônimos (únicas ou do próprio receptor) e, em Rust, com homônimos: pelo tipo escrito do receptor (type), pelo método padrão de um trait que esse tipo implementa (trait_default) ou, sem tipo escrito, por todas as implementações quando todos os homônimos são do mesmo trait (trait, candidatas). Até 6 chamadas; uma declaração entra uma vez por chamada que a alcança, e uma cadeia não volta a uma declaração dela. As outras são listadas em unfollowed.",
-    "Receptores não são resolvidos por inferência: em Python, `session` é o nome escrito antes da chamada; em Rust, o tipo vale só quando está escrito (anotação, self no impl, T::f, campo ou variante declarados no mesmo arquivo).",
-    "Um campo achado por field_declared_with casa pelo nome com todos os campos homônimos que a regra marcou (through).",
-    "\"Percorre inteira a cada volta\" só olha uma chamada de distância: o laço alcançado itera um parâmetro, e o argumento escrito não usa nada atribuído dentro do laço de fora. Não sabe o tamanho da coleção.",
-    "Busca em lista (list_membership) exige que a função atribua o nome só a listas escritas como lista ([...], compreensão, list(), sorted()); uma lista que chega como parâmetro ou por outra chamada não é vista.",
+    "Operations are found by rules declared over written names; what no rule covers is left out and counted (calls_unmatched).",
+    "An operation inside a loop is structure: it does not say how many times the loop runs, nor how long the operation takes. That needs a measure.",
+    "Chains follow calls without homonyms (unique or of the receiver itself) and, in Rust, with homonyms: by the receiver's written type (type), by the default method of a trait that type implements (trait_default) or, without a written type, by every implementation when all the homonyms belong to the same trait (trait, candidates). Up to 6 calls; a declaration enters once per call that reaches it, and a chain does not go back to one of its declarations. The others are listed in unfollowed.",
+    "Receivers are not resolved by inference: in Python, `session` is the name written before the call; in Rust, the type counts only when it is written (annotation, self in the impl, T::f, a field or variant declared in the same file).",
+    "A field found by field_declared_with matches by name every same-named field the rule marked (through).",
+    "\"Walks it whole each turn\" looks only one call away: the loop reached iterates a parameter, and the written argument uses nothing assigned inside the outer loop. It does not know the size of the collection.",
+    "A list lookup (list_membership) needs the function to bind the name only to lists written as lists ([...], a comprehension, list(), sorted()); a list that arrives as a parameter or from another call is not seen.",
 ];
 
 /// Indexes over the v2 graph, built once.
@@ -319,12 +319,12 @@ impl<'g> Index<'g> {
 
 
 /// A step for the terminal: `name (path:line)`, and how it was followed when not by a unique
-/// name (`[tipo]`, `[padrão do trait]`, `[uma das implementações]`).
+/// name (`[type]`, `[trait default]`, `[one of the implementations]`).
 fn step_text(s: &Step) -> String {
     let how = match s.resolution.as_str() {
-        "type" => " [tipo]",
-        "trait_default" => " [padrão do trait]",
-        "trait" => " [uma das implementações]",
+        "type" => " [type]",
+        "trait_default" => " [trait default]",
+        "trait" => " [one of the implementations]",
         _ => "",
     };
     format!("{}{how} ({}:{})", s.to_name, s.path, s.line)
@@ -347,10 +347,10 @@ pub fn check(rules: &RuleSet, builtin: &RuleSet) -> Result<()> {
     let mut seen: BTreeSet<&str> = builtin.rules.iter().map(|r| r.id.as_str()).collect();
     for rule in &rules.rules {
         if rule.id.trim().is_empty() || rule.operation.trim().is_empty() {
-            return Err("Each rule needs an id and an operation".into());
+            return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InventoryRulesInvalid).with("check", "rule_without_id_or_operation").into());
         }
         if !seen.insert(&rule.id) {
-            return Err(format!("Rule {} is listed twice or repeats a built-in id", rule.id).into());
+            return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InventoryRulesInvalid).with("check", "rule_repeated").with("rule", rule.id.as_str()).into());
         }
         let empty = match &rule.matcher {
             Matcher::Call { names, .. } => names.is_empty(),
@@ -358,7 +358,7 @@ pub fn check(rules: &RuleSet, builtin: &RuleSet) -> Result<()> {
             Matcher::ModuleWrite {} | Matcher::ListMembership {} => false,
         };
         if empty {
-            return Err(format!("Rule {} matches no name", rule.id).into());
+            return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InventoryRulesInvalid).with("check", "rule_matches_no_name").with("rule", rule.id.as_str()).into());
         }
     }
     Ok(())
@@ -707,37 +707,37 @@ pub fn summary(inventory: &Inventory) -> String {
     // Written text on one line: a call can span several.
     let line = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
     let mut out = String::new();
-    let _ = writeln!(out, "Operações: {} em {} declarações; laços com operação: {} (sem: {}); chamadas sem regra: {}",
+    let _ = writeln!(out, "Operations: {} in {} declarations; loops with an operation: {} (without: {}); calls without a rule: {}",
         inventory.operations.len(), inventory.symbols.len(), inventory.loops.len(), inventory.loops_without_operations, inventory.calls_unmatched);
     for s in &inventory.symbols {
         let _ = writeln!(out, "\n{}  {}:{}", s.name, s.path, s.line);
         for id in &s.operations {
             let o = ops[id.as_str()];
             let _ = writeln!(out, "  {:<9} {:<22} {}:{}  {}{}", o.operation, o.rule, o.path, o.line, line(&o.text),
-                if o.in_loop { "  [em laço]" } else { "" });
+                if o.in_loop { "  [in a loop]" } else { "" });
         }
         if !s.calls.is_empty() {
-            let _ = writeln!(out, "  chama: {}", s.calls.iter().map(|c| names.get(c.as_str()).copied().unwrap_or(c)).collect::<Vec<_>>().join(", "));
+            let _ = writeln!(out, "  calls: {}", s.calls.iter().map(|c| names.get(c.as_str()).copied().unwrap_or(c)).collect::<Vec<_>>().join(", "));
         }
         if !s.called_by.is_empty() {
-            let _ = writeln!(out, "  chamada por: {}", s.called_by.iter().map(|c| names.get(c.as_str()).copied().unwrap_or(c)).collect::<Vec<_>>().join(", "));
+            let _ = writeln!(out, "  called by: {}", s.called_by.iter().map(|c| names.get(c.as_str()).copied().unwrap_or(c)).collect::<Vec<_>>().join(", "));
         }
     }
     if !inventory.loops.is_empty() {
-        let _ = writeln!(out, "\nLaços");
+        let _ = writeln!(out, "\nLoops");
     }
     for l in &inventory.loops {
         let _ = writeln!(out, "\n{}  {}:{}–{}  {}{}", l.symbol_name, l.path, l.line, l.end_line, line(&l.head),
             match (l.nesting, l.inner_loops) {
                 (0, 0) => String::new(),
-                (n, i) => format!("  [dentro de {n} laço(s); {i} laço(s) dentro]"),
+                (n, i) => format!("  [inside {n} loop(s); {i} loop(s) inside]"),
             });
         for id in &l.direct {
             let o = ops[id.as_str()];
             let bound = if o.bound_lines.is_empty() { String::new() } else {
-                format!("  (lista atribuída na linha {})", o.bound_lines.iter().map(usize::to_string).collect::<Vec<_>>().join(", "))
+                format!("  (list assigned at line {})", o.bound_lines.iter().map(usize::to_string).collect::<Vec<_>>().join(", "))
             };
-            let _ = writeln!(out, "  direto: {} {}:{}  {}{bound}", o.operation, o.path, o.line, line(&o.text));
+            let _ = writeln!(out, "  direct: {} {}:{}  {}{bound}", o.operation, o.path, o.line, line(&o.text));
         }
         // The operations a chain reaches in one declaration are one line: the chain, then each
         // kind of operation with how many and where.
@@ -762,18 +762,18 @@ pub fn summary(inventory: &Inventory) -> String {
                     many => format!("{kind} ×{} {}:{}–{}", many.len(), many[0].path, many[0].line, many[many.len() - 1].line),
                 })
                 .collect();
-            let _ = writeln!(out, "  pela cadeia: {path} → {}{}", reached.join("; "), if inner { "  [em laço lá também]" } else { "" });
+            let _ = writeln!(out, "  through the chain: {path} → {}{}", reached.join("; "), if inner { "  [in a loop there too]" } else { "" });
         }
         for c in &l.loops_through_calls {
             let path: Vec<String> = c.steps.iter().map(step_text).collect();
-            let whole = c.whole_each_turn.as_ref().map_or(String::new(), |w| format!("  [percorre {} inteira a cada volta: recebe {}]", w.parameter, line(&w.argument)));
-            let _ = writeln!(out, "  laço pela cadeia: {} → {} {}:{}–{}{whole}", path.join(" → "), line(&c.head), c.path, c.line, c.end_line);
+            let whole = c.whole_each_turn.as_ref().map_or(String::new(), |w| format!("  [walks {} whole each turn: receives {}]", w.parameter, line(&w.argument)));
+            let _ = writeln!(out, "  loop through the chain: {} → {} {}:{}–{}{whole}", path.join(" → "), line(&c.head), c.path, c.line, c.end_line);
         }
         for r in &l.repeated_calls {
-            let _ = writeln!(out, "  repetida: {} × {} (linhas {})", r.name, r.lines.len(), r.lines.iter().map(usize::to_string).collect::<Vec<_>>().join(", "));
+            let _ = writeln!(out, "  repeated: {} × {} (lines {})", r.name, r.lines.len(), r.lines.iter().map(usize::to_string).collect::<Vec<_>>().join(", "));
         }
         for u in &l.unfollowed {
-            let _ = writeln!(out, "  não seguida: {} (linha {}, {} homônimos)", line(&u.text), u.line, u.candidates);
+            let _ = writeln!(out, "  not followed: {} (line {}, {} homonyms)", line(&u.text), u.line, u.candidates);
         }
     }
     out

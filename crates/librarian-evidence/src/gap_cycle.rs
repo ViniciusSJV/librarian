@@ -2,11 +2,12 @@
 //! it. The texts are the consumer's to read (a send, an agent's request); the names in them, the
 //! declarations they point to and whether what a question added is what they asked for are the
 //! builder's. Nothing here judges the answer itself.
+use librarian_core::catalog::{Id, Notice};
 use crate::keeper::Keeper;
 use librarian_ingest::{evidence::ServerAddition, Catalog, Result};
 
 /// Names a LACUNA text asks for: `written in backticks`, `A::b`, `name()` and CamelCase words.
-pub fn lacuna_names(text: &str) -> Vec<String> {
+pub fn gap_names(text: &str) -> Vec<String> {
     let mut found: Vec<String> = vec![];
     let mut push = |n: &str| {
         let n = n.trim_matches(|c: char| !(c.is_alphanumeric() || c == '_' || c == ':' || c == '<' || c == '>'))
@@ -38,7 +39,7 @@ pub fn lacuna_names(text: &str) -> Vec<String> {
 /// name exactly, then a method when at most three have the name (a trait's own declaration
 /// first; when two traits declare it, nothing is guessed). Tests and what is already gathered
 /// stay out.
-pub fn resolve(catalog: &Catalog, names: &[String], gathered: &[String], ran: &[String], limit: usize) -> Vec<(String, String)> {
+pub fn resolve_gap_names(catalog: &Catalog, names: &[String], gathered: &[String], ran: &[String], limit: usize) -> Vec<(String, String)> {
     let symbols: Vec<&librarian_ingest::Symbol> = catalog.symbols().values().filter(|s| !s.is_test).collect();
     let mut out: Vec<(String, String)> = vec![];
     let add = |id: &str, name: &str, out: &mut Vec<(String, String)>| {
@@ -103,23 +104,23 @@ pub fn resolve(catalog: &Catalog, names: &[String], gathered: &[String], ran: &[
 /// for by a LACUNA of the send it names, and found for it in this edition by `resolve`. The rule is
 /// read with nothing excluded by the measure, which only ever leaves out: a declaration it gave then
 /// is one it gives now. The LACUNA texts come from the keeper.
-pub fn check_additions(keeper: &dyn Keeper, catalog: &Catalog, nodes: &[String], included: Option<&[String]>, additions: &[ServerAddition]) -> Result<()> {
+pub fn check_gap_additions(keeper: &dyn Keeper, catalog: &Catalog, nodes: &[String], included: Option<&[String]>, additions: &[ServerAddition]) -> Result<()> {
     let ids: Vec<&String> = additions.iter().map(|a| &a.symbol_id).collect();
-    let Some(split) = nodes.len().checked_sub(ids.len()) else { return Err("mais complementações do que declarações".into()) };
+    let Some(split) = nodes.len().checked_sub(ids.len()) else { return Err(Notice::new(Id::GapComplementInvalid).with("check", "more_additions_than_declarations").into()) };
     let (client, added) = nodes.split_at(split);
     // With a selection, what is not the server's is exactly what the client sent: nothing more.
     if included.is_some_and(|included| included != client) {
-        return Err("as declarações da cliente não são as da seleção".into());
+        return Err(Notice::new(Id::GapComplementInvalid).with("check", "client_declarations_not_the_selection").into());
     }
     if additions.is_empty() {
         return Ok(());
     }
     if added.iter().ne(ids.iter().copied()) {
-        return Err("as declarações acrescentadas não são as últimas da pergunta, na ordem".into());
+        return Err(Notice::new(Id::GapComplementInvalid).with("check", "additions_not_last_in_order").into());
     }
     for (n, id) in ids.iter().enumerate() {
         if ids[..n].contains(id) || client.contains(id) {
-            return Err(format!("{id} já estava na pergunta").into());
+            return Err(Notice::new(Id::GapComplementInvalid).with("check", "already_in_question").with("id", id.as_str()).into());
         }
     }
     // Round by round: what one send's LACUNA asked for, over what was gathered before it.
@@ -128,13 +129,13 @@ pub fn check_additions(keeper: &dyn Keeper, catalog: &Catalog, nodes: &[String],
         let first = &additions[start];
         let end = start + additions[start..].iter().take_while(|a| (a.round, &a.from_turn, &a.from_send) == (first.round, &first.from_turn, &first.from_send)).count();
         let lacunas = keeper.lacunas(&first.from_turn, &first.from_send)?;
-        let names: Vec<String> = lacunas.iter().flat_map(|t| lacuna_names(t)).collect();
+        let names: Vec<String> = lacunas.iter().flat_map(|t| gap_names(t)).collect();
         let before: Vec<String> = client.iter().chain(&added[..start]).cloned().collect();
-        let found = resolve(catalog, &names, &before, &[], usize::MAX);
+        let found = resolve_gap_names(catalog, &names, &before, &[], usize::MAX);
         for addition in &additions[start..end] {
             let named = names.contains(&addition.for_name) || addition.for_name.split_once("::").is_some_and(|(t, _)| names.iter().any(|n| n == t));
             if addition.round == 0 || !named || !found.iter().any(|(id, _)| *id == addition.symbol_id) {
-                return Err(format!("{} não é o que a LACUNA de {}/{} pediu", addition.symbol_id, first.from_turn, first.from_send).into());
+                return Err(Notice::new(Id::GapComplementNotRequested).with("id", addition.symbol_id.as_str()).with("gap", format!("{}/{}", first.from_turn, first.from_send)).into());
             }
         }
         start = end;
@@ -149,7 +150,7 @@ mod tests {
     #[test]
     fn names_a_lacuna_asks_for() {
         let text = "Para guardar a inversa faltam o método transform() e as declarações das structs das formas (como Triangle), onde o campo `inverse_transform` seria criado; também `Object::intersect`.";
-        let names = lacuna_names(text);
+        let names = gap_names(text);
         for n in ["transform", "Triangle", "inverse_transform", "Object::intersect"] {
             assert!(names.contains(&n.to_owned()), "{n} em {names:?}");
         }

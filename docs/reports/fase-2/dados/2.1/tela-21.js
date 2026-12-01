@@ -101,7 +101,7 @@ const CASES = [
   { name: 'child.intersect(local_ray)', root: RT, find: { label: 'impl Groups::intersect', path: 'src/groups.rs' }, text: 'child.intersect(local_ray)', where: 'src/groups.rs:95',
     res: 'trait_default', to: /Intersectable::intersect/, basis: 'type', edgeNull: false },
   { name: 'self.pause() (Healthchecks)', root: HC, find: null, text: 'self.pause()', where: 'hc/accounts/management/commands/senddeletionscheduled.py:93',
-    res: 'receiver', to: /^Command\.pause$/, basis: 'graph_edge', edgeNull: false, sameFile: true },
+    res: 'receiver', to: /^Command\.pause$/, basis: 'receiver', edgeNull: false, sameFile: true },
 ];
 
 (async () => {

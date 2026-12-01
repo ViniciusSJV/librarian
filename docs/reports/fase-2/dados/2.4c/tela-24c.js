@@ -105,7 +105,7 @@ const styleOf = p => p.evaluate(() => { const li = document.querySelector('#path
 
 const SEEDS = require('./seeds.json');
 const CASES = [
-  { name: 'form.get_json (construtor)', root: HC, where: 'hc/integrations/call/views.py:26', res: 'type', to: /^PhoneNumberForm\.get_json$/, basis: 'type', relation: 'calls', rule: 'construtor' },
+  { name: 'form.get_json (construtor)', root: HC, where: 'hc/integrations/call/views.py:26', res: 'type', to: /^PhoneNumberForm\.get_json$/, basis: 'type', relation: 'calls', rule: 'constructor' },
   { name: 'cls.post (herdado)', root: HC, where: 'hc/integrations/telegram/transport.py:65', res: 'type', to: /^HttpTransport\.post$/, basis: 'type', relation: 'calls', rule: 'cls' },
   { name: 'self.payload (herdado)', root: HC, where: 'hc/integrations/mattermost/transport.py:15', res: 'type', to: /^Slackalike\.payload$/, basis: 'type', relation: 'calls', rule: 'self' },
 ];
@@ -113,13 +113,13 @@ const CASES = [
 // @property by a link that is still the only one, since DEC-44 made is_noop ambiguous.
 CASES.push(
   { name: 'super().__init__', root: HC, where: 'hc/integrations/telegram/transport.py:15', res: 'type', to: /^TransportError\.__init__$/, basis: 'type', relation: 'calls', edgeNull: true, rule: 'super' },
-  { name: 'num_checks_available (@property)', root: HC, where: 'hc/accounts/models.py:472', res: 'type', to: /^Profile\.num_checks_available$/, basis: 'type', relation: 'calls', rule: 'propriedade' },
+  { name: 'num_checks_available (@property)', root: HC, where: 'hc/accounts/models.py:472', res: 'type', to: /^Profile\.num_checks_available$/, basis: 'type', relation: 'calls', rule: 'property' },
 );
 // One box each: the count, the body to choose, and whether the static type's own is in the list.
 const MANY = [
-  { name: 'notify (abstrato)', where: 'hc/api/models.py:1173', n: 30, rule: 'propriedade', pick: 'Slackalike.notify', has: 'Webhook.notify', hasNot: 'Transport.notify' },
+  { name: 'notify (abstrato)', where: 'hc/api/models.py:1173', n: 30, rule: 'property', pick: 'Slackalike.notify', has: 'Webhook.notify', hasNot: 'Transport.notify' },
   { name: 'raise_for_response', where: 'hc/api/transports.py:162', n: 12, rule: 'cls', pick: 'Discord.raise_for_response', has: 'HttpTransport.raise_for_response' },
-  { name: 'is_noop', where: 'hc/api/models.py:1153', n: 14, rule: 'propriedade', pick: 'Webhook.is_noop', has: 'Transport.is_noop' },
+  { name: 'is_noop', where: 'hc/api/models.py:1153', n: 14, rule: 'property', pick: 'Webhook.is_noop', has: 'Transport.is_noop' },
 ];
 const NO_ABSTRACT = x => !/abstrat|abstract/i.test(x ?? '');
 

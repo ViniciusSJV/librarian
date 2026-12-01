@@ -1,5 +1,6 @@
 //! Small reusable command interface; exit code 2 reports diagnostics or current divergence.
 use crate::{generate, Catalog, Config, Result};
+use librarian_core::catalog::{Id, Notice};
 use std::{fs, path::Path};
 
 pub fn run(args: &[String]) -> Result<i32> {
@@ -27,7 +28,7 @@ pub fn run(args: &[String]) -> Result<i32> {
                     let graph = crate::graph::v2::Graph::build(&catalog);
                     (serde_json::to_vec_pretty(&graph)?, graph.nodes.len(), graph.edges.len())
                 }
-                Some(other) => return Err(format!("Unknown graph format: {other}").into()),
+                Some(other) => return Err(Notice::new(Id::InvalidRequest).with("check", "graph_format").with("format", other).into()),
             };
             crate::write_new(Path::new(&args[2]), &bytes)?;
             println!("Graph: {nodes} nodes, {edges} edges -> {}", args[2]);
@@ -97,16 +98,16 @@ pub fn run(args: &[String]) -> Result<i32> {
         Some("show") if args.len() == 3 => {
             let catalog = Catalog::load(Path::new(&args[1]))?;
             let symbols = catalog.symbols_named(&args[2]);
-            if symbols.is_empty() { return Err(format!("Symbol not found: {}", args[2]).into()); }
+            if symbols.is_empty() { return Err(Notice::new(Id::NotFound).with("what", "symbol").with("id", args[2].as_str()).into()); }
             for symbol in symbols {
                 let source = &catalog.sources()[&symbol.source_id];
-                let chunk = catalog.chunk(&symbol.chunk_id).ok_or("Missing chunk")?;
+                let chunk = catalog.chunk(&symbol.chunk_id).ok_or(Notice::new(Id::InternalError).with("check", "chunk_missing"))?;
                 println!("{}:{}-{} [{}] {}\n{}\n", source.path, chunk.start_line, chunk.end_line,
                     symbol.kind, symbol.qualified_name,
-                    std::str::from_utf8(catalog.excerpt(&symbol.chunk_id).ok_or("Missing excerpt")?)?);
+                    std::str::from_utf8(catalog.excerpt(&symbol.chunk_id).ok_or(Notice::new(Id::InternalError).with("check", "excerpt_missing"))?)?);
             }
             Ok(0)
         }
-        _ => Err("Usage: generate <project-root> <config.json> <new-edition> | verify <edition> [current-project-root] | show <edition> <symbol-name> | search <edition> <question> [lexicon.json|-] [top] [depth] | graph <edition> <new-file.json> [v1|v2] | verify-graph <edition> <graph.json> | prepare <edition> <request.json> <new-dir> | verify-prepared <edition> <dir> | investigate inventory <edition> [rules.json|-] [new-file.json]".into()),
+        _ => Err(Notice::new(Id::InvalidRequest).with("check", "usage").with("usage", "Usage: generate <project-root> <config.json> <new-edition> | verify <edition> [current-project-root] | show <edition> <symbol-name> | search <edition> <question> [lexicon.json|-] [top] [depth] | graph <edition> <new-file.json> [v1|v2] | verify-graph <edition> <graph.json> | prepare <edition> <request.json> <new-dir> | verify-prepared <edition> <dir> | investigate inventory <edition> [rules.json|-] [new-file.json]").into()),
     }
 }

@@ -66,18 +66,18 @@ fn default_repeat() -> usize {
 impl Command {
     fn check(&self, name: &str) -> Result<()> {
         if self.argv.is_empty() || self.argv.iter().any(|a| a.is_empty() || a.contains('\0')) {
-            return Err(format!("{name}: argv precisa de um programa e argumentos não vazios").into());
+            return Err(format!("{name}: argv needs a program and non-empty arguments").into());
         }
         if self.timeout_s == 0 || self.timeout_s > MAX_TIMEOUT_S {
-            return Err(format!("{name}: timeout_s entre 1 e {MAX_TIMEOUT_S}").into());
+            return Err(format!("{name}: timeout_s between 1 and {MAX_TIMEOUT_S}").into());
         }
         if self.repeat == 0 || self.repeat > MAX_REPEAT {
-            return Err(format!("{name}: repeat entre 1 e {MAX_REPEAT}").into());
+            return Err(format!("{name}: repeat between 1 and {MAX_REPEAT}").into());
         }
         let inside = |p: &str| !p.is_empty() && !Path::new(p).is_absolute() && !p.contains(':')
             && Path::new(p).components().all(|c| matches!(c, std::path::Component::Normal(_)));
         if let Some(bad) = self.outputs.iter().find(|p| !inside(p)) {
-            return Err(format!("{name}: output fora da cópia: {bad}").into());
+            return Err(format!("{name}: output outside the copy: {bad}").into());
         }
         Ok(())
     }
@@ -90,9 +90,9 @@ impl Command {
 
 /// The profile's `instrument`, as written there now.
 pub(crate) fn instrument_of(root: &Path) -> Result<crate::instrument::Instrument> {
-    let profile: Value = serde_json::from_slice(&fs::read(root.join(PROFILE)).map_err(|_| format!("Sem {PROFILE} no projeto"))?)?;
-    let found = profile.get("instrument").ok_or_else(|| format!("{PROFILE} não tem instrument (a instrução que conta uma passagem por uma função)"))?;
-    let instrument: crate::instrument::Instrument = serde_json::from_value(found.clone()).map_err(|e| format!("{PROFILE}: instrument inválido: {e}"))?;
+    let profile: Value = serde_json::from_slice(&fs::read(root.join(PROFILE)).map_err(|_| format!("No {PROFILE} in the project"))?)?;
+    let found = profile.get("instrument").ok_or_else(|| format!("{PROFILE} has no instrument (the statement that counts a pass through a function)"))?;
+    let instrument: crate::instrument::Instrument = serde_json::from_value(found.clone()).map_err(|e| format!("{PROFILE}: invalid instrument: {e}"))?;
     instrument.check()?;
     Ok(instrument)
 }
@@ -129,9 +129,9 @@ fn measures_of(root: &Path) -> Result<BTreeMap<String, Measure>> {
     let Ok(bytes) = fs::read(root.join(PROFILE)) else { return Ok(BTreeMap::new()) };
     let profile: Value = serde_json::from_slice(&bytes)?;
     let Some(found) = profile.get("measures") else { return Ok(BTreeMap::new()) };
-    let measures: BTreeMap<String, Measure> = serde_json::from_value(found.clone()).map_err(|e| format!("{PROFILE}: measures inválido: {e}"))?;
+    let measures: BTreeMap<String, Measure> = serde_json::from_value(found.clone()).map_err(|e| format!("{PROFILE}: invalid measures: {e}"))?;
     if let Some(bad) = measures.keys().find(|k| k.contains('@') || *k == "wall_ms") {
-        return Err(format!("{PROFILE}: measures: {bad} não é uma medida do projeto para a execução inteira").into());
+        return Err(format!("{PROFILE}: measures: {bad} is not a measure of the project for the whole run").into());
     }
     Ok(measures)
 }
@@ -142,7 +142,7 @@ fn declared(root: &Path) -> Result<BTreeMap<String, Command>> {
     let profile: Value = serde_json::from_slice(&bytes)?;
     let Some(commands) = profile.get("commands") else { return Ok(BTreeMap::new()) };
     let commands: BTreeMap<String, Command> = serde_json::from_value(commands.clone())
-        .map_err(|e| format!("{PROFILE}: commands inválido: {e}"))?;
+        .map_err(|e| format!("{PROFILE}: invalid commands: {e}"))?;
     for (name, command) in &commands {
         crate::store::safe_id(name)?;
         command.check(name)?;
@@ -228,9 +228,9 @@ impl Store {
     /// Editing the command in the profile changes its hash and needs a new approval.
     pub fn approve_command(&self, key: &str, name: &str, sha256: &str) -> Result<Value> {
         let root = PathBuf::from(self.settings(key)?.root);
-        let command = declared(&root)?.remove(name).ok_or_else(|| format!("Comando não declarado em {PROFILE}: {name}"))?;
+        let command = declared(&root)?.remove(name).ok_or_else(|| format!("Command not declared in {PROFILE}: {name}"))?;
         if command.sha256(name) != sha256 {
-            return Err("O comando mudou no perfil depois de mostrado; abra de novo e confira".into());
+            return Err("The command changed in the profile after it was shown; open it again and check".into());
         }
         let approval = json!({ "format_version": 1, "name": name, "sha256": sha256, "argv": command.argv,
             "timeout_s": command.timeout_s, "repeat": command.repeat, "outputs": command.outputs, "approved": stamp() });
@@ -252,12 +252,12 @@ impl Store {
     /// the record is compared with the latest baseline of the same command.
     pub fn execute(&self, key: &str, run: &str, name: &str, change: Option<&ChangeRef>) -> Result<Value> {
         let root = PathBuf::from(self.settings(key)?.root);
-        let command = declared(&root)?.remove(name).ok_or_else(|| format!("Comando não declarado em {PROFILE}: {name}"))?;
+        let command = declared(&root)?.remove(name).ok_or_else(|| format!("Command not declared in {PROFILE}: {name}"))?;
         let sha256 = command.sha256(name);
         let approval = self.approvals(key)?.into_iter().rev().find(|a| a["name"] == name && a["sha256"] == sha256.as_str())
-            .ok_or("Comando sem aprovação para esta versão; aprove-o antes de rodar")?;
+            .ok_or("Command not approved for this version; approve it before running")?;
         let diff = change.map(|c| self.diff(key, run, c)).transpose()?;
-        let _one = RUNNING.lock().map_err(|_| "Uma execução anterior falhou no meio; reinicie o studio")?;
+        let _one = RUNNING.lock().map_err(|_| "An earlier run failed midway; restart the studio")?;
         let edition = self.edition(key, run)?;
         let catalog = Catalog::load(&edition)?;
         let suffix = change.map(ChangeRef::folder);
@@ -290,7 +290,7 @@ impl Store {
             baseline_stats = baseline.as_ref().map(|b| b["summary"]["stats"].clone());
             record["comparison"] = match baseline {
                 Some(b) => compare(&b, &record),
-                None => json!({ "baseline": null, "note": "Sem linha de base: rode o mesmo comando sem mudança nesta edition para comparar." }),
+                None => json!({ "baseline": null, "note": "No baseline: run the same command without a change on this edition to compare." }),
             };
         }
         if let Some(diff) = &diff {
@@ -314,11 +314,11 @@ impl Store {
         let root = PathBuf::from(self.settings(key)?.root);
         let instrument = instrument_of(&root)?;
         let name = instrument.command.as_str();
-        let command = declared(&root)?.remove(name).ok_or_else(|| format!("Comando não declarado em {PROFILE}: {name}"))?;
+        let command = declared(&root)?.remove(name).ok_or_else(|| format!("Command not declared in {PROFILE}: {name}"))?;
         let sha256 = command.sha256(name);
         let approval = self.approvals(key)?.into_iter().rev().find(|a| a["name"] == name && a["sha256"] == sha256.as_str())
-            .ok_or("Comando sem aprovação para esta versão; aprove-o antes de rodar")?;
-        let _one = RUNNING.lock().map_err(|_| "Uma execução anterior falhou no meio; reinicie o studio")?;
+            .ok_or("Command not approved for this version; approve it before running")?;
+        let _one = RUNNING.lock().map_err(|_| "An earlier run failed midway; restart the studio")?;
         let edition = self.edition(key, run)?;
         let catalog = Catalog::load(&edition)?;
         let plan = crate::instrument::plan(&catalog, &instrument)?;
@@ -363,7 +363,7 @@ impl Store {
     /// How the latest "Medir tudo" was made: what it inserted in the copy and what the program
     /// printed there, as recorded. Repetitions stop at the first failure, so the first one ran well.
     pub fn measure_detail(&self, key: &str, run: &str) -> Result<Value> {
-        let latest = self.latest_measure(key, run)?.ok_or("Ainda não há medição de tudo nesta edition: rode Medir tudo")?;
+        let latest = self.latest_measure(key, run)?.ok_or("No whole measure on this edition yet: run Measure all")?;
         let dir = self.run_dir(key, run)?.join("executions").join(latest["id"].as_str().unwrap_or_default());
         Ok(json!({
             "execution": latest["id"], "argv": latest["argv"], "statement": latest["instrumentation"]["statement"],
@@ -375,7 +375,7 @@ impl Store {
 
     /// "Onde pesa": the latest successful "Medir tudo" of `run`, as a ranking.
     pub fn hotspots(&self, key: &str, run: &str) -> Result<Value> {
-        let latest = self.latest_measure(key, run)?.ok_or("Ainda não há medição de tudo nesta edition: rode Medir tudo")?;
+        let latest = self.latest_measure(key, run)?.ok_or("No whole measure on this edition yet: run Measure all")?;
         self.hotspots_of(key, run, &latest)
     }
 
@@ -420,15 +420,15 @@ impl Store {
     /// has one. It is applied as written, never edited by the Librarian.
     pub(crate) fn diff(&self, key: &str, run: &str, change: &ChangeRef) -> Result<String> {
         let send = self.turn_dir(key, run, &change.turn)?.join("sends").join(crate::store::safe_id(&change.send)?);
-        let check: Value = serde_json::from_slice(&fs::read(send.join("check.json")).map_err(|_| "Envio sem conferência de claims")?)?;
+        let check: Value = serde_json::from_slice(&fs::read(send.join("check.json")).map_err(|_| "Send without a claims check")?)?;
         // The whole answer passed, or at least this change: its own edits derived a diff, no
         // issue names it, and no issue is about the whole answer.
         let issues: Vec<&Value> = check["report"]["issues"].as_array().into_iter().flatten().collect();
         let own_ok = !issues.iter().any(|i| i["claim_id"].is_null() || i["claim_id"] == change.claim.as_str());
         if check["report"]["mechanical_status"] != "passed" && !own_ok {
-            return Err("A resposta não passou na conferência mecânica; a mudança não é aplicada".into());
+            return Err("The answer did not pass the mechanical check; the change is not applied".into());
         }
-        Ok(check["diffs"][&change.claim].as_str().ok_or_else(|| format!("{} não tem mudança derivada", change.claim))?.to_owned())
+        Ok(check["diffs"][&change.claim].as_str().ok_or_else(|| format!("{} has no derived change", change.claim))?.to_owned())
     }
 
     /// The copy of the project at the edition's commit, made once per run (and once per change)
@@ -436,14 +436,14 @@ impl Store {
     /// same bytes, except the files the change touches.
     fn copy(&self, key: &str, run: &str, root: &Path, edition: &Path, catalog: &Catalog, change: Option<(&str, &str)>) -> Result<Copy> {
         let head = catalog.manifest().git.head.clone()
-            .ok_or("A edition não tem commit (o projeto não é um repositório git); não há cópia para rodar")?;
+            .ok_or("The edition has no commit (the project is not a git repository); there is no copy to run")?;
         let folder = match change {
             Some((suffix, _)) => format!("{run}--{suffix}"),
             None => run.to_owned(),
         };
         let dir = copies().join(crate::store::safe_id(key)?).join(crate::store::safe_id(&folder)?);
         let git = |at: &Path, args: &[&str]| Process::new("git").arg("-C").arg(at).args(args).output()
-            .map_err(|e| format!("git não foi encontrado: {e}"));
+            .map_err(|e| format!("git was not found: {e}"));
         if !dir.join(".git").exists() {
             fs::create_dir_all(dir.parent().unwrap())?;
             // A copy whose folder was deleted (a cleaned temporary folder) is still registered.
@@ -455,7 +455,7 @@ impl Store {
             // their context. The source check below already tolerates line endings.
             let output = git(root, &["-c", "core.autocrlf=false", "worktree", "add", "--detach", &display(&dir), &head])?;
             if !output.status.success() {
-                return Err(format!("git worktree falhou: {}", String::from_utf8_lossy(&output.stderr).trim()).into());
+                return Err(format!("git worktree failed: {}", String::from_utf8_lossy(&output.stderr).trim()).into());
             }
         }
         // The project may be a folder inside its repository (`backend/`): the copy is the whole
@@ -470,7 +470,7 @@ impl Store {
             let applied = dir.with_extension("diff");
             match fs::read_to_string(&applied) {
                 Ok(previous) if previous == diff => {}
-                Ok(_) => return Err("Esta cópia já tem outra mudança aplicada".into()),
+                Ok(_) => return Err("This copy already has another change applied".into()),
                 Err(_) => {
                     fs::write(&applied, diff)?;
                     let directory = format!("--directory={prefix}");
@@ -487,7 +487,7 @@ impl Store {
                     if !output.status.success() {
                         let _ = fs::remove_file(&applied);
                         let _ = git(root, &["worktree", "remove", "--force", &display(&dir)]);
-                        return Err(format!("git apply recusou a mudança: {}", String::from_utf8_lossy(&output.stderr).trim()).into());
+                        return Err(format!("git apply refused the change: {}", String::from_utf8_lossy(&output.stderr).trim()).into());
                     }
                 }
             }
@@ -507,7 +507,7 @@ impl Store {
             }
         }
         if !differ.is_empty() {
-            return Err(format!("A cópia no commit {} difere da edition em {} arquivo(s), por exemplo {}; a edition foi gerada com mudanças sem commit. Faça commit e gere o grafo de novo.",
+            return Err(format!("The copy at commit {} differs from the edition in {} file(s), for example {}; the edition was generated with uncommitted changes. Commit and generate the graph again.",
                 &head[..head.len().min(12)], differ.len(), differ.iter().take(3).copied().collect::<Vec<_>>().join(", ")).into());
         }
         Ok(Copy { dir: project, head, verified: catalog.sources().len() - touched.len(), line_endings, touched })
@@ -636,7 +636,7 @@ fn once(command: &Command, cwd: &Path, out: &Path, index: usize) -> Result<Value
     let begin = Instant::now();
     let mut child = Process::new(&command.argv[0]).args(&command.argv[1..]).current_dir(cwd)
         .stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).spawn()
-        .map_err(|e| format!("Não foi possível iniciar {:?}: {e}", command.argv[0]))?;
+        .map_err(|e| format!("Could not start {:?}: {e}", command.argv[0]))?;
     let drain = |mut stream: Box<dyn Read + Send>| thread::spawn(move || {
         let mut bytes = vec![];
         let _ = stream.read_to_end(&mut bytes);

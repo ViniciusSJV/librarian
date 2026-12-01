@@ -75,7 +75,7 @@ function lineTable(buf) {
       let perguntas = 0;
       for (const [owner, ids] of owners) {
         let c;
-        try { c = await api('POST', '/api/calls', { key, run: fresh.id, node: owner, depth: 1, chosen: {} }); perguntas++; }
+        try { c = L.readCalls(await api('POST', '/api/calls', { key, run: fresh.id, node: owner, depth: 1, chosen: {} })); perguntas++; }
         catch (err) { const k = `${N[owner].kind}: ${String(err.message).slice(0, 80)}`; erros[k] = (erros[k] ?? 0) + ids.length; continue; }
         const byOcc = new Map();
         for (const x of [...c.links, ...c.unresolved]) {

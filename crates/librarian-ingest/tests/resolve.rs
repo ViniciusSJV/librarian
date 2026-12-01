@@ -298,7 +298,7 @@ fn reported(s: &Setup, caller: &str, text: &str) -> Vec<(String, usize, String, 
 fn unique_one_declaration_of_the_name() {
     let s = setup();
     assert_eq!(resolved(&s, "n_unique", "unica", None), r("unique", &["unica"]));
-    assert_eq!(reported(&s, "n_unique", "unica"), [("unique".to_owned(), 1, "graph_edge".to_owned(), true, "unica".to_owned())]);
+    assert_eq!(reported(&s, "n_unique", "unica"), [("unique".to_owned(), 1, "name".to_owned(), true, "unica".to_owned())]);
 }
 
 #[test]
@@ -367,7 +367,7 @@ fn chosen_comes_before_everything() {
     assert_eq!(resolved(&s, "n_type", "e.notify()", Some("impl Fila::notify")), r("chosen", &["impl Fila::notify"]));
     // A choice that is not a candidate is not a choice.
     assert_eq!(resolved(&s, "n_type", "e.notify()", Some("impl Camera::validate")).0, "type");
-    assert_eq!(How::Chosen.basis(), "graph_edge");
+    assert_eq!(How::Chosen.basis().as_str(), "name");
 }
 
 #[test]
@@ -376,13 +376,13 @@ fn calls_reports_one_target_and_keeps_several_as_homonyms() {
     let link = |res: &str, n: usize, basis: &str, edge: bool, to: &str| (res.to_owned(), n, basis.to_owned(), edge, to.to_owned());
     assert_eq!(reported(&s, "n_type", "e.notify()"), [link("type", 4, "type", true, "impl Notifica for Email::notify")]);
     assert_eq!(reported(&s, "n_trait_default", "e.padrao()"), [link("trait_default", 2, "type", true, "Notifica::padrao")]);
-    assert_eq!(reported(&s, "impl Cena::validate", "self.check()"), [link("receiver", 2, "graph_edge", true, "impl Cena::check")]);
+    assert_eq!(reported(&s, "impl Cena::validate", "self.check()"), [link("receiver", 2, "receiver", true, "impl Cena::check")]);
     // Above the limit: no candidate edge (null), the recorded count, the type as basis.
     assert_eq!(reported(&s, "n_above", "s.go()"), [link("type", 9, "type", false, "impl S3::go")]);
-    assert_eq!(reported(&s, "n_above_untyped", "s.go()"), [link("above_candidate_limit", 9, "", false, "")]);
+    assert_eq!(reported(&s, "n_above_untyped", "s.go()"), [link("ABOVE_CANDIDATE_LIMIT", 9, "", false, "")]);
     // Several targets (trait, a generic type): every candidate as homonym, none followed.
     let trait_links = reported(&s, "n_trait", "ch.rotulo()");
-    assert!(trait_links.len() == 3 && trait_links.iter().all(|l| l.0 == "homonym" && l.2 == "graph_edge"), "{trait_links:?}");
+    assert!(trait_links.len() == 3 && trait_links.iter().all(|l| l.0 == "homonym" && l.2 == "name"), "{trait_links:?}");
     let generic = reported(&s, "n_generic", "m.det()");
     assert!(generic.len() == 3 && generic.iter().all(|l| l.0 == "homonym"), "{generic:?}");
     // The null candidate edge is written as null in the answer, beside the basis.

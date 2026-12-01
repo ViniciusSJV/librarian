@@ -83,7 +83,7 @@ async function pageOnce(browser, base, lang) {
       const none = v.groups.find(g => g.title.startsWith(T('Sem candidato no projeto (', 'No candidate in the project (')));
       const count = r => body.unresolved.filter(u => u.reason === r).length;
       ok(tag('a seção mostra a contagem da resposta'), !v.hidden && v.summary.startsWith(T(`Chamadas não apresentadas: ${body.unresolved.length} `, `Calls not shown: ${body.unresolved.length} `)), v.summary);
-      ok(tag('node_limit em grupo próprio, 11 itens, como limite de apresentação'), count('node_limit') === 11 && limited?.items.length === 11 && T(/não ambiguidade/, /not ambiguity/).test(limited.why) && T(/120 pontos/, /120 points/).test(limited.why), JSON.stringify(limited).slice(0, 300));
+      ok(tag('node_limit em grupo próprio, 11 itens, como limite de apresentação'), count('NODE_LIMIT') === 11 && limited?.items.length === 11 && T(/não ambiguidade/, /not ambiguity/).test(limited.why) && T(/120 pontos/, /120 points/).test(limited.why), JSON.stringify(limited).slice(0, 300));
       // Since step 2.2 (DEC-38, a34059c) the text of `unique` starts with "entre as declarações que a forma da chamada
       // alcança"; until then it was "seguida: o nome só combina". The end, "o nome só combina com esta", is the same.
       ok(tag('cada item diz o alvo e a resolução original'), limited?.items.every(i => T(/seria f\d+ · seguida: .*o nome só combina com esta/, /would be f\d+ · followed: .*matches only this one/).test(i)), limited?.items[0]);

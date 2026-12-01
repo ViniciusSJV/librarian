@@ -200,7 +200,7 @@ fn the_link_says_the_rule_also_above_the_limit() {
     let l = links[0];
     assert_eq!(
         (l.to.as_str(), l.resolution.as_str(), l.basis.as_str(), l.relation.as_str(), l.type_rule.as_deref(), l.candidate_edge.as_deref()),
-        (symbol(&s.graph, "K3.m").as_str(), "type", "type", "calls", Some("classe"), None)
+        (symbol(&s.graph, "K3.m").as_str(), "type", "type", "calls", Some("class"), None)
     );
     assert!(calls.unresolved.is_empty());
 }

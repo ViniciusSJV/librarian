@@ -26,7 +26,7 @@ pub struct Location {
 
 pub(super) const PRECISE_INSTRUCTION: &str = "Com precise_location=true, operation_start_line e operation_end_line apontam as linhas do corpo onde a operação acontece, depois da declaração. Uma operação que começa na linha da declaração, ou que cobre todo o corpo até a última linha (a função inteira), é recusada, exceto quando a função ou o seu corpo têm uma linha só. Aponte só as linhas da operação perguntada.";
 
-pub(super) fn validate_symbols(e: &Evidence) -> Result<(), String> {
+pub(super) fn validate_symbols(e: &Evidence) -> Result<(), librarian_core::catalog::Notice> {
     let mut identities = HashSet::new();
     for s in &e.symbols {
         if s.name.trim().is_empty()
@@ -37,7 +37,7 @@ pub(super) fn validate_symbols(e: &Evidence) -> Result<(), String> {
             || s.end_line < s.declaration_line
             || !identities.insert((&s.name, s.declaration_line))
         {
-            return Err("Invalid or duplicate symbol identity/interval".into());
+            return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::ClaimsContextInvalid).with("check", "symbol_identity_or_interval").with("evidence", e.id.as_str()));
         }
         let declaration = e
             .excerpt
@@ -50,7 +50,7 @@ pub(super) fn validate_symbols(e: &Evidence) -> Result<(), String> {
             .take(s.name.chars().count())
             .collect();
         if selected != s.name {
-            return Err("Symbol name does not match declaration at name_column".into());
+            return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::ClaimsContextInvalid).with("check", "symbol_name_at_column").with("evidence", e.id.as_str()));
         }
     }
     Ok(())

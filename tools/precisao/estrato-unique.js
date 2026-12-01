@@ -85,7 +85,7 @@ function receiverType(G, byStart, p, target) {
       // Asked as the gate asks (lib.js, `answers`), keeping the target's id.
       const targetOf = new Map();
       for (const [owner, occs] of owners) {
-        const c = await api('POST', '/api/calls', { key, run: fresh.id, node: owner, depth: 1, chosen: {} });
+        const c = L.readCalls(await api('POST', '/api/calls', { key, run: fresh.id, node: owner, depth: 1, chosen: {} }));
         for (const id of occs) {
           // A link cut by the node limit is still the answer (lib.js, `answers`).
           const ls = [...c.links, ...c.unresolved.filter(u => u.reason === 'node_limit')].filter(x => x.occurrence === id);

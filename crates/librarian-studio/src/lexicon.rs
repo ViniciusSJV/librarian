@@ -3,6 +3,7 @@
 //! checked mechanically before anyone sees it, and nothing is applied without the user's
 //! approval. Stop word candidates come from the project's own questions: the terms that
 //! touched no result.
+use librarian_core::catalog::{Id, Notice};
 use librarian_ingest::{
     search::{tokens, vocabulary, Lexicon, SearchIndex, BUILTIN_STOP_WORDS},
     Catalog,
@@ -69,7 +70,7 @@ pub fn request(catalog: &Catalog, current: &Lexicon, language: &str, missed: &[(
 
 /// First JSON object in a model's text, tolerating Markdown fences or prose around it.
 /// A cut-off answer (token limit) keeps only its complete groups and is marked `recovered`.
-pub fn parse(text: &str) -> Result<Value, String> {
+pub fn parse(text: &str) -> Result<Value, Notice> {
     let whole = text.find('{').zip(text.rfind('}')).filter(|(s, e)| s < e);
     if let Some(value) = whole.and_then(|(s, e)| serde_json::from_str::<Value>(&text[s..=e]).ok()) {
         if value["groups"].is_array() || value["stop_words"].is_array() {
@@ -78,7 +79,7 @@ pub fn parse(text: &str) -> Result<Value, String> {
     }
     let groups = complete_groups(text);
     if groups.is_empty() {
-        return Err("A resposta não tem um JSON com \"groups\" nem grupos completos para aproveitar".into());
+        return Err(Notice::new(Id::LexiconProposalRefused).with("check", "no_groups"));
     }
     Ok(json!({ "groups": groups, "recovered": true }))
 }
@@ -110,7 +111,7 @@ fn complete_groups(text: &str) -> Vec<Vec<String>> {
 /// project's) are dropped from groups: a question never reaches them, so they would only make
 /// connecting words look like synonyms of code terms. The proposal is the
 /// current lexicon plus the accepted groups; it must still build a search index.
-pub fn check(catalog: &Catalog, current: &Lexicon, proposal: &Value) -> Result<Value, String> {
+pub fn check(catalog: &Catalog, current: &Lexicon, proposal: &Value) -> Result<Value, Notice> {
     let code: BTreeSet<String> = vocabulary(catalog).into_iter().map(|(t, _)| t).collect();
     let mut taken: BTreeSet<String> = current.groups.iter().flatten().flat_map(|w| tokens(w)).collect();
     let mut stops: BTreeSet<String> = tokens(BUILTIN_STOP_WORDS).into_iter().collect();
@@ -119,15 +120,15 @@ pub fn check(catalog: &Catalog, current: &Lexicon, proposal: &Value) -> Result<V
     let mut report = vec![];
     for group in proposal["groups"].as_array().into_iter().flatten() {
         let mut words: Vec<String> = vec![];
-        let mut notes: Vec<String> = vec![];
+        let mut notes: Vec<Value> = vec![];
         for raw in group.as_array().into_iter().flatten() {
             let Some(raw) = raw.as_str() else {
-                notes.push("item que não é texto ignorado".into());
+                notes.push(json!({ "check": "item_not_text" }));
                 continue;
             };
             let found = tokens(raw);
             if found.len() != 1 {
-                notes.push(format!("\"{raw}\" não é uma palavra única"));
+                notes.push(json!({ "check": "not_one_word", "word": raw }));
                 continue;
             }
             let word = found[0].clone();
@@ -135,21 +136,21 @@ pub fn check(catalog: &Catalog, current: &Lexicon, proposal: &Value) -> Result<V
                 continue;
             }
             if taken.contains(&word) {
-                notes.push(format!("\"{word}\" já está em outro grupo"));
+                notes.push(json!({ "check": "word_in_another_group", "word": word }));
                 continue;
             }
             if stops.contains(&word) {
-                notes.push(format!("\"{word}\" é stop word"));
+                notes.push(json!({ "check": "word_is_stop_word", "word": word }));
                 continue;
             }
             words.push(word);
         }
         let in_code: Vec<&String> = words.iter().filter(|w| code.contains(*w)).collect();
         let status = if words.len() < 2 {
-            notes.push("menos de duas palavras".into());
+            notes.push(json!({ "check": "fewer_than_two_words" }));
             "rejected"
         } else if in_code.is_empty() {
-            notes.push("nenhuma palavra existe no código".into());
+            notes.push(json!({ "check": "no_word_in_code" }));
             "rejected"
         } else {
             taken.extend(words.iter().cloned());
@@ -159,7 +160,7 @@ pub fn check(catalog: &Catalog, current: &Lexicon, proposal: &Value) -> Result<V
         report.push(json!({ "group": group, "words": words, "code_terms": in_code, "status": status, "notes": notes }));
     }
     let stop_report = check_stop_words(catalog, &mut merged, &taken, proposal);
-    SearchIndex::new(catalog, merged.clone()).map_err(|e| format!("Léxico resultante inválido: {e}"))?;
+    SearchIndex::new(catalog, merged.clone()).map_err(|e| Notice::new(Id::LexiconProposalRefused).with("check", "resulting_lexicon_invalid").caused_by(e.as_ref()))?;
     let accepted = report.iter().filter(|r| r["status"] == "accepted").count();
     let stops_accepted = stop_report.iter().filter(|r| r["status"] == "accepted").count();
     let truncated = proposal["recovered"] == true;
@@ -189,19 +190,19 @@ fn check_stop_words(catalog: &Catalog, merged: &mut Lexicon, taken: &BTreeSet<St
         let Some(raw) = raw.as_str() else { continue };
         let found = tokens(raw);
         let (status, note) = match found.as_slice() {
-            [word] if stops.contains(word) => ("rejected", "já é stop word".to_owned()),
-            [word] if taken.contains(word) => ("rejected", format!("\"{word}\" está num grupo de sinônimos")),
-            [word] if named.contains(word) => ("rejected", format!("\"{word}\" existe em nomes ou caminhos do código")),
-            [word] if bodies.contains(word) => ("accepted", format!("\"{word}\" aparece no corpo do código")),
-            [_] => ("accepted", String::new()),
-            _ => ("rejected", format!("\"{raw}\" não é uma palavra única")),
+            [word] if stops.contains(word) => ("rejected", json!({ "check": "already_stop_word", "word": word })),
+            [word] if taken.contains(word) => ("rejected", json!({ "check": "word_in_synonym_group", "word": word })),
+            [word] if named.contains(word) => ("rejected", json!({ "check": "word_in_code_names", "word": word })),
+            [word] if bodies.contains(word) => ("accepted", json!({ "check": "word_in_code_bodies", "word": word })),
+            [_] => ("accepted", Value::Null),
+            _ => ("rejected", json!({ "check": "not_one_word", "word": raw })),
         };
         let word = if found.len() == 1 { found[0].clone() } else { raw.to_owned() };
         if status == "accepted" {
             stops.insert(word.clone());
             merged.stop_words.push(word.clone());
         }
-        report.push(json!({ "word": word, "status": status, "notes": if note.is_empty() { vec![] } else { vec![note] } }));
+        report.push(json!({ "word": word, "status": status, "notes": if note.is_null() { vec![] } else { vec![note] } }));
     }
     report
 }

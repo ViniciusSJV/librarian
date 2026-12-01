@@ -193,7 +193,7 @@ fn the_overrides_above_the_limit_are_reported_and_may_be_chosen() {
     let calls = s.graph.calls_from(&seed, 2, 100, &s.syntax, &BTreeMap::new()).unwrap();
     let links: Vec<_> = calls.links.iter().filter(|l| l.from == seed).collect();
     assert_eq!(links.len(), 12);
-    assert!(links.iter().all(|l| l.resolution == "homonym" && l.candidates == 12 && l.candidate_edge.is_none() && l.basis == "type" && l.type_rule.as_deref() == Some("parametro")));
+    assert!(links.iter().all(|l| l.resolution == "homonym" && l.candidates == 12 && l.candidate_edge.is_none() && l.basis == "type" && l.type_rule.as_deref() == Some("parameter")));
     assert!(calls.unresolved.is_empty());
     let (occurrence, picked) = (links[3].occurrence.clone(), links[3].to.clone());
     let calls = s.graph.calls_from(&seed, 2, 100, &s.syntax, &BTreeMap::from([(occurrence.clone(), picked.clone())])).unwrap();

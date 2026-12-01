@@ -104,24 +104,24 @@ fn location_is_generic_and_still_not_semantic_approval() {
 fn rejects_missing_or_fabricated_location_and_other_function_body() {
     let (c, r) = located();
     for (field, value, expected) in [
-        ("evidence_id", json!("unknown"), "location_unknown_evidence"),
-        ("path", json!("wrong"), "location_wrong_path"),
-        ("symbol_name", json!("fir"), "location_unknown_symbol"),
-        ("declaration_line", json!(13), "location_unknown_symbol"),
+        ("evidence_id", json!("unknown"), "LOCATION_UNKNOWN_EVIDENCE"),
+        ("path", json!("wrong"), "LOCATION_WRONG_PATH"),
+        ("symbol_name", json!("fir"), "LOCATION_UNKNOWN_SYMBOL"),
+        ("declaration_line", json!(13), "LOCATION_UNKNOWN_SYMBOL"),
         (
             "operation_start_line",
             json!(0),
-            "location_operation_out_of_range",
+            "LOCATION_OPERATION_OUT_OF_RANGE",
         ),
         (
             "operation_end_line",
             json!(usize::MAX),
-            "location_operation_out_of_range",
+            "LOCATION_OPERATION_OUT_OF_RANGE",
         ),
         (
             "operation_end_line",
             json!(13),
-            "location_operation_out_of_range",
+            "LOCATION_OPERATION_OUT_OF_RANGE",
         ),
     ] {
         let mut bad = r.clone();
@@ -135,7 +135,7 @@ fn rejects_missing_or_fabricated_location_and_other_function_body() {
         } else {
             bad["claims"][0]["location"] = Value::Null;
         }
-        assert!(codes(&c, &bad).contains(&"missing_location".into()));
+        assert!(codes(&c, &bad).contains(&"MISSING_LOCATION".into()));
     }
 }
 
@@ -143,11 +143,11 @@ fn rejects_missing_or_fabricated_location_and_other_function_body() {
 fn location_needs_both_citations_and_literal_quotes() {
     let (c, mut r) = located();
     r["claims"][0]["citations"][0] = json!({"evidence_id":"S","path":"other.lang","start_line":11,"end_line":11,"quote":"  act();"});
-    assert_eq!(codes(&c, &r), vec!["location_declaration_not_cited"]);
+    assert_eq!(codes(&c, &r), vec!["LOCATION_DECLARATION_NOT_CITED"]);
     r["claims"][0]["citations"][0] = json!({"evidence_id":"S","path":"other.lang","start_line":10,"end_line":10,"quote":"function first() {"});
-    assert_eq!(codes(&c, &r), vec!["location_operation_not_cited"]);
+    assert_eq!(codes(&c, &r), vec!["LOCATION_OPERATION_NOT_CITED"]);
     r["claims"][0]["citations"][0]["end_line"] = json!(11);
-    assert_eq!(codes(&c, &r), vec!["quote_mismatch"]);
+    assert_eq!(codes(&c, &r), vec!["QUOTE_MISMATCH"]);
 }
 
 #[test]
@@ -165,7 +165,7 @@ fn resolve_completes_the_cited_positions_and_records_each_change() {
     r["claims"][0]["location"]["operation_start_line"] = json!(12);
     r["claims"][0]["location"]["operation_end_line"] = json!(12);
     r["claims"][0]["citations"] = json!([{"evidence_id":"S","path":"other.lang","start_line":12,"end_line":12,"quote":"  act();"}]);
-    assert_eq!(codes(&c, &r), vec!["location_declaration_not_cited", "quote_mismatch"]);
+    assert_eq!(codes(&c, &r), vec!["LOCATION_DECLARATION_NOT_CITED", "QUOTE_MISMATCH"]);
     let (body, resolutions) = claims::resolve(&c, &r.to_string());
     let fixed: Value = serde_json::from_str(&body).unwrap();
     assert_eq!(fixed["claims"][0]["location"]["operation_start_line"], 11);
@@ -185,20 +185,20 @@ fn resolve_relaxes_no_rule() {
     let mut c = c;
     c.precise_location = true;
     let (body, _) = claims::resolve(&c, &r.to_string());
-    assert!(codes(&c, &serde_json::from_str(&body).unwrap()).contains(&"location_operation_includes_declaration".to_owned()));
+    assert!(codes(&c, &serde_json::from_str(&body).unwrap()).contains(&"LOCATION_OPERATION_INCLUDES_DECLARATION".to_owned()));
     // A quote that is nowhere, or a brace that is everywhere, is not moved.
     let (c, mut r) = located();
     for quote in ["  invented();", "}"] {
         r["claims"][0]["citations"][0] = json!({"evidence_id":"S","path":"other.lang","start_line":10,"end_line":11,"quote":quote});
         let (body, _) = claims::resolve(&c, &r.to_string());
-        assert!(codes(&c, &serde_json::from_str(&body).unwrap()).contains(&"quote_mismatch".to_owned()), "{quote}");
+        assert!(codes(&c, &serde_json::from_str(&body).unwrap()).contains(&"QUOTE_MISMATCH".to_owned()), "{quote}");
     }
     // Text that names a line outside every citation still fails; not a JSON answer is untouched.
     let (mut c, mut r) = located();
     c.strict_text = true;
     r["claims"][0]["text"] = json!("first calls act on line 14.");
     let (body, _) = claims::resolve(&c, &r.to_string());
-    assert!(codes(&c, &serde_json::from_str(&body).unwrap()).contains(&"text_cites_uncited_line".to_owned()));
+    assert!(codes(&c, &serde_json::from_str(&body).unwrap()).contains(&"TEXT_CITES_UNCITED_LINE".to_owned()));
     assert_eq!(claims::resolve(&c, "not json"), ("not json".to_owned(), vec![]));
 }
 
@@ -206,9 +206,9 @@ fn resolve_relaxes_no_rule() {
 fn missing_symbols_allow_lacuna_without_fabricating_location() {
     let (mut c, mut r) = located();
     c.evidence[0].symbols.clear();
-    assert_eq!(codes(&c, &r), vec!["location_unknown_symbol"]);
+    assert_eq!(codes(&c, &r), vec!["LOCATION_UNKNOWN_SYMBOL"]);
     r["claims"][0]["kind"] = json!("LACUNA");
-    assert_eq!(codes(&c, &r), vec!["location_requires_fact"]);
+    assert_eq!(codes(&c, &r), vec!["LOCATION_REQUIRES_FACT"]);
     r["claims"][0]["location"] = Value::Null;
     r["claims"][0]["citations"] = json!([]);
     assert!(codes(&c, &r).is_empty()); // Pertinence remains a semantic decision.
@@ -254,7 +254,7 @@ fn old_camera_answer_is_now_incomplete_under_location_profile() {
     let original =
         include_str!("../../../experiments/claims-camera-20260928-04/attempt-1/response.txt");
     let report = claims::check(&camera, original).unwrap();
-    assert!(report.issues.iter().any(|i| i.code == "missing_location"));
+    assert!(report.issues.iter().any(|i| i.code == "MISSING_LOCATION"));
 }
 fn response() -> Value {
     json!({"schema_version":1,"claims":[{"id":"C1","kind":"FACT","text":"The source assigns 1 to x.","citations":[{"evidence_id":"E1","path":"sample.rs","start_line":5,"end_line":5,"quote":"let x = 1;"}],"premises":[],"verification_plan":null}]})
@@ -264,7 +264,8 @@ fn codes(context: &Context, value: &Value) -> Vec<String> {
         .unwrap()
         .issues
         .into_iter()
-        .map(|i| i.code)
+        // A permission refusal names the permission (RD-104).
+        .map(|i| match i.details { Some(d) => format!("{}:{}", i.code, d["permission"].as_str().unwrap_or("?")), None => i.code })
         .collect()
 }
 
@@ -279,11 +280,11 @@ fn exact_citation_passes_without_semantic_approval() {
 #[test]
 fn rejects_wrong_identity_path_range_and_quote() {
     for (field, value, expected) in [
-        ("evidence_id", json!("E2"), "unknown_evidence"),
-        ("path", json!("other.rs"), "wrong_path"),
-        ("start_line", json!(0), "citation_out_of_range"),
-        ("end_line", json!(usize::MAX), "citation_out_of_range"),
-        ("quote", json!("let x = 2;"), "quote_mismatch"),
+        ("evidence_id", json!("E2"), "UNKNOWN_EVIDENCE"),
+        ("path", json!("other.rs"), "WRONG_PATH"),
+        ("start_line", json!(0), "CITATION_OUT_OF_RANGE"),
+        ("end_line", json!(usize::MAX), "CITATION_OUT_OF_RANGE"),
+        ("quote", json!("let x = 2;"), "QUOTE_MISMATCH"),
     ] {
         let mut r = response();
         r["claims"][0]["citations"][0][field] = value;
@@ -295,17 +296,17 @@ fn rejects_wrong_identity_path_range_and_quote() {
 fn permissions_are_independent_and_require_supporting_fields() {
     let mut r = response();
     r["claims"][0]["kind"] = json!("INFERENCE");
-    assert!(codes(&context(), &r).contains(&"inference_not_allowed".into()));
+    assert!(codes(&context(), &r).contains(&"PERMISSION_NOT_GRANTED:inference".into()));
     let mut c = context();
     c.policy.allow_inference = true;
-    assert_eq!(codes(&c, &r), vec!["missing_premises"]);
+    assert_eq!(codes(&c, &r), vec!["MISSING_PREMISES"]);
     r["claims"][0]["premises"] = json!(["Explicit premise"]);
     assert!(codes(&c, &r).is_empty());
     r["claims"][0]["kind"] = json!("HYPOTHESIS");
     r["claims"][0]["premises"] = json!([]);
-    assert!(codes(&c, &r).contains(&"hypothesis_not_allowed".into()));
+    assert!(codes(&c, &r).contains(&"PERMISSION_NOT_GRANTED:hypothesis".into()));
     c.policy.allow_hypothesis = true;
-    assert_eq!(codes(&c, &r), vec!["missing_verification_plan"]);
+    assert_eq!(codes(&c, &r), vec!["MISSING_VERIFICATION_PLAN"]);
     r["claims"][0]["verification_plan"] = json!("Inspect another selected source.");
     assert!(codes(&c, &r).is_empty());
 }
@@ -314,7 +315,7 @@ fn permissions_are_independent_and_require_supporting_fields() {
 fn lacuna_only_is_valid_but_fact_requires_citation() {
     let mut r = response();
     r["claims"][0]["citations"] = json!([]);
-    assert_eq!(codes(&context(), &r), vec!["missing_citation"]);
+    assert_eq!(codes(&context(), &r), vec!["MISSING_CITATION"]);
     r["claims"][0]["kind"] = json!("LACUNA");
     assert!(codes(&context(), &r).is_empty());
 }
@@ -329,15 +330,15 @@ fn rejects_prose_extra_fields_empty_and_duplicate_claims() {
     }
     let mut r = response();
     r["conclusion"] = json!("An uncited addition");
-    assert_eq!(codes(&context(), &r), vec!["invalid_response_schema"]);
+    assert_eq!(codes(&context(), &r), vec!["INVALID_RESPONSE_SCHEMA"]);
     let mut r = response();
     let duplicate = r["claims"][0].clone();
     r["claims"].as_array_mut().unwrap().push(duplicate);
-    assert!(codes(&context(), &r).contains(&"invalid_or_duplicate_claim".into()));
+    assert!(codes(&context(), &r).contains(&"INVALID_OR_DUPLICATE_CLAIM".into()));
     r["claims"] = json!([]);
     assert_eq!(
         codes(&context(), &r),
-        vec!["invalid_version_or_empty_claims"]
+        vec!["INVALID_VERSION_OR_EMPTY_CLAIMS"]
     );
 }
 
@@ -439,7 +440,7 @@ fn strict_text_rejects_lines_and_code_the_claim_does_not_cite() {
     let sonnet = include_str!("fixtures/camera-studio-sonnet.txt");
     let report = claims::check(&strict, sonnet).unwrap();
     let issues: Vec<_> = report.issues.iter().map(|i| i.code.as_str()).collect();
-    assert_eq!(issues, ["text_cites_uncited_line", "text_quotes_uncited_code"]);
+    assert_eq!(issues, ["TEXT_CITES_UNCITED_LINE", "TEXT_QUOTES_UNCITED_CODE"]);
     // Without strict_text the same answer passes, as it did in the studio.
     let mut lenient: Context = serde_json::from_str(include_str!("fixtures/camera-studio-context.json")).unwrap();
     lenient.strict_text = false;
@@ -458,7 +459,7 @@ fn strict_text_rejects_lines_and_code_the_claim_does_not_cite() {
     r["claims"][0]["citations"][0]["quote"] = json!("let x = 2;");
     let mut c = context();
     c.strict_text = true;
-    assert_eq!(codes(&c, &r), ["text_quotes_uncited_code", "quote_mismatch"]);
+    assert_eq!(codes(&c, &r), ["TEXT_QUOTES_UNCITED_CODE", "QUOTE_MISMATCH"]);
     // The query announces the rule only when it applies.
     let q: Value = serde_json::from_str(&claims::query(&c, "Where?").unwrap()).unwrap();
     assert_eq!(q["strict_text"], true);
@@ -485,14 +486,14 @@ fn strict_text_lets_a_lacuna_name_in_backticks_what_the_evidence_calls() {
         "Falta ver `intersect_world(ray)`.",
     ] {
         r["claims"][lacuna]["text"] = json!(text);
-        assert_eq!(codes(&c, &r), ["text_quotes_uncited_code"], "{text}");
+        assert_eq!(codes(&c, &r), ["TEXT_QUOTES_UNCITED_CODE"], "{text}");
     }
     // Names seen in the evidence, with or without owner and call parentheses.
     r["claims"][lacuna]["text"] = json!("Faltam `intersect_world`, `comps.schlick()` e `World::reflected_color`.");
     assert!(codes(&c, &r).is_empty());
     // A FACT must still cite what it quotes, even a name seen elsewhere in the evidence.
     r["claims"][0]["text"] = json!("shade_hit chama `reflected_color` na linha 48.");
-    assert_eq!(codes(&c, &r), ["text_quotes_uncited_code"]);
+    assert_eq!(codes(&c, &r), ["TEXT_QUOTES_UNCITED_CODE"]);
 }
 
 #[test]
@@ -509,7 +510,7 @@ fn strict_text_rejects_a_line_that_does_not_hold_the_code_the_sentence_names() {
     let claim = |text: &str| json!({"schema_version": 1, "claims": [{"id": "C1", "kind": "FACT", "text": text,
         "citations": [{"evidence_id": "E", "path": "app/report.py", "start_line": 43, "end_line": 49,
             "quote": excerpt}], "premises": [], "verification_plan": null}]});
-    let rejected = |text: &str| codes(&c, &claim(text)) == ["text_line_lacks_named_code"];
+    let rejected = |text: &str| codes(&c, &claim(text)) == ["TEXT_LINE_LACKS_NAMED_CODE"];
     assert!(rejected("Em seguida, zone_of é chamada para obter a zona (app/report.py:46)."));
     assert!(rejected("A linha 46 chama `driver_name`."));
     // Passing: the named code is on the line, or on one of the sentence's lines.
@@ -533,10 +534,10 @@ fn precise_location_refuses_the_whole_function_as_the_operation() {
         "quote":"function first() {\n  act();\n}"}]);
     assert!(codes(&c, &r).is_empty(), "without the rule the whole function passes");
     c.precise_location = true;
-    assert_eq!(codes(&c, &r), ["location_operation_includes_declaration"]);
+    assert_eq!(codes(&c, &r), ["LOCATION_OPERATION_INCLUDES_DECLARATION"]);
     // Dropping only the declaration line is still the whole function (the real qwen retry).
     r["claims"][0]["location"]["operation_start_line"] = json!(11);
-    assert_eq!(codes(&c, &r), ["location_operation_is_whole_body"]);
+    assert_eq!(codes(&c, &r), ["LOCATION_OPERATION_IS_WHOLE_BODY"]);
     // Pointing at the body passes.
     let (mut c, r) = located();
     c.precise_location = true;
@@ -601,21 +602,21 @@ fn a_patch_is_checked_line_by_line_against_the_evidence_and_never_approved() {
     };
     // An old line that is not the evidence text, a hunk beyond the evidence, another file,
     // counts that disagree with the header and text that is not a diff.
-    assert_eq!(edit(&|v| patch(v, "-    v.iter().sum()", "-    v.iter().sum::<u64>()")), ["patch_does_not_apply"]);
-    assert_eq!(edit(&|v| patch(v, "@@ -10,4 +10,3 @@", "@@ -11,4 +11,3 @@")), ["patch_outside_evidence"]);
-    assert_eq!(edit(&|v| patch(v, "src/a.rs", "src/b.rs")), ["patch_unknown_path"]);
-    assert_eq!(edit(&|v| patch(v, "@@ -10,4 +10,3 @@", "@@ -10,5 +10,3 @@")), ["patch_malformed"]);
-    assert_eq!(edit(&|v| v["claims"][0]["patch"] = json!("troque to_vec por iter")), ["patch_malformed"]);
+    assert_eq!(edit(&|v| patch(v, "-    v.iter().sum()", "-    v.iter().sum::<u64>()")), ["PATCH_DOES_NOT_APPLY"]);
+    assert_eq!(edit(&|v| patch(v, "@@ -10,4 +10,3 @@", "@@ -11,4 +11,3 @@")), ["PATCH_OUTSIDE_EVIDENCE"]);
+    assert_eq!(edit(&|v| patch(v, "src/a.rs", "src/b.rs")), ["PATCH_UNKNOWN_PATH"]);
+    assert_eq!(edit(&|v| patch(v, "@@ -10,4 +10,3 @@", "@@ -10,5 +10,3 @@")), ["PATCH_MALFORMED"]);
+    assert_eq!(edit(&|v| v["claims"][0]["patch"] = json!("troque to_vec por iter")), ["PATCH_MALFORMED"]);
     // Removed lines must be cited by the same claim.
     assert_eq!(edit(&|v| {
         v["claims"][0]["citations"][0]["end_line"] = json!(11);
         v["claims"][0]["citations"][0]["quote"] = json!("    let v: Vec<u64> = xs.to_vec();");
-    }), ["patch_changes_uncited_lines"]);
+    }), ["PATCH_CHANGES_UNCITED_LINES"]);
     // Only a HYPOTHESIS proposes a change, and only when the context allows it.
-    assert_eq!(edit(&|v| { v["claims"][0]["kind"] = json!("FACT"); v["claims"][0]["verification_plan"] = Value::Null; }), ["patch_requires_hypothesis"]);
+    assert_eq!(edit(&|v| { v["claims"][0]["kind"] = json!("FACT"); v["claims"][0]["verification_plan"] = Value::Null; }), ["PATCH_REQUIRES_HYPOTHESIS"]);
     let mut closed = patching().0;
     closed.allow_patch = false;
-    assert_eq!(codes(&closed, &r), ["patch_not_allowed"]);
+    assert_eq!(codes(&closed, &r), ["PERMISSION_NOT_GRANTED:patch"]);
     // The query announces the field only when allowed; otherwise it stays as before.
     let open: Value = serde_json::from_str(&claims::query(&c, "Como evitar a cópia?").unwrap()).unwrap();
     assert_eq!(open["allow_patch"], true);
@@ -686,32 +687,32 @@ fn edits_are_checked_against_the_evidence_and_derive_a_diff() {
         codes(&c, &v)
     };
     let e = |v: &mut Value, i: usize, field: &str, value: Value| v["claims"][0]["edits"][i][field] = value;
-    assert_eq!(edit(&|v| e(v, 0, "op", json!("swap"))), ["edits_malformed"]);
-    assert_eq!(edit(&|v| e(v, 1, "end_line", json!(3))), ["edits_malformed"]);
-    assert_eq!(edit(&|v| e(v, 0, "new_lines", json!(["a\nb"]))), ["edits_malformed"]);
-    assert_eq!(edit(&|v| { e(v, 0, "start_line", json!(5)); e(v, 0, "end_line", json!(5)); }), ["edits_outside_evidence"]);
-    assert_eq!(edit(&|v| e(v, 1, "path", json!("src/b.rs"))), ["edits_unknown_path"]);
+    assert_eq!(edit(&|v| e(v, 0, "op", json!("swap"))), ["EDITS_MALFORMED"]);
+    assert_eq!(edit(&|v| e(v, 1, "end_line", json!(3))), ["EDITS_MALFORMED"]);
+    assert_eq!(edit(&|v| e(v, 0, "new_lines", json!(["a\nb"]))), ["EDITS_MALFORMED"]);
+    assert_eq!(edit(&|v| { e(v, 0, "start_line", json!(5)); e(v, 0, "end_line", json!(5)); }), ["EDITS_OUTSIDE_EVIDENCE"]);
+    assert_eq!(edit(&|v| e(v, 1, "path", json!("src/b.rs"))), ["EDITS_UNKNOWN_PATH"]);
     // Replaced lines must be cited; a replacement must change something; edits do not overlap.
-    assert_eq!(edit(&|v| { e(v, 0, "start_line", json!(10)); }), ["edits_change_uncited_lines", "edits_unbalanced"]);
+    assert_eq!(edit(&|v| { e(v, 0, "start_line", json!(10)); }), ["EDITS_CHANGE_UNCITED_LINES", "EDITS_UNBALANCED"]);
     // Replacing the line that closes a block with a field, a slip a local model made: the brace
     // goes missing and the edit is refused even when the line is cited.
     assert_eq!(edit(&|v| {
         e(v, 0, "start_line", json!(12)); e(v, 0, "end_line", json!(12)); e(v, 0, "new_lines", json!(["        inv: 1.0,"]));
         v["claims"][0]["citations"][0] = json!({"evidence_id": "E2", "path": "src/a.rs", "start_line": 12, "end_line": 12, "quote": "    }"});
-    }), ["edits_unbalanced"]);
+    }), ["EDITS_UNBALANCED"]);
     // insert_before puts the lines above the anchor, which stays.
     let mut before = r.clone();
     before["claims"][0]["edits"][1] = json!({"path": "src/a.rs", "op": "insert_before", "start_line": 3, "end_line": 3, "new_lines": ["    pub inv: f64,"]});
     let response: claims::Response = serde_json::from_value(before).unwrap();
     // Before the closing brace is the same place as after the last field: the same diff.
     assert_eq!(claims::edits_diff(&c, &response.claims[0]).unwrap(), diff);
-    assert_eq!(edit(&|v| e(v, 0, "new_lines", json!(["        1.0 / self.m"]))), ["edits_no_change"]);
-    assert_eq!(edit(&|v| { e(v, 1, "start_line", json!(11)); e(v, 1, "end_line", json!(11)); }), ["edits_overlap"]);
+    assert_eq!(edit(&|v| e(v, 0, "new_lines", json!(["        1.0 / self.m"]))), ["EDITS_NO_CHANGE"]);
+    assert_eq!(edit(&|v| { e(v, 1, "start_line", json!(11)); e(v, 1, "end_line", json!(11)); }), ["EDITS_OVERLAP"]);
     // Only a HYPOTHESIS proposes edits, and only when the context allows them.
-    assert_eq!(edit(&|v| { v["claims"][0]["kind"] = json!("FACT"); v["claims"][0]["verification_plan"] = Value::Null; }), ["edits_require_hypothesis"]);
+    assert_eq!(edit(&|v| { v["claims"][0]["kind"] = json!("FACT"); v["claims"][0]["verification_plan"] = Value::Null; }), ["EDITS_REQUIRE_HYPOTHESIS"]);
     let mut closed = editing().0;
     closed.allow_edits = false;
-    assert_eq!(codes(&closed, &r), ["edits_not_allowed"]);
+    assert_eq!(codes(&closed, &r), ["PERMISSION_NOT_GRANTED:edits"]);
     // The query announces edits, and that they count as the explicit request for a hypothesis.
     let open: Value = serde_json::from_str(&claims::query(&c, "Como evitar a divisão?").unwrap()).unwrap();
     assert_eq!(open["allow_edits"], true);
@@ -739,11 +740,11 @@ fn a_rewrite_restates_a_declaration_and_shows_only_what_changed() {
     // A rewrite that drops the closing brace is refused.
     let mut open = r.clone();
     open["claims"][0]["edits"][0]["new_lines"] = json!(["    fn ray(&self) -> f64 {", "        self.inv"]);
-    assert_eq!(codes(&c, &open), ["edits_unbalanced"]);
+    assert_eq!(codes(&c, &open), ["EDITS_UNBALANCED"]);
     // A rewrite that changes nothing proposes nothing.
     let mut same = r.clone();
     same["claims"][0]["edits"][0]["new_lines"] = json!(["    fn ray(&self) -> f64 {", "        1.0 / self.m", "    }"]);
-    assert_eq!(codes(&c, &same), ["edits_no_change"]);
+    assert_eq!(codes(&c, &same), ["EDITS_NO_CHANGE"]);
     // With the caller's symbol records, a rewrite must end where the declaration ends. A local
     // model rewrote only the signature line with the new body: the old body stayed after it,
     // the delimiters still balanced, and the change did not compile.
@@ -754,7 +755,7 @@ fn a_rewrite_restates_a_declaration_and_shows_only_what_changed() {
     let mut short = r.clone();
     short["claims"][0]["edits"][0]["end_line"] = json!(10);
     short["claims"][0]["edits"][0]["new_lines"] = json!(["    fn ray(&self) -> f64 {", "        self.inv"]);
-    assert_eq!(codes(&located, &short), ["edits_rewrite_not_whole_declaration"]);
+    assert_eq!(codes(&located, &short), ["EDITS_REWRITE_NOT_WHOLE_DECLARATION"]);
 }
 
 #[test]
@@ -775,4 +776,28 @@ fn compact_items_carry_each_excerpt_once() {
     assert_eq!(compact["evidence"]["items"][0]["path"], "a.rs");
     assert_eq!(compact["evidence"]["line_map"][0]["lines"][1]["text"], "}");
     assert_eq!(compact["evidence"]["line_map"][0]["lines"][1]["number"], 4);
+}
+
+/// Every code the mechanical check gives goes out as a refusal of the catalog (RD-54, RD-60);
+/// the four permission codes are one, with the permission in the details (RD-104).
+#[test]
+fn every_check_code_is_a_refusal_of_the_catalog() {
+    use librarian_core::catalog::{Id, Kind};
+    const CODES: [&str; 44] = ["invalid_response_schema", "invalid_version_or_empty_claims", "invalid_or_duplicate_claim",
+        "inference_not_allowed", "hypothesis_not_allowed", "edits_not_allowed", "patch_not_allowed",
+        "missing_premises", "missing_verification_plan", "unexpected_premises", "unexpected_verification_plan",
+        "missing_citation", "unknown_evidence", "wrong_path", "citation_out_of_range", "quote_mismatch",
+        "missing_location", "location_requires_fact", "location_unknown_evidence", "location_wrong_path", "location_unknown_symbol",
+        "location_operation_out_of_range", "location_operation_includes_declaration", "location_operation_is_whole_body",
+        "location_declaration_not_cited", "location_operation_not_cited",
+        "edits_malformed", "edits_outside_evidence", "edits_unknown_path", "edits_require_hypothesis", "edits_change_uncited_lines",
+        "edits_no_change", "edits_rewrite_not_whole_declaration", "edits_unbalanced", "edits_overlap",
+        "patch_requires_hypothesis", "patch_malformed", "patch_outside_evidence", "patch_unknown_path", "patch_does_not_apply",
+        "patch_changes_uncited_lines", "text_cites_uncited_line", "text_quotes_uncited_code", "text_line_lacks_named_code"];
+    for code in CODES {
+        let issue = claims::Issue::new(None, code);
+        let id = Id::parse(&issue.code).unwrap_or_else(|| panic!("{code}: {} is not in the catalog", issue.code));
+        assert_eq!(id.kind(), Kind::Refusal, "{code}");
+        assert_eq!(issue.details.is_some(), code.ends_with("_not_allowed"), "{code}");
+    }
 }

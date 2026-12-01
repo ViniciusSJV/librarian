@@ -201,7 +201,7 @@ pub enum Representation {
 pub enum DeclaredBy {
     Client,
     Server,
-    ServerLacuna,
+    ServerGap,
 }
 
 /// `declared_by` where only the client can be the author.
@@ -221,8 +221,8 @@ pub enum ServerRetryDeclared {
 /// `declared_by` of what a lacuna round added to a question.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
-pub enum ServerLacunaDeclared {
-    ServerLacuna,
+pub enum ServerGapDeclared {
+    ServerGap,
 }
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -839,21 +839,21 @@ pub struct SelectionReference {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum AdditionReason {
-    LacunaName,
+    GapName,
 }
 
 /// The rule that decided a server addition.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 pub enum AdditionRule {
-    #[serde(rename = "ladder::resolve")]
-    LadderResolve,
+    #[serde(rename = "gap_cycle::resolve")]
+    GapCycleResolve,
 }
 
 /// A declaration a lacuna round added to what the client sent, kept apart from it.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct ServerAddition {
-    pub declared_by: ServerLacunaDeclared,
+    pub declared_by: ServerGapDeclared,
     pub round: usize,
     pub from_turn: String,
     pub from_send: String,
@@ -2627,16 +2627,16 @@ pub enum SelectionRefusal {
 impl std::fmt::Display for SelectionRefusal {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::Shape(detail) => write!(f, "forma: {detail}"),
-            Self::NotNodes => write!(f, "included não é a lista de nodes da pergunta, na mesma ordem"),
-            Self::Duplicate { id } => write!(f, "{id} aparece mais de uma vez"),
-            Self::Partition { id, why } => write!(f, "partição: {id} {why}"),
-            Self::Seed { id } => write!(f, "semente {id} fora de included ou repetida"),
+            Self::Shape(detail) => write!(f, "shape: {detail}"),
+            Self::NotNodes => write!(f, "included is not the question's nodes, in the same order"),
+            Self::Duplicate { id } => write!(f, "{id} appears more than once"),
+            Self::Partition { id, why } => write!(f, "partition: {id} {why}"),
+            Self::Seed { id } => write!(f, "seed {id} outside included or repeated"),
             Self::Edition { id, what } => write!(f, "edition: {id}: {what}"),
-            Self::Suggestion { sha256, why } => write!(f, "sugestão {sha256}: {why}"),
-            Self::Differs { id, what } => write!(f, "{id}: {what} difere do que as sugestões dão"),
-            Self::Declaration { id, what } => write!(f, "declaração: {id}: {what}"),
-            Self::Bytes => write!(f, "included_bytes não é a soma dos bytes incluídos"),
+            Self::Suggestion { sha256, why } => write!(f, "suggestion {sha256}: {why}"),
+            Self::Differs { id, what } => write!(f, "{id}: {what} differs from what the suggestions give"),
+            Self::Declaration { id, what } => write!(f, "declaration: {id}: {what}"),
+            Self::Bytes => write!(f, "included_bytes is not the sum of the included bytes"),
         }
     }
 }
@@ -2647,19 +2647,19 @@ impl SelectionInput {
     /// The selection a client sent, if it has the contract's form. `why` is only read in `left_out`:
     /// anywhere else it is refused, and there it may not be null.
     pub fn from_value(value: &serde_json::Value) -> Result<Self, SelectionRefusal> {
-        let fields = value.as_object().ok_or_else(|| SelectionRefusal::Shape("a seleção não é um objeto".into()))?;
+        let fields = value.as_object().ok_or_else(|| SelectionRefusal::Shape("the selection is not an object".into()))?;
         if fields.get("kind") != Some(&serde_json::json!("selection_record")) {
-            return Err(SelectionRefusal::Shape("kind não é selection_record".into()));
+            return Err(SelectionRefusal::Shape("kind is not selection_record".into()));
         }
         if fields.get("format_version") != Some(&serde_json::json!(SELECTION_RECORD_FORMAT)) {
-            return Err(SelectionRefusal::Shape(format!("format_version não é {SELECTION_RECORD_FORMAT}")));
+            return Err(SelectionRefusal::Shape(format!("format_version is not {SELECTION_RECORD_FORMAT}")));
         }
         for list in ["included", "removed", "not_joined", "left_out"] {
             for entry in fields.get(list).and_then(serde_json::Value::as_array).into_iter().flatten() {
                 let why = entry.get("why");
                 let fits = if list == "left_out" { why.is_some_and(|w| !w.is_null()) } else { why.is_none() };
                 if !fits {
-                    return Err(SelectionRefusal::Shape(format!("why fora do lugar em {list}")));
+                    return Err(SelectionRefusal::Shape(format!("why out of place in {list}")));
                 }
             }
         }
@@ -2730,7 +2730,7 @@ fn absorb(suggestions: &[&SuggestionRecord]) -> Result<(Known, Vec<SelectionGap>
     let mut known: Vec<(String, Absorbed)> = vec![];
     let mut gaps: Vec<SelectionGap> = vec![];
     for (n, record) in suggestions.iter().enumerate() {
-        let parse = |value: &serde_json::Value| serde_json::from_value::<Served>(value.clone()).map_err(|e| SelectionRefusal::Shape(format!("sugestão citada ilegível: {e}")));
+        let parse = |value: &serde_json::Value| serde_json::from_value::<Served>(value.clone()).map_err(|e| SelectionRefusal::Shape(format!("cited suggestion unreadable: {e}")));
         let mentions = record.output.items.iter().map(|v| (v, SourceProvenance::Suggested)).chain(record.output.left_out.iter().map(|v| (v, SourceProvenance::LeftOut)));
         for (pos, (value, provenance)) in mentions.enumerate() {
             let served = parse(value)?;
@@ -2754,7 +2754,7 @@ fn absorb(suggestions: &[&SuggestionRecord]) -> Result<(Known, Vec<SelectionGap>
         }
         // As the page does: what is not among the gaps known before this suggestion, all of it.
         let served: Vec<SelectionGap> = record.output.gaps.iter().map(|value| serde_json::from_value(value.clone()))
-            .collect::<Result<_, _>>().map_err(|e| SelectionRefusal::Shape(format!("lacuna citada ilegível: {e}")))?;
+            .collect::<Result<_, _>>().map_err(|e| SelectionRefusal::Shape(format!("cited gap unreadable: {e}")))?;
         let new: Vec<SelectionGap> = served.into_iter().filter(|g| !gaps.contains(g)).collect();
         gaps.extend(new);
     }
@@ -2785,15 +2785,15 @@ pub fn check_selection(input: &SelectionInput, nodes: &[String], suggestions: &[
     // Each source is one the edition has; a suggested one, with the edition's data.
     for (_, list) in input.lists() {
         for e in list {
-            let source = edition.sources.get(&e.id).ok_or_else(|| R::Edition { id: e.id.clone(), what: "não existe nesta edition" })?;
+            let source = edition.sources.get(&e.id).ok_or_else(|| R::Edition { id: e.id.clone(), what: "does not exist in this edition" })?;
             if e.path.is_none() {
                 continue;
             }
             let checks: [(&'static str, bool); 5] = [
-                ("caminho", e.path.as_deref() == Some(source.path.as_str())),
-                ("linhas", (e.start_line, e.end_line) == (Some(source.start_line), Some(source.end_line))),
+                ("path", e.path.as_deref() == Some(source.path.as_str())),
+                ("lines", (e.start_line, e.end_line) == (Some(source.start_line), Some(source.end_line))),
                 ("kind", e.kind.as_deref() == Some(source.kind.as_str())),
-                ("nome", e.name == source.name),
+                ("name", e.name == source.name),
                 ("bytes", e.bytes == Some(source.bytes)),
             ];
             if let Some((what, _)) = checks.iter().find(|(_, same)| !same) {
@@ -2801,9 +2801,9 @@ pub fn check_selection(input: &SelectionInput, nodes: &[String], suggestions: &[
             }
         }
     }
-    let last = suggestions.last().ok_or_else(|| R::Shape("nenhuma sugestão citada".into()))?;
+    let last = suggestions.last().ok_or_else(|| R::Shape("no suggestion cited".into()))?;
     if suggestions.len() != input.suggestions.len() {
-        return Err(R::Shape("sugestões citadas e lidas não conferem".into()));
+        return Err(R::Shape("the cited and the read suggestions do not agree".into()));
     }
     let (known, gaps) = absorb(suggestions)?;
     let absorbed = |id: &str| known.iter().find(|(k, _)| k == id).map(|(_, a)| a);
@@ -2811,11 +2811,11 @@ pub fn check_selection(input: &SelectionInput, nodes: &[String], suggestions: &[
         for e in entries {
             let id = || e.id.clone();
             if e.decision.is_some() != e.decision_scope.is_some() {
-                return Err(R::Declaration { id: id(), what: "decision e decision_scope precisam ser ambos nulos ou ambos preenchidos" });
+                return Err(R::Declaration { id: id(), what: "decision and decision_scope must be both null or both filled" });
             }
             // A source added by hand exists only through an action: it always has one.
             if e.provenance == SourceProvenance::Manual && e.decision.is_none() {
-                return Err(R::Declaration { id: id(), what: "fonte manual sem decisão" });
+                return Err(R::Declaration { id: id(), what: "manual source without a decision" });
             }
             let kept_out = match absorbed(&e.id) {
                 Some(a) => {
@@ -2837,13 +2837,13 @@ pub fn check_selection(input: &SelectionInput, nodes: &[String], suggestions: &[
                 None => {
                     // Never suggested: added by hand, with what the page shows of the edition's graph.
                     if e.provenance != SourceProvenance::Manual {
-                        return Err(R::Declaration { id: id(), what: "nenhuma sugestão citada menciona esta fonte" });
+                        return Err(R::Declaration { id: id(), what: "no cited suggestion mentions this source" });
                     }
                     let (name, kind) = edition.labels.get(&e.id).map_or((e.id.clone(), None), |(l, k)| (l.clone(), Some(k.clone())));
                     let bare = e.name == name && e.kind == kind && e.path.is_none() && e.start_line.is_none() && e.end_line.is_none() && e.role.is_none()
                         && e.bytes.is_none() && e.calls.is_none() && e.reasons.is_empty() && e.facts.is_empty() && e.left_out_why.is_none();
                     if !bare {
-                        return Err(R::Differs { id: id(), what: "dados de uma fonte manual nunca sugerida" });
+                        return Err(R::Differs { id: id(), what: "data of a manual source never suggested" });
                     }
                     None
                 }
@@ -2856,10 +2856,10 @@ pub fn check_selection(input: &SelectionInput, nodes: &[String], suggestions: &[
             };
             if !fits {
                 return Err(R::Partition { id: id(), why: match list {
-                    "included" => "está em included com decisão de remoção",
-                    "removed" => "está em removed sem decisão de remoção",
-                    "left_out" => "está em left_out sem ser o que a última sugestão deixou de fora, ou com decisão",
-                    _ => "está em not_joined sendo deixada de fora pela última sugestão, ou com decisão",
+                    "included" => "is in included with a removal decision",
+                    "removed" => "is in removed without a removal decision",
+                    "left_out" => "is in left_out without being what the last suggestion left out, or with a decision",
+                    _ => "is in not_joined while the last suggestion left it out, or with a decision",
                 } });
             }
         }
@@ -2879,8 +2879,8 @@ pub fn check_selection(input: &SelectionInput, nodes: &[String], suggestions: &[
                     };
                     if contradicts {
                         return Err(R::Declaration { id: e.id.clone(), what: match e.provenance {
-                            SourceProvenance::Manual => "manual, mas uma sugestão anterior já a mencionava",
-                            _ => "fora da ordem em que as sugestões a trouxeram",
+                            SourceProvenance::Manual => "manual, but an earlier suggestion already mentioned it",
+                            _ => "out of the order the suggestions brought it in",
                         } });
                     }
                 }
@@ -2889,11 +2889,11 @@ pub fn check_selection(input: &SelectionInput, nodes: &[String], suggestions: &[
     }
     for (id, _) in &known {
         if !seen.contains(&id.as_str()) {
-            return Err(R::Partition { id: id.clone(), why: "é mencionada por uma sugestão citada e não está em nenhuma lista" });
+            return Err(R::Partition { id: id.clone(), why: "is mentioned by a cited suggestion and is in no list" });
         }
     }
     if input.gaps != gaps {
-        return Err(R::Differs { id: "gaps".into(), what: "a união das lacunas" });
+        return Err(R::Differs { id: "gaps".into(), what: "the union of the gaps" });
     }
     let summary: [(&'static str, bool); 4] = [
         ("suggested_from", input.suggested_from == last.input.nodes),
@@ -2902,7 +2902,7 @@ pub fn check_selection(input: &SelectionInput, nodes: &[String], suggestions: &[
         ("suggested_bytes", input.suggested_bytes == last.output.used_bytes),
     ];
     if let Some((what, _)) = summary.iter().find(|(_, same)| !same) {
-        return Err(R::Differs { id: "última sugestão".into(), what });
+        return Err(R::Differs { id: "last suggestion".into(), what });
     }
     if input.included_bytes != input.included.iter().map(|e| e.bytes.unwrap_or(0)).sum::<usize>() {
         return Err(R::Bytes);
@@ -3027,11 +3027,11 @@ impl SelectionRecord {
     pub fn from_bytes(bytes: &[u8], expected: &str) -> Result<Self, String> {
         let found = crate::hash(bytes);
         if found != expected {
-            return Err(format!("o registro {expected} tem os bytes de {found}"));
+            return Err(format!("record {expected} holds the bytes of {found}"));
         }
-        let record: Self = serde_json::from_slice(bytes).map_err(|error| format!("registro ilegível ({error})"))?;
+        let record: Self = serde_json::from_slice(bytes).map_err(|error| format!("unreadable record ({error})"))?;
         if record.to_bytes()? != bytes {
-            return Err("registro fora da forma em que é gravado".into());
+            return Err("record not in the form it is written in".into());
         }
         Ok(record)
     }
@@ -3254,7 +3254,7 @@ pub fn check_structure(package: &EvidencePackage) -> Result<(), PackageCheck> {
     }
     for ficha in &package.fichas {
         let added = ficha.symbol_id.as_ref().is_some_and(|id| package.server_additions.iter().any(|a| a.symbol_id == *id));
-        if added != (ficha.declared_by == DeclaredBy::ServerLacuna) {
+        if added != (ficha.declared_by == DeclaredBy::ServerGap) {
             return Err(PackageCheck::Shape { what: "ficha declared_by", id: ficha.reference.0.clone() });
         }
     }

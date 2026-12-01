@@ -72,3 +72,15 @@ RD-20 (back-end em inglês; identificador fixo), RD-26 (recusas com identificado
 - A lista final de identificadores, tipos e frases (Parada 1).
 - A lista dos arquivos congelados tocados (RD-61).
 - Os valores de campo traduzidos (ex.: `type_rule`) e os nomes do módulo do ciclo da lacuna (RD-42).
+
+## Fechamento (01/12/2026)
+
+O que o passo fez diferente do que está acima, por decisão do usuário na Parada 1 ([parada-1.md](../reports/passo-02/parada-1.md), seção 12; [parada-2.md](../reports/passo-02/parada-2.md); RD-92 a RD-105):
+
+- **O que está gravado ficou como estava** (RD-92): os textos e códigos que entram no query, no bundle, no pacote, na sugestão, no `facts.jsonl` e na saída da busca (as frases das fichas e os limites do `prepare`, os textos de escopo do graph-engine, o escopo do contexto de claims, a autoria do fato, os códigos do envelope, a nota do dono, as regras embutidas do inventário, os limites e motivos da medição) ficam até o passo 5, como as instruções (RD-82). Os identificadores deles já estão no catálogo. Os textos de escopo do perfil ficam sempre: estão no manifesto de cada edition (`crates/librarian-ingest/src/lib.rs:432-433`).
+- **A resposta de erro de uma rota** é `{"error": {id, kind, message, details}}` (RD-93), com o tipo da própria entrada (RD-94).
+- **O `basis` e o `CatalogId` fechados no schema** (RD-95, RD-97): as duas únicas correções do v0 neste passo; do fim deste passo em diante, o v0 não aceita mais correções (RD-74).
+- **O catálogo tem 135 identificadores** (RD-98, RD-105): os 132 da Parada 1, o `TEST_ONLY_CANDIDATE`, para o passo 4, e os dois códigos de marca que faltavam (`PACKAGE_NOT_PERSISTED`, `SELECTION_NOT_PERSISTED`).
+- **O `reason` do `/api/calls`** é o do catálogo (RD-96); o leitor do portão o traduz de volta num lugar só (`tools/precisao/lib.js`, `readCalls`).
+- **O código sem rota** (RD-81) foi traduzido no lugar, sem identificador (RD-100).
+- **Os nomes do ciclo da lacuna** (RD-101), **das conferências** (RD-102) e **do `type_rule`** (RD-103), e as pequenas (RD-104).

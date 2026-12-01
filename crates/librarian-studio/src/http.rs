@@ -1,4 +1,5 @@
 //! Minimal HTTP/1.1 for a local tool: one request per connection, bodies by Content-Length.
+use librarian_core::catalog::{Id, Notice};
 use serde_json::Value;
 use std::{
     io::{BufRead, BufReader, Read, Write},
@@ -24,8 +25,8 @@ impl Request {
     pub fn param(&self, name: &str) -> Option<&str> {
         self.query.iter().find(|(k, _)| k == name).map(|(_, v)| v.as_str())
     }
-    pub fn json(&self) -> Result<Value, String> {
-        serde_json::from_slice(&self.body).map_err(|e| format!("Corpo JSON inválido: {e}"))
+    pub fn json(&self) -> Result<Value, Notice> {
+        serde_json::from_slice(&self.body).map_err(|e| Notice::new(Id::InvalidRequest).with("check", "body_not_json").with("cause", e.to_string()))
     }
 }
 
@@ -40,32 +41,33 @@ impl Response {
         let body = serde_json::to_vec(value).unwrap_or_default();
         Self { status, content_type: "application/json; charset=utf-8", body }
     }
-    pub fn error(status: u16, message: impl Into<String>) -> Self {
-        Self::json(status, &serde_json::json!({ "error": message.into() }))
+    /// A route's error response: the catalog entry under `error` (RD-93).
+    pub fn error(status: u16, notice: &Notice) -> Self {
+        Self::json(status, &serde_json::json!({ "error": notice.to_json() }))
     }
     pub fn html(body: Vec<u8>) -> Self {
         Self { status: 200, content_type: "text/html; charset=utf-8", body }
     }
 }
 
-pub fn read(stream: &TcpStream) -> Result<Request, String> {
+pub fn read(stream: &TcpStream) -> Result<Request, Notice> {
     let mut reader = BufReader::new(stream);
     let mut head = Vec::new();
     loop {
         let mut line = Vec::new();
-        let n = reader.read_until(b'\n', &mut line).map_err(|e| e.to_string())?;
+        let n = reader.read_until(b'\n', &mut line).map_err(|e| Notice::new(Id::InvalidRequest).with("check", "read").with("cause", e.to_string()))?;
         if n == 0 || line == b"\r\n" || line == b"\n" {
             break;
         }
         head.push(String::from_utf8_lossy(&line).trim_end().to_owned());
         if head.iter().map(String::len).sum::<usize>() > MAX_HEADER_BYTES {
-            return Err("Cabeçalho grande demais".into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "header_too_large"));
         }
     }
-    let first = head.first().ok_or("Requisição vazia")?;
+    let first = head.first().ok_or(Notice::new(Id::InvalidRequest).with("check", "request_empty"))?;
     let mut parts = first.split(' ');
     let method = parts.next().unwrap_or_default().to_owned();
-    let target = parts.next().ok_or("Requisição sem caminho")?;
+    let target = parts.next().ok_or(Notice::new(Id::InvalidRequest).with("check", "request_without_path"))?;
     let (path, query) = target.split_once('?').unwrap_or((target, ""));
     let query = query
         .split('&')
@@ -83,14 +85,14 @@ pub fn read(stream: &TcpStream) -> Result<Request, String> {
     let length = headers
         .iter()
         .find(|(k, _)| k.eq_ignore_ascii_case("content-length"))
-        .map(|(_, v)| v.parse::<usize>().map_err(|_| "Content-Length inválido"))
+        .map(|(_, v)| v.parse::<usize>().map_err(|_| Notice::new(Id::InvalidRequest).with("check", "content_length_invalid")))
         .transpose()?
         .unwrap_or(0);
     if length > MAX_BODY_BYTES {
-        return Err("Corpo grande demais".into());
+        return Err(Notice::new(Id::InvalidRequest).with("check", "body_too_large"));
     }
     let mut body = vec![0; length];
-    reader.read_exact(&mut body).map_err(|e| e.to_string())?;
+    reader.read_exact(&mut body).map_err(|e| Notice::new(Id::InvalidRequest).with("check", "read").with("cause", e.to_string()))?;
     Ok(Request { method, path: decode(path), query, headers, body })
 }
 

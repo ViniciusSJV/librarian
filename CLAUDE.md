@@ -1,6 +1,6 @@
 # Librarian
 
-**Comece por [docs/plano/00-estado.md](docs/plano/00-estado.md)**: onde estamos, o próximo passo e o que está congelado. O plano é [docs/plano/PLANO.md](docs/plano/PLANO.md); as decisões, [docs/plano/decisoes.md](docs/plano/decisoes.md) (RD-1 a RD-91).
+**Comece por [docs/plano/00-estado.md](docs/plano/00-estado.md)**: onde estamos, o próximo passo e o que está congelado. O plano é [docs/plano/PLANO.md](docs/plano/PLANO.md); as decisões, [docs/plano/decisoes.md](docs/plano/decisoes.md) (RD-1 a RD-105).
 
 ## O que o Librarian é
 
@@ -41,13 +41,13 @@ Ele **não interpreta, não mede, não executa, não propõe e não fala com LLM
 
 ## Comandos
 
-Na raiz do repositório, no Git Bash. Fontes `1d715027…` (239 arquivos), desde o passo 1.
+Na raiz do repositório, no Git Bash. Fontes `5ac2085f…` (241 arquivos), desde o passo 2.
 
 | Para quê | Comando | Conferido |
 |---|---|---|
-| Portão de precisão | `node tools/precisao/portao.js --studio .studio --base tools/precisao/linha-de-base.json` | passo 1 (01/12/2026, fontes `1d715027…`): saída 0, **APROVADO**, igual à linha de base (só mudam os ids dos runs, o binário e a data; RD-70), como no passo 0 (`a782e06`, fontes `3aeb2fa7…`); cerca de 4 min. Compila o `target/release` antes, roda sobre uma cópia da `.studio` e confere que a original não mudou. Relatório em `%TEMP%\librarian-precisao-relatorio` (ou `--saida <pasta>`). `--fontes <hash>` trava as fontes medidas; `--gravar-base` só com aprovação do usuário. Detalhe: `tools/precisao/README.md` |
+| Portão de precisão | `node tools/precisao/portao.js --studio .studio --base tools/precisao/linha-de-base.json` | passo 2 (01/12/2026, fontes `5ac2085f…`): saída 0, **APROVADO**, igual à linha de base (só mudam os ids dos runs, o binário e a data; RD-70), como no passo 1 (fontes `1d715027…`) e no passo 0 (`a782e06`, fontes `3aeb2fa7…`); cerca de 4 min. Compila o `target/release` antes, roda sobre uma cópia da `.studio` e confere que a original não mudou. Relatório em `%TEMP%\librarian-precisao-relatorio` (ou `--saida <pasta>`). `--fontes <hash>` trava as fontes medidas; `--gravar-base` só com aprovação do usuário. Detalhe: `tools/precisao/README.md` |
 | Gabarito, um comando (RD-30, RD-66 a RD-68) | `node tools/precisao/gabarito/gabarito.js --saida <pasta nova, fora do repositório> --venv <virtualenv do Healthchecks>`; só a comparação sobre saídas guardadas: `--de <saída> --etapas medir,tabelas` | passo 0: cerca de 20 min (19 no `librarian.js`). Grava `versoes.json`, `comandos.json` e `hashes.txt`; as réguas rodam em cópias. Python: mypy + execução (reserva, RD-66); Rust: execução + índice SCIP do rust-analyzer 1.98.1 (RD-67). A suíte do Healthchecks sai 1 no Windows: aceita só com as 29 falhas conhecidas (`gabarito/falhas_hc.js`, RD-68). O `medicao.json` sobre as saídas do 2.4e sai idêntico byte a byte; a contagem por pares distintos vai para `medicao-distintos.json` (RD-70) |
-| Testes | `cargo test --workspace --locked` | passo 1 (01/12/2026): saída 0; 524 passam, 0 falham, 1 ignorado (antes, 557 e 2: os 33 e o ignorado eram do que saiu; `docs/reports/passo-01/parada-2.md`, seção 4) |
+| Testes | `cargo test --workspace --locked` | passo 2 (01/12/2026): saída 0; 530 passam, 0 falham, 1 ignorado (no passo 1, 524: entraram os 6 do catálogo; `docs/reports/passo-02/parada-2.md`, seção 7) |
 | Baterias de tela vivas (DEC-47) | uma por vez: `node tools/precisao/telas.js --so <nome>` (antes, uma vez: `npm ci --prefix tools/precisao`); N rodadas isoladas de cada: `bash docs/reports/baterias/dados/rodadas.sh <pasta> <N> <nomes…>` | passo 0 (RD-71): espera da página em 180 s; as 12 com três ou mais rodadas seguidas sem falha (1.028 verificações; cerca de 15 min por rodada das 12). Passo pequeno das baterias (RD-73, 01/12/2026): as duas instáveis corrigidas nas baterias; 2.4c e 2.4d-0 com 10 rodadas isoladas seguidas sem falha, as outras 7 de `docs/reports/` com uma. **Nova tentativa só por falha do CDN**, nas 9 de `docs/reports/`: se **todas** as falhas de uma abertura são pedidos a `cdn.jsdelivr.net` (a página importa o three.js de lá), a bateria abre a página de novo, até 3 vezes (4 aberturas no total), e escreve `NOVA TENTATIVA` na saída, com as falhas; o `telas.js` mostra no resumo ("N nova(s) tentativa(s) por CDN"), e isso não é falha. Havendo qualquer outra falha na mesma abertura (`/api/status`, erro de script, outro pedido), a bateria para na hora. **Desde o passo 1 são 10 baterias** (saíram a `tela-simplificacao` e a `tela-passo6`, RD-44), todas com uma rodada isolada sem falha em 01/12/2026, e **a abertura da página não pede nada ao CDN** (o three.js saiu com a cidade, RD-80; conferido, RD-87): a nova tentativa das 9 não dispara mais na abertura, e a `tela-estado` não a tem. O ELK ainda vem do CDN ao abrir a vista Caminho (até o passo 8). O lote inteiro (sem `--so`) não é a linha de base |
 
 Códigos de saída do portão: 0 aprovado (ou só medição), 1 reprovado, 2 não conseguiu medir.

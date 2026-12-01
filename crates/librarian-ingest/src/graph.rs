@@ -165,7 +165,8 @@ impl Graph {
             || !(1..=256).contains(&max_edges)
         {
             return Err(
-                "Unknown seed or limits outside depth 0..3, nodes 1..128, edges 1..256".into(),
+                librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InvalidRequest)
+                    .with("check", "seed_or_limits").with("depth", "0..3").with("max_nodes", "1..128").with("max_edges", "1..256").into(),
             );
         }
         let mut adjacent: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
@@ -233,7 +234,7 @@ impl Graph {
 
     pub fn verify(&self, catalog: &Catalog) -> Result<()> {
         if *self != Self::build(catalog) {
-            return Err("Graph does not match verified snapshots and graph version".into());
+            return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::GraphMismatch).into());
         }
         Ok(())
     }

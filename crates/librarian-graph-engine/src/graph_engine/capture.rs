@@ -1,11 +1,12 @@
-//! Conferência local do formato 2; não autentica execução.
+//! Local check of format 2; does not authenticate execution.
+use librarian_core::catalog::{Id, Notice};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::fs::File;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-type Result<T> = std::result::Result<T, String>;
+type Result<T> = std::result::Result<T, Notice>;
 
 #[derive(Deserialize)]
 struct Record {
@@ -45,15 +46,15 @@ fn hash_is_valid(hash: &str) -> bool {
 }
 fn digest(path: &Path) -> Result<(u64, String)> {
     super::metrics::add("digest_calls", 0);
-    let mut file = File::open(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    if !file.metadata().map_err(|e| e.to_string())?.is_file() {
-        return Err(format!("{}: esperado arquivo regular", path.display()));
+    let mut file = File::open(path).map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("path", path.display().to_string()).with("cause", e.to_string()))?;
+    if !file.metadata().map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("cause", e.to_string()))?.is_file() {
+        return Err(Notice::new(Id::CaptureCheckFailed).with("check", "not_a_regular_file").with("path", path.display().to_string()));
     }
     let mut hash = Sha256::new();
     let mut bytes = 0;
     let mut buffer = [0; 65536];
     loop {
-        let n = file.read(&mut buffer).map_err(|e| e.to_string())?;
+        let n = file.read(&mut buffer).map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("cause", e.to_string()))?;
         if n == 0 {
             break;
         }
@@ -92,21 +93,19 @@ fn validate_result(result: &serde_json::Value) -> Result<()> {
     if valid {
         Ok(())
     } else {
-        Err("Resultado do comando inconsistente".into())
+        Err(Notice::new(Id::CaptureCheckFailed).with("check", "result_inconsistent"))
     }
 }
 
 pub fn validate(path: &Path) -> Result<String> {
     super::metrics::add("capture_validate", 0);
-    let bytes = std::fs::read(path).map_err(|e| e.to_string())?;
+    let bytes = std::fs::read(path).map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("cause", e.to_string()))?;
     super::metrics::add("record_validate_read", bytes.len());
-    let value: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| e.to_string())?;
+    let value: serde_json::Value = serde_json::from_slice(&bytes).map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("cause", e.to_string()))?;
     if value["schema_version"] != 2 {
-        return Err(
-            "Somente schema_version 2 é aceito; registros antigos não são convertidos".into(),
-        );
+        return Err(Notice::new(Id::CaptureCheckFailed).with("check", "schema_version_not_2"));
     }
-    let record: Record = serde_json::from_value(value).map_err(|e| e.to_string())?;
+    let record: Record = serde_json::from_value(value).map_err(|e| Notice::new(Id::CaptureCheckFailed).with("check", "read").with("cause", e.to_string()))?;
     if record.schema_version != 2
         || record.run_id.trim().is_empty()
         || record.argv.is_empty()
@@ -116,45 +115,45 @@ pub fn validate(path: &Path) -> Result<String> {
         || record.finished_at.trim().is_empty()
         || record.environment.is_empty()
     {
-        return Err("Cabeçalho da captura incompleto".into());
+        return Err(Notice::new(Id::CaptureCheckFailed).with("check", "header_incomplete"));
     }
     validate_result(&record.result)?;
     if record.output.path != "saida.bin"
         || record.output.streams != "stdout+stderr"
         || !hash_is_valid(&record.output.sha256)
     {
-        return Err("Metadados da saída inválidos".into());
+        return Err(Notice::new(Id::CaptureCheckFailed).with("check", "output_metadata_invalid"));
     }
     let (size, hash) = digest(&path.parent().unwrap_or(Path::new(".")).join("saida.bin"))?;
     if size != record.output.bytes || hash != record.output.sha256 {
-        return Err("Saída atual diverge do tamanho ou SHA-256 registrado".into());
+        return Err(Notice::new(Id::CaptureCheckFailed).with("check", "output_differs"));
     }
     let mut equal = 0;
     let mut different = 0;
     let mut unavailable = 0;
     for source in &record.sources {
-        let err = |message: &str| format!("{}: {message}", source.path.display());
+        let err = |check: &str| Notice::new(Id::CaptureCheckFailed).with("check", "source").with("source_check", check).with("path", source.path.display().to_string());
         if source.path.as_os_str().is_empty()
             || record.cwd.join(&source.path) != source.resolved_path
             || !hash_is_valid(&source.before_sha256)
         {
-            return Err(err("caminho ou hash anterior inconsistente"));
+            return Err(err("path_or_hash_before_inconsistent"));
         }
         match source.comparison.as_str() {
             "equal" | "different" => {
                 let after = source
                     .after_sha256
                     .as_ref()
-                    .ok_or_else(|| err("hash posterior ausente"))?;
+                    .ok_or_else(|| err("hash_after_missing"))?;
                 if !hash_is_valid(after)
                     || source.after_error.is_some()
                     || (source.before_sha256 == *after) != (source.comparison == "equal")
                 {
-                    return Err(err("comparação declarada inconsistente com os hashes"));
+                    return Err(err("comparison_inconsistent_with_hashes"));
                 }
                 let (_, current) = digest(&source.resolved_path)?;
                 if current != *after {
-                    return Err(err("arquivo atual diverge do hash posterior; isso não refuta a execução histórica"));
+                    return Err(err("current_file_differs_from_hash_after"));
                 }
                 if source.comparison == "equal" {
                     equal += 1;
@@ -169,14 +168,14 @@ pub fn validate(path: &Path) -> Result<String> {
                         .as_ref()
                         .is_some_and(|e| !e.trim().is_empty())
                 {
-                    return Err(err("indisponibilidade posterior inconsistente"));
+                    return Err(err("unavailability_after_inconsistent"));
                 }
                 unavailable += 1;
             }
-            _ => return Err(err("comparação desconhecida")),
+            _ => return Err(err("comparison_unknown")),
         }
     }
-    Ok(format!("{}: registro consistente; saída conferida ({} bytes).\nFontes: {} iguais, {} diferentes, {} indisponíveis depois. Arquivos atuais conferidos: {}.\nResultado declarado: {}.\nDatas e ambiente têm presença/estrutura básica conferida; conteúdo não autenticado. Indisponibilidades históricas não são comprovadas.\nNão autentica execução nem comprova bytes compilados.", record.run_id, size, equal, different, unavailable, equal + different, record.result))
+    Ok(format!("{}: consistent record; output checked ({} bytes).\nSources: {} equal, {} different, {} unavailable afterwards. Current files checked: {}.\nDeclared result: {}.\nDates and environment have their presence and basic structure checked; content not authenticated. Historical unavailability is not proven.\nDoes not authenticate execution nor prove compiled bytes.", record.run_id, size, equal, different, unavailable, equal + different, record.result))
 }
 
 #[cfg(test)]
@@ -215,14 +214,14 @@ mod tests {
     fn accepts_nonzero_and_reports_limits() {
         let f = Fixture::new();
         let report = f.check().unwrap();
-        assert!(report.contains("1 iguais"));
-        assert!(report.contains("Não autentica"));
+        assert!(report.contains("1 equal"));
+        assert!(report.contains("Does not authenticate"));
     }
     #[test]
     fn rejects_output_tampering_even_with_same_size() {
         let f = Fixture::new();
         std::fs::write(f.0.join("saida.bin"), b"xyz").unwrap();
-        assert!(f.check().unwrap_err().contains("Saída atual diverge"));
+        assert!(f.check().unwrap_err().to_string().contains("output_differs"));
     }
     #[test]
     fn rejects_incorrect_output_size() {
@@ -234,7 +233,7 @@ mod tests {
     fn rejects_current_source_drift_and_missing_source() {
         let f = Fixture::new();
         std::fs::write(f.0.join("source"), b"xyz").unwrap();
-        assert!(f.check().unwrap_err().contains("arquivo atual diverge"));
+        assert!(f.check().unwrap_err().to_string().contains("current_file_differs_from_hash_after"));
         std::fs::remove_file(f.0.join("source")).unwrap();
         assert!(f.check().is_err());
     }
@@ -244,7 +243,7 @@ mod tests {
         f.1["sources"][0]["comparison"] = json!("different");
         assert!(f.check().is_err());
         f.1["sources"][0]["before_sha256"] = json!("0".repeat(64));
-        assert!(f.check().unwrap().contains("1 diferentes"));
+        assert!(f.check().unwrap().contains("1 different"));
     }
     #[test]
     fn unavailable_is_not_promoted_to_verified_file() {
@@ -254,7 +253,7 @@ mod tests {
         s["after_sha256"] = Value::Null;
         assert!(f.check().is_err());
         f.1["sources"][0]["after_error"] = json!("ausente");
-        assert!(f.check().unwrap().contains("Arquivos atuais conferidos: 0"));
+        assert!(f.check().unwrap().contains("Current files checked: 0"));
     }
     #[test]
     fn rejects_versions_paths_and_invalid_hashes() {

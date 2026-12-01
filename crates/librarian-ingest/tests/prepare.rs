@@ -258,11 +258,11 @@ fn chain_steps_take_targets_instead_of_search_and_recheck_reviewed_facts() {
     };
     // A quote that is no longer the edition's text, a fact outside the target, a missing
     // declaration, repeated targets, and reviewed facts without a chain are all refused.
-    assert!(refused(&|r| r["reviewed_facts"][0]["citations"][0]["quote"] = "let direction = 1;".into()).contains("mudou"));
-    assert!(refused(&|r| { r["reviewed_facts"][0]["line"] = 15.into(); r["reviewed_facts"][0]["end_line"] = 15.into(); }).contains("outside"));
-    assert!(refused(&|r| r["targets"][0]["declaration_line"] = 5.into()).contains("no `ray_from_pixel`"));
-    assert!(refused(&|r| { let t = r["targets"][0].clone(); r["targets"].as_array_mut().unwrap().push(t); }).contains("distinct"));
-    assert!(refused(&|r| { r.as_object_mut().unwrap().remove("targets"); }).contains("only by a chain"));
+    assert!(refused(&|r| r["reviewed_facts"][0]["citations"][0]["quote"] = "let direction = 1;".into()).contains("quote_changed"));
+    assert!(refused(&|r| { r["reviewed_facts"][0]["line"] = 15.into(); r["reviewed_facts"][0]["end_line"] = 15.into(); }).contains("reviewed_fact"));
+    assert!(refused(&|r| r["targets"][0]["declaration_line"] = 5.into()).contains("no_declaration_at_line"));
+    assert!(refused(&|r| { let t = r["targets"][0].clone(); r["targets"].as_array_mut().unwrap().push(t); }).contains("chain_targets_not_distinct"));
+    assert!(refused(&|r| { r.as_object_mut().unwrap().remove("targets"); }).contains("facts_or_owner_outside_chain"));
     // A source edited after the question makes the recorded chain step fail verification.
     let edited = std::fs::read_to_string(dir.join("request.json")).unwrap().replace("pixel, &origin", "pixel, origin");
     fs::write(dir.join("request.json"), edited).unwrap();

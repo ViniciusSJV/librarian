@@ -104,20 +104,20 @@ const styleOf = p => p.evaluate(() => { const li = document.querySelector('#path
 
 const SEEDS = require('./seeds.json');
 const CASES = [
-  { name: "TokenBucket.authorize (função solta homônima)", root: HC, where: 'hc/api/models.py:1479', res: 'type', to: /^TokenBucket\.authorize$/, basis: 'type', relation: 'calls', rule: 'classe' },
-  { name: "PdConf.load (mesmo módulo)", root: HC, where: 'hc/api/models.py:1293', res: 'type', to: /^PdConf\.load$/, basis: 'type', relation: 'calls', rule: 'classe' },
-  { name: "TelegramCallback.load", root: HC, where: 'hc/integrations/telegram/views.py:57', res: 'type', to: /^TelegramCallback\.load$/, basis: 'type', relation: 'calls', rule: 'classe' },
-  { name: "Signal.send (importada)", root: HC, where: 'hc/integrations/signal/views.py:119', res: 'type', to: /^Signal\.send$/, basis: 'type', relation: 'calls', rule: 'classe' },
-  { name: "Telegram.send (HC-156)", root: HC, where: 'hc/integrations/telegram/views.py:82', res: 'type', to: /^Telegram\.send$/, basis: 'type', relation: 'calls', rule: 'classe' },
-  { name: 'form.get_json (construtor)', root: HC, where: 'hc/integrations/call/views.py:26', res: 'type', to: /^PhoneNumberForm\.get_json$/, basis: 'type', relation: 'calls', rule: 'construtor' },
+  { name: "TokenBucket.authorize (função solta homônima)", root: HC, where: 'hc/api/models.py:1479', res: 'type', to: /^TokenBucket\.authorize$/, basis: 'type', relation: 'calls', rule: 'class' },
+  { name: "PdConf.load (mesmo módulo)", root: HC, where: 'hc/api/models.py:1293', res: 'type', to: /^PdConf\.load$/, basis: 'type', relation: 'calls', rule: 'class' },
+  { name: "TelegramCallback.load", root: HC, where: 'hc/integrations/telegram/views.py:57', res: 'type', to: /^TelegramCallback\.load$/, basis: 'type', relation: 'calls', rule: 'class' },
+  { name: "Signal.send (importada)", root: HC, where: 'hc/integrations/signal/views.py:119', res: 'type', to: /^Signal\.send$/, basis: 'type', relation: 'calls', rule: 'class' },
+  { name: "Telegram.send (HC-156)", root: HC, where: 'hc/integrations/telegram/views.py:82', res: 'type', to: /^Telegram\.send$/, basis: 'type', relation: 'calls', rule: 'class' },
+  { name: 'form.get_json (construtor)', root: HC, where: 'hc/integrations/call/views.py:26', res: 'type', to: /^PhoneNumberForm\.get_json$/, basis: 'type', relation: 'calls', rule: 'constructor' },
   { name: 'cls.post (herdado)', root: HC, where: 'hc/integrations/telegram/transport.py:65', res: 'type', to: /^HttpTransport\.post$/, basis: 'type', relation: 'calls', rule: 'cls' },
   { name: 'self.payload (herdado)', root: HC, where: 'hc/integrations/mattermost/transport.py:15', res: 'type', to: /^Slackalike\.payload$/, basis: 'type', relation: 'calls', rule: 'self' },
 ];
 // One box each: the count, the body to choose, and whether the static type's own is in the list.
 const MANY = [
-  { name: 'notify (abstrato)', where: 'hc/api/models.py:1173', n: 30, rule: 'propriedade', pick: 'Slackalike.notify', has: 'Webhook.notify', hasNot: 'Transport.notify' },
+  { name: 'notify (abstrato)', where: 'hc/api/models.py:1173', n: 30, rule: 'property', pick: 'Slackalike.notify', has: 'Webhook.notify', hasNot: 'Transport.notify' },
   { name: 'raise_for_response', where: 'hc/api/transports.py:162', n: 12, rule: 'cls', pick: 'Discord.raise_for_response', has: 'HttpTransport.raise_for_response' },
-  { name: 'is_noop', where: 'hc/api/models.py:1153', n: 14, rule: 'propriedade', pick: 'Webhook.is_noop', has: 'Transport.is_noop' },
+  { name: 'is_noop', where: 'hc/api/models.py:1153', n: 14, rule: 'property', pick: 'Webhook.is_noop', has: 'Transport.is_noop' },
 ];
 const NO_ABSTRACT = x => !/abstrat|abstract/i.test(x ?? '');
 

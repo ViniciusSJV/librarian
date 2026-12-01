@@ -272,7 +272,7 @@ fn owner_context_is_refused_where_it_cannot_be_told() {
     let catalog = project.edition("v4", Some(EXTRACTOR_V4));
     let mut lexical = chain("ray", 32, "src/camera.rs", true);
     lexical.as_object_mut().unwrap().remove("targets");
-    assert!(prepare_value(&catalog, lexical).err().unwrap().contains("only by a chain"));
+    assert!(prepare_value(&catalog, lexical).err().unwrap().contains("facts_or_owner_outside_chain"));
     // A free function has no owner: nothing is added.
     let prepared = prepare_value(&catalog, chain("scene", 11, "src/scene.rs", true)).unwrap();
     let search: Value = serde_json::from_slice(&prepared.search).unwrap();

@@ -98,10 +98,10 @@ const styleOf = p => p.evaluate(() => { const li = document.querySelector('#path
 
 const SEEDS = require('./seeds.json');
 const CASES = [
-  { name: 'cors (decorador de checks)', root: HC, where: 'hc/api/views.py:480', res: 'unique', to: /^cors$/, basis: 'graph_edge', edgeNull: false, n: 1, relation: 'decorates' },
-  { name: 'NullSink (campo do __init__, via TestServer.stdout)', root: HC, where: 'hc/api/tests/test_smtpd.py:49', res: 'unique', to: /^NullSink$/, basis: 'graph_edge', edgeNull: false, n: 1, relation: 'instantiates', runs: null, via: /^TestServer\.stdout$/ },
-  { name: 'forms.WebhookForm (instancia, sem __init__; 2.3a)', root: HC, where: 'hc/integrations/webhook/views.py:21', res: 'unique', to: /^WebhookForm$/, basis: 'graph_edge', edgeNull: false, n: 1, relation: 'instantiates', runs: null },
-  { name: 'TransportError (instancia, roda o __init__; 2.3a sem mudança)', root: HC, where: 'hc/integrations/github/transport.py:53', res: 'unique', to: /^TransportError$/, basis: 'graph_edge', edgeNull: false, n: 1, relation: 'instantiates', runs: /^TransportError\.__init__$/ },
+  { name: 'cors (decorador de checks)', root: HC, where: 'hc/api/views.py:480', res: 'unique', to: /^cors$/, basis: 'name', edgeNull: false, n: 1, relation: 'decorates' },
+  { name: 'NullSink (campo do __init__, via TestServer.stdout)', root: HC, where: 'hc/api/tests/test_smtpd.py:49', res: 'unique', to: /^NullSink$/, basis: 'name', edgeNull: false, n: 1, relation: 'instantiates', runs: null, via: /^TestServer\.stdout$/ },
+  { name: 'forms.WebhookForm (instancia, sem __init__; 2.3a)', root: HC, where: 'hc/integrations/webhook/views.py:21', res: 'unique', to: /^WebhookForm$/, basis: 'name', edgeNull: false, n: 1, relation: 'instantiates', runs: null },
+  { name: 'TransportError (instancia, roda o __init__; 2.3a sem mudança)', root: HC, where: 'hc/integrations/github/transport.py:53', res: 'unique', to: /^TransportError$/, basis: 'name', edgeNull: false, n: 1, relation: 'instantiates', runs: /^TransportError\.__init__$/ },
 ];
 async function unresolvedOf(p, seed) {
   await p.evaluate(() => { document.querySelector('#pathDepth').value = '1'; });

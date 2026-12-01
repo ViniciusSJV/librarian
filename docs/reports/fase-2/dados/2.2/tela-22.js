@@ -96,9 +96,9 @@ const styleOf = p => p.evaluate(() => { const li = document.querySelector('#path
 const SEEDS = require('./seeds.json');
 const CASES = [
   { name: 'emails.login (import)', root: HC, where: 'hc/accounts/models.py:158', res: 'import', to: /^login$/, toFile: 'hc/lib/emails.py', basis: 'import', edgeNull: false, n: 1 },
-  { name: 'ping (espelho, HC-F7)', root: HC, where: 'hc/api/views.py:300', res: 'unique', to: /^ping$/, toFile: 'hc/api/views.py', basis: 'graph_edge', edgeNull: false, n: 1 },
-  { name: 'check.ping (homonym com 1, HC-F6)', root: HC, where: 'hc/api/views.py:255', res: 'homonym', key: 'homonymOne', to: /^Check\.ping$/, basis: 'graph_edge', edgeNull: false, n: 1 },
-  { name: 'self.transform() acima do teto (RT-55)', root: RT, where: 'src/object.rs:173', res: 'receiver', to: /Object::transform$/, basis: 'graph_edge', edgeNull: true, n: 15 },
+  { name: 'ping (espelho, HC-F7)', root: HC, where: 'hc/api/views.py:300', res: 'unique', to: /^ping$/, toFile: 'hc/api/views.py', basis: 'name', edgeNull: false, n: 1 },
+  { name: 'check.ping (homonym com 1, HC-F6)', root: HC, where: 'hc/api/views.py:255', res: 'homonym', key: 'homonymOne', to: /^Check\.ping$/, basis: 'name', edgeNull: false, n: 1 },
+  { name: 'self.transform() acima do teto (RT-55)', root: RT, where: 'src/object.rs:173', res: 'receiver', to: /Object::transform$/, basis: 'receiver', edgeNull: true, n: 15 },
 ];
 // The unresolved list: check.save() (HC-F14) has a candidate edge in the graph and no admitted one.
 const NONE = { name: 'check.save() sem candidato (HC-F14)', root: HC, where: 'hc/api/views.py:418' };
@@ -151,8 +151,8 @@ async function unresolvedOf(p, seed) {
       const u = await unresolvedOf(p, SEEDS[NONE.where].seed);
       const tag = `${lang.toUpperCase()} ${NONE.name}`;
       const inList = u.body.unresolved.find(x => x.evidence.path + ':' + x.evidence.start_line === NONE.where && x.text.startsWith('check.save('));
-      ok(`${tag}: /api/calls dá no_candidate_in_project (0) e nenhum link`, inList?.reason === 'no_candidate_in_project' && inList.candidates === 0 && !u.body.links.some(l => l.occurrence === inList.occurrence), JSON.stringify(inList && { reason: inList.reason, candidates: inList.candidates }));
-      const why = await said(p, 'path.unresolved.why.no_candidate_in_project');
+      ok(`${tag}: /api/calls dá no_candidate_in_project (0) e nenhum link`, inList?.reason === 'NO_CANDIDATE_IN_PROJECT' && inList.candidates === 0 && !u.body.links.some(l => l.occurrence === inList.occurrence), JSON.stringify(inList && { reason: inList.reason, candidates: inList.candidates }));
+      const why = await said(p, 'path.unresolved.why.NO_CANDIDATE_IN_PROJECT');
       ok(`${tag}: a lista de não resolvidas mostra a chamada e o motivo novo`, u.text.includes('check.save(') && u.text.includes(why.slice(0, 60)), u.text.slice(0, 600));
       await p.screenshot({ path: path.join(OUT, `${lang}-sem-candidato.png`) });
       if (lang === 'pt') {

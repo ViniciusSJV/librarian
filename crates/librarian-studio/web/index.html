@@ -1168,15 +1168,15 @@ const STRINGS = {
   'path.callsAllHidden': ['As {n} chamadas encontradas foram escondidas pelos filtros acima.', 'The {n} calls found were hidden by the filters above.'],
   'path.callsNone': ['Nenhuma chamada a desenhar: este ponto não liga chamadas a declarações do acervo. As que ele escreve e não foram desenhadas estão em "Chamadas não apresentadas", quando houver.', 'No call to draw: this point links no calls to declarations in the collection. The ones it writes that were not drawn are under "Calls not shown", when there are any.'],
   'path.unresolved.summary': ['Chamadas não apresentadas: {n} ({parts}). Não aparecer no desenho não quer dizer que a chamada não existe.', 'Calls not shown: {n} ({parts}). Not being drawn does not mean the call does not exist.'],
-  'path.unresolved.count.above_candidate_limit': ['{n} acima do limite de homônimos', '{n} above the homonym limit'],
-  'path.unresolved.count.no_candidate_in_project': ['{n} sem candidato no projeto', '{n} with no candidate in the project'],
-  'path.unresolved.count.node_limit': ['{n} omitida(s) pelo limite de pontos', '{n} left out by the point limit'],
-  'path.unresolved.title.above_candidate_limit': ['Acima do limite de homônimos ({n})', 'Above the homonym limit ({n})'],
-  'path.unresolved.title.no_candidate_in_project': ['Sem candidato no projeto ({n})', 'No candidate in the project ({n})'],
-  'path.unresolved.title.node_limit': ['Omitidas pelo limite de pontos ({n})', 'Left out by the point limit ({n})'],
-  'path.unresolved.why.above_candidate_limit': ['Ambiguidade: o nome combina com mais declarações do que o grafo liga, e ele guarda só a quantidade. Nenhuma foi escolhida.', 'Ambiguity: the name matches more declarations than the graph links, and it keeps only how many. None was chosen.'],
-  'path.unresolved.why.no_candidate_in_project': ['Nenhuma declaração do projeto que a forma da chamada alcança corresponde a ela (pelo nome escrito, quando há um). Uma chamada x.m() não alcança função solta, nem nada de um import de fora do projeto; uma chamada sem receptor não alcança método; o tipo escrito do receptor pode excluir o único candidato. Isso não diz que a chamada é externa nem que ela não acontece.', 'No declaration of the project that the call\'s form reaches matches this call (by its written name, when there is one). A call x.m() does not reach a free function, nor anything of an import from outside the project; a call without a receiver does not reach a method; the receiver\'s written type may rule out the one candidate. This does not say the call is external, nor that it does not happen.'],
-  'path.unresolved.why.node_limit': ['Limite de apresentação, não ambiguidade: o grafo liga estas chamadas, mas o desenho atingiu o teto de {max} pontos. Reduza a profundidade para vê-las.', 'Presentation limit, not ambiguity: the graph links these calls, but the drawing reached the cap of {max} points. Reduce the depth to see them.'],
+  'path.unresolved.count.ABOVE_CANDIDATE_LIMIT': ['{n} acima do limite de homônimos', '{n} above the homonym limit'],
+  'path.unresolved.count.NO_CANDIDATE_IN_PROJECT': ['{n} sem candidato no projeto', '{n} with no candidate in the project'],
+  'path.unresolved.count.NODE_LIMIT': ['{n} omitida(s) pelo limite de pontos', '{n} left out by the point limit'],
+  'path.unresolved.title.ABOVE_CANDIDATE_LIMIT': ['Acima do limite de homônimos ({n})', 'Above the homonym limit ({n})'],
+  'path.unresolved.title.NO_CANDIDATE_IN_PROJECT': ['Sem candidato no projeto ({n})', 'No candidate in the project ({n})'],
+  'path.unresolved.title.NODE_LIMIT': ['Omitidas pelo limite de pontos ({n})', 'Left out by the point limit ({n})'],
+  'path.unresolved.why.ABOVE_CANDIDATE_LIMIT': ['Ambiguidade: o nome combina com mais declarações do que o grafo liga, e ele guarda só a quantidade. Nenhuma foi escolhida.', 'Ambiguity: the name matches more declarations than the graph links, and it keeps only how many. None was chosen.'],
+  'path.unresolved.why.NO_CANDIDATE_IN_PROJECT': ['Nenhuma declaração do projeto que a forma da chamada alcança corresponde a ela (pelo nome escrito, quando há um). Uma chamada x.m() não alcança função solta, nem nada de um import de fora do projeto; uma chamada sem receptor não alcança método; o tipo escrito do receptor pode excluir o único candidato. Isso não diz que a chamada é externa nem que ela não acontece.', 'No declaration of the project that the call\'s form reaches matches this call (by its written name, when there is one). A call x.m() does not reach a free function, nor anything of an import from outside the project; a call without a receiver does not reach a method; the receiver\'s written type may rule out the one candidate. This does not say the call is external, nor that it does not happen.'],
+  'path.unresolved.why.NODE_LIMIT': ['Limite de apresentação, não ambiguidade: o grafo liga estas chamadas, mas o desenho atingiu o teto de {max} pontos. Reduza a profundidade para vê-las.', 'Presentation limit, not ambiguity: the graph links these calls, but the drawing reached the cap of {max} points. Reduce the depth to see them.'],
   'path.unresolved.candidates': ['{n} candidatos', '{n} candidates'],
   'path.unresolved.target': ['seria {label}', 'would be {label}'],
   'path.callsNodeTitle': ['{label}\n{kind} · {location}\nclique: inspecionar · duplo clique: ver o que este chama', '{label}\n{kind} · {location}\nclick: inspect · double click: see what this calls'],
@@ -2204,10 +2204,32 @@ const STRINGS = {
   'mf.profiles': ["Perfis: {list}", "Profiles: {list}"],
   'mf.actions': ["Padrão de cada ação: {list}", "Default of each action: {list}"],
   'mf.skills': ["Skills oferecidas por tarefa: {list}", "Skills offered per task: {list}"],
+  // What a check found, by its `check` (structured since step 2): lexicon notes and why a fact is not current.
+  'browse.home': ["Pasta do usuário", "Home folder"],
+  'check.item_not_text': ["item que não é texto ignorado", "non-text item ignored"],
+  'check.not_one_word': ["\"{word}\" não é uma palavra única", "\"{word}\" is not a single word"],
+  'check.word_in_another_group': ["\"{word}\" já está em outro grupo", "\"{word}\" is already in another group"],
+  'check.word_is_stop_word': ["\"{word}\" é stop word", "\"{word}\" is a stop word"],
+  'check.fewer_than_two_words': ["menos de duas palavras", "fewer than two words"],
+  'check.no_word_in_code': ["nenhuma palavra existe no código", "no word exists in the code"],
+  'check.already_stop_word': ["já é stop word", "already a stop word"],
+  'check.word_in_synonym_group': ["\"{word}\" está num grupo de sinônimos", "\"{word}\" is in a synonym group"],
+  'check.word_in_code_names': ["\"{word}\" existe em nomes ou caminhos do código", "\"{word}\" exists in code names or paths"],
+  'check.word_in_code_bodies': ["\"{word}\" aparece no corpo do código", "\"{word}\" appears in code bodies"],
+  'check.revoked': ["Revogado em {at}: {note}", "Revoked on {at}: {note}"],
+  'check.not_in_edition': ["{path} não está nesta edition", "{path} is not in this edition"],
+  'check.quote_changed': ["{path}:{start_line}–{end_line} mudou desde a revisão", "{path}:{start_line}–{end_line} changed since the review"],
 };
 
-// Fixed texts the server writes in Portuguese (constants and a few formats), shown in English
-// when that is the language. Anything else from the server is shown as it came.
+// Fixed texts the server still writes in Portuguese because they are recorded (RD-92), shown in English
+// when that is the language; and the fixed English ones it writes since step 2, shown in Portuguese.
+// Anything else from the server is shown as it came; catalog entries go through catalogText.
+const SERVER_PT = new Map([
+  ['A fact reviewed by a person, with its citations checked against the edition. Current means the cited excerpts are still the same at the same lines; it does not mean the meaning was checked again.',
+    'Fato revisado por uma pessoa, com as citações conferidas contra a edition. Vigente quer dizer que os trechos citados continuam iguais nas mesmas linhas; não quer dizer que o sentido foi conferido de novo.'],
+  ['edition reloaded from disk and graph v2 checked against the snapshots', 'edition recarregada do disco e grafo v2 conferido contra os snapshots'],
+  ['No baseline: run the same command without a change on this edition to compare.', 'Sem linha de base: rode o mesmo comando sem mudança nesta edition para comparar.'],
+]);
 const SERVER_EN = new Map([
   ['Tempo de parede de um processo nesta máquina, com o que mais estiver rodando nela; não vale para outra máquina nem prova a causa de uma diferença. O Librarian não sabe o que o comando faz: guarda só os argumentos, o código de saída, o tempo e as linhas librarian-measure que o próprio projeto imprime.',
     'Wall time of one process on this machine, with whatever else is running on it; it does not hold for another machine nor prove the cause of a difference. The Librarian does not know what the command does: it keeps only the arguments, the exit code, the time and the librarian-measure lines the project itself prints.'],
@@ -2248,7 +2270,9 @@ function t(key, vars = {}) {
 }
 
 function serverText(text) {
-  if (LANG !== 'en' || typeof text !== 'string') return text;
+  if (text != null && typeof text === 'object') return catalogText(text);
+  if (typeof text !== 'string') return text;
+  if (LANG !== 'en') return SERVER_PT.get(text) ?? text;
   if (SERVER_EN.has(text)) return SERVER_EN.get(text);
   for (const [pattern, replacement] of SERVER_EN_PATTERNS) if (pattern.test(text)) return text.replace(pattern, replacement);
   return text;
@@ -2837,7 +2861,7 @@ async function api(method, path, body) {
   const text = await response.text();
   let data;
   try { data = JSON.parse(text); } catch { data = text; }
-  if (!response.ok) throw Object.assign(new Error(data?.error ?? `HTTP ${response.status}`), { status: response.status });
+  if (!response.ok) throw Object.assign(new Error(data?.error ? catalogText(data.error) : `HTTP ${response.status}`), { status: response.status, entry: data?.error });
   return data;
 }
 const query = params => new URLSearchParams(params).toString();
@@ -5209,7 +5233,7 @@ function recordsView(turn) {
       : facts.length ? el('ol', { className: 'claims records-facts' }, ...facts.map(f => el('li', {},
         el('span', { className: 'tag', textContent: f.id }), ' ', el('span', { className: classes[f.status] ?? 'muted', textContent: t(`facts.${f.status}`) }), ' ', f.statement,
         el('div', { className: 'muted', style: 'font-size: 11px', textContent: t('records.factFrom', { send: f.send, claim: f.claim_id }) }),
-        f.status_reason ? el('div', { className: f.status === 'stale' ? 'error' : 'muted', textContent: serverText(f.status_reason) }) : null)))
+        f.status_reason ? el('div', { className: f.status === 'stale' ? 'error' : 'muted', textContent: checkText(f.status_reason) }) : null)))
       : el('p', { className: 'muted', textContent: t('records.noFacts') })), { turn: turn.id });
 }
 
@@ -5500,6 +5524,9 @@ const ISSUES = {
   edits_malformed: {
     pt: ['edição sem a forma pedida', 'Cada edição precisa de path, op (replace ou insert_after), start_line, end_line e new_lines. Em insert_after, end_line é igual a start_line; new_lines são linhas inteiras, uma por item.'],
     en: ['an edit without the requested shape', 'Each edit needs path, op (replace or insert_after), start_line, end_line and new_lines. In insert_after, end_line equals start_line; new_lines are whole lines, one per item.'] },
+  edits_unbalanced: {
+    pt: ['edição que desequilibra delimitadores', 'Uma substituição mantém os delimitadores que tira; uma inserção traz delimitadores equilibrados.'],
+    en: ['an edit that unbalances delimiters', 'A replacement keeps the delimiters it removes; an insertion brings balanced ones.'] },
   edits_unknown_path: {
     pt: ['edição num arquivo que não foi entregue', 'A edição mexe num livro que não estava na pasta entregue ao leitor.'],
     en: ['an edit on a file that was not delivered', 'The edit touches a book that was not in the folder delivered to the reader.'] },
@@ -5566,10 +5593,140 @@ const ISSUES = {
   text_cites_uncited_line: {
     pt: ['o texto fala de uma linha que não citou', 'O texto menciona uma linha (por exemplo, na linha 88) que não está em nenhuma citação do item. O bibliotecário só aceita o que foi mostrado: para falar da linha 88, é preciso citá-la.'],
     en: ['the text talks about a line it did not cite', 'The text mentions a line (for example, at line 88) that is in none of the item\'s citations. The librarian only accepts what was shown: to talk about line 88, it must be cited.'] },
+  text_line_lacks_named_code: {
+    pt: ['a linha citada no texto não tem o código que ele nomeia', 'Quando o texto cita uma linha e nomeia um código, esse código precisa estar naquela linha.'],
+    en: ['the line the text names does not have the code it names', 'When the text names a line and a piece of code, that code must be on that line.'] },
   text_quotes_uncited_code: {
     pt: ['o texto mostra código que não está nas linhas citadas', 'Um trecho de código entre crases no texto não aparece nas linhas citadas. Pode até existir em outro lugar do arquivo, mas não foi mostrado como prova.'],
     en: ['the text shows code that is not in the cited lines', 'A code excerpt in backticks in the text does not appear in the cited lines. It may exist elsewhere in the file, but it was not shown as proof.'] },
 };
+
+// The back-end's catalog entries (RD-54, RD-60): { id, kind, message, details }. The page translates
+// by the identifier, here and only here; an identifier this page does not know shows the server's
+// English sentence. The claims check's refusals keep their label and help in ISSUES below.
+const CATALOG_PT = {
+  NO_CANDIDATE_IN_PROJECT: 'Nenhuma declaração do projeto corresponde à chamada.',
+  ABOVE_CANDIDATE_LIMIT: 'O nome escrito combina com mais declarações do que o limite; nenhuma foi ligada.',
+  SAME_NAME_CANDIDATES: 'Várias declarações do projeto têm o nome escrito; o código não decide qual.',
+  DISPATCH_BODIES: 'Vários corpos do projeto podem rodar; a classe do objeto decide qual.',
+  SINGLE_SAME_NAME_CANDIDATE: 'Só uma declaração tem o nome escrito; nada mais a confirma.',
+  RECEIVER_TYPE_NOT_WRITTEN: 'O tipo do receptor não está escrito no código; ele não é inferido.',
+  TEST_ONLY_CANDIDATE: 'A única declaração com o nome é código de teste; o código de produção não é ligado a ela com certeza.',
+  FILE_NOT_READ: 'Um arquivo não pôde ser lido; as declarações dele faltam.',
+  FILE_TYPE_NOT_EXTRACTED: 'Arquivos deste tipo não são extraídos.',
+  FIELD_WRITE_NOT_DISTINGUISHED: 'O leitor de Python não distingue escrita de leitura de campo.',
+  FIELD_WRITER_NOT_FOUND: 'Nenhuma escrita deste campo foi achada no projeto.',
+  FIELD_WRITE_RECEIVER_UNKNOWN: 'O campo também é escrito por receptores de tipo desconhecido.',
+  TYPE_REFERENCE_AMBIGUOUS: 'O nome de tipo escrito combina com várias declarações.',
+  DYNAMIC_ACCESS: 'O nome é usado dinamicamente (getattr, texto); não é seguido.',
+  MACRO_NOT_EXPANDED: 'O conteúdo de macros não é expandido; chamadas dentro delas não são vistas.',
+  CFG_NOT_EVALUATED: 'Condições cfg não são avaliadas.',
+  DECORATOR_NOT_EVALUATED: 'Decoradores não são avaliados.',
+  LIST_NOT_RECOGNIZED: 'Uma lista que não foi escrita como literal não é reconhecida como lista.',
+  BEHAVIOR_NOT_EXTRACTED: 'Condições, caminhos alternativos e invariantes não são extraídos.',
+  DASHED_NOT_FOLLOWED: 'O percurso parou numa tracejada sem o visto de uma pessoa.',
+  NO_LEXICAL_EVIDENCE: 'A busca não achou evidência léxica para a pergunta.',
+  FEWER_HITS_THAN_REQUESTED: 'A busca devolveu menos candidatos do que o pedido.',
+  NODE_LIMIT: 'O limite de pontos foi atingido; o percurso parou aqui.',
+  DEPTH_LIMIT: 'O limite de profundidade foi atingido; o percurso parou aqui.',
+  RELATION_KIND_NOT_COMPUTED: 'Este tipo de relação não é calculado nesta versão.',
+  BYTE_BUDGET_LIMIT: 'Ficou de fora: o orçamento de bytes acabou.',
+  ITEM_LIMIT: 'Ficou de fora: o limite de itens foi atingido.',
+  TEST_CODE_LEFT_OUT: 'O código de teste ficou de fora.',
+  OWNER_CONTEXT_LIMIT: 'O contexto do dono foi cortado no limite.',
+  EXCERPT_BYTE_LIMIT: 'Um trecho foi cortado no limite de bytes.',
+  PERMISSION_NOT_GRANTED: 'O item usa uma permissão que o pedido não deu.',
+  QUERY_MISMATCH: 'A query não é a vinculada ao pacote.',
+  PACKAGE_MISSING: 'A pergunta não tem pacote de evidências.',
+  PACKAGE_CHECK_FAILED: 'O pacote de evidências não confere; nada foi enviado.',
+  PACKAGE_RECORD_MISMATCH: 'Um registro preparado difere do pacote.',
+  PREPARED_QUERY_MISSING: 'A pergunta não tem query preparada; nada foi enviado.',
+  CRITERIA_MISMATCH: 'Os critérios prévios diferem dos gravados; nada foi enviado.',
+  PROSE_QUESTION_NOT_CHECKED: 'A pergunta foi feita em prosa; só claims são conferidos.',
+  SELECTION_REFUSED: 'A seleção foi recusada; nenhuma pergunta foi criada.',
+  GAP_COMPLEMENT_INVALID: 'O que uma rodada da lacuna acrescentou não é o que a pergunta tem.',
+  GAP_COMPLEMENT_NOT_REQUESTED: 'Foi acrescentada uma declaração que nenhuma lacuna pediu.',
+  FACT_ALREADY_PROMOTED: 'O item já foi promovido.',
+  REVIEW_NOTE_MISSING: 'A aprovação precisa de uma nota dizendo por que o item é verdadeiro.',
+  CHANGE_FACT_NOT_ACCEPTED: 'Nenhum fato de mudança é aprovado até o passo 8.',
+  FACT_WITHOUT_LOCATION: 'Um fato precisa de location para ser aprovado.',
+  KIND_NOT_PROMOTABLE: 'Só um FACT pode ser aprovado.',
+  SEND_LINK_MISMATCH: 'O envio não está vinculado à pergunta conferida.',
+  MECHANICAL_CHECK_FAILED: 'A resposta não passa na conferência mecânica.',
+  CLAIMS_CHECK_MISSING: 'O envio não tem conferência de claims.',
+  RESPONSE_MISMATCH: 'A resposta preservada difere da conferida.',
+  RESPONSE_UNREADABLE: 'A resposta não é um JSON de claims legível.',
+  CLAIM_NOT_FOUND: 'Nenhum item com este id na resposta.',
+  RESPONSE_NOT_PRESERVED: 'A resposta do envio não foi preservada.',
+  REVIEWER_MISSING: 'O visto não diz quem revisou.',
+  REVIEW_BY_AGENT: 'O visto é de uma pessoa; um agente não o dá.',
+  LEXICON_PROPOSAL_REFUSED: 'A proposta de léxico foi recusada.',
+  CITATION_RANGE_FROM_QUOTE: 'As linhas da citação vieram do único lugar onde o trecho aparece.',
+  OPERATION_RANGE_FROM_QUOTE: 'As linhas da operação vieram do único lugar onde o trecho aparece.',
+  DECLARATION_CITATION_ADDED: 'A citação da linha da declaração foi acrescentada.',
+  OPERATION_CITATION_ADDED: 'A citação das linhas da operação foi acrescentada.',
+  INVALID_REQUEST: 'O pedido está malformado.',
+  NOT_FOUND: 'Nada com este nome foi achado.',
+  UNKNOWN_ROUTE: 'Rota desconhecida.',
+  HOST_NOT_ALLOWED: 'O host do pedido não é este studio.',
+  ORIGIN_NOT_ALLOWED: 'A origem do pedido não é este studio.',
+  INTERNAL_ERROR: 'Erro interno.',
+  GRAPH_MISMATCH: 'O grafo não confere com os snapshots verificados.',
+  EDITION_PROFILE_UNKNOWN: 'O perfil de extração da edition é desconhecido.',
+  EDITION_INTEGRITY_FAILED: 'A edition não confere.',
+  EVIDENCE_RECORD_INVALID: 'Um registro de evidência é inválido.',
+  SELECTION_RECORD_INVALID: 'Um registro de seleção é inválido.',
+  DOSSIER_INVALID: 'O dossiê é inválido.',
+  SOURCE_CHANGED: 'Uma fonte difere da edition registrada.',
+  CAPTURE_CHECK_FAILED: 'A captura registrada não confere.',
+  CLAIMS_CONTEXT_INVALID: 'O contexto de claims é inválido.',
+  LEXICON_INVALID: 'O léxico é inválido.',
+  INVENTORY_RULES_INVALID: 'As regras do inventário são inválidas.',
+  RULES_VERSION_MISMATCH: 'As regras do registro não são as desta versão.',
+  SUGGESTION_OTHER_EDITION: 'A sugestão é de outra edition.',
+  PROJECT_ROOT_IMMUTABLE: 'A pasta do projeto não muda; abra a outra pasta como outro projeto.',
+  WRITE_FAILED: 'O registro não pôde ser gravado.',
+  WRITE_CONFLICT: 'Já existe um registro com outros bytes; nada foi sobrescrito.',
+  RECORD_UNREADABLE: 'Um registro guardado não pode ser lido.',
+  NOTHING_TO_CONTINUE: 'Nenhuma resposta daquela pergunta passa na conferência mecânica com location.',
+  SERVER_ADDITIONS_UNREADABLE: 'Os acréscimos do servidor na pergunta não podem ser lidos.',
+  ARTIFACT_UNREADABLE: 'Um artefato da pergunta não pode ser lido.',
+  SNAPSHOT_UNAVAILABLE: 'Um snapshot da edition não está disponível.',
+  CLAIMS_CONTEXT_UNREADABLE: 'O contexto de claims não pode ser lido.',
+  COMPOSITION_FAILED: 'O pacote não pôde ser composto.',
+  FACTS_UNREADABLE: 'Os fatos do projeto não podem ser lidos.',
+  PROVENANCE_FAILED: 'A procedência do pacote não pôde ser feita.',
+  EDITION_UNREADABLE: 'A edition não pode ser lida.',
+  SERIALIZATION_FAILED: 'O pacote não pôde ser serializado.',
+  PACKAGE_NOT_PERSISTED: 'O pacote de evidências não pôde ser gravado; a pergunta ficou sem pacote.',
+  SELECTION_NOT_PERSISTED: 'O registro da seleção não pôde ser gravado; a pergunta ficou sem pacote.',
+};
+
+/// A catalog entry as a person reads it: the sentence in the page's language, then what it is
+/// about (the details, and the entry that caused it). A text the server sent as is passes through.
+function catalogText(entry) {
+  if (entry == null) return '';
+  if (typeof entry === 'string') return serverText(entry);
+  if (typeof entry !== 'object' || !entry.id) return JSON.stringify(entry);
+  const issue = ISSUES[issueKey({ code: entry.id, details: entry.details })];
+  const sentence = (LANG === 'pt' ? issue?.pt?.[0] ?? CATALOG_PT[entry.id] : issue?.en?.[0]) ?? entry.message ?? entry.id;
+  const details = Object.entries(entry.details ?? {}).filter(([k]) => k !== 'cause').map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
+  const cause = entry.details?.cause;
+  return [sentence, details.length ? `(${details.join('; ')})` : '', cause ? '← ' + catalogText(cause) : ''].filter(Boolean).join(' ');
+}
+
+/// The ISSUES key of a claims refusal: the code in lower case; a permission refusal by its permission.
+function issueKey(i) {
+  const code = String(i?.code ?? '');
+  return code === 'PERMISSION_NOT_GRANTED' ? `${i.details?.permission}_not_allowed` : code.toLowerCase();
+}
+
+/// What a check found, as structured data (a lexicon note, why a fact is stale): `{ check, ... }`.
+function checkText(found) {
+  if (found == null || typeof found !== 'object') return serverText(found);
+  return STRINGS[`check.${found.check}`] ? t(`check.${found.check}`, found) : JSON.stringify(found);
+}
+
 const UNKNOWN_ISSUE = {
   pt: ['problema sem descrição', 'O bibliotecário recusou por um motivo ainda sem explicação nesta página.'],
   en: ['undescribed problem', 'The librarian refused for a reason this page does not explain yet.'],
@@ -5632,7 +5789,7 @@ function copyDiffView(diff) {
 function checkView(c, s, turn) {
   const passed = c.report.mechanical_status === 'passed';
   const issue = i => {
-    const [label, help] = (ISSUES[i.code] ?? UNKNOWN_ISSUE)[LANG];
+    const [label, help] = (ISSUES[issueKey(i)] ?? UNKNOWN_ISSUE)[LANG];
     return el('li', {}, el('strong', { textContent: `${i.claim_id ?? t('check.answer')}: ` }), label, helpButton(help),
       el('div', { className: 'mono muted', textContent: i.code }));
   };
@@ -5787,7 +5944,7 @@ function renderFacts() {
         f.kind === 'CHANGE' ? null : el('div', { className: 'muted mono', textContent: t('facts.where', { symbol: f.symbol_name, line: f.declaration_line,
           location: `${f.path}:${f.line}${f.end_line !== f.line ? `–${f.end_line}` : ''}` }) }),
         ...changeLines(f),
-        f.status_reason ? el('div', { className: f.status === 'stale' ? 'error' : 'muted', textContent: serverText(f.status_reason) }) : null,
+        f.status_reason ? el('div', { className: f.status === 'stale' ? 'error' : 'muted', textContent: checkText(f.status_reason) }) : null,
         el('div', { className: 'muted', textContent: t('facts.note', { note: f.note }) }),
         el('div', { className: 'muted', style: 'font-size: 11px', textContent: t('facts.origin', { reviewed: f.reviewed, run: f.run, turn: f.turn, send: f.send, claim: f.claim_id }) }),
         actions(f)), { fact: f.id, status: f.status }))),
@@ -5880,7 +6037,7 @@ function factDeclaration(f) {
 }
 /// Why a fact's declaration line cannot be trusted in this run, or null.
 function factLineUnsure(f) {
-  if (f.status !== 'current') return t('facts.joinStale', { id: f.id, reason: serverText(f.status_reason ?? t(`facts.${f.status}`)) });
+  if (f.status !== 'current') return t('facts.joinStale', { id: f.id, reason: f.status_reason ? checkText(f.status_reason) : t(`facts.${f.status}`) });
   const cited = (f.citations ?? []).some(c => c.path === f.path && c.start_line <= f.declaration_line && f.declaration_line <= c.end_line);
   return cited ? null : t('facts.joinUncited', { id: f.id, line: f.declaration_line });
 }
@@ -6021,7 +6178,7 @@ const reviewable = turn => Boolean(turn?.query) && !turn.prepare_error;
 const H_CHECKS = ['h1', 'h2', 'h3'];
 /// H1 to H3 as the server checked them in this reading: the first refusal, or null. "Not applicable" (a
 /// question older than marks) is no refusal: the send decides then, as it always did.
-const refusedCheck = data => { for (const h of H_CHECKS) if (data?.checks?.[h]?.status === 'refused') return { h, why: data.checks[h].why ?? '' }; return null; };
+const refusedCheck = data => { for (const h of H_CHECKS) if (data?.checks?.[h]?.status === 'refused') return { h, why: catalogText(data.checks[h].why) }; return null; };
 /// The reviewed facts a question's package carries, from the record (the package, and the question's own list).
 const packageFacts = (turn, data) => [...new Set([...(data?.package?.query?.reviewed_facts ?? []).map(f => f.id), ...(turn?.gathered?.reviewed_facts ?? [])].map(String))];
 let reviewSeq = 0;
@@ -6905,7 +7062,7 @@ async function drawPath() {
 
 // G3: the calls /api/calls reports in `unresolved`, grouped by its reason, as the server gave them:
 // nothing is resolved, chosen or classified here. Collapsed: a count by reason, then each occurrence.
-const UNRESOLVED_REASONS = ['above_candidate_limit', 'no_candidate_in_project', 'node_limit'];
+const UNRESOLVED_REASONS = ['ABOVE_CANDIDATE_LIMIT', 'NO_CANDIDATE_IN_PROJECT', 'NODE_LIMIT'];
 function renderUnresolved(data) {
   const box = $('#pathUnresolved'), list = data?.unresolved ?? [];
   box.hidden = !list.length;
@@ -6926,8 +7083,8 @@ function renderUnresolved(data) {
       if (i != null) selectNode(i);
     } }),
     el('span', { className: 'muted mono', textContent: ` ${u.evidence.path}:${u.evidence.start_line}` }),
-    u.reason === 'above_candidate_limit' ? el('span', { className: 'muted', textContent: ` · ${t('path.unresolved.candidates', { n: u.candidates })}` }) : null,
-    u.reason === 'node_limit' ? el('span', { className: 'muted', textContent: ` · ${t('path.unresolved.target', { label: label(u.to) })} · `
+    u.reason === 'ABOVE_CANDIDATE_LIMIT' ? el('span', { className: 'muted', textContent: ` · ${t('path.unresolved.candidates', { n: u.candidates })}` }) : null,
+    u.reason === 'NODE_LIMIT' ? el('span', { className: 'muted', textContent: ` · ${t('path.unresolved.target', { label: label(u.to) })} · `
       + (STRINGS[`path.resolution.${u.resolution}`] ? t(`path.resolution.${u.resolution}`, { n: u.candidates }) : u.resolution) }) : null);
   $('#pathUnresolvedBody').replaceChildren(...[...by].filter(([, items]) => items.length).flatMap(([r, items]) => [
     el('h4', { textContent: said(`path.unresolved.title.${r}`, `${r} (${items.length})`, { n: items.length }) }),
@@ -6966,7 +7123,7 @@ function foldMany(data, full) {
   const places = new Map(full.nodes.map(n => [n.id, n.path ? `${n.path}:${n.line}` : '']));
   const add = (occurrence, link) => { if (!lists.has(occurrence)) lists.set(occurrence, []); lists.get(occurrence).push({ ...link, place: places.get(link.to) }); };
   for (const l of full.links) if (dashed(l)) add(l.occurrence, l);
-  for (const u of full.unresolved ?? []) if (u.reason === 'node_limit' && u.resolution === 'homonym') add(u.occurrence, { ...u, basis: u.candidate_edge ? 'graph_edge' : 'type' });
+  for (const u of full.unresolved ?? []) if (u.reason === 'NODE_LIMIT' && u.resolution === 'homonym') add(u.occurrence, { ...u, basis: u.candidate_edge ? 'name' : 'type' });
   const many = new Map([...lists].filter(([, ls]) => ls.length > MANY));
   if (!many.size) return data;
   const links = [], boxes = [], seen = new Set();
@@ -7328,16 +7485,16 @@ async function checkLexicon() {
 function showProposal(p) {
   const box = $('#lexiconProposal');
   box.hidden = false;
-  if (p.error) { box.replaceChildren(el('p', { className: 'error', textContent: p.error })); return; }
+  if (p.error) { box.replaceChildren(el('p', { className: 'error', textContent: catalogText(p.error) })); return; }
   const line = r => el('li', { style: 'cursor: default' },
     el('span', { className: 'tag', textContent: r.status === 'accepted' ? t('lexicon.accepted') : t('lexicon.rejected') }), ' ',
     ...r.words.map(w => el('span', { className: `chip ${r.code_terms.includes(w) ? 'hit' : ''}`, textContent: w, title: r.code_terms.includes(w) ? t('lexicon.inCode') : '' })),
-    r.notes.length ? el('div', { className: 'muted', textContent: r.notes.map(serverText).join(' · ') }) : null);
+    r.notes.length ? el('div', { className: 'muted', textContent: r.notes.map(checkText).join(' · ') }) : null);
   const stops = p.stop_report ?? [], stopsAccepted = p.stop_accepted ?? 0;
   const stopLine = r => el('li', { style: 'cursor: default' },
     el('span', { className: 'tag', textContent: r.status === 'accepted' ? t('lexicon.accepted') : t('lexicon.rejected') }), ' ',
     el('span', { className: 'chip', textContent: r.word }),
-    r.notes.length ? el('div', { className: 'muted', textContent: r.notes.map(serverText).join(' · ') }) : null);
+    r.notes.length ? el('div', { className: 'muted', textContent: r.notes.map(checkText).join(' · ') }) : null);
   const apply = el('button', { className: 'primary', textContent: t('lexicon.apply', { n: p.accepted, stops: stopsAccepted }),
     disabled: !p.accepted && !stopsAccepted });
   // 2.10: Aplicar takes the proposal to the lexicon's text and opens Salvar, with the list of the fields
@@ -7395,8 +7552,9 @@ function renderBrowse() {
   $('#browsePath').textContent = data.path ? `${data.path}${data.marker ? t('browse.project', { marker: data.marker }) : ''}` : t('browse.choose');
   $('#browseUp').disabled = !data.parent;
   $('#browsePick').disabled = !data.path;
+  // At the root of the picker, the user folder comes with the code `home` (step 2): the page names it.
   $('#browseList').replaceChildren(...data.dirs.map(d => el('li', { onclick: () => browse(d.path) },
-    d.name, d.marker ? el('span', { className: 'tag', textContent: d.marker, style: 'margin-left: 8px' }) : null)));
+    !data.path && d.name === 'home' ? t('browse.home') : d.name, d.marker ? el('span', { className: 'tag', textContent: d.marker, style: 'margin-left: 8px' }) : null)));
 }
 
 $('#openProject').addEventListener('click', openProject);

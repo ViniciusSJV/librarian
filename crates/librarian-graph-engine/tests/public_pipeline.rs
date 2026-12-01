@@ -111,7 +111,7 @@ fn changed_unselected_source_blocks_query_and_preserves_old_bundle() {
         prepare_query(&dossier, Some("Pergunta"), &["F1"], 0, |s| checks
             .validate(s))
         .unwrap_err()
-        .contains("SHA-256 diferente")
+        .to_string().contains("sha256_differs")
     );
     assert_eq!(fs::read(bundle.join("dossier.json")).unwrap(), baseline);
 }
@@ -136,7 +136,7 @@ fn rejects_invalid_references_selections_and_report_outside_selection() {
     f.evidence.sources.push(report);
     assert!(prepare_query(&f.dossier(), None, &["F1"], 0, |_| Ok(None))
         .unwrap_err()
-        .contains("execution exige kind test_run"));
+        .to_string().contains("execution_not_a_record"));
 }
 
 #[test]
@@ -165,7 +165,7 @@ fn rejects_empty_fields_even_on_unselected_facts() {
         })
         .unwrap_err();
         assert!(
-            error.contains(&format!("fact.{field} must not be empty")),
+            error.to_string().contains(&format!("fact.{field} must not be empty")),
             "{error}"
         );
     }
@@ -177,7 +177,7 @@ fn rejects_empty_fields_even_on_unselected_facts() {
         .for_each(|fact| fact.source_id = " ".into());
     assert!(prepare_query(&f.dossier(), None, &["F1"], 0, |_| Ok(None))
         .unwrap_err()
-        .contains("source.id must not be empty"));
+        .to_string().contains("source_id_empty"));
 }
 
 #[test]
@@ -188,10 +188,10 @@ fn public_boundary_rejects_duplicate_sources_empty_question_and_callback_failure
     f.evidence.sources.pop();
     assert!(prepare_query(&f.dossier(), Some(" \n"), &["F1"], 0, |_| Ok(None)).is_err());
     assert!(prepare_query(&f.dossier(), Some("Q"), &["F1"], 0, |_| Err(
-        "storage unavailable".into()
+        librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InternalError).with("cause", "storage unavailable")
     ))
     .unwrap_err()
-    .contains("storage unavailable"));
+    .to_string().contains("storage unavailable"));
     let prepared =
         prepare_query(&f.dossier(), Some("Q"), &["F1"], usize::MAX, |_| Ok(None)).unwrap();
     let query: Value = serde_json::from_str(prepared.query_json().unwrap()).unwrap();

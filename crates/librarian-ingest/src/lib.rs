@@ -11,6 +11,7 @@ pub mod resolve;
 pub mod search;
 
 use extractors::Registry;
+use librarian_core::catalog::{Id, Notice};
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::{
@@ -181,11 +182,11 @@ fn relative(path: &str) -> Result<PathBuf> {
             .split('/')
             .any(|s| s.is_empty() || s == "." || s == "..")
     {
-        return Err(format!("Non-canonical relative path: {path}").into());
+        return Err(Notice::new(Id::InvalidRequest).with("check", "non_canonical_path").with("path", path).into());
     }
     let p = Path::new(path);
     if p.components().any(|c| !matches!(c, Component::Normal(_))) {
-        return Err(format!("Unsafe relative path: {path}").into());
+        return Err(Notice::new(Id::InvalidRequest).with("check", "unsafe_path").with("path", path).into());
     }
     Ok(p.to_owned())
 }
@@ -196,18 +197,18 @@ fn checked_path(root: &Path, path: &str) -> Result<PathBuf> {
     for c in rel.components() {
         full.push(c);
         if fs::symlink_metadata(&full)?.file_type().is_symlink() {
-            return Err(format!("Symbolic links are not accepted: {}", full.display()).into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "symbolic_link").with("path", full.display().to_string()).into());
         }
     }
     if !full.canonicalize()?.starts_with(root) {
-        return Err("Path escapes the project/edition root".into());
+        return Err(Notice::new(Id::InvalidRequest).with("check", "path_escapes_root").into());
     }
     Ok(full)
 }
 
 fn config_check(config: &Config) -> Result<()> {
     if config.project.trim().is_empty() || config.inputs.is_empty() {
-        return Err("Project and inputs are required".into());
+        return Err(Notice::new(Id::InvalidRequest).with("check", "project_and_inputs_required").into());
     }
     for input in &config.inputs {
         relative(input)?;
@@ -235,7 +236,7 @@ fn walk(
             let name = entry
                 .file_name()
                 .into_string()
-                .map_err(|_| "Non-UTF-8 path")?;
+                .map_err(|_| Notice::new(Id::InvalidRequest).with("check", "non_utf8_path"))?;
             children.push(format!("{rel}/{name}"));
         }
         children.sort();
@@ -247,7 +248,7 @@ fn walk(
             found.insert(rel.into());
         }
     } else {
-        return Err(format!("Not a regular file/directory: {rel}").into());
+        return Err(Notice::new(Id::InvalidRequest).with("check", "not_a_regular_file").with("path", rel).into());
     }
     Ok(())
 }
@@ -259,7 +260,7 @@ fn discover(registry: &Registry, root: &Path, config: &Config) -> Result<Vec<Str
         walk(registry, root, input, true, &mut paths)?;
     }
     if paths.is_empty() {
-        return Err("No source files selected".into());
+        return Err(Notice::new(Id::InvalidRequest).with("check", "no_source_files").into());
     }
     Ok(paths.into_iter().collect())
 }
@@ -338,7 +339,7 @@ pub fn generate_with_profile(
     destination: &Path,
 ) -> Result<Manifest> {
     let registry =
-        Registry::for_identity(identity).ok_or_else(|| format!("Unknown extractor profile: {identity}"))?;
+        Registry::for_identity(identity).ok_or_else(|| Notice::new(Id::EditionProfileUnknown).with("profile", identity))?;
     generate_with(registry, root, config, destination)
 }
 
@@ -397,12 +398,12 @@ fn generate_with(
     let target = parent.canonicalize()?.join(
         destination
             .file_name()
-            .ok_or("Destination needs a directory name")?,
+            .ok_or(Notice::new(Id::InvalidRequest).with("check", "destination_without_name"))?,
     );
     for input in &config.inputs {
         let input = checked_path(&root, input)?;
         if input.is_dir() && target.starts_with(input) {
-            return Err("Destination overlaps source inputs".into());
+            return Err(Notice::new(Id::InvalidRequest).with("check", "destination_overlaps_inputs").into());
         }
     }
     fs::create_dir(&target)?;
@@ -431,7 +432,7 @@ impl Catalog {
         // The edition's own profile verifies it; a newer extractor is never tried instead.
         let registry = Registry::for_identity(&manifest.extractor)
             .filter(|r| manifest.schema_version == SCHEMA_VERSION && manifest.limits == r.limits())
-            .ok_or("Unsupported schema, extractor or limits")?;
+            .ok_or(Notice::new(Id::EditionIntegrityFailed).with("check", "schema_extractor_or_limits"))?;
         if manifest
             .files
             .keys()
@@ -439,13 +440,13 @@ impl Catalog {
             .collect::<BTreeSet<_>>()
             != RECORDS.into_iter().collect()
         {
-            return Err("Unexpected record files".into());
+            return Err(Notice::new(Id::EditionIntegrityFailed).with("check", "unexpected_record_files").into());
         }
         let mut records = BTreeMap::new();
         for (name, expected) in &manifest.files {
             let bytes = fs::read(checked_path(&root, name)?)?;
             if hash(&bytes) != *expected {
-                return Err(format!("Record hash mismatch: {name}").into());
+                return Err(Notice::new(Id::EditionIntegrityFailed).with("check", "record_hash").with("record", name.as_str()).into());
             }
             records.insert(name.clone(), bytes);
         }
@@ -458,7 +459,7 @@ impl Catalog {
             || symbols.len() != manifest.symbol_count
             || diagnostics.len() != manifest.diagnostic_count
         {
-            return Err("Record counts do not match manifest".into());
+            return Err(Notice::new(Id::EditionIntegrityFailed).with("check", "record_counts").into());
         }
         let mut snapshots = BTreeMap::new();
         let mut expected_symbols = Vec::new();
@@ -474,14 +475,14 @@ impl Catalog {
                     .bytes()
                     .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             {
-                return Err("Invalid snapshot hash".into());
+                return Err(Notice::new(Id::EditionIntegrityFailed).with("check", "snapshot_hash").into());
             }
             let bytes = fs::read(checked_path(&root, &format!("snapshots/{}", s.sha256))?)?;
             if source(registry, s.path.clone(), &bytes) != s {
-                return Err(format!("Snapshot/source mismatch: {}", s.path).into());
+                return Err(Notice::new(Id::EditionIntegrityFailed).with("check", "snapshot_source").with("path", s.path.as_str()).into());
             }
             if paths.insert(s.path.clone(), s.id.clone()).is_some() {
-                return Err("Duplicate source path".into());
+                return Err(Notice::new(Id::EditionIntegrityFailed).with("check", "duplicate_source_path").into());
             }
             if let Some(extractor) = registry.extractor(&s.language) {
                 let mut found = extractor.extract(&s, &bytes);
@@ -491,27 +492,27 @@ impl Catalog {
             }
             snapshots.insert(s.id.clone(), bytes);
             if source_map.insert(s.id.clone(), s).is_some() {
-                return Err("Duplicate source ID".into());
+                return Err(Notice::new(Id::EditionIntegrityFailed).with("check", "duplicate_source_id").into());
             }
         }
         if symbols != expected_symbols
             || chunks != expected_chunks
             || diagnostics != expected_diagnostics
         {
-            return Err("Extraction records do not match the preserved source bytes".into());
+            return Err(Notice::new(Id::EditionIntegrityFailed).with("check", "extraction_records").into());
         }
         let mut names: BTreeMap<String, Vec<String>> = BTreeMap::new();
         let mut symbol_map = BTreeMap::new();
         for s in symbols {
             names.entry(s.name.clone()).or_default().push(s.id.clone());
             if symbol_map.insert(s.id.clone(), s).is_some() {
-                return Err("Duplicate symbol ID".into());
+                return Err(Notice::new(Id::EditionIntegrityFailed).with("check", "duplicate_symbol_id").into());
             }
         }
         let mut chunk_map = BTreeMap::new();
         for c in chunks {
             if chunk_map.insert(c.id.clone(), c).is_some() {
-                return Err("Duplicate chunk ID".into());
+                return Err(Notice::new(Id::EditionIntegrityFailed).with("check", "duplicate_chunk_id").into());
             }
         }
         Ok(Self {

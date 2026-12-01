@@ -248,7 +248,7 @@ fn what_does_not_agree_is_refused_by_the_level_that_finds_it() {
     let original = turn_read.package.clone();
     turn_read.package.push(b' ');
     let refused = check::check_package(&keeper, Ok(&catalog), &turn_read.files(), &turn_read.record()).unwrap_err().to_string();
-    assert_eq!(refused, "H1: o pacote não é o que a marca nomeia; nada foi enviado");
+    assert!(refused.starts_with("PACKAGE_CHECK_FAILED: ") && refused.contains(r#""check":"package_not_the_marked_one","level":"integrity""#), "{refused}");
     // A unit whose text the snapshot does not give, under a mark that names it: H2.
     let mut package: EvidencePackage = serde_json::from_slice(&original).unwrap();
     package.units[0].text_sha256 = Sha256Hex::try_from("0".repeat(64)).unwrap();
@@ -257,12 +257,12 @@ fn what_does_not_agree_is_refused_by_the_level_that_finds_it() {
     turn_read.package = forged;
     turn_read.question["evidence"]["sha256"] = Value::String(hash(&turn_read.package));
     let refused = check::check_package(&keeper, Ok(&catalog), &turn_read.files(), &turn_read.record()).unwrap_err().to_string();
-    assert!(refused.starts_with("H2: TextDiffers"), "{refused}");
+    assert!(refused.starts_with("PACKAGE_CHECK_FAILED: ") && refused.contains("TextDiffers") && refused.contains(r#""check":"units""#) && refused.contains(r#""level":"sources""#), "{refused}");
     // No edition to check against: H2 says so.
     turn_read.package = original.clone();
     turn_read.question["evidence"]["sha256"] = Value::String(hash(&original));
     let refused = check::check_package(&keeper, Err("sem edition".into()), &turn_read.files(), &turn_read.record()).unwrap_err().to_string();
-    assert_eq!(refused, "H2: edition indisponível (sem edition); nada foi enviado");
+    assert!(refused.contains(r#""check":"edition_unavailable""#) && refused.contains(r#""level":"sources""#), "{refused}");
 }
 
 /// The core reads no file, runs nothing, asks for no variable and knows no consumer: whatever it
@@ -275,7 +275,7 @@ fn the_core_reads_nothing_by_itself_and_knows_no_consumer() {
         ("check.rs", include_str!("../src/check.rs")),
         ("identity.rs", include_str!("../src/identity.rs")),
         ("keeper.rs", include_str!("../src/keeper.rs")),
-        ("lacuna.rs", include_str!("../src/lacuna.rs")),
+        ("gap_cycle.rs", include_str!("../src/gap_cycle.rs")),
         ("package.rs", include_str!("../src/package.rs")),
         ("selection.rs", include_str!("../src/selection.rs")),
         ("suggestion.rs", include_str!("../src/suggestion.rs")),

@@ -232,7 +232,7 @@ fn the_kinds_are_apart() {
     assert_eq!((abstract_.links.len(), abstract_.counts.abstract_calls, abstract_.counts.ruled_out), (0, 1, 0));
     // A homonym is possible too, in another group.
     assert_eq!(direct(&s, "Dois.copiar", "possible", Some("type")), ["Base.usar: self.copiar()"]);
-    assert_eq!(direct(&s, "Dois.copiar", "possible", Some("graph_edge")), ["solto: x.copiar()"]);
+    assert_eq!(direct(&s, "Dois.copiar", "possible", Some("name")), ["solto: x.copiar()"]);
     // The plain function is ruled out of both calls, by their form: counted, never a use.
     let plain = used(&s, "copiar", 1);
     assert_eq!((plain.links.len(), plain.counts.ruled_out), (0, 2));
@@ -267,7 +267,7 @@ fn the_walk_goes_up_by_the_linked_uses_only_and_never_by_a_decorator() {
     assert_eq!(layers("marcar"), [at("marcar", 0), at("montar", 1), at("passar", 1)]);
     // A body that may run is shown and stops; a homonym is in the list of the direct uses, never drawn.
     assert_eq!(layers("Dois.copiar"), [at("Base.usar", 1), at("Dois.copiar", 0)]);
-    assert_eq!(direct(&s, "Dois.copiar", "possible", Some("graph_edge")), ["solto: x.copiar()"]);
+    assert_eq!(direct(&s, "Dois.copiar", "possible", Some("name")), ["solto: x.copiar()"]);
     assert!(!used(&s, "Dois.copiar", 1).truncated);
 }
 
