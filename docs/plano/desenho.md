@@ -105,6 +105,8 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
 **Ajuste da decisão 62 (MAP-Q41):** a linha cheia aceita o alvo `OUT_OF_PROJECT` quando a regra sabe que a chamada vai para fora (ex.: receptor de tipo de fora); o `basis` e a evidência dizem por quê; o percurso não segue e a ligação aparece como ponta "fora do projeto". O portão compara com a verdade `externo` das fixtures.
  
 **Ajuste da decisão 63 (MAP-Q42):** cinco selos novos, que valem para a evidência inteira, entram no próprio v0: `NOT_ATOMIC_SNAPSHOT` (fontes não lidas num instante único), `NOT_SIGNED` (hashes conferem consistência, não autenticidade), `MECHANICAL_CHECK_ONLY` (conferência mecânica, não de sentido), `WRITTEN_NAMES_ONLY` (só nomes escritos), `WRITTEN_TYPES_ONLY` (só tipos escritos, sem inferência). Os outros textos de escopo de hoje saem ou viram lacuna local (relatório 09).
+
+**Ajuste da decisão 74 (documentação 2, 01/12/2026):** cada ligação diz o tipo de relação (`relation_kind`: `call`, `field_read`, `field_write`, `control_dependence`); o nome não é `relation` porque o código já usa `relation` para `calls`, `instantiates` e `decorates` (`graph/v2.rs:356`, `:393-402`), que viram o `call_kind`. O `call_kind` é obrigatório no `call` (no alvo do projeto e em cada candidata) e proibido nos outros tipos; no alvo `OUT_OF_PROJECT` pode faltar, e ali a falta quer dizer "não determinado", nunca `calls`. Só `call` é calculado; a entrega declara cada tipo não calculado com o aviso `RELATION_KIND_NOT_COMPUTED`, de tipo `cut` (o dos limites), com o tipo em `details.relation_kind`, sem `continue_from` e fora do ciclo da lacuna. A resolução semântica e a execução observada são origens (`basis`), não tipos de relação. **Emenda ao v0, com prazo:** o v0 aceita correções até o fim do passo 2; no passo 2, só as que a decisão 58 deixou abertas ("Para depois", acima: o catálogo e o `basis` como listas fechadas); qualquer outra mudança no contrato, no passo 2 ou depois, é versão nova. Os exemplos conferidos na época (o da HC-76, acima; o `Vec::len` da decisão 62) não foram gravados; os refeitos estão em `contrato/exemplos/`.
  
 **Para depois:** fechar no schema o catálogo (decisão 54) e o `basis` como listas fechadas, no passo 2, depois do inventário; identificar a pessoa do visto (`by`) quando o Librarian for a uma empresa.
  
@@ -171,6 +173,14 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
         "WRITTEN_TYPES_ONLY"
       ]
     },
+    "RelationKind": {
+      "description": "Relation kind of a link (decision 74), closed list. Only 'call' is computed; the delivery declares each kind not computed with a RELATION_KIND_NOT_COMPUTED notice. Semantic resolution and observed execution are origins (verdict.basis), not relation kinds",
+      "enum": ["call", "field_read", "field_write", "control_dependence"]
+    },
+    "CallKind": {
+      "description": "For relation_kind 'call', per target (decision 74): required on a project-symbol target and on every candidate; forbidden for other kinds. On an OUT_OF_PROJECT target it may be absent, and absence there means 'not determined', never 'calls'",
+      "enum": ["calls", "instantiates", "decorates"]
+    },
     "CatalogId": {
       "description": "Gap, cut or refusal identifier (decision 54); unknown ids must be read as an unknown gap",
       "type": "string",
@@ -188,14 +198,31 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
         "message": { "type": "string" },
         "at_node": { "$ref": "#/$defs/SymbolId" },
         "at_link": { "$ref": "#/$defs/OccurrenceId" },
-        "details": { "type": "object" },
+        "details": {
+          "description": "For RELATION_KIND_NOT_COMPUTED: { relation_kind } (decision 74)",
+          "type": "object"
+        },
         "continue_from": {
           "description": "For cuts: where the agent may continue (decision 2)",
           "type": "array",
           "items": { "$ref": "#/$defs/SymbolId" }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": { "properties": { "id": { "const": "RELATION_KIND_NOT_COMPUTED" } }, "required": ["id"] },
+      "then": {
+        "description": "Relation kind not computed by this Librarian version (decision 74): a scope limit, kind 'cut'. It does not enter the gap cycle (there is no evidence to ask for) and has no continue_from",
+        "properties": {
+          "kind": { "const": "cut" },
+          "details": {
+            "type": "object",
+            "required": ["relation_kind"],
+            "properties": { "relation_kind": { "$ref": "#/$defs/RelationKind" } }
+          }
+        },
+        "required": ["details"],
+        "not": { "required": ["continue_from"] }
+      }
     },
     "Review": {
       "description": "Person review joined from the append-only log (decisions 52, 55)",
@@ -221,6 +248,7 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
       "required": ["target"],
       "properties": {
         "target": { "$ref": "#/$defs/SymbolId" },
+        "call_kind": { "$ref": "#/$defs/CallKind" },
         "discarded_by_person": {
           "type": "object",
           "required": ["by", "at", "source"],
@@ -237,9 +265,10 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
     },
     "Link": {
       "type": "object",
-      "required": ["id", "proof", "verdict", "review", "traversal", "seals"],
+      "required": ["id", "relation_kind", "proof", "verdict", "review", "traversal", "seals"],
       "properties": {
         "id": { "$ref": "#/$defs/OccurrenceId" },
+        "relation_kind": { "$ref": "#/$defs/RelationKind" },
         "proof": { "$ref": "#/$defs/Proof" },
         "verdict": {
           "description": "Rule verdict, immutable in the edition (decisions 9, 52)",
@@ -257,6 +286,7 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
                 { "const": "OUT_OF_PROJECT" }
               ]
             },
+            "call_kind": { "$ref": "#/$defs/CallKind" },
             "candidates": { "type": "array", "items": { "$ref": "#/$defs/Candidate" } },
             "out_of_project_possible": { "type": "boolean" },
             "reason": { "$ref": "#/$defs/CatalogId" },
@@ -270,7 +300,27 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
         },
         "seals": { "type": "array", "items": { "$ref": "#/$defs/Seal" } }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": { "properties": { "relation_kind": { "const": "call" } }, "required": ["relation_kind"] },
+      "then": {
+        "properties": {
+          "verdict": {
+            "type": "object",
+            "if": { "type": "object", "properties": { "target": { "$ref": "#/$defs/SymbolId" } }, "required": ["target"] },
+            "then": { "type": "object", "required": ["call_kind"] },
+            "properties": { "candidates": { "type": "array", "items": { "type": "object", "required": ["call_kind"] } } }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "verdict": {
+            "type": "object",
+            "not": { "type": "object", "required": ["call_kind"] },
+            "properties": { "candidates": { "type": "array", "items": { "type": "object", "not": { "type": "object", "required": ["call_kind"] } } } }
+          }
+        }
+      }
     },
     "Fact": {
       "type": "object",

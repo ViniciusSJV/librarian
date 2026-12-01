@@ -2,7 +2,7 @@
 
 **Estado:** Parada 3 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
-**Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Desenho: [desenho.md](desenho.md), seções 1 a 4 e 9c (a fonte principal). Relatórios citados: [06](../reports/mapeamento/06-extrator.md) seção E, [08](../reports/mapeamento/08-percurso-envelope.md) seção B. As respostas das conferências do passo 0 (descritores, lambda e closure, trait do `impl`, unidade de coluna).
+**Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Desenho: [desenho.md](desenho.md), seções 1 a 4 e 9c (a fonte principal). Relatórios citados: [06](../reports/mapeamento/06-extrator.md) seção E, [08](../reports/mapeamento/08-percurso-envelope.md) seção B. As respostas das conferências do passo 0: [parada-1.md](../reports/passo-00/parada-1.md) (a régua do Rust pelo índice SCIP, RD-67; o Python sem índice, RD-66) e [parada-2.md](../reports/passo-00/parada-2.md), seção 1 (descritores, lambda e closure, trait do `impl`, unidade de coluna; RD-69).
 
 ## Objetivo
 
@@ -10,7 +10,7 @@ Dar a cada símbolo um **id de identidade** estável, na gramática de símbolo 
 
 ## RD que cumpre
 
-RD-17 (ids próprios por projeto), RD-18 (identidade separada da prova), RD-29 (gramática do SCIP, sem a versão), RD-47 (a forma), RD-48 (a chave do projeto), RD-49 (nomes repetidos; símbolos sem nome), RD-50 (a ocorrência), RD-57 (a conferência das `occKey`; o sorteio do `amostra.js`), RD-58 (a chamada fora de função tem o módulo como dono).
+RD-17 (ids próprios por projeto), RD-18 (identidade separada da prova), RD-29 (gramática do SCIP, sem a versão), RD-47 (a forma), RD-48 (a chave do projeto), RD-49 (nomes repetidos; símbolos sem nome), RD-50 (a ocorrência), RD-57 (a conferência das `occKey`; o sorteio do `amostra.js`), RD-58 (a chamada fora de função tem o módulo como dono), RD-66, RD-67 e RD-69 (as respostas do passo 0).
 
 ## Como os ids são hoje (relatório 06, E; verificado lá)
 
@@ -26,12 +26,14 @@ Um byte mudado num arquivo muda o id de todo símbolo dele (MAP-O76); o projeto 
 ## O que muda
 
 1. **O id de identidade do símbolo** (RD-47): `librarian <linguagem> <projeto> . <descritores>`, ex.: `librarian python healthchecks . hc.api.models/Check#ping().`.
-   - Descritores na convenção de cada indexador, como o passo 0 conferiu; se não bateu, caem para o caminho do arquivo (RD-47).
+   - Descritores por linguagem, como o passo 0 conferiu:
+     - **Rust** (a régua é o índice SCIP do rust-analyzer 1.98.1, RD-67): na biblioteca, o caminho de módulo, como o desenho supunha. Nos binários (`src/bin/`), nas cenas (`caps/`) e nos testes de integração (`tests/`), o índice não distingue os alvos de compilação (`main().` é o mesmo símbolo em 18 arquivos): ali entra o caminho do arquivo ou o nome do alvo de compilação; a escolha e o detalhe na Parada 1 deste passo, com a conferência de colisão (RD-69).
+     - **Python** (sem índice SCIP: o scip-python 0.6.8 não carrega no Windows, RD-66): a convenção suposta no desenho, sem indexador para conferir; a reserva é o caminho do arquivo (RD-47). Uma tentativa com o scip-python num contêiner Docker, antes deste passo, fica a critério do usuário (RD-66).
    - O que muda a identidade: renomear, mover de arquivo ou de módulo. Mudar o corpo ou as linhas acima só muda o id de prova.
    - Se o tamanho incomodar, um hash da forma legível só como chave interna (RD-47).
-2. **Nomes repetidos** (RD-49): pelo papel quando existe (getter, setter ou deleter da property; o trait do `impl`, na escrita que o passo 0 conferiu no rust-analyzer); pela ordem (`x().`, `x(+1).`) só sem papel, com a marca `ORDER_DEPENDENT_IDENTITY`.
-3. **Símbolos sem nome** (RD-49): lambda e closure não ganham identidade; ficam dentro da função que as contém, só com o id de prova; a chamada de dentro aparece como da função de fora, com a marca `INSIDE_LAMBDA`. Como o extrator trata isso hoje é a resposta do passo 0.
-4. **A identidade da ocorrência** (RD-50): identidade do dono + texto chamado + ordem dentro do dono. Prova: a faixa de bytes (como hoje) + o hash do trecho; linha e coluna derivadas dos bytes, na unidade que o passo 0 conferiu no SCIP. A chamada fora de função tem o **módulo** como dono, com o descritor de módulo do SCIP (ex.: `hc.api.urls/`; RD-58).
+2. **Nomes repetidos** (RD-49): pelo papel quando existe (getter, setter ou deleter da property; o trait do `impl`, na escrita do rust-analyzer: o trait num segundo colchete, com os genéricos, `Mul<Self>` e `Mul<Tuple>` separados; RD-69); pela ordem (`x().`, `x(+1).`) só sem papel, com a marca `ORDER_DEPENDENT_IDENTITY`.
+3. **Símbolos sem nome** (RD-49): lambda e closure não ganham identidade; ficam dentro da função que as contém, só com o id de prova; a chamada de dentro aparece como da função de fora, com a marca `INSIDE_LAMBDA`. O extrator de hoje já não dá símbolo a lambda nem a closure e põe a chamada de dentro na função de fora, como o desenho quer (RD-69); a marca `INSIDE_LAMBDA` é trabalho novo deste passo.
+4. **A identidade da ocorrência** (RD-50): identidade do dono + texto chamado + ordem dentro do dono. Prova: a faixa de bytes (como hoje) + o hash do trecho; linha e coluna derivadas dos bytes, em bytes UTF-8 no Rust (`position_encoding` 1 do índice, RD-67); no Python, sem conferência (RD-66): a unidade fica declarada na Parada 1. A chamada fora de função tem o **módulo** como dono, com o descritor de módulo do SCIP (ex.: `hc.api.urls/`; RD-58).
 5. **A chave do projeto** (RD-48): nome curto escolhido pela pessoa ao abrir o projeto (minúsculas, números e hífen), único na instalação (nome repetido é recusado). A origem (URL do Git, se houver, e o commit) fica gravada à parte. A `.studio` passa a usar o mesmo nome como chave: hoje as chaves são `healthchecks-25597e41` e `renderer-9b78f3a9` (nome mais um sufixo). Onde a chave nasce no studio, a Parada 1 confere (não mapeado). Mudar o nome é migração explícita, com registro, nunca efeito colateral (RD-48).
 6. **A migração da `.studio` real** (item próprio, na Parada 3 deste passo, depois das Paradas 1 e 2):
    - **Quando:** só depois de três coisas: o backup da `.studio` feito e conferido no passo 0 (spec-00, item 1); o código do passo 3 aprovado pelo portão; a migração ensaiada numa cópia, com o mesmo script, e o resultado validado pelo usuário.
@@ -60,7 +62,7 @@ Um byte mudado num arquivo muda o id de todo símbolo dele (MAP-O76); o projeto 
 - Todo símbolo e toda ocorrência dos dois projetos têm identidade; nenhuma identidade de símbolo se repete sem marca; nenhuma de ocorrência se repete.
 - Uma linha acrescentada no topo de um arquivo (numa cópia) muda o id de prova dos símbolos dele e **não** muda a identidade (o caso que hoje quebra tudo, relatório 06, E).
 - A conferência das `occKey` no portão: 0 colisões nas fixtures.
-- Se o SCIP virou régua no passo 0: os descritores do Librarian casam com os do índice nos casos da amostra; os que não casam, listados com o motivo.
+- No Rust (RD-67): os descritores do Librarian casam com os do índice nos casos da amostra; os que não casam, listados com o motivo (entre eles, o código fora de um `cfg` ativo, que o índice não tem: 33 chamadas, em `renderer/src/count.rs:116`). No Python, sem índice (RD-66), essa conferência não se aplica; vale a de colisão.
 - O portão de precisão: APROVADO, com as mesmas contagens.
 - A `.studio` real migrada para `healthchecks` e `raytracer`, com o registro e a conferência validados pelo usuário (item 6).
 - `docs/plano/00-estado.md` atualizado.
@@ -71,7 +73,7 @@ Um byte mudado num arquivo muda o id de todo símbolo dele (MAP-O76); o projeto 
 
 ## Riscos
 
-- **A convenção dos indexadores não bater** com a suposta (RD-47): depende do passo 0; a reserva é o caminho do arquivo.
+- **A convenção dos indexadores não bater** com a suposta (RD-47): no Rust, conferida (RD-67, RD-69); no Python, sem conferência (RD-66); a reserva é o caminho do arquivo.
 - **A ordem como identidade** é frágil: uma nova chamada igual acima, na mesma função, muda a ordem; por isso a marca e o "a revisar" (RD-49, RD-50).
 - **A edition muda de formato:** os runs antigos da `.studio` deixam de abrir pelo perfil novo (RD-21 aceita); o portão confere as editions antigas pelo `verify-graph` (relatório do portão, "Editions antigas"), o que pode pedir tratar o perfil antigo à parte.
 - **A troca da chave do projeto na `.studio` real** (item 6): é o único ponto do passo que mexe na original. Por isso: backup do passo 0 antes; ensaio numa cópia; conferência arquivo a arquivo; validação do usuário antes de apagar a pasta antiga. Até a Parada 3, o portão continua conferindo que a original não mudou.

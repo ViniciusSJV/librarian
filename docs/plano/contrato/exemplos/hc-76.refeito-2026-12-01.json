@@ -1,0 +1,118 @@
+{
+  "contract_version": "0",
+  "request": {
+    "contract_version": "0",
+    "project": "healthchecks",
+    "entry_nodes": ["librarian python healthchecks . hc.api.views/ping()."],
+    "delivery": "whole_path",
+    "direction": "callees",
+    "limits": { "depth": 1, "max_nodes": 120 }
+  },
+  "request_sha256": "illustrative",
+  "project": {
+    "key": "healthchecks",
+    "origin": { "commit": "6c05a7a" }
+  },
+  "edition": "illustrative",
+  "nodes": [
+    {
+      "id": "librarian python healthchecks . hc.api.views/ping().",
+      "kind": "function",
+      "label": "ping",
+      "proof": {
+        "proof_id": "illustrative",
+        "path": "hc/api/views.py",
+        "start_byte": 0,
+        "end_byte": 0,
+        "start_line": 201,
+        "end_line": 266,
+        "excerpt_sha256": "illustrative"
+      },
+      "excerpt": "illustrative",
+      "is_test": { "value": false },
+      "seals": []
+    },
+    {
+      "id": "librarian python healthchecks . hc.api.models/Check#ping().",
+      "kind": "method",
+      "label": "Check.ping",
+      "proof": {
+        "proof_id": "illustrative",
+        "path": "hc/api/models.py",
+        "start_byte": 0,
+        "end_byte": 0,
+        "start_line": 493,
+        "end_line": 493,
+        "excerpt_sha256": "illustrative"
+      },
+      "excerpt": "illustrative",
+      "is_test": { "value": false },
+      "seals": ["REVIEWED_BY_PERSON"]
+    }
+  ],
+  "links": [
+    {
+      "id": {
+        "owner": "librarian python healthchecks . hc.api.views/ping().",
+        "callee_text": "check.ping",
+        "order": 1
+      },
+      "relation_kind": "call",
+      "proof": {
+        "proof_id": "illustrative",
+        "path": "hc/api/views.py",
+        "start_byte": 8940,
+        "end_byte": 9014,
+        "start_line": 255,
+        "end_line": 255,
+        "excerpt_sha256": "illustrative"
+      },
+      "verdict": {
+        "certainty": "dashed",
+        "basis": "name",
+        "candidates": [
+          { "target": "librarian python healthchecks . hc.api.models/Check#ping().", "call_kind": "calls" }
+        ],
+        "out_of_project_possible": true,
+        "reason": "ILLUSTRATIVE_DASHED_REASON"
+      },
+      "review": {
+        "state": "valid",
+        "confirmed": "librarian python healthchecks . hc.api.models/Check#ping().",
+        "by": "person",
+        "at": "2026-11-20T00:00:00Z",
+        "project_commit": "6c05a7a",
+        "source": "HC-76"
+      },
+      "traversal": "followed",
+      "seals": ["REVIEWED_BY_PERSON"]
+    }
+  ],
+  "notices": [
+    {
+      "id": "DEPTH_LIMIT",
+      "kind": "cut",
+      "message": "Depth limit reached",
+      "continue_from": ["librarian python healthchecks . hc.api.models/Check#ping()."]
+    },
+    {
+      "id": "RELATION_KIND_NOT_COMPUTED",
+      "kind": "cut",
+      "message": "Relation kind not computed",
+      "details": { "relation_kind": "field_read" }
+    },
+    {
+      "id": "RELATION_KIND_NOT_COMPUTED",
+      "kind": "cut",
+      "message": "Relation kind not computed",
+      "details": { "relation_kind": "field_write" }
+    },
+    {
+      "id": "RELATION_KIND_NOT_COMPUTED",
+      "kind": "cut",
+      "message": "Relation kind not computed",
+      "details": { "relation_kind": "control_dependence" }
+    }
+  ],
+  "seals": ["WRITTEN_TYPES_ONLY"]
+}

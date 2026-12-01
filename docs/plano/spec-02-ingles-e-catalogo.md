@@ -10,14 +10,16 @@ Passar para o inglês tudo o que o back-end produz para fora, inclusive o congel
 
 ## RD que cumpre
 
-RD-20 (back-end em inglês; identificador fixo), RD-26 (recusas com identificador), RD-38 (frases fixas, nunca texto montado na hora), RD-39 (os nomes no código: "Portão 1" e "Portão 2" viram conferências), RD-42 (nomes em inglês para o ciclo da lacuna), RD-54 (catálogo único e versionado), RD-60 (cinco tipos; cada lugar usa só os seus), RD-61 (traduz tudo o que fica, inclusive o congelado), RD-62 (o nome do `basis` da linha cheia para fora), RD-63 (13 selos), RD-64 (os textos da captura do graph-engine também).
+RD-20 (back-end em inglês; identificador fixo), RD-26 (recusas com identificador), RD-38 (frases fixas, nunca texto montado na hora), RD-39 (os nomes no código: "Portão 1" e "Portão 2" viram conferências), RD-42 (nomes em inglês para o ciclo da lacuna), RD-54 (catálogo único e versionado), RD-60 (cinco tipos; cada lugar usa só os seus), RD-61 (traduz tudo o que fica, inclusive o congelado), RD-62 (o nome do `basis` da linha cheia para fora), RD-63 (13 selos), RD-64 (os textos da captura do graph-engine também), RD-74 (o aviso dos tipos de relação não calculados).
 
 ## O que muda
 
 1. **O catálogo** (proposta de forma, a fechar na Parada 1):
    - um tipo no código com todas as entradas (identificador, tipo, frase), de onde saem as mensagens; nenhuma mensagem para fora fora dele;
    - o schema do contrato (`docs/plano/contrato/delivery-v0.schema.json`, feito na Parada 4 desta sessão) passa a listar os identificadores de `gap` e `cut` (o `CatalogId` vira `enum`) e o `basis` como lista fechada (desenho, seção 10, "Para depois");
-   - um teste confere que o catálogo do código e o do schema são iguais.
+   - um teste confere que o catálogo do código e o do schema são iguais;
+   - **o tipo de relação** (RD-74): o `relation_kind` da ligação (`call`, `field_read`, `field_write`, `control_dependence`) e o `call_kind` (`calls`, `instantiates`, `decorates`) já estão no schema v0 (emenda da documentação 2). Este passo põe no catálogo o aviso `RELATION_KIND_NOT_COMPUTED` (tipo `cut`, com o tipo em `details.relation_kind`, sem `continue_from`, fora do ciclo da lacuna) e confere que o código produz os três `call_kind` com esses nomes (hoje o `relation` de `graph/v2.rs:393-402`). Também entra na lista o motivo das tracejadas de tipo só inferido do passo 4b (o nome, na Parada 1, junto dos outros);
+   - **o prazo das correções do v0** (RD-74): neste passo, só são correções do v0 as duas que a RD-58 deixou abertas (`decisoes.md:809`): o `CatalogId` e o `basis` como listas fechadas. Qualquer outra mudança no contrato, neste passo ou depois, é versão nova; do fim deste passo em diante, o v0 não aceita mais correções.
 2. **Os identificadores**, a partir das tabelas do relatório 09 (seções A a M), com os ajustes das RD-60 a RD-63:
    - **`gap` e `cut`** (a entrega): seções A, C, D, E e F do relatório 09;
    - **`refusal` e `adjustment`** (o resultado do portão de claims): seção J (os 40 códigos da conferência, só passados a `UPPER_SNAKE`; os 4 de permissão em `PERMISSION_NOT_GRANTED`; os 4 de `claims/resolve.rs:48-63` como `adjustment`); seções H e K;
@@ -54,7 +56,7 @@ RD-20 (back-end em inglês; identificador fixo), RD-26 (recusas com identificado
 
 ## O que o portão de precisão mede
 
-**As ligações não mudam** (RD-20: "o portão de precisão mostrando que as ligações não mudaram"). Mesmas contagens da linha de base. O portão lê o `/api/calls` pela `resolution`, pelo `relation` e pelo rótulo do alvo (`tools/precisao/portao.js:17-56`, `lib.js:87`, `:109-125`): se um desses nomes mudar, o leitor do portão muda no mesmo passo, com a prova de que o veredito é igual sobre a linha de base. Os valores de `type_rule` não entram no veredito do portão; quem lê o valor é o `estrato-unique.js:61` (e o gabarito só testa se existe, `gabarito/medir.js:169`, `:402`).
+**As ligações não mudam** (RD-20: "o portão de precisão mostrando que as ligações não mudaram"). Mesmas contagens da linha de base. O portão lê o `/api/calls` pela `resolution`, pelo `relation` e pelo rótulo do alvo (`tools/precisao/portao.js:17-56`, `lib.js:87`, `:109-125`): se um desses nomes mudar, o leitor do portão muda no mesmo passo, com a prova de que o veredito é igual sobre a linha de base. Os valores do `relation` de hoje são os do `call_kind` do contrato, com os mesmos nomes (RD-74); o leitor do portão não muda por isso. Os valores de `type_rule` não entram no veredito do portão; quem lê o valor é o `estrato-unique.js:61` (e o gabarito só testa se existe, `gabarito/medir.js:169`, `:402`).
 
 ## Riscos
 

@@ -2,7 +2,7 @@
 
 **Estado:** Parada 4 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
-**Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Desenho: [desenho.md](desenho.md), seções 4, 5, 6, 9a e 9c (a fonte principal). Classificação: [classificacao.md](classificacao.md), parte A (A-muda 3, 4, 6, 8) e E (EFa1, EFa3, EFa4, EFa6). Relatórios citados: [03](../reports/mapeamento/03-ligacoes.md) seções C e D, [06](../reports/mapeamento/06-extrator.md) seção E, [08](../reports/mapeamento/08-percurso-envelope.md) seções B e C.
+**Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Desenho: [desenho.md](desenho.md), seções 4, 5, 6, 9a e 9c (a fonte principal). Classificação: [classificacao.md](classificacao.md), parte A (A-muda 3, 4, 6, 8) e E (EFa1, EFa3, EFa4, EFa6). Relatórios citados: [03](../reports/mapeamento/03-ligacoes.md) seções C e D, [06](../reports/mapeamento/06-extrator.md) seção E, [08](../reports/mapeamento/08-percurso-envelope.md) seções B e C; [docs/reports/passo-00/parada-2.md](../reports/passo-00/parada-2.md), seção 1, RD-55 (os 40 pares).
 
 ## Objetivo
 
@@ -10,7 +10,7 @@ Calcular as decisões da regra **uma vez** e guardá-las junto da edição, uma 
 
 ## RD que cumpre
 
-RD-9 (guardar as ligações; a validação humana ao lado, sem apagar a regra), RD-27 (o passo 6), RD-35 (o visto não promove a ligação; perde a validade quando a chamada muda), RD-50 (a prova da ocorrência; o visto cai só quando a função muda), RD-51 (uma ligação por chamada, com o veredito dentro; "quem chama" pelo índice inverso), RD-52 (o registro de vistos à parte, só de acréscimo, só de pessoa; validade calculada ao ler; desfazer é novo registro), RD-55 (a "candidata descartada" e a carga dos 36 pares), RD-57 (a carga gerada por script e validada antes de gravar).
+RD-9 (guardar as ligações; a validação humana ao lado, sem apagar a regra), RD-27 (o passo 6), RD-35 (o visto não promove a ligação; perde a validade quando a chamada muda), RD-50 (a prova da ocorrência; o visto cai só quando a função muda), RD-51 (uma ligação por chamada, com o veredito dentro; "quem chama" pelo índice inverso), RD-52 (o registro de vistos à parte, só de acréscimo, só de pessoa; validade calculada ao ler; desfazer é novo registro), RD-55 (a "candidata descartada" e a carga dos 36 pares), RD-57 (a carga gerada por script e validada antes de gravar), RD-69 (os 40 pares são identificáveis), RD-74 (o tipo de relação no veredito guardado).
 
 ## Como é hoje
 
@@ -24,7 +24,7 @@ RD-9 (guardar as ligações; a validação humana ao lado, sem apagar a regra), 
 1. **As ligações guardadas** (RD-9, RD-51, RD-52): calculadas na geração do run, uma vez, e gravadas como registro imutável da edição (escrita com `create_new`, como a edition, `lib.rs:295-303`; conferida ao ler, como a edition é, `lib.rs:431-502`). Cada ligação:
    - **identidade** = a identidade da ocorrência (passo 3); o `candidate_edge` não é herdado;
    - **prova** = faixa de bytes + hash do trecho (RD-50);
-   - **veredito da regra**, imutável: certeza (`full`, `dashed`, `gap`), `basis` (a origem: `type`, `import`, `scope`, `receiver`, pelo nome…), alvo (ou `OUT_OF_PROJECT`, RD-62) ou candidatas (com `out_of_project_possible`), motivo com identificador do catálogo (obrigatório na tracejada e na lacuna, RD-58) e a **evidência que a regra leu** (ex.: a anotação de `views.py:201` no HC-76; A-muda 6).
+   - **veredito da regra**, imutável: certeza (`full`, `dashed`, `gap`), `basis` (a origem: `type`, `import`, `scope`, `receiver`, pelo nome…), alvo (ou `OUT_OF_PROJECT`, RD-62) ou candidatas (com `out_of_project_possible`), motivo com identificador do catálogo (obrigatório na tracejada e na lacuna, RD-58), o tipo de relação (`relation_kind`) e, na chamada, o `call_kind` por alvo e por candidata (RD-74), e a **evidência que a regra leu** (ex.: a anotação de `views.py:201` no HC-76; A-muda 6).
    - A forma é a do `Link.verdict` do contrato v0 (`docs/plano/contrato/delivery-v0.schema.json`).
 2. **O índice "quem chama X"** (RD-51): montado das ligações guardadas, lido ao contrário (cada alvo e cada candidata aponta para a chamada). Não é um segundo registro.
 3. **O registro de vistos** (RD-52), à parte, só de acréscimo (como o `facts.jsonl`, `facts.rs:296-301`):
@@ -36,7 +36,7 @@ RD-9 (guardar as ligações; a validação humana ao lado, sem apagar a regra), 
 5. **A rota para gravar o visto** (EFa4): nova, separada de `/api/review`. Recebe a identidade da ligação, a candidata e quem; recusa o que não é de pessoa.
 6. **A carga inicial** (RD-35, RD-55, RD-57), gerada por script, **validada pelo usuário antes de gravar**:
    - as verdades das fixtures de `tools/precisao/fixtures/` viram vistos, com a origem (`HC-76`…) e o `verdade_validada_por` que já trazem. As fixtures casam pela `occKey` (caminho + bytes, `tools/precisao/lib.js:92`) direto no commit congelado (Healthchecks `6c05a7a`); a conferência das colisões é do passo 3;
-   - os 36 `pares` "não pode rodar" de `amostra-usos.json` entram como "candidata descartada", se o passo 0 os achou identificáveis (RD-55); os 4 "pode rodar" ficam só na régua;
+   - os 36 `pares` "não pode rodar" de `amostra-usos.json` entram como "candidata descartada", identificáveis, como o passo 0 conferiu (RD-69; `docs/reports/passo-00/dados/pares.json`): PH-28 e PH-33 (`src/patterns.rs:230`, `:256`) pelo começo do texto, porque a fixture o guarda cortado em 70 caracteres; os 4 "pode rodar" ficam só na régua;
    - a saída do script mostra o que entra e o que não casou, entrada por entrada.
 7. **O `chosen`** de `/api/calls` (a escolha que apaga a regra): sai; o visto o substitui sem apagar o veredito (A-muda 4). As páginas e baterias que o usam mudam junto (`index.html:7590`, `:7604`; relatório 03, C).
 

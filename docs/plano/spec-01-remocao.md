@@ -2,7 +2,7 @@
 
 **Estado:** Parada 3 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
-**Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Classificação: [classificacao.md](classificacao.md), partes B1 (LS1), D (DS1 a DS4) e E (ES1 a ES10, EF6). Relatórios citados: [07](../reports/mapeamento/07-envio.md) seções C1 e G, [08](../reports/mapeamento/08-percurso-envelope.md) seções C, E, F e G.
+**Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Classificação: [classificacao.md](classificacao.md), partes B1 (LS1), D (DS1 a DS4) e E (ES1 a ES10, EF6). Relatórios citados: [07](../reports/mapeamento/07-envio.md) seções C1 e G, [08](../reports/mapeamento/08-percurso-envelope.md) seções C, E, F e G; [docs/reports/baterias/parada-2.md](../reports/baterias/parada-2.md) (a nova tentativa por CDN).
 
 ## Objetivo
 
@@ -10,7 +10,7 @@ Tirar do escopo do Librarian o que sai, antes de qualquer outra mudança, para h
 
 ## RD que cumpre
 
-RD-1, RD-5 e RD-11 (o transporte sai), RD-20 (prosa, skills, SYSTEM, `language`), RD-22 (item 1), RD-23 (o bloco Medir, Escada, Régua, portão de mudanças), RD-41 (o homônimo "resolvido pela medição"), RD-42 (as três peças ficam, num módulo próprio), RD-43 (o Portão 3), RD-44 (as duas baterias), RD-64 (a captura do graph-engine **não** sai).
+RD-1, RD-5 e RD-11 (o transporte sai), RD-20 (prosa, skills, SYSTEM, `language`), RD-22 (item 1), RD-23 (o bloco Medir, Escada, Régua, portão de mudanças), RD-41 (o homônimo "resolvido pela medição"), RD-42 (as três peças ficam, num módulo próprio), RD-43 (o Portão 3), RD-44 (as duas baterias), RD-64 (a captura do graph-engine **não** sai), RD-73 (a `tela-estado` ganha a nova tentativa por CDN).
 
 ## A regra de "sair" (RD-23)
 
@@ -43,6 +43,7 @@ RD-1, RD-5 e RD-11 (o transporte sai), RD-20 (prosa, skills, SYSTEM, `language`)
 | As instruções ao modelo dentro do query | `crates/librarian-llm-engine/src/claims.rs:213-275`, `claims/english.rs`, `edits.rs:9`, `location.rs:27`, `patch.rs:7`, `text.rs:8`; as 4 instruções padrão do graph-engine (`graph_engine.rs:244-249`) | sai (DS3; RD-20, RD-38). Ver "Riscos": mudam os bytes do query |
 | As rotas sem uso pela página | `/api/project/export` (`main.rs:269-272`), `/api/path-questions` (`main.rs:147-154`), `/api/modelfiles` | sai (ES10) |
 | As baterias `tela-simplificacao` (47 verificações) e `tela-passo6` (36) | `tools/precisao/telas.js:27-28`; `crates/librarian-studio/tests/tela/` | saem (ES9; RD-44). O relatório da parada lista as 83 verificações que deixam de existir e por quê |
+| A abertura da página na `tela-estado`, que fica: hoje sem a nova tentativa por CDN | `crates/librarian-studio/tests/tela/tela-estado.js` (`page.goto` em `:43` e `:286`; a Parada 1 confere) | muda: ganha a mesma nova tentativa das 9 baterias de `docs/reports/` (só quando todas as falhas da abertura são de `cdn.jsdelivr.net`; até 3 vezes; `NOVA TENTATIVA` na saída), aqui porque o passo já muda o hash das fontes (RD-73) |
 | A cópia de `skills/` e `modelfiles/` pelas baterias | `tools/precisao/telas.js:64` | muda junto, se as pastas saírem |
 
 ## O que não muda
@@ -62,7 +63,7 @@ RD-1, RD-5 e RD-11 (o transporte sai), RD-20 (prosa, skills, SYSTEM, `language`)
 ## Critério de pronto
 
 - Nenhuma rota da tabela responde; a página não as chama.
-- `cargo test --workspace --locked` passa; as 10 baterias que ficam passam (na forma decidida no passo 0).
+- `cargo test --workspace --locked` passa; as 10 baterias que ficam passam (na forma do `CLAUDE.md`, "Comandos"; RD-71, RD-73), a `tela-estado` já com a nova tentativa por CDN.
 - O portão de precisão: APROVADO, igual à linha de base.
 - `grep` de `instrument|hotspots|ladder|execute_instrumented|skills|answer_format|Prose|language_of|transport::` em `crates/` só acha o que a Parada 1 decidiu deixar (dizendo o que o grep não pega).
 - `docs/plano/00-estado.md` atualizado.
@@ -76,7 +77,7 @@ RD-1, RD-5 e RD-11 (o transporte sai), RD-20 (prosa, skills, SYSTEM, `language`)
 - **Os bytes do query mudam** se as instruções saírem (`claims.rs:213-275`) e se o `language` sair: os testes que fixam bytes mudam junto (a conferência byte a byte do query, `claims::verify`; as fixtures `legacy-v0.1` do graph-engine, relatório 02, MAP-O14). Se o volume for grande, a alternativa é deixar as instruções para o passo 5 (o contrato); decisão na Parada 1.
 - **O studio exige `modelfiles/`** ao lado dos dados (`main.rs:66`): tirar a pasta pede mudar o `Store` junto.
 - **O `Keeper` e o registro de evidência dependem do `ladder`** (`store.rs:75-79`, `evidence.rs:848`): mover as três peças sem mudar o valor gravado (o nome muda no passo 2).
-- **`tela-estado.js` aborta as rotas que saem** (`:275`, relatório 08, F): conferir que continua passando.
+- **`tela-estado.js` aborta as rotas que saem** (`:275`, relatório 08, F): conferir que continua passando; a nova tentativa por CDN entra junto, sem mudar o número de verificações (RD-73).
 - **O pacote grava `measure_at_question`:** os pacotes antigos continuam com o campo; o código novo não pode recusar lê-los se ainda precisar deles (são laboratório, RD-21).
 
 ## Conferências do usuário

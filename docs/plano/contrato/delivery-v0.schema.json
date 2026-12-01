@@ -53,6 +53,14 @@
         "WRITTEN_TYPES_ONLY"
       ]
     },
+    "RelationKind": {
+      "description": "Relation kind of a link (decision 74), closed list. Only 'call' is computed; the delivery declares each kind not computed with a RELATION_KIND_NOT_COMPUTED notice. Semantic resolution and observed execution are origins (verdict.basis), not relation kinds",
+      "enum": ["call", "field_read", "field_write", "control_dependence"]
+    },
+    "CallKind": {
+      "description": "For relation_kind 'call', per target (decision 74): required on a project-symbol target and on every candidate; forbidden for other kinds. On an OUT_OF_PROJECT target it may be absent, and absence there means 'not determined', never 'calls'",
+      "enum": ["calls", "instantiates", "decorates"]
+    },
     "CatalogId": {
       "description": "Gap, cut or refusal identifier (decision 54); unknown ids must be read as an unknown gap",
       "type": "string",
@@ -70,14 +78,31 @@
         "message": { "type": "string" },
         "at_node": { "$ref": "#/$defs/SymbolId" },
         "at_link": { "$ref": "#/$defs/OccurrenceId" },
-        "details": { "type": "object" },
+        "details": {
+          "description": "For RELATION_KIND_NOT_COMPUTED: { relation_kind } (decision 74)",
+          "type": "object"
+        },
         "continue_from": {
           "description": "For cuts: where the agent may continue (decision 2)",
           "type": "array",
           "items": { "$ref": "#/$defs/SymbolId" }
         }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": { "properties": { "id": { "const": "RELATION_KIND_NOT_COMPUTED" } }, "required": ["id"] },
+      "then": {
+        "description": "Relation kind not computed by this Librarian version (decision 74): a scope limit, kind 'cut'. It does not enter the gap cycle (there is no evidence to ask for) and has no continue_from",
+        "properties": {
+          "kind": { "const": "cut" },
+          "details": {
+            "type": "object",
+            "required": ["relation_kind"],
+            "properties": { "relation_kind": { "$ref": "#/$defs/RelationKind" } }
+          }
+        },
+        "required": ["details"],
+        "not": { "required": ["continue_from"] }
+      }
     },
     "Review": {
       "description": "Person review joined from the append-only log (decisions 52, 55)",
@@ -103,6 +128,7 @@
       "required": ["target"],
       "properties": {
         "target": { "$ref": "#/$defs/SymbolId" },
+        "call_kind": { "$ref": "#/$defs/CallKind" },
         "discarded_by_person": {
           "type": "object",
           "required": ["by", "at", "source"],
@@ -119,9 +145,10 @@
     },
     "Link": {
       "type": "object",
-      "required": ["id", "proof", "verdict", "review", "traversal", "seals"],
+      "required": ["id", "relation_kind", "proof", "verdict", "review", "traversal", "seals"],
       "properties": {
         "id": { "$ref": "#/$defs/OccurrenceId" },
+        "relation_kind": { "$ref": "#/$defs/RelationKind" },
         "proof": { "$ref": "#/$defs/Proof" },
         "verdict": {
           "description": "Rule verdict, immutable in the edition (decisions 9, 52)",
@@ -139,6 +166,7 @@
                 { "const": "OUT_OF_PROJECT" }
               ]
             },
+            "call_kind": { "$ref": "#/$defs/CallKind" },
             "candidates": { "type": "array", "items": { "$ref": "#/$defs/Candidate" } },
             "out_of_project_possible": { "type": "boolean" },
             "reason": { "$ref": "#/$defs/CatalogId" },
@@ -152,7 +180,27 @@
         },
         "seals": { "type": "array", "items": { "$ref": "#/$defs/Seal" } }
       },
-      "additionalProperties": false
+      "additionalProperties": false,
+      "if": { "properties": { "relation_kind": { "const": "call" } }, "required": ["relation_kind"] },
+      "then": {
+        "properties": {
+          "verdict": {
+            "type": "object",
+            "if": { "type": "object", "properties": { "target": { "$ref": "#/$defs/SymbolId" } }, "required": ["target"] },
+            "then": { "type": "object", "required": ["call_kind"] },
+            "properties": { "candidates": { "type": "array", "items": { "type": "object", "required": ["call_kind"] } } }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "verdict": {
+            "type": "object",
+            "not": { "type": "object", "required": ["call_kind"] },
+            "properties": { "candidates": { "type": "array", "items": { "type": "object", "not": { "type": "object", "required": ["call_kind"] } } } }
+          }
+        }
+      }
     },
     "Fact": {
       "type": "object",

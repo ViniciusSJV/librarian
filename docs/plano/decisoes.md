@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-73)
+# Decisões da reestruturação (RD-1 a RD-76)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-76 na documentação 2, 01/12/2026, com o que foi fechado na Parada 1 dela; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -998,6 +998,64 @@ Os 26 fatos de agente com o acervo congelado: no passo 5, só a marca no dado e 
 **Onde entra no repositório:** a abertura das 9 baterias (`docs/reports/fase-2/dados/*/tela-*.js`, `docs/reports/piloto-1b/dados/g3/tela-g3.js`); o "limpar" e o `edge()` da 2.4c e da 2.4d-0; `tools/precisao/telas.js` (as novas tentativas no resumo); `docs/reports/baterias/parada-1.md`, `parada-2.md` e `dados/`; `docs/plano/00-estado.md`; `CLAUDE.md` ("Comandos") (commit que fecha o passo pequeno das baterias). A spec-01 e a spec-08 não mudam nesse commit: a nota fica no `00-estado.md`.
 
 Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/baterias/parada-2.md`, seção 3.
+
+## RD-74
+
+**O tipo de relação entra no contrato agora (usuário, 30/11/2026: alternativa C; fecha o ponto "levar as cinco classes de relação ao PLANO", da avaliação das ferramentas externas, validada):**
+
+- **O caso:** a avaliação das ferramentas (seção 2) separou cinco classes de relação: chamada, resolução semântica, fluxo de dados, dependência de controle, execução observada. Três estavam cobertas por decisões espalhadas (RD-19, RD-31, RD-45, EFa8); a dependência de controle não tinha lugar; nada disso estava no PLANO nem no contrato (conferido por busca; conferir com `git grep -n -i -e "dependência de controle" -e "classes de relação" -e "cinco classes" docs/plano/`).
+- **Decidido:** o contrato de entrega ganha o tipo de relação de cada ligação, num enum fechado, já agora, e não só uma tabela no PLANO. Assim o agente sabe, pela entrega, que tipo de relação recebeu e quais tipos o Librarian ainda não calcula.
+- **Recusadas:** A (só uma tabela no PLANO, sem mudar o contrato); B (não registrar).
+- **A fechar (proposta original; o que vale é o "Fechado" abaixo):**
+  - os valores do enum. Proposta: `CALL` (com os subtipos que já existem em `relation`: `calls`, `instantiates`, `decorates`, `v2.rs:393-402`), `FIELD_READ`, `FIELD_WRITE`, `CONTROL_DEPENDENCE`. A resolução semântica e a execução observada **não** são tipos de relação: são origens da ligação (A-muda 3; RD-19) e ficam no campo de origem;
+  - os tipos ainda não calculados: ficam no enum, nunca saem como ligação, e a entrega declara que não foram calculados (selo ou entrada do catálogo, nome a definir), para a ausência não parecer "não existe";
+  - no Python, até a troca do parser (RD-33, RD-45), não sai `FIELD_WRITE`: vale a lacuna `FIELD_WRITE_NOT_DISTINGUISHED`;
+  - em que passo entra: no passo 2 (o schema fechado com o catálogo) e no passo 7 (a entrega);
+  - a forma da mudança: emenda ao contrato v0 (nada o consome ainda) ou v1.
+- **Risco aceito:** mexe no contrato v0 já validado (RD-58); o custo é baixo porque nenhum código o implementa ainda.
+- Onde entra: `docs/plano/contrato/delivery-v0.schema.json`; o PLANO (as cinco classes, com o que existe e quando entra; a dependência de controle sem data, depois do passo 8); as specs dos passos 2 e 7.
+
+**Fechado na documentação 2, Parada 1 (usuário, 01/12/2026; `docs/reports/documentacao-2/parada-1.md`, seções 1 e 6):**
+- **A busca:** o `git grep` acima não acha nada (saída 1); uma busca mais larga só acha "fluxo de dados" como assunto do recorte ou do CodeQL, nunca como classe de relação.
+- **O campo e os valores:** `relation_kind`, e não `relation`, porque o código já tem um `relation` (`calls`, `instantiates`, `decorates`; `graph/v2.rs:356`, `:393-402`) que o portão e o gabarito leem. Valores em minúsculas, como os outros valores de campo do contrato: `call`, `field_read`, `field_write`, `control_dependence`. O detalhe `call_kind` (`calls`, `instantiates`, `decorates`; o `relation` de hoje, com os mesmos nomes) é obrigatório no `call`, no alvo do projeto e em cada candidata, e proibido nos outros tipos, por condição no schema. No alvo `OUT_OF_PROJECT` pode faltar, e a descrição do campo diz que ali a falta quer dizer "não determinado", nunca `calls`.
+- **Hoje nenhuma relação de campo é calculada como ligação, nas duas linguagens** (EFa8; a regra só junta os nomes de atributo, `resolve.rs:1577-1584`): `field_read` e `field_write` são "não calculados". A lacuna `FIELD_WRITE_NOT_DISTINGUISHED` sai deste assunto (a entrega) e fica onde está, no envelope do Python (spec-05, RD-45).
+- **Os tipos não calculados:** um aviso `RELATION_KIND_NOT_COMPUTED` por tipo, com o tipo em `details.relation_kind`, de tipo `cut` (o que o contrato dá aos limites, como o `DEPTH_LIMIT`), e não `gap`: um `gap` entra no ciclo da lacuna, e "não calculado" não tem evidência a pedir. Sem `continue_from`; o schema diz que o aviso não entra no ciclo da lacuna.
+- **A forma:** emenda ao v0, registrada como "Ajuste da decisão 74" no desenho, seção 10. **Regra (ajustada na Parada 2, usuário, 01/12/2026):** o v0 aceita correções até o fim do passo 2. No passo 2, só são correções do v0 as que a RD-58 deixou abertas ("Para depois", `decisoes.md:809`): o identificador do catálogo (`CatalogId`) e o `basis` como listas fechadas. Qualquer outra mudança no contrato, no passo 2 ou depois, é versão nova.
+- **Os exemplos:** os conferidos na época (HC-76, `desenho.md`, seção 10; `Vec::len`, RD-62) não foram gravados e ficariam inválidos; os refeitos estão em `docs/plano/contrato/exemplos/`, marcados "refeito em 01/12/2026" no nome e no `LEIAME.md`.
+- **Em que passo:** o schema já sai com a emenda; o aviso entra no catálogo no passo 2; a entrega, no passo 7.
+
+**Onde entra no repositório:** `docs/plano/contrato/delivery-v0.schema.json` e a cópia em `docs/plano/desenho.md` (seção 10, "Ajuste da decisão 74"); `docs/plano/contrato/exemplos/`; `docs/plano/PLANO.md` (as cinco classes; a dependência de controle depois do passo 8); as specs dos passos 2, 6 e 7; `docs/reports/documentacao-2/` (commit da documentação 2).
+
+## RD-75
+
+**Ideia registrada, sem data: um modelo ajustado (fine-tuning) para normalizar e deduplicar os fatos do acervo, quando houver um acervo grande (usuário, 30/11/2026; análise do Claude no chat, aceita: "faz sentido"):**
+
+- **O que é:** um agente (nunca o núcleo, RD-38) que propõe "o fato X equivale ao Y" ou "o X contradiz o Y" entre **fatos de interpretação** do acervo (ex.: "este trecho grava o CPF no banco", "aqui há conta pesada"). O acervo continua fora do modelo, com a origem de cada fato.
+- **Não é para as ligações:** "A chama B", "A executa B", "B é invocado por A" já são uma ligação só, pelo id de identidade (RD-47, RD-51) e pelo tipo de relação (decisão 74); a duplicidade ali se resolve sem modelo. Também não escolhe candidata de tracejada.
+- **Ordem:** primeiro a comparação determinística (mesmo id de identidade e mesma afirmação em claims, RD-20); o modelo só para a paráfrase. A proposta entra como claim; a equivalência é um registro novo, só de acréscimo, que liga os dois fatos e preserva a origem de cada um; nada é apagado; uma pessoa confirma. Contradição vira lacuna até a pessoa decidir.
+- **Condições:** só com um acervo grande; antes de treinar, medir se um modelo sem ajuste (o Qwen com exemplos no prompt) já dá conta, e só treinar se a medição mostrar a falta; treino só com equivalências **confirmadas por pessoa** (não com os 26 fatos aprovados por agente, RD-24); modelo e versão gravados em cada proposta (RD-20).
+- Onde entra: PLANO, "Depois do passo 8", junto do agente do acervo (RD-15, RD-34), como ideia sem data.
+
+**Onde entra no repositório:** `docs/plano/PLANO.md` ("Depois do passo 8") (commit da documentação 2).
+
+## RD-76
+
+**As 26 tracejadas (a) ganham um passo próprio, logo depois do passo 4 (usuário, 01/12/2026: alternativa B; resolve a consequência da RD-72):**
+
+- **O caso** (RD-72): 26 tracejadas da verdade validada (4 no Healthchecks, 22 no ray tracer) em que a régua sabe o tipo e a regra não o lê. Limite do método: a régua diz que o tipo existe, não onde está escrito.
+- **Decidido:** um passo próprio. Na Parada 1 da implementação, as 26 são separadas em "tipo escrito no código" (anotação, construtor, retorno escrito…) e "tipo só inferido". **Só as de tipo escrito** viram linha cheia; as de tipo só inferido continuam tracejadas, com o motivo declarado. Sem dedução: nenhum caminho falso.
+- **Por que aí:** cada mudança da regra com o seu próprio portão de precisão (o passo 4 já traz a classificação nova do portão); antes do passo 6, para a ligação já ser guardada certa e a carga de vistos não cair em "a revisar" por uma tracejada que vira cheia depois.
+- **Recusadas:** A (junto do passo 4: duas mudanças de regra no mesmo portão); C (depois do passo 8).
+- **A fechar (proposta original; o que vale é o "Fechado" abaixo):** o lugar é entre o passo 4 e o 5 (cumpre "antes do 6"; o 5 não depende dele); o nome do passo (ex.: "4b").
+- Onde entra: PLANO (o passo novo, com dependências); uma spec nova do passo; `00-estado.md` ("Próximo trabalho"); a spec-04 (tira "onde entram as 26 (a)" das conferências).
+
+**Fechado na documentação 2, Parada 1 (usuário, 01/12/2026; `docs/reports/documentacao-2/parada-1.md`, seção 6.4):**
+- **O lugar:** entre o passo 4 e o 5; o passo 6 passa a depender de "3, 4, 4b e 5". O passo 5 continua dependendo de "2 e 4": nem a spec-05 nem as fixtures `fatos.json` e `niveis.json` citam alguma das 26 (busca e limites no relatório).
+- **O nome:** "Passo 4b: o tipo escrito nas tracejadas (a)", `docs/plano/spec-04b-tipo-escrito.md`, sem renumerar os passos seguintes.
+- **A spec do 4b** diz, em uma linha, que as 26 tracejadas (a) da RD-72 não são os 26 fatos aprovados por agente da RD-24 e da RD-65.
+- **A spec-04** não tinha "onde entram as 26 (a)" nas conferências (a nota só estava no `00-estado.md`): não houve o que tirar; entrou uma linha em "O que não muda", apontando para o 4b.
+
+**Onde entra no repositório:** `docs/plano/PLANO.md` (o passo 4b); `docs/plano/spec-04b-tipo-escrito.md` (nova); `docs/plano/spec-04-marca-de-teste-e-unique.md`; `docs/plano/00-estado.md` (commit da documentação 2).
 
 ---
 

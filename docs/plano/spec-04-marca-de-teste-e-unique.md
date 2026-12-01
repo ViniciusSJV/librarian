@@ -2,7 +2,7 @@
 
 **Estado:** Parada 3 da sessão de documentação, validada pelo usuário em 30/11/2026.
 
-**Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Classificação: [classificacao.md](classificacao.md), parte A (A-muda 1, 2, 7, 9; F1, F3) e C (C-muda 1). Relatórios citados: [03](../reports/mapeamento/03-ligacoes.md) seções C, E e H, [04](../reports/mapeamento/04-gabarito-2.4e.md) J5, [06](../reports/mapeamento/06-extrator.md) D1.
+**Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md). Classificação: [classificacao.md](classificacao.md), parte A (A-muda 1, 2, 7, 9; F1, F3) e C (C-muda 1). Relatórios citados: [03](../reports/mapeamento/03-ligacoes.md) seções C, E e H, [04](../reports/mapeamento/04-gabarito-2.4e.md) J5, [06](../reports/mapeamento/06-extrator.md) D1; [docs/reports/passo-00/parada-2.md](../reports/passo-00/parada-2.md), seção 2 (as tracejadas por causa, RD-72).
 
 ## Objetivo
 
@@ -38,6 +38,7 @@ RD-8 (o `unique` vira tracejada; dublê de teste não é alvo de produção), RD
 - As fixtures (RD-57): a verdade não muda; muda como o portão compara a resposta com ela.
 - O percurso não ganha visto (é do passo 6) nem ponta "não seguida" declarada (passo 7).
 - FM-2 sem tipo escrito (o receptor de biblioteca, A-falta F2) não é resolvida aqui: com o `unique` tracejado, ela deixa de ser linha cheia falsa; reconhecer o tipo de fora fica para depois.
+- **As 26 tracejadas (a)** (RD-72: o tipo está disponível para a régua e a regra não o lê): continuam tracejadas aqui. São do [passo 4b](spec-04b-tipo-escrito.md) (RD-76), que vem logo depois e usa a classificação nova do portão deste passo.
 
 ## Paradas da sessão de implementação
 

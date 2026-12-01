@@ -2,7 +2,7 @@
 
 **Estado:** validado pelo usuário em 30/11/2026 (Parada 2 da sessão de documentação, `9bb925e`).
 
-**Fontes:** [decisoes.md](decisoes.md) (RD-1 a RD-72), [classificacao.md](classificacao.md) (o que fica, muda, falta e sai; ids A1, EF4, ES9…), [desenho.md](desenho.md) (ids, ligação guardada, contrato v0), [visao-e-metodo.md](visao-e-metodo.md) e os relatórios do mapeamento em [docs/reports/mapeamento/](../reports/mapeamento/) (01 a 09).
+**Fontes:** [decisoes.md](decisoes.md) (RD-1 a RD-76), [classificacao.md](classificacao.md) (o que fica, muda, falta e sai; ids A1, EF4, ES9…), [desenho.md](desenho.md) (ids, ligação guardada, contrato v0), [visao-e-metodo.md](visao-e-metodo.md) e os relatórios do mapeamento em [docs/reports/mapeamento/](../reports/mapeamento/) (01 a 09).
 
 ## Princípios
 
@@ -14,21 +14,34 @@
 
 ## Os passos 0 a 8
 
-Ordem das RD-22, RD-23 e RD-27. Cada passo tem uma spec, `spec-NN-*.md`, nesta pasta (feitas nas Paradas 3 e 4 da sessão de documentação). Nenhum passo começa sem a spec validada e sem autorização do usuário.
+Ordem das RD-22, RD-23 e RD-27. Cada passo tem uma spec, `spec-NN-*.md`, nesta pasta (feitas nas Paradas 3 e 4 da sessão de documentação; a do 4b, na documentação 2). Nenhum passo começa sem a spec validada e sem autorização do usuário.
 
 | Passo | Objetivo (uma frase) | RD que cumpre | Depende de |
 |---|---|---|---|
-| **0. Preparação** | Deixar a régua repetível e conferir as hipóteses do desenho antes de mexer no código: backup da `.studio` e do gabarito, gabarito com comando único e versões (indexadores SCIP), as conferências das RD-47, 49, 50 e 55, a medição das tracejadas por causa e a linha de base do portão. | RD-21, RD-30, RD-36 (a medição), RD-47, RD-49, RD-50, RD-55 | — |
-| **1. Remoção** | Tirar do escopo o que sai: o Medir, a Escada, a Régua, o portão de mudanças, o Portão 3 do fato, o transporte ao LLM, a prosa, as skills, o SYSTEM, o campo `language` e as baterias que testam o que sai; as três peças do ciclo da lacuna saem do `ladder` para um módulo próprio. | RD-1, RD-5, RD-20 (o que sai), RD-22 (item 1), RD-23, RD-41, RD-42, RD-43 (o Portão 3), RD-44, RD-64 (o que não sai) | 0 |
-| **2. Inglês e catálogo** | Passar tudo o que o back-end produz para o inglês, com o catálogo único de cinco tipos fechado no schema, a partir do inventário do relatório 09; inclui o congelado. | RD-20, RD-26 (recusas com identificador), RD-39 (nomes no código), RD-42 (nomes do ciclo da lacuna), RD-54, RD-60, RD-61, RD-63, RD-64 | 1 |
-| **3. Ids** | Dar a cada símbolo um id de identidade estável na gramática do SCIP, com a chave do projeto escolhida pela pessoa, e a cada ocorrência uma identidade relativa ao dono, com a prova em bytes. | RD-17, RD-18 (identidade), RD-29, RD-47, RD-48, RD-49, RD-50, RD-57 (a conferência das `occKey`), RD-58 (o módulo como dono) | 2 |
+| **0. Preparação** | Deixar a régua repetível e conferir as hipóteses do desenho antes de mexer no código: backup da `.studio` e do gabarito, gabarito com comando único e versões (indexadores SCIP), as conferências das RD-47, 49, 50 e 55, a medição das tracejadas por causa e a linha de base do portão. | RD-21, RD-30, RD-36 (a medição), RD-47, RD-49, RD-50, RD-55; o que o passo decidiu: RD-66 a RD-72 | — |
+| **1. Remoção** | Tirar do escopo o que sai: o Medir, a Escada, a Régua, o portão de mudanças, o Portão 3 do fato, o transporte ao LLM, a prosa, as skills, o SYSTEM, o campo `language` e as baterias que testam o que sai; as três peças do ciclo da lacuna saem do `ladder` para um módulo próprio. | RD-1, RD-5, RD-20 (o que sai), RD-22 (item 1), RD-23, RD-41, RD-42, RD-43 (o Portão 3), RD-44, RD-64 (o que não sai), RD-73 (a `tela-estado` ganha a nova tentativa por CDN) | 0 |
+| **2. Inglês e catálogo** | Passar tudo o que o back-end produz para o inglês, com o catálogo único de cinco tipos fechado no schema, a partir do inventário do relatório 09; inclui o congelado. | RD-20, RD-26 (recusas com identificador), RD-39 (nomes no código), RD-42 (nomes do ciclo da lacuna), RD-54, RD-60, RD-61, RD-63, RD-64, RD-74 (o aviso dos tipos de relação não calculados no catálogo) | 1 |
+| **3. Ids** | Dar a cada símbolo um id de identidade estável na gramática do SCIP, com a chave do projeto escolhida pela pessoa, e a cada ocorrência uma identidade relativa ao dono, com a prova em bytes. | RD-17, RD-18 (identidade), RD-29, RD-47, RD-48, RD-49, RD-50, RD-57 (a conferência das `occKey`), RD-58 (o módulo como dono); RD-66, RD-67, RD-69 (os descritores conferidos no passo 0) | 2 |
 | **4. Marca de teste e `unique` tracejada (o 2.4f)** | Marcar o código de teste também pelo lugar, com o critério, e fazer o `unique` virar tracejada com "fora do projeto" como opção; o descarte por regra vira linha cheia para fora. | RD-8, RD-16, RD-62 | 3 |
+| **4b. O tipo escrito nas tracejadas (a)** | Separar as 26 tracejadas da verdade validada em que a régua sabe o tipo (RD-72) em "tipo escrito no código" e "tipo só inferido"; só as de tipo escrito viram linha cheia, as outras ficam tracejadas com o motivo declarado. Sem dedução. | RD-72, RD-76 | 4 |
 | **5. Lacunas declaradas e selos** | Declarar no contrato o que o Librarian não vê (o arquivo não lido, a escrita de campo no Python) e pôr os selos e os textos de escopo como identificadores; o portão de claims com `refusal` e `adjustment`. | RD-18 (arquivo não lido), RD-20 (o contrato em claims), RD-24 (só a marca dos 26 fatos de agente), RD-26, RD-33 (até o Ruff), RD-45, RD-54, RD-58, RD-60, RD-63, RD-65 (a marca e o selo `FACTS_APPROVED_BY_AGENT`; o campo de quem revisou fica para depois do 8) | 2 e 4 |
-| **6. Guardar as ligações e os vistos** | Calcular as decisões da regra uma vez e guardá-las com a edição (uma ligação por chamada, veredito imutável), com o registro de vistos à parte, só de acréscimo e só de pessoa, e a carga inicial gerada das fixtures. | RD-9, RD-27, RD-35, RD-50, RD-51, RD-52, RD-55 (a carga), RD-57 (a carga por script) | 3, 4 e 5 |
-| **7. Percorrer e entregar por contrato** | Um percurso só, pelas ligações guardadas: segue a tracejada com visto, para na sem visto e a entrega como ponta "não seguida", declara cada corte e entrega pelo contrato v0; o envelope e o inventário passam a ler as mesmas ligações. | RD-2, RD-15 (o envelope), RD-27, RD-35, RD-36, RD-40, RD-53, RD-55 (o percurso), RD-58, RD-62 | 6 |
-| **8. O front simples** | Abrir o projeto, navegar por busca e índice pedidos ao servidor, ver quem chama e o que é chamado e dar o visto em cada ligação; pronto quando passar a "volta no trajeto conhecido". | RD-27, RD-35, RD-37, RD-56 | 6 e 7 |
+| **6. Guardar as ligações e os vistos** | Calcular as decisões da regra uma vez e guardá-las com a edição (uma ligação por chamada, veredito imutável), com o registro de vistos à parte, só de acréscimo e só de pessoa, e a carga inicial gerada das fixtures. | RD-9, RD-27, RD-35, RD-50, RD-51, RD-52, RD-55 (a carga), RD-57 (a carga por script), RD-69 (os 40 pares identificáveis), RD-74 (o tipo de relação no veredito guardado) | 3, 4, 4b e 5 |
+| **7. Percorrer e entregar por contrato** | Um percurso só, pelas ligações guardadas: segue a tracejada com visto, para na sem visto e a entrega como ponta "não seguida", declara cada corte e entrega pelo contrato v0; o envelope e o inventário passam a ler as mesmas ligações. | RD-2, RD-15 (o envelope), RD-27, RD-35, RD-36, RD-40, RD-53, RD-55 (o percurso), RD-58, RD-62, RD-74 (o tipo de relação na entrega; os tipos não calculados declarados) | 6 |
+| **8. O front simples** | Abrir o projeto, navegar por busca e índice pedidos ao servidor, ver quem chama e o que é chamado e dar o visto em cada ligação; pronto quando passar a "volta no trajeto conhecido". | RD-27, RD-35, RD-37, RD-56, RD-73 (terceiros sem CDN) | 6 e 7 |
 
 **Notas para as specs** (registradas em [decisoes.md](decisoes.md), "Notas para as specs"): o limite de nós do código (300) contra o do contrato (120), no passo 7 (MAP-O125); o selo de revisão por pessoa nos 26 fatos aprovados por agente, no passo 5 (MAP-O126); o corte por profundidade silencioso, no passo 7 (MAP-O120).
+
+## As cinco classes de relação (RD-74)
+
+Cada ligação da entrega diz o tipo de relação (`relation_kind`, no contrato v0). A lista é fechada; o que o Librarian ainda não calcula fica na lista, e a entrega o declara com o aviso `RELATION_KIND_NOT_COMPUTED` (tipo `cut`, fora do ciclo da lacuna), para a ausência não parecer "não existe".
+
+| Classe | No contrato | Hoje | Quando |
+|---|---|---|---|
+| Chamada | `call`, com o `call_kind` (`calls`, `instantiates`, `decorates`) | calculada (`graph/v2.rs:393-402`) | no schema desde a documentação 2; o aviso no catálogo no passo 2; na entrega no passo 7 |
+| Resolução semântica (o tipo, o import, o escopo) | não é tipo de relação: é a origem da ligação (`basis`) | a regra de hoje | o `basis` fechado no passo 2 (RD-58) |
+| Fluxo de dados (leitura e escrita de campo) | `field_read`, `field_write` | não calculado, nas duas linguagens: a regra não resolve campo (EFa8); o Python nem separa escrita de leitura (RD-45) | depois do passo 8, com o parser do Ruff (RD-33, RD-45) e antes do recorte (RD-31) |
+| Dependência de controle | `control_dependence` | não calculada | sem data, depois do passo 8 |
+| Execução observada | não é tipo de relação: é a origem "observada" (RD-19) | não existe | com o agente de experimentos, depois do passo 8 |
 
 ## Congelado até o passo 8 terminar (RD-27)
 
@@ -48,3 +61,5 @@ Sem ordem fixada entre si, salvo onde dito. Cada um vira passo próprio, com spe
 | **A busca e o léxico** voltam a evoluir: o corte de 60% só com os grupos que acham algo, termos sem hit como lacuna | RD-13, RD-14, RD-18 | Depois de descongelados. |
 | **Tirar o teto do caminho** (6 níveis, 120 nós) | RD-2 | O contrato v0 mantém o teto (RD-58). |
 | **Fronteiras entre sistemas** (ids por projeto para ligar projetos; IaC, contratos) | RD-3, RD-17 | O id de identidade já leva o projeto (RD-47, RD-48). |
+| **A dependência de controle**, como tipo de relação calculado | RD-74 | Sem data. Até lá, a entrega a declara como não calculada. |
+| **Normalizar e deduplicar os fatos do acervo** com um modelo ajustado (fine-tuning), num agente | RD-75 | Ideia sem data, junto do agente do acervo (RD-15, RD-34). Só com um acervo grande; antes, medir se um modelo sem ajuste dá conta; treino só com equivalências confirmadas por pessoa. Não vale para as ligações. |

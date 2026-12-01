@@ -10,7 +10,7 @@ Um percurso só, pelas ligações guardadas: a partir de um ou mais nós de entr
 
 ## RD que cumpre
 
-RD-2 (corte declarado, com o ponto de onde continuar; o teto do pedido), RD-15 (o envelope, parte mecânica), RD-27 (o passo 7; nós de entrada informados à mão; entregas 1 a 3), RD-35 (a tracejada com visto é seguida, com o selo), RD-36 (a tracejada sem visto é ponta "não seguida"; o agente pede para continuar), RD-40 (um percurso só: o envelope e o inventário leem as ligações guardadas; o `used_by` antigo sai), RD-53 (o pedido de continuar e o "seguir todas"), RD-55 (a candidata descartada não é seguida, e isso é declarado), RD-58 (o contrato v0), RD-62 (a linha cheia para fora é ponta "fora do projeto").
+RD-2 (corte declarado, com o ponto de onde continuar; o teto do pedido), RD-15 (o envelope, parte mecânica), RD-27 (o passo 7; nós de entrada informados à mão; entregas 1 a 3), RD-35 (a tracejada com visto é seguida, com o selo), RD-36 (a tracejada sem visto é ponta "não seguida"; o agente pede para continuar), RD-40 (um percurso só: o envelope e o inventário leem as ligações guardadas; o `used_by` antigo sai), RD-53 (o pedido de continuar e o "seguir todas"), RD-55 (a candidata descartada não é seguida, e isso é declarado), RD-58 (o contrato v0), RD-62 (a linha cheia para fora é ponta "fora do projeto"), RD-74 (o tipo de relação de cada ligação; os tipos não calculados declarados).
 
 ## Como é hoje (relatório 08, A e E)
 
@@ -34,8 +34,8 @@ RD-2 (corte declarado, com o ponto de onde continuar; o teto do pedido), RD-15 (
    - os nós de entrada por identidade, informados à mão (o caminho `manual`; a busca fica congelada, RD-27);
    - as três entregas: `cards_without_facts`, `cards_with_person_facts` (só fatos com `reviewer.type: person`; os 26 de laboratório não entram, RD-24), `whole_path`; o recorte por relevância é depois do passo 8;
    - os nós (identidade, prova, trecho, marca de teste com o critério, fatos quando pedidos, com o estado `current` ou `stale`, selos);
-   - as ligações (identidade, prova, veredito, visto, `traversal`, selos);
-   - os avisos (`gap` e `cut`, RD-60), os selos da entrega, o estado do ciclo, a referência ao `answer_schema` (passo 5);
+   - as ligações (identidade, tipo de relação, prova, veredito com o `call_kind`, visto, `traversal`, selos; RD-74);
+   - os avisos (`gap` e `cut`, RD-60), os selos da entrega, o estado do ciclo, a referência ao `answer_schema` (passo 5); em toda entrega, um `RELATION_KIND_NOT_COMPUTED` por tipo de relação não calculado (hoje `field_read`, `field_write`, `control_dependence`; RD-74): é `cut`, mas não é corte do percurso (não tem `continue_from`) e não entra no ciclo da lacuna;
    - o pedido volta inteiro, com o `request_sha256` (registro imutável da pergunta, RD-20).
 4. **O envelope e o inventário** (RD-40; E-muda 2 e 3): o "quem chama" do envelope (`envelope.rs:283-284`) e o "o que é chamado" (`envelope.rs:225-226`, pelo `SETTLED`) passam a ler as ligações guardadas, com as mesmas paradas do percurso; o inventário deixa de seguir todo `Linked` (`inventory.rs:502-528`) e segue o mesmo percurso. A parte do envelope que dependia da medição já saiu no passo 1.
 5. **O `Graph::used_by` antigo** (`graph/v2.rs:186-261`; ES1) sai quando ninguém mais o usar (o Medir tudo saiu no passo 1; o envelope deixa de usar aqui).
@@ -58,7 +58,8 @@ RD-2 (corte declarado, com o ponto de onde continuar; o teto do pedido), RD-15 (
 - A partir de `views.ping`, com a carga de vistos do passo 6: o percurso segue `views.ping` → `Check.ping` (visto HC-76, selo `REVIEWED_BY_PERSON`) e para nas tracejadas sem visto (ex.: `Check.objects.get`, `views.py:207`, 7 candidatas) com `DASHED_NOT_FOLLOWED`.
 - O envelope de `Check.ping` traz as 4 chamadas `check.ping` como "quem chama" (hoje nenhuma, MAP-O110).
 - Todo corte aparece declarado: um pedido com profundidade 1 a partir de um nó com chamadas traz `DEPTH_LIMIT`; um pedido acima de 120 nós é recusado.
-- Toda entrega de teste passa na validação do schema v0.
+- Toda entrega de teste passa na validação do schema v0 (os exemplos de `docs/plano/contrato/exemplos/` também).
+- Toda ligação da entrega sai com `relation_kind: call` e o `call_kind` (no alvo do projeto e em cada candidata); toda entrega traz os três avisos dos tipos não calculados.
 - Um pedido com `continue_from` e outro com `follow_all_dashed` trazem os selos e os `traversal` certos; uma candidata descartada nunca é seguida.
 - O portão de precisão: APROVADO (as ligações não mudam).
 - `docs/plano/00-estado.md` atualizado.
@@ -71,7 +72,7 @@ RD-2 (corte declarado, com o ponto de onde continuar; o teto do pedido), RD-15 (
 
 - **O que o percurso alcança cai** em relação ao `/api/calls` de hoje onde a tracejada sem visto era o único caminho (hoje ela já não é seguida, `v2.rs:567`; muda pouco) e sobe onde há visto (a carga). A Parada 1 mostra a diferença.
 - **O envelope muda de saída** (ganha os "quem chama" que perdia, perde o que dependia do nome): o registro de sugestão é imutável por chamada (`store.rs:631-636`; MAP-O119); as sugestões antigas ficam como estão.
-- **O schema v0 pode não bastar** para um caso real: um campo que falta pede versão nova do contrato, por spec (RD-54), não um campo solto.
+- **O schema v0 pode não bastar** para um caso real: um campo que falta pede versão nova do contrato, por spec (RD-54), não um campo solto. Desde o fim do passo 2, qualquer mudança no contrato é versão nova (RD-74).
 
 ## Conferências do usuário
 

@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 01/12/2026 (fim do passo pequeno das baterias).
+**Atualizado em:** 01/12/2026 (fim da documentação 2).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 73**, em [decisoes.md](decisoes.md) (RD-1 a RD-73; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 76**, em [decisoes.md](decisoes.md) (RD-1 a RD-76; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -19,30 +19,17 @@
   - **"Limpar as escolhas volta à caixa"** (2.4c e 2.4d-0) usava uma espera fixa de 900 ms, e o `edge()` aceitava qualquer resposta de `/api/calls`. Agora a bateria espera a resposta do "limpar" e a caixa voltar, e o `edge()` só aceita a resposta da sua semente. O número de verificações não mudou.
   - **Rodadas:** a 2.4c e a 2.4d-0 com 10 rodadas isoladas seguidas sem falha cada; as outras 7 de `docs/reports/`, uma cada, inteiras. Houve 7 novas tentativas por CDN em 27 rodadas, todas resolvidas na segunda abertura.
 
+- **Documentação 2: fechada em 01/12/2026.** Relatórios [parada-1.md](../reports/documentacao-2/parada-1.md) e [parada-2.md](../reports/documentacao-2/parada-2.md). Nada de código, fixtures, `crates/` ou originais mudou.
+  - **As RD-66 a RD-73 nas specs e no PLANO:** spec-01 (a `tela-estado` ganha no passo 1 a nova tentativa por CDN; até lá, as 3 baterias de `crates/` ficam com "roda de novo, isolada"), spec-03 (os descritores: Rust pelo índice SCIP, Python sem índice), spec-04 (as 26 (a) vão para o 4b), spec-06 (os 40 pares), spec-08 (terceiros sem CDN).
+  - **RD-74, o tipo de relação no contrato:** `relation_kind` (`call`, `field_read`, `field_write`, `control_dependence`) e `call_kind`, por emenda ao v0 ([contrato](contrato/delivery-v0.schema.json) e a cópia no desenho, seção 10); os tipos não calculados declarados pelo aviso `RELATION_KIND_NOT_COMPUTED` (`cut`); exemplos refeitos em [contrato/exemplos/](contrato/exemplos/LEIAME.md). O v0 aceita correções até o fim do passo 2, e no passo 2 só as duas listas fechadas que a RD-58 deixou abertas; depois, qualquer mudança é versão nova.
+  - **RD-75:** ideia sem data no PLANO ("Depois do passo 8").
+  - **RD-76, o passo 4b** ([spec-04b](spec-04b-tipo-escrito.md)): o tipo escrito nas 26 tracejadas (a), entre o passo 4 e o 5; o passo 6 depende dele.
+
 ## Próximo trabalho
 
-1. **A decisão das 26 tracejadas (a)** (RD-72): em que passo entram. São as tracejadas em que o tipo está disponível e a regra não o lê; hoje nenhum passo do plano trata delas.
-2. **Uma parada curta de documentação**, antes do passo 1: levar às specs e ao PLANO o que ficou registrado abaixo.
-3. **Passo 1** ([spec-01](spec-01-remocao.md)): só depois desses dois, e com autorização do usuário.
+1. **Passo 1** ([spec-01](spec-01-remocao.md)), com autorização do usuário.
 
-## Registrado para as specs (sem mudança nelas)
-
-As RD-66, RD-67, RD-69, RD-72 e RD-73 citam onde entram, mas as specs e o PLANO não foram mudados:
-- spec-01 (RD-73), as 3 baterias vivas de `crates/librarian-studio/tests/tela/`:
-  - a `tela-passo6` e a `tela-simplificacao` saem no passo 1 (RD-44);
-  - a `tela-estado`, que fica, ganha no próprio passo 1 a mesma nova tentativa das baterias de `docs/reports/` (só para falha do CDN).
-  
-  Até lá, as três ficam como estão (mexer nelas muda o hash das fontes do portão), com a regra "roda de novo, isolada";
-- spec-03: os descritores do Python sem índice SCIP (RD-66) e os do Rust (RD-67, RD-69: o caminho do arquivo ou o alvo de compilação nos binários, nas cenas e nos testes de integração; o detalhe na Parada 1 do passo 3);
-- spec-04 e PLANO: as 26 tracejadas (a) ("o tipo está disponível") não têm passo no plano; a decidir em que passo entram (RD-72);
-- spec-06: RD-69;
-- spec-08 (RD-73), terceiros sem CDN no front:
-  - o three.js sai com a cidade 3D, então não precisa de cópia local;
-  - o que o front simples precisar de terceiros, como o ELK do fluxograma, vem de cópia local, sem CDN.
-  
-  A página de hoje importa os dois de `cdn.jsdelivr.net` (`crates/librarian-studio/web/index.html:403-407`, e o ELK em `:7474`).
-
-Quando entram nas specs é decisão do usuário.
+Ordem dos passos: 1, 2, 3, 4, 4b, 5, 6, 7, 8 ([PLANO](PLANO.md)).
 
 ## Congelado até o passo 8 (RD-27)
 

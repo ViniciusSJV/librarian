@@ -1,0 +1,95 @@
+{
+  "contract_version": "0",
+  "request": {
+    "contract_version": "0",
+    "project": "raytracer",
+    "entry_nodes": ["librarian rust raytracer . illustrative-bin-cena_video/main()."],
+    "delivery": "whole_path",
+    "direction": "callees",
+    "limits": { "depth": 1, "max_nodes": 120 }
+  },
+  "request_sha256": "illustrative",
+  "project": {
+    "key": "raytracer",
+    "origin": { "commit": "e38254b" }
+  },
+  "edition": "illustrative",
+  "nodes": [
+    {
+      "id": "librarian rust raytracer . illustrative-bin-cena_video/main().",
+      "kind": "function",
+      "label": "main",
+      "proof": {
+        "proof_id": "illustrative",
+        "path": "src/bin/cena_video.rs",
+        "start_byte": 0,
+        "end_byte": 0,
+        "start_line": 1,
+        "end_line": 1,
+        "excerpt_sha256": "illustrative"
+      },
+      "excerpt": "illustrative",
+      "is_test": { "value": false },
+      "seals": []
+    }
+  ],
+  "links": [
+    {
+      "id": {
+        "owner": "librarian rust raytracer . illustrative-bin-cena_video/main().",
+        "callee_text": "balls.len",
+        "order": 1
+      },
+      "relation_kind": "call",
+      "proof": {
+        "proof_id": "illustrative",
+        "path": "src/bin/cena_video.rs",
+        "start_byte": 4541,
+        "end_byte": 4552,
+        "start_line": 107,
+        "end_line": 107,
+        "excerpt_sha256": "illustrative"
+      },
+      "verdict": {
+        "certainty": "full",
+        "basis": "type",
+        "target": "OUT_OF_PROJECT",
+        "evidence": [
+          {
+            "proof_id": "illustrative",
+            "path": "src/bin/cena_video.rs",
+            "start_byte": 0,
+            "end_byte": 0,
+            "start_line": 105,
+            "end_line": 105,
+            "excerpt_sha256": "illustrative"
+          }
+        ]
+      },
+      "review": { "state": "none" },
+      "traversal": "not_followed",
+      "seals": []
+    }
+  ],
+  "notices": [
+    {
+      "id": "RELATION_KIND_NOT_COMPUTED",
+      "kind": "cut",
+      "message": "Relation kind not computed",
+      "details": { "relation_kind": "field_read" }
+    },
+    {
+      "id": "RELATION_KIND_NOT_COMPUTED",
+      "kind": "cut",
+      "message": "Relation kind not computed",
+      "details": { "relation_kind": "field_write" }
+    },
+    {
+      "id": "RELATION_KIND_NOT_COMPUTED",
+      "kind": "cut",
+      "message": "Relation kind not computed",
+      "details": { "relation_kind": "control_dependence" }
+    }
+  ],
+  "seals": ["WRITTEN_TYPES_ONLY"]
+}

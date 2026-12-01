@@ -10,7 +10,7 @@ Um front simples para a pessoa: abrir o projeto, achar um nó por busca ou por u
 
 ## RD que cumpre
 
-RD-27 (o passo 8), RD-35 (o visto é seguido pelo percurso), RD-37 (o critério de pronto), RD-56 (sem o grafo inteiro: busca e índice pelo servidor). E o vocabulário e o catálogo: o front traduz pelo identificador (RD-20, RD-60).
+RD-27 (o passo 8), RD-35 (o visto é seguido pelo percurso), RD-37 (o critério de pronto), RD-56 (sem o grafo inteiro: busca e índice pelo servidor), RD-73 (terceiros sem CDN). E o vocabulário e o catálogo: o front traduz pelo identificador (RD-20, RD-60).
 
 ## Como é hoje
 
@@ -27,6 +27,7 @@ RD-27 (o passo 8), RD-35 (o visto é seguido pelo percurso), RD-37 (o critério 
 5. **O que ficou de fora** aparece declarado: os cortes (`DEPTH_LIMIT`, `NODE_LIMIT`, com o ponto de onde continuar), as lacunas e as pontas "não seguidas", com a frase traduzida pelo identificador do catálogo.
 6. **O `/api/graph` inteiro sai da página** (RD-56). Se uma ferramenta de fora precisar do grafo completo, vira exportação pedida de propósito.
 7. **A página de hoje:** o que dela não entra no front simples sai da página (E-muda 7: as rotas "Contrato" ficam no back-end, chamadas pelos agentes; as de agente, que saíram ou ficaram congeladas). A forma (página nova ao lado, ou a de hoje reduzida) é a pergunta da Parada 1.
+8. **Terceiros sem CDN** (RD-73): o front não pede nada a `cdn.jsdelivr.net`. O three.js sai com a cidade 3D e não precisa de cópia local; o que o front simples precisar de terceiros, como o ELK do fluxograma, vem de cópia local servida pelo studio. Hoje a página importa os dois de lá (`index.html:403-407`, o three.js; `:7474`, o ELK), e a abertura da página trava quando o DNS do CDN falha (RD-73).
 
 ## O que não muda
 
@@ -50,7 +51,7 @@ No Healthchecks e no ray tracer:
 
 **Fora do critério** (RD-37): conferir no front todas as 241 chamadas da verdade (é trabalho do portão); uma ligação que aparece errada porque a regra ainda erra não reprova o front.
 
-Também: a página não pede mais o `/api/graph`; `docs/plano/00-estado.md` atualizado; com o passo 8 feito, o congelado da RD-27 deixa de estar congelado (o PLANO segue com o que vem depois do 8).
+Também: a página não pede mais o `/api/graph` nem nada a um CDN; `docs/plano/00-estado.md` atualizado; com o passo 8 feito, o congelado da RD-27 deixa de estar congelado (o PLANO segue com o que vem depois do 8).
 
 ## O que o portão de precisão mede
 
