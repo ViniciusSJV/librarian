@@ -67,7 +67,7 @@
         ]
       },
       "review": { "state": "none" },
-      "traversal": "not_followed",
+      "traversal": "out_of_project",
       "seals": []
     }
   ],

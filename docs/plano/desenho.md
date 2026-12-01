@@ -107,6 +107,12 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
 **Ajuste da decisão 63 (MAP-Q42):** cinco selos novos, que valem para a evidência inteira, entram no próprio v0: `NOT_ATOMIC_SNAPSHOT` (fontes não lidas num instante único), `NOT_SIGNED` (hashes conferem consistência, não autenticidade), `MECHANICAL_CHECK_ONLY` (conferência mecânica, não de sentido), `WRITTEN_NAMES_ONLY` (só nomes escritos), `WRITTEN_TYPES_ONLY` (só tipos escritos, sem inferência). Os outros textos de escopo de hoje saem ou viram lacuna local (relatório 09).
 
 **Ajuste da decisão 74 (documentação 2, 01/12/2026):** cada ligação diz o tipo de relação (`relation_kind`: `call`, `field_read`, `field_write`, `control_dependence`); o nome não é `relation` porque o código já usa `relation` para `calls`, `instantiates` e `decorates` (`graph/v2.rs:356`, `:393-402`), que viram o `call_kind`. O `call_kind` é obrigatório no `call` (no alvo do projeto e em cada candidata) e proibido nos outros tipos; no alvo `OUT_OF_PROJECT` pode faltar, e ali a falta quer dizer "não determinado", nunca `calls`. Só `call` é calculado; a entrega declara cada tipo não calculado com o aviso `RELATION_KIND_NOT_COMPUTED`, de tipo `cut` (o dos limites), com o tipo em `details.relation_kind`, sem `continue_from` e fora do ciclo da lacuna. A resolução semântica e a execução observada são origens (`basis`), não tipos de relação. **Emenda ao v0, com prazo:** o v0 aceita correções até o fim do passo 2; no passo 2, só as que a decisão 58 deixou abertas ("Para depois", acima: o catálogo e o `basis` como listas fechadas); qualquer outra mudança no contrato, no passo 2 ou depois, é versão nova. Os exemplos conferidos na época (o da HC-76, acima; o `Vec::len` da decisão 62) não foram gravados; os refeitos estão em `contrato/exemplos/`.
+
+**Ajuste da decisão 77 (documentação 2, 01/12/2026):** o `traversal` ganha `out_of_project`, exigido quando o alvo é `OUT_OF_PROJECT` e só aí; o `not_followed` fica só para a tracejada sem visto. `not_followed`, `followed_by_agent_choice`, `followed_all_dashed` e `not_followed_discarded` só valem com a certeza `dashed`, por condição no schema; o visto válido não é conferido pelo schema. Cada valor do `traversal` tem a sua descrição no schema. Emenda ao v0, dentro do prazo da decisão 74.
+
+**Ajuste da decisão 78 (documentação 2, 01/12/2026):** o `traversal` ganha `gap`, a lacuna ("gap: no target to follow; the gap cycle applies"), exigido quando a certeza é `gap` e proibido nos outros casos. O nome segue a certeza da lacuna. Emenda ao v0, dentro do prazo da decisão 74.
+
+**Ajuste da decisão 79 (documentação 2, 01/12/2026):** o `traversal` ganha `cut`: a ligação existe, mas o percurso parou nela por `DEPTH_LIMIT` ou `NODE_LIMIT`. Permitido na linha cheia para um nó do projeto e na tracejada que seria seguida; proibido na lacuna e no alvo `OUT_OF_PROJECT`. A ligação entra na entrega; o aviso do corte a aponta pelo `at_link`; o nó de destino está no `continue_from` do aviso. O `not_followed` não cobre o corte. O schema não confere essa ligação cruzada: é critério do passo 7. Emenda ao v0, dentro do prazo da decisão 74.
  
 **Para depois:** fechar no schema o catálogo (decisão 54) e o `basis` como listas fechadas, no passo 2, depois do inventário; identificar a pessoa do visto (`by`) quando o Librarian for a uma empresa.
  
@@ -296,7 +302,17 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
         },
         "review": { "$ref": "#/$defs/Review" },
         "traversal": {
-          "enum": ["followed", "not_followed", "followed_by_agent_choice", "followed_all_dashed", "not_followed_discarded"]
+          "description": "How the traversal treated the link (decisions 35, 36, 53, 55, 77, 78, 79)",
+          "oneOf": [
+            { "const": "followed", "description": "Full link to a project node, or dashed link with a valid person review (decision 35)" },
+            { "const": "not_followed", "description": "Only a dashed link without a valid review (decision 36): the traversal stops here by rule. A stop by DEPTH_LIMIT or NODE_LIMIT is cut, not this value (decision 79)" },
+            { "const": "followed_by_agent_choice", "description": "Dashed link followed from the agent continue_from request (decision 53)" },
+            { "const": "followed_all_dashed", "description": "Dashed link followed because the request set follow_all_dashed (decision 53)" },
+            { "const": "not_followed_discarded", "description": "Candidate discarded by a person; never followed (decision 55)" },
+            { "const": "out_of_project", "description": "Only a full link whose target is OUT_OF_PROJECT (decisions 62, 77): there is no node to follow" },
+            { "const": "gap", "description": "gap: no target to follow; the gap cycle applies (decision 78). Required on a gap link and only there" },
+            { "const": "cut", "description": "The link exists, but the traversal stopped at it because of DEPTH_LIMIT or NODE_LIMIT (decision 79). Allowed on a full link to a project node and on a dashed link that would be followed; forbidden on a gap link and on an OUT_OF_PROJECT target. The link is in the delivery, the cut notice points to it by at_link, and the target node is in the notice continue_from" }
+          ]
         },
         "seals": { "type": "array", "items": { "$ref": "#/$defs/Seal" } }
       },
@@ -320,7 +336,39 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
             "properties": { "candidates": { "type": "array", "items": { "type": "object", "not": { "type": "object", "required": ["call_kind"] } } } }
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "description": "A full link to OUT_OF_PROJECT has traversal out_of_project (decision 77)",
+          "if": { "properties": { "verdict": { "type": "object", "properties": { "target": { "const": "OUT_OF_PROJECT" } }, "required": ["target"] } }, "required": ["verdict"] },
+          "then": { "properties": { "traversal": { "const": "out_of_project" } } }
+        },
+        {
+          "description": "traversal out_of_project only on a full link to OUT_OF_PROJECT (decision 77)",
+          "if": { "properties": { "traversal": { "const": "out_of_project" } }, "required": ["traversal"] },
+          "then": { "properties": { "verdict": { "type": "object", "properties": { "certainty": { "const": "full" }, "target": { "const": "OUT_OF_PROJECT" } }, "required": ["certainty", "target"] } } }
+        },
+        {
+          "description": "not_followed, followed_by_agent_choice, followed_all_dashed and not_followed_discarded only on a dashed link (decision 77)",
+          "if": { "properties": { "traversal": { "enum": ["not_followed", "followed_by_agent_choice", "followed_all_dashed", "not_followed_discarded"] } }, "required": ["traversal"] },
+          "then": { "properties": { "verdict": { "type": "object", "properties": { "certainty": { "const": "dashed" } }, "required": ["certainty"] } } }
+        },
+        {
+          "description": "A gap link has traversal gap (decision 78)",
+          "if": { "properties": { "verdict": { "type": "object", "properties": { "certainty": { "const": "gap" } }, "required": ["certainty"] } }, "required": ["verdict"] },
+          "then": { "properties": { "traversal": { "const": "gap" } } }
+        },
+        {
+          "description": "traversal gap only on a gap link (decision 78)",
+          "if": { "properties": { "traversal": { "const": "gap" } }, "required": ["traversal"] },
+          "then": { "properties": { "verdict": { "type": "object", "properties": { "certainty": { "const": "gap" } }, "required": ["certainty"] } } }
+        },
+        {
+          "description": "traversal cut only on a full link to a project node or on a dashed link (decision 79)",
+          "if": { "properties": { "traversal": { "const": "cut" } }, "required": ["traversal"] },
+          "then": { "properties": { "verdict": { "type": "object", "properties": { "certainty": { "enum": ["full", "dashed"] }, "target": { "not": { "const": "OUT_OF_PROJECT" } } }, "required": ["certainty"] } } }
+        }
+      ]
     },
     "Fact": {
       "type": "object",

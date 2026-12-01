@@ -2,7 +2,7 @@
 
 **Estado:** validado pelo usuário em 30/11/2026 (Parada 2 da sessão de documentação, `9bb925e`).
 
-**Fontes:** [decisoes.md](decisoes.md) (RD-1 a RD-76), [classificacao.md](classificacao.md) (o que fica, muda, falta e sai; ids A1, EF4, ES9…), [desenho.md](desenho.md) (ids, ligação guardada, contrato v0), [visao-e-metodo.md](visao-e-metodo.md) e os relatórios do mapeamento em [docs/reports/mapeamento/](../reports/mapeamento/) (01 a 09).
+**Fontes:** [decisoes.md](decisoes.md) (RD-1 a RD-79), [classificacao.md](classificacao.md) (o que fica, muda, falta e sai; ids A1, EF4, ES9…), [desenho.md](desenho.md) (ids, ligação guardada, contrato v0), [visao-e-metodo.md](visao-e-metodo.md) e os relatórios do mapeamento em [docs/reports/mapeamento/](../reports/mapeamento/) (01 a 09).
 
 ## Princípios
 

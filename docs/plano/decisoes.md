@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-76)
+# Decisões da reestruturação (RD-1 a RD-79)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-76 na documentação 2, 01/12/2026, com o que foi fechado na Parada 1 dela; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -1056,6 +1056,47 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **A spec-04** não tinha "onde entram as 26 (a)" nas conferências (a nota só estava no `00-estado.md`): não houve o que tirar; entrou uma linha em "O que não muda", apontando para o 4b.
 
 **Onde entra no repositório:** `docs/plano/PLANO.md` (o passo 4b); `docs/plano/spec-04b-tipo-escrito.md` (nova); `docs/plano/spec-04-marca-de-teste-e-unique.md`; `docs/plano/00-estado.md` (commit da documentação 2).
+
+## RD-77
+
+**A ligação para fora do projeto tem um valor próprio no percurso (usuário, 01/12/2026: opção A; responde ao achado 2 da documentação 2, Parada 2):**
+
+- **O caso:** a spec-07 diz que a linha cheia para fora (`OUT_OF_PROJECT`, RD-62) "aparece como ponta fora do projeto", mas o `traversal` do contrato v0 não tinha esse valor; o exemplo `vec-len` usava `not_followed`, que é o da tracejada sem visto (`docs/reports/documentacao-2/parada-2.md`, seção 3).
+- **Decidido:** o `traversal` ganha o valor `out_of_project`, exigido quando o alvo é `OUT_OF_PROJECT`, por condição no schema; e só nesse caso (uma tracejada com `out_of_project` é recusada). O `not_followed` fica só para a tracejada sem visto. A descrição de cada valor do `traversal` diz para que ele serve.
+- **Ajuste (usuário, 01/12/2026, antes do commit):** `not_followed`, `followed_by_agent_choice`, `followed_all_dashed` e `not_followed_discarded` só valem com a certeza `dashed`, por condição no schema.
+- **A forma:** emenda ao v0, dentro do prazo da RD-74 (até o fim do passo 2).
+- **Conferido (ajv-cli 5.0.0, draft 2020-12):** os dois exemplos de `docs/plano/contrato/exemplos/` passam; um alvo `OUT_OF_PROJECT` com `not_followed` falha; uma tracejada com `out_of_project` falha; uma linha cheia com `not_followed` falha.
+- **Limite:** o visto válido não é conferido pelo schema.
+- Onde entra: o contrato e a cópia do desenho; o exemplo `vec-len`; a spec-07.
+
+**Onde entra no repositório:** `docs/plano/contrato/delivery-v0.schema.json` e a cópia em `docs/plano/desenho.md` (seção 10, "Ajuste da decisão 77"); `docs/plano/contrato/exemplos/vec-len.refeito-2026-12-01.json`; `docs/plano/spec-07-percurso-e-entrega.md`; `docs/reports/documentacao-2/parada-2.md` (commit do ajuste dos achados).
+
+## RD-78
+
+**A lacuna tem um valor próprio no percurso (usuário, 01/12/2026: opção A; achado da documentação 2, no ajuste da RD-77):**
+
+- **O caso:** a spec-07 diz que a lacuna "vai com o motivo", mas o `traversal` é obrigatório em toda ligação e nenhum valor servia para ela.
+- **Decidido:** o `traversal` ganha um valor próprio para a lacuna, exigido quando a ligação é lacuna e proibido nos outros casos, por condição no schema. Descrição: "gap: no target to follow; the gap cycle applies".
+- **O nome:** a proposta era `unresolved`; o valor ficou `gap`, alinhado à palavra que a certeza da lacuna já usa no contrato (`certainty`: `full`, `dashed`, `gap`; `delivery-v0.schema.json:160`).
+- **A forma:** emenda ao v0, dentro do prazo da RD-74 (até o fim do passo 2).
+- **Conferido (ajv-cli 5.0.0, draft 2020-12):** uma lacuna com `not_followed` falha; uma lacuna com `gap` passa; uma linha cheia com `gap` falha (casos só em `/tmp`, fora do repositório: não há exemplo de lacuna gravado).
+- Onde entra: o contrato e a cópia do desenho; a spec-07.
+
+**Onde entra no repositório:** `docs/plano/contrato/delivery-v0.schema.json` e a cópia em `docs/plano/desenho.md` (seção 10, "Ajuste da decisão 78"); `docs/plano/spec-07-percurso-e-entrega.md`; `docs/reports/documentacao-2/parada-2.md` (commit do ajuste dos achados).
+
+## RD-79
+
+**A ligação em que o percurso parou por limite entra na entrega, com um valor próprio (usuário, 01/12/2026: opção A; pergunta do usuário no ajuste das RD-77 e 78):**
+
+- **O caso:** o plano não dizia se uma ligação cheia para um nó do projeto, não seguida porque o percurso bateu no `DEPTH_LIMIT` ou no `NODE_LIMIT`, entra na entrega (spec-07, itens 1 e 2; schema, `continue_from` e `at_link` do aviso; RD-2; RD-60). Se entrasse, com o ajuste da RD-77 ela ficava sem valor de `traversal` possível.
+- **Decidido:** o `traversal` ganha o valor `cut`: a ligação existe, mas o percurso parou nela por `DEPTH_LIMIT` ou `NODE_LIMIT`. É permitido na linha cheia para um nó do projeto e na tracejada que seria seguida; é proibido na lacuna e no alvo `OUT_OF_PROJECT`, por condição no schema. Na descrição do valor e na spec-07: a ligação entra na entrega; o aviso do corte a aponta pelo `at_link`; o nó de destino está no `continue_from` do aviso.
+- **Junto:** a descrição do `not_followed` deixa claro que ele não cobre o corte (é a parada por regra, na tracejada sem visto).
+- **A forma:** emenda ao v0, dentro do prazo da RD-74, no mesmo commit das RD-77 e 78.
+- **Conferido (ajv-cli 5.0.0, draft 2020-12):** linha cheia para o projeto com `cut` passa; tracejada com `cut` passa; lacuna com `cut` falha; alvo `OUT_OF_PROJECT` com `cut` falha; os casos anteriores dão o mesmo resultado.
+- **Limite:** o schema não confere a ligação cruzada (a ligação com `cut`, o aviso que a aponta pelo `at_link` e o nó no `continue_from`), nem se a tracejada "seria seguida" (o visto válido não é conferido pelo schema, RD-77). Isso vira critério da spec-07, testado no passo 7.
+- Onde entra: o contrato e a cópia do desenho; a spec-07.
+
+**Onde entra no repositório:** `docs/plano/contrato/delivery-v0.schema.json` e a cópia em `docs/plano/desenho.md` (seção 10, "Ajuste da decisão 79"); `docs/plano/spec-07-percurso-e-entrega.md`; `docs/reports/documentacao-2/parada-2.md` (commit do ajuste dos achados).
 
 ---
 

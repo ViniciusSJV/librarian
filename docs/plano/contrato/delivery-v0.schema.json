@@ -176,7 +176,17 @@
         },
         "review": { "$ref": "#/$defs/Review" },
         "traversal": {
-          "enum": ["followed", "not_followed", "followed_by_agent_choice", "followed_all_dashed", "not_followed_discarded"]
+          "description": "How the traversal treated the link (decisions 35, 36, 53, 55, 77, 78, 79)",
+          "oneOf": [
+            { "const": "followed", "description": "Full link to a project node, or dashed link with a valid person review (decision 35)" },
+            { "const": "not_followed", "description": "Only a dashed link without a valid review (decision 36): the traversal stops here by rule. A stop by DEPTH_LIMIT or NODE_LIMIT is cut, not this value (decision 79)" },
+            { "const": "followed_by_agent_choice", "description": "Dashed link followed from the agent continue_from request (decision 53)" },
+            { "const": "followed_all_dashed", "description": "Dashed link followed because the request set follow_all_dashed (decision 53)" },
+            { "const": "not_followed_discarded", "description": "Candidate discarded by a person; never followed (decision 55)" },
+            { "const": "out_of_project", "description": "Only a full link whose target is OUT_OF_PROJECT (decisions 62, 77): there is no node to follow" },
+            { "const": "gap", "description": "gap: no target to follow; the gap cycle applies (decision 78). Required on a gap link and only there" },
+            { "const": "cut", "description": "The link exists, but the traversal stopped at it because of DEPTH_LIMIT or NODE_LIMIT (decision 79). Allowed on a full link to a project node and on a dashed link that would be followed; forbidden on a gap link and on an OUT_OF_PROJECT target. The link is in the delivery, the cut notice points to it by at_link, and the target node is in the notice continue_from" }
+          ]
         },
         "seals": { "type": "array", "items": { "$ref": "#/$defs/Seal" } }
       },
@@ -200,7 +210,39 @@
             "properties": { "candidates": { "type": "array", "items": { "type": "object", "not": { "type": "object", "required": ["call_kind"] } } } }
           }
         }
-      }
+      },
+      "allOf": [
+        {
+          "description": "A full link to OUT_OF_PROJECT has traversal out_of_project (decision 77)",
+          "if": { "properties": { "verdict": { "type": "object", "properties": { "target": { "const": "OUT_OF_PROJECT" } }, "required": ["target"] } }, "required": ["verdict"] },
+          "then": { "properties": { "traversal": { "const": "out_of_project" } } }
+        },
+        {
+          "description": "traversal out_of_project only on a full link to OUT_OF_PROJECT (decision 77)",
+          "if": { "properties": { "traversal": { "const": "out_of_project" } }, "required": ["traversal"] },
+          "then": { "properties": { "verdict": { "type": "object", "properties": { "certainty": { "const": "full" }, "target": { "const": "OUT_OF_PROJECT" } }, "required": ["certainty", "target"] } } }
+        },
+        {
+          "description": "not_followed, followed_by_agent_choice, followed_all_dashed and not_followed_discarded only on a dashed link (decision 77)",
+          "if": { "properties": { "traversal": { "enum": ["not_followed", "followed_by_agent_choice", "followed_all_dashed", "not_followed_discarded"] } }, "required": ["traversal"] },
+          "then": { "properties": { "verdict": { "type": "object", "properties": { "certainty": { "const": "dashed" } }, "required": ["certainty"] } } }
+        },
+        {
+          "description": "A gap link has traversal gap (decision 78)",
+          "if": { "properties": { "verdict": { "type": "object", "properties": { "certainty": { "const": "gap" } }, "required": ["certainty"] } }, "required": ["verdict"] },
+          "then": { "properties": { "traversal": { "const": "gap" } } }
+        },
+        {
+          "description": "traversal gap only on a gap link (decision 78)",
+          "if": { "properties": { "traversal": { "const": "gap" } }, "required": ["traversal"] },
+          "then": { "properties": { "verdict": { "type": "object", "properties": { "certainty": { "const": "gap" } }, "required": ["certainty"] } } }
+        },
+        {
+          "description": "traversal cut only on a full link to a project node or on a dashed link (decision 79)",
+          "if": { "properties": { "traversal": { "const": "cut" } }, "required": ["traversal"] },
+          "then": { "properties": { "verdict": { "type": "object", "properties": { "certainty": { "enum": ["full", "dashed"] }, "target": { "not": { "const": "OUT_OF_PROJECT" } } }, "required": ["certainty"] } } }
+        }
+      ]
     },
     "Fact": {
       "type": "object",

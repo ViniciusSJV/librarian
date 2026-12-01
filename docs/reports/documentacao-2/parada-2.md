@@ -70,7 +70,45 @@ Nos quatro primeiros casos, nenhum passou. Cada um derivou do exemplo da HC-76, 
 2. **O `traversal` não tem um valor para "fora do projeto".** A spec-07 diz que a linha cheia para fora "aparece como ponta 'fora do projeto'" (`spec-07:26`), mas a lista do `traversal` no schema não tem esse valor (`followed`, `not_followed`, `followed_by_agent_choice`, `followed_all_dashed`, `not_followed_discarded`). O exemplo `vec-len` usa `not_followed`, que a spec-07 reserva para a tracejada sem visto. Isso já estava assim antes desta sessão. Proposta: decidir na Parada 1 do passo 7, ou já, como emenda ao v0 enquanto a emenda vale.
 3. **Os exemplos têm valores ilustrativos** (hashes, ids de prova, edição, o `reason` da tracejada, o descritor do binário do ray tracer), listados no `LEIAME.md`. Eles conferem a forma, não um run.
 
-**Resolvido (usuário, 01/12/2026), achado 1:** o prazo vale a partir do fim do passo 2. No passo 2, só são correções do v0 as que a RD-58 deixou abertas (`decisoes.md:809`): o catálogo e o `basis` como listas fechadas. Qualquer outra mudança no contrato, no passo 2 ou depois, é versão nova. Isso inclui identificar a pessoa do visto (`by`), que a mesma linha da RD-58 deixa para quando o Librarian for a uma empresa. Ajustados: a RD-74 ("A forma"), o "Ajuste da decisão 74" do desenho, a spec-02 (`:22`); para não contradizerem, também a spec-07 (`:75`) e o `00-estado.md`. O achado 2 fica registrado aqui, sem decisão.
+**Resolvido (usuário, 01/12/2026), achado 1:** o prazo vale a partir do fim do passo 2. No passo 2, só são correções do v0 as que a RD-58 deixou abertas (`decisoes.md:809`): o catálogo e o `basis` como listas fechadas. Qualquer outra mudança no contrato, no passo 2 ou depois, é versão nova. Isso inclui identificar a pessoa do visto (`by`), que a mesma linha da RD-58 deixa para quando o Librarian for a uma empresa. Ajustados: a RD-74 ("A forma"), o "Ajuste da decisão 74" do desenho, a spec-02 (`:22`); para não contradizerem, também a spec-07 (`:75`) e o `00-estado.md`. 
+
+**Resolvido (usuário, 01/12/2026), achado 2, como RD-77:** o `traversal` ganha `out_of_project`, exigido quando o alvo é `OUT_OF_PROJECT` e só aí; o `not_followed` fica só para a tracejada sem visto; emenda ao v0. O `vec-len` passou a usar `out_of_project`. Validação com o mesmo `ajv`:
+
+| O quê | Esperado | Resultado |
+|---|---|---|
+| O schema | válido | válido, saída 0 |
+| Os dois exemplos | passam | `valid`, saída 0 |
+| 7. Alvo `OUT_OF_PROJECT` com `not_followed` (a partir do `vec-len`) | falha | `invalid`, saída 1: `/links/0/traversal` "must be equal to constant" (`out_of_project`) |
+| 8. Tracejada com `out_of_project` (a partir da HC-76) | falha | `invalid`, saída 1: `/links/0/verdict` "must have required property target" |
+| Casos 1 a 4 e 6, de novo | falham | saída 1 nos cinco |
+| Caso 5 de novo | — | agora falha, e é o esperado: ele usava `not_followed` num alvo `OUT_OF_PROJECT`. Refeito com `out_of_project` (5b): `valid`, saída 0 |
+
+**Ajuste da RD-77 e RD-78 (usuário, 01/12/2026, antes do commit):** os valores da tracejada (`not_followed`, `followed_by_agent_choice`, `followed_all_dashed`, `not_followed_discarded`) só com a certeza `dashed`; o `traversal` ganha `gap` para a lacuna (a proposta era `unresolved`; alinhado à certeza `gap`, `delivery-v0.schema.json:160`), exigido na lacuna e só nela. Não há exemplo de lacuna no repositório; os casos de lacuna ficaram só em `/tmp`. Todos de novo:
+
+| Caso | Esperado | Resultado |
+|---|---|---|
+| Schema; os dois exemplos | válidos | válidos, saída 0 |
+| 1 a 4, 6, 7, 8 | falham | saída 1 nos sete, pelos mesmos motivos de antes |
+| 5 (`not_followed` em `OUT_OF_PROJECT`) | falha | saída 1 |
+| 5b | passa | saída 0 |
+| 9. Linha cheia com `not_followed` | falha | saída 1: `/links/0/verdict/certainty` deve ser `dashed` |
+| 10. Lacuna com `not_followed` | falha | saída 1: `/links/0/verdict/certainty` deve ser `dashed` |
+| 11. Lacuna com `gap` | passa | saída 0 |
+| 12. Linha cheia com `gap` | falha | saída 1: `/links/0/verdict/certainty` deve ser `gap` |
+
+**RD-79 (usuário, 01/12/2026, antes do commit):** o `traversal` ganha `cut` (a ligação em que o percurso parou por `DEPTH_LIMIT` ou `NODE_LIMIT` entra na entrega). Todos os casos de novo:
+
+| Caso | Esperado | Resultado |
+|---|---|---|
+| Schema; os dois exemplos | válidos | válidos, saída 0 |
+| 1 a 10 e 12 (sem o 5b e o 11) | falham | saída 1, pelos mesmos motivos de antes |
+| 5b, 11 | passam | saída 0 |
+| 13. Linha cheia para o projeto com `cut` | passa | saída 0 |
+| 14. Tracejada com `cut` (a HC-76) | passa | saída 0 |
+| 15. Lacuna com `cut` | falha | saída 1: `/links/0/traversal` deve ser `gap` (a regra da RD-78 dispara antes) |
+| 16. Alvo `OUT_OF_PROJECT` com `cut` (o `vec-len`) | falha | saída 1: `/links/0/traversal` deve ser `out_of_project` (a regra da RD-77 dispara antes) |
+
+O `ajv` para no primeiro erro de cada caso; nos casos 15 e 16, a regra própria do `cut` (o último item do `allOf`) também recusa, mas a mensagem mostrada é a da regra anterior.
 
 ## 4. O que validar
 

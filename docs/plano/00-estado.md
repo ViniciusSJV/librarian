@@ -5,7 +5,7 @@
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 76**, em [decisoes.md](decisoes.md) (RD-1 a RD-76; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 79**, em [decisoes.md](decisoes.md) (RD-1 a RD-79; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -23,6 +23,9 @@
   - **As RD-66 a RD-73 nas specs e no PLANO:** spec-01 (a `tela-estado` ganha no passo 1 a nova tentativa por CDN; até lá, as 3 baterias de `crates/` ficam com "roda de novo, isolada"), spec-03 (os descritores: Rust pelo índice SCIP, Python sem índice), spec-04 (as 26 (a) vão para o 4b), spec-06 (os 40 pares), spec-08 (terceiros sem CDN).
   - **RD-74, o tipo de relação no contrato:** `relation_kind` (`call`, `field_read`, `field_write`, `control_dependence`) e `call_kind`, por emenda ao v0 ([contrato](contrato/delivery-v0.schema.json) e a cópia no desenho, seção 10); os tipos não calculados declarados pelo aviso `RELATION_KIND_NOT_COMPUTED` (`cut`); exemplos refeitos em [contrato/exemplos/](contrato/exemplos/LEIAME.md). O v0 aceita correções até o fim do passo 2, e no passo 2 só as duas listas fechadas que a RD-58 deixou abertas; depois, qualquer mudança é versão nova.
   - **RD-75:** ideia sem data no PLANO ("Depois do passo 8").
+  - **RD-77:** o `traversal` ganha `out_of_project` (a linha cheia para fora), por emenda ao v0; os valores da tracejada (`not_followed` e os outros três) só com a certeza `dashed`.
+  - **RD-78:** o `traversal` ganha `gap` (a lacuna), exigido na lacuna e só nela; emenda ao v0.
+  - **RD-79:** o `traversal` ganha `cut` (a ligação em que o percurso parou por limite entra na entrega, apontada pelo `at_link` do aviso); emenda ao v0.
   - **RD-76, o passo 4b** ([spec-04b](spec-04b-tipo-escrito.md)): o tipo escrito nas 26 tracejadas (a), entre o passo 4 e o 5; o passo 6 depende dele.
 
 ## Próximo trabalho
