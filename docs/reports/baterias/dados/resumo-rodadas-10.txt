@@ -1,0 +1,25 @@
+2026-12-01T02:14:43Z 2.4c rodada-1 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 272 s
+2026-12-01T02:19:15Z 2.4c rodada-2 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 271 s
+2026-12-01T02:23:47Z 2.4c rodada-3 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 271 s
+2026-12-01T02:28:19Z 2.4c rodada-4 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 272 s
+2026-12-01T02:32:51Z 2.4c rodada-5 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 271 s
+2026-12-01T02:37:24Z 2.4c rodada-6 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 272 s
+2026-12-01T02:42:01Z 2.4c rodada-7 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 277 s
+2026-12-01T02:46:40Z 2.4c rodada-8 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 278 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-01T02:51:14Z 2.4c rodada-9 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 273 s
+2026-12-01T02:56:00Z 2.4c rodada-10 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 286 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-01T03:01:03Z 2.4d-0 rodada-1 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 302 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-01T03:06:10Z 2.4d-0 rodada-2 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 306 s
+2026-12-01T03:11:05Z 2.4d-0 rodada-3 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 295 s
+2026-12-01T03:15:59Z 2.4d-0 rodada-4 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 293 s
+2026-12-01T03:20:49Z 2.4d-0 rodada-5 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 289 s
+2026-12-01T03:25:48Z 2.4d-0 rodada-6 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 299 s
+2026-12-01T03:30:46Z 2.4d-0 rodada-7 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 297 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-01T03:35:45Z 2.4d-0 rodada-8 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 298 s
+2026-12-01T03:40:44Z 2.4d-0 rodada-9 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 298 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-01T03:45:45Z 2.4d-0 rodada-10 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 301 s

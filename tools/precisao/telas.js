@@ -73,14 +73,18 @@ const sai = (motivo) => { console.error(motivo); process.exit(2); };
     fs.writeFileSync(path.join(dir, 'saida.txt'), stdout + (r?.stderr ?? ''));
     const linhas = stdout.split(/\r?\n/);
     const passa = linhas.filter(l => /^(PASSA|ok  )/.test(l)).length, falha = linhas.filter(l => l.startsWith('FALHA')), puladas = linhas.filter(l => /pulad/i.test(l)).length;
+    // RD-73: the page opened again because a request to the CDN failed (the 9 batteries of docs/reports/). Not a failure;
+    // written out here so a run with one is seen as such.
+    const tentativas = linhas.filter(l => l.startsWith('NOVA TENTATIVA'));
     if (r) {
       if (falha.length) motivos.push(`${falha.length} falha(s)`);
       if (r.status !== 0) motivos.push(`saída ${r.status ?? r.signal ?? r.error?.code}`);
       if (passa + falha.length !== v.verificacoes) motivos.push(`${passa + falha.length} verificações rodadas, registradas ${v.verificacoes}`);
       if (v.exige && !v.exige.test(stdout)) motivos.push(`a saída não tem ${v.exige}`);
     }
-    console.log(`${motivos.length ? 'FALHA' : 'ok   '} ${v.nome}: ${passa + falha.length} rodadas de ${v.verificacoes}, ${passa} passam, ${falha.length} falham, ${puladas} linha(s) "pulada", ${((Date.now() - t) / 1000).toFixed(0)} s${motivos.length ? ` (${motivos.join('; ')})` : ''}`);
+    console.log(`${motivos.length ? 'FALHA' : 'ok   '} ${v.nome}: ${passa + falha.length} rodadas de ${v.verificacoes}, ${passa} passam, ${falha.length} falham, ${puladas} linha(s) "pulada", ${tentativas.length} nova(s) tentativa(s) por CDN, ${((Date.now() - t) / 1000).toFixed(0)} s${motivos.length ? ` (${motivos.join('; ')})` : ''}`);
     for (const f of falha) console.log('        ' + f.slice(0, 300));
+    for (const n of tentativas) console.log('        ' + n.slice(0, 300));
     if (r && r.status !== 0 && !falha.length) console.log('        ' + (r.stderr || stdout).trim().split(/\r?\n/).slice(-3).join(' | ').slice(0, 400));
     falhou ||= motivos.length > 0; total += passa; falhas += falha.length;
   }

@@ -1,0 +1,26 @@
+compilando librarian_studio e librarian_ingest (cargo build --release --locked)...
+    Finished `release` profile [optimized] target(s) in 0.13s
+nada simulado
+   onde: pronta (1897 ms)
+   página: {"__t":true,"status":true}
+   erros: console: Failed to load resource: the server responded with a status of 404 (Not Found)
+CDN falha (three.module.js abortado)
+   onde: espera (linha 23): page.waitForFunction: Timeout 20000ms exceeded. (20066 ms)
+   página: {"__t":false,"status":false}
+   erros: console: Failed to load resource: net::ERR_FAILED
+CDN falha (OrbitControls abortado)
+   onde: espera (linha 23): page.waitForFunction: Timeout 20000ms exceeded. (20063 ms)
+   página: {"__t":false,"status":false}
+   erros: console: Failed to load resource: net::ERR_FAILED
+CDN lento (three.module.js 40 s)
+   onde: goto (linha 22): page.goto: Timeout 30000ms exceeded. (30017 ms)
+   página: {"__t":false,"status":false}
+   erros: 
+/api/status falha (abortado)
+   onde: espera (linha 23): page.waitForFunction: Timeout 20000ms exceeded. (20204 ms)
+   página: {"__t":true,"status":false}
+   erros: console: Failed to load resource: net::ERR_FAILED
+/api/status 500
+   onde: espera (linha 23): page.waitForFunction: Timeout 20000ms exceeded. (20220 ms)
+   página: {"__t":true,"status":false}
+   erros: console: Failed to load resource: the server responded with a status of 500 (Internal Server Error)

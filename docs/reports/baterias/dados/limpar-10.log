@@ -1,0 +1,86 @@
+compilando librarian_studio e librarian_ingest (cargo build --release --locked)...
+    Finished `release` profile [optimized] target(s) in 0.13s
+{"k":0,"lang":"pt","caso":"notify (abstrato)","clique":23,"resp":520,"box":573,"at900":true}
+{"k":0,"lang":"pt","caso":"raise_for_response","clique":23,"resp":520,"box":573,"at900":true}
+{"k":0,"lang":"pt","caso":"is_noop","clique":25,"resp":515,"box":573,"at900":true}
+{"k":0,"lang":"pt","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":0,"lang":"en","caso":"notify (abstrato)","clique":26,"resp":535,"box":573,"at900":true}
+{"k":0,"lang":"en","caso":"raise_for_response","clique":25,"resp":511,"box":572,"at900":true}
+{"k":0,"lang":"en","caso":"is_noop","clique":25,"resp":521,"box":573,"at900":true}
+{"k":0,"lang":"en","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"abertura":"travou","tentativa":1,"falhas":["https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED","https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED"],"erro":"page.waitForFunction: Timeout 30000ms exceeded."}
+{"k":1,"lang":"pt","caso":"notify (abstrato)","clique":19,"resp":514,"box":574,"at900":true}
+{"k":1,"lang":"pt","caso":"raise_for_response","clique":19,"resp":520,"box":573,"at900":true}
+{"k":1,"lang":"pt","caso":"is_noop","clique":18,"resp":512,"box":573,"at900":true}
+{"k":1,"lang":"pt","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"abertura":"travou","tentativa":1,"falhas":["https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED","https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED"],"erro":"page.waitForFunction: Timeout 30000ms exceeded."}
+{"k":1,"lang":"en","caso":"notify (abstrato)","clique":21,"resp":525,"box":574,"at900":true}
+{"k":1,"lang":"en","caso":"raise_for_response","clique":17,"resp":516,"box":573,"at900":true}
+{"k":1,"lang":"en","caso":"is_noop","clique":24,"resp":516,"box":573,"at900":true}
+{"k":1,"lang":"en","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":2,"lang":"pt","caso":"notify (abstrato)","clique":21,"resp":1173,"box":1236,"at900":false}
+{"k":2,"lang":"pt","caso":"raise_for_response","clique":24,"resp":521,"box":573,"at900":true}
+{"k":2,"lang":"pt","caso":"is_noop","clique":21,"resp":516,"box":573,"at900":true}
+{"k":2,"lang":"pt","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":2,"lang":"en","caso":"notify (abstrato)","clique":21,"resp":518,"box":573,"at900":true}
+{"k":2,"lang":"en","caso":"raise_for_response","clique":19,"resp":520,"box":573,"at900":true}
+{"k":2,"lang":"en","caso":"is_noop","clique":17,"resp":532,"box":572,"at900":true}
+{"k":2,"lang":"en","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":3,"lang":"pt","caso":"notify (abstrato)","clique":21,"resp":516,"box":573,"at900":true}
+{"k":3,"lang":"pt","caso":"raise_for_response","clique":17,"resp":515,"box":572,"at900":true}
+{"k":3,"lang":"pt","caso":"is_noop","clique":17,"resp":512,"box":572,"at900":true}
+{"k":3,"lang":"pt","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":3,"lang":"en","caso":"notify (abstrato)","clique":18,"resp":521,"box":573,"at900":true}
+{"k":3,"lang":"en","caso":"raise_for_response","clique":18,"resp":513,"box":572,"at900":true}
+{"k":3,"lang":"en","caso":"is_noop","clique":22,"resp":520,"box":574,"at900":true}
+{"k":3,"lang":"en","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":false,"pegou":"a resposta do reset (outra semente)"}
+{"k":4,"lang":"pt","caso":"notify (abstrato)","clique":24,"resp":517,"box":573,"at900":true}
+{"k":4,"lang":"pt","caso":"raise_for_response","clique":19,"resp":513,"box":572,"at900":true}
+{"k":4,"lang":"pt","caso":"is_noop","clique":18,"resp":510,"box":574,"at900":true}
+{"k":4,"lang":"pt","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":4,"lang":"en","caso":"notify (abstrato)","clique":24,"resp":524,"box":573,"at900":true}
+{"k":4,"lang":"en","caso":"raise_for_response","clique":24,"resp":515,"box":573,"at900":true}
+{"k":4,"lang":"en","caso":"is_noop","clique":24,"resp":525,"box":573,"at900":true}
+{"k":4,"lang":"en","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":5,"lang":"pt","caso":"notify (abstrato)","clique":19,"resp":516,"box":574,"at900":true}
+{"k":5,"lang":"pt","caso":"raise_for_response","clique":17,"resp":502,"box":557,"at900":true}
+{"k":5,"lang":"pt","caso":"is_noop","clique":20,"resp":516,"box":572,"at900":true}
+{"k":5,"lang":"pt","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":5,"lang":"en","caso":"notify (abstrato)","clique":21,"resp":518,"box":573,"at900":true}
+{"k":5,"lang":"en","caso":"raise_for_response","clique":18,"resp":513,"box":572,"at900":true}
+{"k":5,"lang":"en","caso":"is_noop","clique":20,"resp":516,"box":573,"at900":true}
+{"k":5,"lang":"en","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":6,"lang":"pt","caso":"notify (abstrato)","clique":25,"resp":526,"box":572,"at900":true}
+{"k":6,"lang":"pt","caso":"raise_for_response","clique":24,"resp":517,"box":573,"at900":true}
+{"k":6,"lang":"pt","caso":"is_noop","clique":20,"resp":621,"box":636,"at900":true}
+{"k":6,"lang":"pt","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":6,"lang":"en","caso":"notify (abstrato)","clique":20,"resp":575,"box":634,"at900":true}
+{"k":6,"lang":"en","caso":"raise_for_response","clique":18,"resp":554,"box":573,"at900":true}
+{"k":6,"lang":"en","caso":"is_noop","clique":22,"resp":554,"box":573,"at900":true}
+{"k":6,"lang":"en","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":7,"lang":"pt","caso":"notify (abstrato)","clique":23,"resp":576,"box":634,"at900":true}
+{"k":7,"lang":"pt","caso":"raise_for_response","clique":20,"resp":536,"box":573,"at900":true}
+{"k":7,"lang":"pt","caso":"is_noop","clique":19,"resp":560,"box":574,"at900":true}
+{"k":7,"lang":"pt","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":7,"lang":"en","caso":"notify (abstrato)","clique":22,"resp":554,"box":573,"at900":true}
+{"k":7,"lang":"en","caso":"raise_for_response","clique":19,"resp":558,"box":574,"at900":true}
+{"k":7,"lang":"en","caso":"is_noop","clique":25,"resp":561,"box":573,"at900":true}
+{"k":7,"lang":"en","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":8,"lang":"pt","caso":"notify (abstrato)","clique":21,"resp":576,"box":634,"at900":true}
+{"k":8,"lang":"pt","caso":"raise_for_response","clique":21,"resp":543,"box":573,"at900":true}
+{"k":8,"lang":"pt","caso":"is_noop","clique":20,"resp":632,"box":697,"at900":true}
+{"k":8,"lang":"pt","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":8,"lang":"en","caso":"notify (abstrato)","clique":22,"resp":685,"box":698,"at900":true}
+{"k":8,"lang":"en","caso":"raise_for_response","clique":21,"resp":628,"box":682,"at900":true}
+{"k":8,"lang":"en","caso":"is_noop","clique":22,"resp":618,"box":635,"at900":true}
+{"k":8,"lang":"en","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":9,"lang":"pt","caso":"notify (abstrato)","clique":19,"resp":541,"box":572,"at900":true}
+{"k":9,"lang":"pt","caso":"raise_for_response","clique":20,"resp":554,"box":573,"at900":true}
+{"k":9,"lang":"pt","caso":"is_noop","clique":24,"resp":554,"box":573,"at900":true}
+{"k":9,"lang":"pt","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+{"k":9,"lang":"en","caso":"notify (abstrato)","clique":21,"resp":552,"box":574,"at900":true}
+{"k":9,"lang":"en","caso":"raise_for_response","clique":21,"resp":565,"box":619,"at900":true}
+{"k":9,"lang":"en","caso":"is_noop","clique":16,"resp":549,"box":572,"at900":true}
+{"k":9,"lang":"en","caso":"ordem da bateria: reset, 900 ms, edge(fix_asterisks)","link":true,"pegou":"a resposta do fix_asterisks"}
+
+60 limpezas, 1 sem a caixa aos 900 ms; 20 vezes a ordem da bateria, 1 com o link vazio

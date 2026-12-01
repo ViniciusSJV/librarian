@@ -10,15 +10,44 @@ const HOOK = "window.__t = { state, studio, t, STRINGS, selectNode, openPath, ge
 let fails = 0, passes = 0;
 const ok = (n, pass, d = '') => { console.log(`${pass ? 'PASSA' : 'FALHA'}  ${n}${d !== '' ? '  -> ' + String(d).slice(0, 500) : ''}`); if (pass) passes++; else { fails++; process.exitCode = 1; } };
 
-async function page(browser, base, lang, { width = 1440, height = 900, scheme = 'light' } = {}) {
+// RD-73: opening the page. A failed request, a script error or a /api/status that is not 2xx fails the opening.
+// On the first one, the page is left to settle (no request for 500 ms, at most 10 s) and every failure of this
+// opening is taken. Only when ALL of them are requests to the CDN (cdn.jsdelivr.net: the page imports three.js and
+// the ELK from there) is it the network, not the page: it comes back as { cdn } and the page is opened again, at most
+// 3 more times, each one written out. Any other failure among them fails the opening at once.
+async function opened(p, url) {
+  const failures = [];
+  let fail;
+  const failed = new Promise(r => { fail = r; });
+  const add = (cdn, why) => { failures.push({ cdn, why }); fail(); };
+  p.on('requestfailed', r => add(new URL(r.url()).hostname === 'cdn.jsdelivr.net', `${r.url()} ${r.failure()?.errorText ?? ''}`));
+  p.on('response', x => { if (new URL(x.url()).pathname === '/api/status' && !x.ok()) add(false, `/api/status ${x.status()}`); });
+  p.on('pageerror', e => add(false, `erro de script: ${e.message}`));
+  await p.goto(url);
+  const ready = p.waitForFunction(() => window.__t && __t.studio.status, null, { timeout: 180000 }).then(() => 'ready');
+  ready.catch(() => { });
+  if (await Promise.race([ready, failed]) === 'ready') return null;
+  await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => { });
+  const all = [...failures], list = all.map(f => f.why).join(' | ');
+  return all.every(f => f.cdn) ? { cdn: list } : { other: list };
+}
+async function page(...args) {
+  for (let i = 1; ; i++) {
+    const r = await pageOnce(...args);
+    if (!r.cdn) return r;
+    if (i === 4) throw new Error(`a página não abriu em 4 tentativas: o CDN falhou (${r.cdn})`);
+    console.log(`NOVA TENTATIVA  a abertura ${i} de 4 falhou no CDN (${r.cdn}); abre de novo`);
+  }
+}
+async function pageOnce(browser, base, lang, { width = 1440, height = 900, scheme = 'light' } = {}) {
   const context = await browser.newContext({ viewport: { width, height }, locale: lang === 'pt' ? 'pt-BR' : 'en-US', colorScheme: scheme });
   await context.addInitScript(l => { try { localStorage.setItem('librarian.lang', l); } catch { } }, lang);
   const p = await context.newPage(), errors = [], writes = [];
   p.on('pageerror', e => errors.push(e.message));
   p.on('request', r => { const u = new URL(r.url()); if (r.method() !== 'GET' && !['/api/calls', '/api/project'].includes(u.pathname)) writes.push(`${r.method()} ${u.pathname}`); });
   await p.route(u => new URL(u).pathname === '/', async r => { const x = await r.fetch(); r.fulfill({ response: x, body: (await x.text()).replace("if (location.hash === '#debug')", HOOK) }); });
-  await p.goto(`${base}/`);
-  await p.waitForFunction(() => window.__t && __t.studio.status, null, { timeout: 180000 });
+  const why = await opened(p, `${base}/`);
+  if (why) { await context.close(); if (why.cdn) return why; throw new Error(`a página não abriu: ${why.other}`); }
   return { p, errors, writes, context };
 }
 async function open(p, root) {

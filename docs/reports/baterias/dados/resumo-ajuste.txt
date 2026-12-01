@@ -1,0 +1,3 @@
+2026-12-01T03:58:52Z g3 rodada-1 ok    g3: 14 rodadas de 14, 14 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 10 s
+2026-12-01T03:59:35Z 2.1 rodada-1 ok    2.1: 51 rodadas de 51, 51 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 43 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED | https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED); abre de novo

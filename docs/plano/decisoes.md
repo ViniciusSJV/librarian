@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-72)
+# Decisões da reestruturação (RD-1 a RD-73)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0, transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -980,6 +980,24 @@ Os 26 fatos de agente com o acervo congelado: no passo 5, só a marca no dado e 
 - Onde entra: o relatório docs/reports/passo-00/parada-2.md; a spec-04; PLANO.
 
 **Onde entra no repositório:** `docs/reports/passo-00/parada-2.md`, `docs/reports/passo-00/dados/tracejadas.js`, `tracejadas.json` e `tracejadas.md` (commit que fecha o passo 0). A spec-04 e o PLANO não mudam nesse commit.
+
+## RD-73
+
+**As duas instáveis das baterias: corrigir na bateria, com nova tentativa só para falha do CDN (usuário, 30/11/2026, passo pequeno das baterias, Parada 1; recomendações do Claude e da sessão):**
+
+- **As causas (verificadas pela sessão, `docs/reports/baterias/parada-1.md`):** a abertura da página trava quando o DNS de `cdn.jsdelivr.net` falha (a página importa o three.js e o ELK de lá, `index.html:403-407`; 2 em 300 aberturas, em grupos); a verificação "limpar as escolhas volta à caixa" da 2.4c falha por uma espera fixa de 900 ms (`tela-24c.js:171-173`) e por o `edge()` aceitar qualquer resposta de `/api/calls` (`:40`); a 2.4d-0 tem o mesmo código (`tela-24d0.js:159-161`).
+- **2.4c e 2.4d-0:** esperar a resposta do "limpar" e a caixa voltar, e o `edge()` aceitar só a resposta da sua semente; o número de verificações não muda.
+- **A abertura, nas 9 baterias de `docs/reports/`:** registrar os pedidos que falham e tentar abrir de novo até 3 vezes, **só quando todas as falhas daquela abertura forem do CDN** (a bateria espera a página assentar e junta as falhas antes de decidir); havendo qualquer outra, para na hora, escrevendo isso na saída; qualquer outra falha na abertura (o `/api/status`, erro de script) falha na hora, sem nova tentativa.
+- **As 3 baterias de `crates/.../tests/tela/`:** ficam como estão (mexer muda o hash das fontes do portão), com a regra "roda de novo, isolada". A `tela-passo6` e a `tela-simplificacao` saem no passo 1 (RD-44); a `tela-estado`, que fica, ganha a mesma nova tentativa no próprio passo 1.
+- **Critério de pronto:** 10 rodadas isoladas seguidas sem falha na 2.4c e na 2.4d-0; as outras, uma rodada isolada cada.
+- **Dados** (sondas e saídas, cerca de 140 KB) em `docs/reports/baterias/dados/`.
+- **Para a spec-08:** o three.js sai com a cidade 3D (não precisa de cópia local); o que o front simples precisar de terceiros, como o ELK do fluxograma, vem de cópia local, sem CDN.
+- **Recusadas:** servir o three.js e o ELK de cópia local já agora (B: arquivos de terceiros no repositório só por teste, numa página que vai ser refeita); ficar só com "roda de novo" (C).
+- Onde entra: `docs/reports/baterias/`; o `CLAUDE.md` ("Comandos"); o `00-estado.md`; a spec-01 (a `tela-estado`); a spec-08 (sem CDN).
+
+**Onde entra no repositório:** a abertura das 9 baterias (`docs/reports/fase-2/dados/*/tela-*.js`, `docs/reports/piloto-1b/dados/g3/tela-g3.js`); o "limpar" e o `edge()` da 2.4c e da 2.4d-0; `tools/precisao/telas.js` (as novas tentativas no resumo); `docs/reports/baterias/parada-1.md`, `parada-2.md` e `dados/`; `docs/plano/00-estado.md`; `CLAUDE.md` ("Comandos") (commit que fecha o passo pequeno das baterias). A spec-01 e a spec-08 não mudam nesse commit: a nota fica no `00-estado.md`.
+
+Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/baterias/parada-2.md`, seção 3.
 
 ---
 

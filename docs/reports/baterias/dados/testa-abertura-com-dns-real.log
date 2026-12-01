@@ -1,0 +1,22 @@
+nada [esperado: abre]
+   abriu (__t true); 1 abertura(s); 2138 ms
+CDN falha na 1a abertura [esperado: abre na 2a]
+   abriu (__t true); 2 abertura(s); 2447 ms
+   saída: NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED | https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+CDN falha sempre [esperado: erro após 4]
+   erro: a página não abriu em 4 tentativas: o CDN falhou (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED | https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED); 4 abertura(s); 2497 ms
+   saída: NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED | https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+   saída: NOVA TENTATIVA  a abertura 2 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED | https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+   saída: NOVA TENTATIVA  a abertura 3 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED | https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+/api/status 500 [esperado: erro na hora, sem nova tentativa]
+   erro: a página não abriu: /api/status 500; 2 abertura(s); 3420 ms
+   saída: NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED | https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+/api/status abortado [esperado: erro na hora, sem nova tentativa]
+   erro: a página não abriu: http://127.0.0.1:63533/api/status net::ERR_FAILED; 1 abertura(s); 771 ms
+erro de script [esperado: erro na hora, sem nova tentativa]
+   erro: a página não abriu: erro de script: quebra simulada | erro de script: quebra simulada; 1 abertura(s); 2264 ms
+CDN e depois /api/status, na mesma abertura [esperado: erro na hora, sem nova tentativa (as duas falhas no erro)]
+   erro: a página não abriu: https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED | https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED | /api/status 500; 1 abertura(s); 1955 ms
+só o CDN, os dois pedidos (como no DNS real) [esperado: abre na 2a, as duas falhas na linha]
+   abriu (__t true); 2 abertura(s); 2612 ms
+   saída: NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js net::ERR_NAME_NOT_RESOLVED | https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/controls/OrbitControls.js net::ERR_NAME_NOT_RESOLVED); abre de novo
