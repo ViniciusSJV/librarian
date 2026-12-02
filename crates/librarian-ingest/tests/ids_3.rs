@@ -310,11 +310,12 @@ fn identities_only_in_the_v10_profile() {
     assert!(!graph.contains("\"identity\"") && !graph.contains("\"occurrence\":{") && !graph.contains("inside_lambda") && !graph.contains("order_dependent"));
 
     let current = project.edition("v10");
-    assert_eq!(current.manifest().schema_version, 2);
+    // Step 4 (RD-131): the current profile is the v11, schema version 3.
+    assert_eq!(current.manifest().schema_version, 3);
     let copy = project.0.join("v10-as-1");
     copy_dir(&project.0.join("v10"), &copy);
     let manifest = copy.join("manifest.json");
-    let text = fs::read_to_string(&manifest).unwrap().replace("\"schema_version\": 2", "\"schema_version\": 1");
+    let text = fs::read_to_string(&manifest).unwrap().replace("\"schema_version\": 3", "\"schema_version\": 1");
     fs::write(&manifest, text).unwrap();
     assert!(Catalog::load(&copy).is_err());
 }

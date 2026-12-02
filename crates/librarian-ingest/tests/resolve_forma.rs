@@ -323,7 +323,10 @@ fn resolved(s: &Setup, caller: &str, text: &str) -> (String, Vec<String>, usize)
         Resolution::Linked(how, targets) => (how.as_str().to_owned(), labels(targets), graph),
         Resolution::Homonym(targets) | Resolution::Overrides(targets) => ("homonym".to_owned(), labels(targets), graph),
         Resolution::AboveLimit(n) => (format!("above_candidate_limit {n}"), vec![], graph),
-        Resolution::NoCandidate | Resolution::OutOfChain => ("NO_CANDIDATE_IN_PROJECT".to_owned(), vec![], graph),
+        Resolution::NoCandidate => ("NO_CANDIDATE_IN_PROJECT".to_owned(), vec![], graph),
+        // Step 4 (RD-62, RD-123): the call goes out of the project, by this basis.
+        Resolution::OutOfChain => ("out_of_project type".to_owned(), vec![], graph),
+        Resolution::RuledOut(basis) => (format!("out_of_project {basis}"), vec![], graph),
     }
 }
 
@@ -343,8 +346,8 @@ fn a_method_call_never_reaches_a_free_function() {
 #[test]
 fn a_module_receiver_reaches_that_modules_functions() {
     let s = setup();
-    // The only candidate: the label stays `unique`.
-    assert_eq!(resolved(&s, "modulo", "emails.send(1)"), r("unique", &["send"], 1));
+    // The only candidate: since step 4 (RD-121) the module confirms it, `import`.
+    assert_eq!(resolved(&s, "modulo", "emails.send(1)"), r("import", &["send"], 1));
     // Among homonyms (two free functions and a method), the module decides: `import`.
     assert_eq!(resolved(&s, "modulo_homonimo", "emails.login(1)"), r("import", &["login"], 3));
     // `import pkg.views` and `pkg.views.login()`; `from . import views as v`.
@@ -365,12 +368,13 @@ fn a_module_receiver_reaches_that_modules_functions() {
 #[test]
 fn a_receiver_bound_to_an_import_from_outside_the_project_reaches_nothing() {
     let s = setup();
-    // `import time`: the project's method `Admin.time` is not it.
-    assert_eq!(resolved(&s, "externo", "time.time()"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
+    // `import time`: the project's method `Admin.time` is not it. Step 4 (RD-62, RD-123): out of the
+    // project, by the import.
+    assert_eq!(resolved(&s, "externo", "time.time()"), r("out_of_project import", &[], 1));
     // `from django.contrib import auth`: neither the functions nor the method `login`.
-    assert_eq!(resolved(&s, "externo_from", "auth.login(1)"), r("NO_CANDIDATE_IN_PROJECT", &[], 3));
+    assert_eq!(resolved(&s, "externo_from", "auth.login(1)"), r("out_of_project import", &[], 3));
     // The receiver is the result of a class from outside the project: its methods are not the project's.
-    assert_eq!(resolved(&s, "externo_chamada", "TimestampSigner().sign(1)"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
+    assert_eq!(resolved(&s, "externo_chamada", "TimestampSigner().sign(1)"), r("out_of_project import", &[], 1));
 }
 
 #[test]
@@ -394,27 +398,29 @@ fn a_local_binding_wins_over_an_import() {
 fn a_plain_call_never_reaches_a_method() {
     let s = setup();
     // Python: the free function among a function and a method.
-    assert_eq!(resolved(&s, "simples", "salvar_tudo"), r("unique", &["salvar_tudo"], 2));
-    // Only a method has the name.
-    assert_eq!(resolved(&s, "so_metodo", "gravar"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
+    // Step 4 (RD-121): the scope confirms the free function.
+    assert_eq!(resolved(&s, "simples", "salvar_tudo"), r("scope", &["salvar_tudo"], 2));
+    // Only a method has the name: no scope binds it (a builtin, or nothing). Step 4 (RD-123): out of the project.
+    assert_eq!(resolved(&s, "so_metodo", "gravar"), r("out_of_project scope", &[], 1));
     // A nested function is a function, not a method.
-    assert_eq!(resolved(&s, "aninhada", "interna"), r("unique", &["aninhada.interna"], 1));
+    assert_eq!(resolved(&s, "aninhada", "interna"), r("scope", &["aninhada.interna"], 1));
     // In a class body, a plain name is the class's own function.
-    assert_eq!(resolved(&s, "ComCorpo.valor", "_ajuda"), r("unique", &["ComCorpo._ajuda"], 1));
-    // Rust: `drop(x)` is not `impl Drop for Guard::drop`.
-    assert_eq!(resolved(&s, "n_espelho", "drop"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
+    assert_eq!(resolved(&s, "ComCorpo.valor", "_ajuda"), r("scope", &["ComCorpo._ajuda"], 1));
+    // Rust: `drop(x)` is not `impl Drop for Guard::drop`: the prelude's (RT-61). Step 4: out of the project.
+    assert_eq!(resolved(&s, "n_espelho", "drop"), r("out_of_project scope", &[], 1));
 }
 
 #[test]
 fn the_receivers_written_type_rules_a_unique_candidate_out() {
     let s = setup();
-    // A type from outside the project, and an inherent method of a project type.
-    assert_eq!(resolved(&s, "n_vec", "v.len()"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
-    assert_eq!(resolved(&s, "impl Groups::len", "self.children.len()"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
+    // A type from outside the project, and an inherent method of a project type. Step 4 (RD-62,
+    // RD-123): out of the project, by the type.
+    assert_eq!(resolved(&s, "n_vec", "v.len()"), r("out_of_project type", &[], 1));
+    assert_eq!(resolved(&s, "impl Groups::len", "self.children.len()"), r("out_of_project type", &[], 1));
     // A project type that has no such method.
-    assert_eq!(resolved(&s, "n_outro", "o.len()"), r("NO_CANDIDATE_IN_PROJECT", &[], 1));
-    // The type agrees: the label stays.
-    assert_eq!(resolved(&s, "n_proprio", "g.len()"), r("unique", &["impl Groups::len"], 1));
+    assert_eq!(resolved(&s, "n_outro", "o.len()"), r("out_of_project type", &[], 1));
+    // The type agrees: since step 4 (RD-121) the label is the type's.
+    assert_eq!(resolved(&s, "n_proprio", "g.len()"), r("type", &["impl Groups::len"], 1));
 }
 
 #[test]
@@ -475,15 +481,18 @@ fn calls_reports_the_admitted_candidates() {
         let calls = s.graph.calls_from(&caller, 1, 50, &s.syntax, &BTreeMap::new()).unwrap();
         let mut out: Vec<(String, usize, String, bool)> = calls.links.iter().filter(|l| l.occurrence == occurrence).map(|l| (l.resolution.clone(), l.candidates, l.basis.clone(), l.candidate_edge.is_some())).collect();
         out.extend(calls.unresolved.iter().filter(|u| u.occurrence == occurrence).map(|u| (u.reason.clone(), u.candidates, String::new(), false)));
+        // Step 4 (RD-125): a call ruled out goes out of the project, with its basis.
+        out.extend(calls.out_of_project.iter().filter(|o| o.occurrence == occurrence).map(|o| ("OUT_OF_PROJECT".to_owned(), o.ruled_out.len(), o.basis.clone(), false)));
         out
     };
     let x = |a: &str, n: usize, b: &str, e: bool| (a.to_owned(), n, b.to_owned(), e);
     // `import`: one admitted candidate, its edge, basis `import`.
     assert_eq!(report("modulo_homonimo", "emails.login(1)"), [x("import", 1, "import", true)]);
-    // Ruled out by the form: no candidate, never a link.
-    assert_eq!(report("externo_from", "auth.login(1)"), [x("NO_CANDIDATE_IN_PROJECT", 0, "", false)]);
-    // A homonym lists only what the form reaches.
-    assert_eq!(report("n_vec", "v.len()"), [x("NO_CANDIDATE_IN_PROJECT", 0, "", false)]);
+    // Ruled out by the form: never a link; since step 4, a full link out of the project, by the import,
+    // with the three it ruled out.
+    assert_eq!(report("externo_from", "auth.login(1)"), [x("OUT_OF_PROJECT", 3, "import", false)]);
+    // A homonym lists only what the form reaches; ruled out by the type, out of the project.
+    assert_eq!(report("n_vec", "v.len()"), [x("OUT_OF_PROJECT", 1, "type", false)]);
     // `receiver` above the limit: no candidate edge, the recorded count.
     assert_eq!(report("impl S4::chama", "self.go()"), [x("receiver", 9, "receiver", false)]);
 }

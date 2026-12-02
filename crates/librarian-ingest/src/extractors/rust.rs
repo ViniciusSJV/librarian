@@ -26,16 +26,20 @@ pub(crate) struct Rust {
     /// Step 3 (profile v10): each symbol's identity (RD-106 to RD-108) and the closures, for the
     /// lambda mark of the occurrences inside them (RD-49).
     v9: bool,
+    /// Step 4 (profile v11; RD-16, RD-131): `#[cfg(test)]` marks test code too, and each mark records
+    /// its criterion, with what a marked item holds and the `tests/` folder (`mark_tests`).
+    v10: bool,
 }
 
-pub(crate) static RUST: Rust = Rust { g6: false, g6d: false, v5: false, v6: false, v7: false, v8: false, v9: false };
-pub(crate) static RUST_V3: Rust = Rust { g6: true, g6d: false, v5: false, v6: false, v7: false, v8: false, v9: false };
-pub(crate) static RUST_V4: Rust = Rust { g6: true, g6d: true, v5: false, v6: false, v7: false, v8: false, v9: false };
-pub(crate) static RUST_V5: Rust = Rust { g6: true, g6d: true, v5: true, v6: false, v7: false, v8: false, v9: false };
-pub(crate) static RUST_V6: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: false, v8: false, v9: false };
-pub(crate) static RUST_V7: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: false, v9: false };
-pub(crate) static RUST_V8: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: true, v9: false };
-pub(crate) static RUST_V9: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: true, v9: true };
+pub(crate) static RUST: Rust = Rust { g6: false, g6d: false, v5: false, v6: false, v7: false, v8: false, v9: false, v10: false };
+pub(crate) static RUST_V3: Rust = Rust { g6: true, g6d: false, v5: false, v6: false, v7: false, v8: false, v9: false, v10: false };
+pub(crate) static RUST_V4: Rust = Rust { g6: true, g6d: true, v5: false, v6: false, v7: false, v8: false, v9: false, v10: false };
+pub(crate) static RUST_V5: Rust = Rust { g6: true, g6d: true, v5: true, v6: false, v7: false, v8: false, v9: false, v10: false };
+pub(crate) static RUST_V6: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: false, v8: false, v9: false, v10: false };
+pub(crate) static RUST_V7: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: false, v9: false, v10: false };
+pub(crate) static RUST_V8: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: true, v9: false, v10: false };
+pub(crate) static RUST_V9: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: true, v9: true, v10: false };
+pub(crate) static RUST_V10: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: true, v9: true, v10: true };
 
 impl Extractor for Rust {
     fn extract(&self, source: &Source, bytes: &[u8]) -> Extraction {
@@ -66,12 +70,16 @@ impl Extractor for Rust {
             symbols: vec![],
             chunks: vec![],
             ids: self.v9,
+            tests: self.v10,
             descriptors: vec![],
             impl_segment: None,
         };
         visitor.visit_file(&tree);
         if self.v9 {
             super::number_identities(&mut visitor.symbols);
+        }
+        if self.v10 {
+            super::mark_tests(&source.path, &mut visitor.symbols, &visitor.chunks, "attribute", true);
         }
         Extraction {
             symbols: visitor.symbols,
@@ -239,6 +247,37 @@ static OWNER: OwnerSyntax = OwnerSyntax {
     literal: Some(("struct_literal", "field_init", "Self")),
 };
 
+/// Step 4 (RD-131): `#[cfg(test)]`, or `#[cfg(all(..))]` with `test` among its arguments: the item
+/// exists only when testing. A `cfg` that only admits a test build (`any(test, ..)`, `not(test)`)
+/// does not mark.
+fn cfg_test(attribute: &syn::Attribute) -> bool {
+    let syn::Meta::List(list) = &attribute.meta else { return false };
+    if !list.path.is_ident("cfg") {
+        return false;
+    }
+    let tokens: String = list.tokens.to_string().chars().filter(|c| !c.is_whitespace()).collect();
+    if tokens == "test" {
+        return true;
+    }
+    let Some(inner) = tokens.strip_prefix("all(").and_then(|t| t.strip_suffix(')')) else { return false };
+    let mut depth = 0;
+    let mut start = 0;
+    let mut parts = vec![];
+    for (i, c) in inner.char_indices() {
+        match c {
+            '(' => depth += 1,
+            ')' => depth -= 1,
+            ',' if depth == 0 => {
+                parts.push(&inner[start..i]);
+                start = i + 1;
+            }
+            _ => {}
+        }
+    }
+    parts.push(&inner[start..]);
+    parts.contains(&"test")
+}
+
 /// parse_file strips a UTF-8 BOM and shebang before parsing; the offset restores original bytes.
 fn parse(text: &str) -> syn::Result<(syn::File, usize)> {
     let tree = syn::parse_file(text)?;
@@ -258,6 +297,8 @@ struct Declarations<'a> {
     chunks: Vec<Chunk>,
     /// Step 3: whether symbols get an identity.
     ids: bool,
+    /// Step 4: whether `#[cfg(test)]` marks test code (profile v11).
+    tests: bool,
     /// Step 3: the descriptor of each enclosing declaration, and whether it is a function (an
     /// item inside a function body belongs to the enclosing module, as in rust-analyzer; RD-108).
     descriptors: Vec<(String, bool)>,
@@ -301,10 +342,11 @@ impl Declarations<'_> {
             qualified_name: qualified.join("::"),
             kind: kind.into(),
             // This is an attribute observation, not evidence that a test ran.
-            is_test: attrs.iter().any(|a| a.path().is_ident("test")),
+            is_test: attrs.iter().any(|a| a.path().is_ident("test")) || (self.tests && attrs.iter().any(cfg_test)),
             chunk_id: id.clone(),
             identity,
             order_dependent: false,
+            test_criterion: None,
         });
         self.chunks.push(Chunk {
             id,

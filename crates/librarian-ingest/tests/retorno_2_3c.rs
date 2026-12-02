@@ -391,7 +391,10 @@ fn resolved(s: &Setup, caller: &str, text: &str) -> (String, Vec<String>) {
         Resolution::Linked(how, targets) => (how.as_str().to_owned(), labels(targets)),
         Resolution::Homonym(targets) | Resolution::Overrides(targets) => ("homonym".to_owned(), labels(targets)),
         Resolution::AboveLimit(n) => (format!("above_candidate_limit {n}"), vec![]),
-        Resolution::NoCandidate | Resolution::OutOfChain => ("no_candidate_in_project".to_owned(), vec![]),
+        Resolution::NoCandidate => ("no_candidate_in_project".to_owned(), vec![]),
+        // Step 4 (RD-62, RD-123): the call goes out of the project, by this basis.
+        Resolution::OutOfChain => ("out_of_project type".to_owned(), vec![]),
+        Resolution::RuledOut(basis) => (format!("out_of_project {basis}"), vec![]),
     }
 }
 
@@ -429,7 +432,7 @@ fn python_a_methods_return_an_optional_and_self() {
     assert_eq!(resolved(&s, "talvez", "p.fechar()"), r("type", &["Pedido.fechar"]));
     // `-> "Self"` is the method's class: `Fabrica` has no `proximo` and no base, and rules out
     // `Pedido.proximo` and `Nota.proximo`.
-    assert_eq!(resolved(&s, "metodo", "fab.outra().proximo()"), r("no_candidate_in_project", &[]));
+    assert_eq!(resolved(&s, "metodo", "fab.outra().proximo()"), r("out_of_project type", &[])); // step 4 (RD-123)
 }
 
 #[test]
@@ -462,7 +465,7 @@ fn python_candidates_that_agree_give_the_type_and_that_disagree_give_none() {
 fn python_the_returned_class_rules_a_candidate_out() {
     let s = setup();
     // `Nota` has no base and no `solta`: the one candidate, `Avulsa.solta`, is ruled out.
-    assert_eq!(resolved(&s, "derruba", "n.solta()"), r("no_candidate_in_project", &[]));
+    assert_eq!(resolved(&s, "derruba", "n.solta()"), r("out_of_project type", &[])); // step 4 (RD-123)
 }
 
 #[test]
@@ -511,8 +514,17 @@ fn rust_let_x_t_f_takes_the_return_of_f_not_t() {
 #[test]
 fn rust_wrappers_decide_nothing() {
     let s = setup();
-    // `Option<Self>`: `Option::take` runs, not `Pedido::take`.
+    // `Option<Self>`: `Option::take` runs, not `Pedido::take`. The rule does not read `Option` (a type
+    // from outside, F2): the call stays dashed between the two of the project.
     assert_eq!(resolved(&s, "r_option", "p.take()"), homonym("impl Nota::take", "impl Pedido::take"));
+    // Step 4 (RD-127; A-muda 9): until then this test fixed a false result as expected; now the dashed
+    // link also offers "out of the project", where `Option::take` is (RD-9).
+    let caller = symbol(&s.graph, "r_option");
+    let occurrence = call(&s.graph, &caller, "p.take()");
+    let calls = s.graph.calls_from(&caller, 1, 50, &s.syntax, &std::collections::BTreeMap::new()).unwrap();
+    let dashed: Vec<_> = calls.links.iter().filter(|l| l.occurrence == occurrence).collect();
+    assert_eq!(dashed.len(), 2);
+    assert!(dashed.iter().all(|l| l.certainty == "dashed" && l.out_of_project_possible == Some(true) && l.reason.as_deref() == Some("SAME_NAME_CANDIDATES")), "{dashed:?}");
     // `Box<Self>` (Q2): no type, though `Pedido::fechar` would run by auto-deref.
     assert_eq!(resolved(&s, "r_box", "b.fechar()"), homonym("impl Nota::fechar", "impl Pedido::fechar"));
     // `Result<Self, E>` with `?` (Q2, limit): no binding is read, no type.
@@ -523,9 +535,9 @@ fn rust_wrappers_decide_nothing() {
 fn rust_a_return_from_outside_follows_the_rule_of_a_type_from_outside() {
     let s = setup();
     // `Pedido::texto() -> String`: an inherent method of `Pedido` is ruled out.
-    assert_eq!(resolved(&s, "r_fora", "s.tamanho()"), r("no_candidate_in_project", &[]));
+    assert_eq!(resolved(&s, "r_fora", "s.tamanho()"), r("out_of_project type", &[])); // step 4 (RD-123)
     // (c) `Vec::new()` has no candidate in the project: the path's type from outside, as before.
-    assert_eq!(resolved(&s, "r_vec", "v.tamanho()"), r("no_candidate_in_project", &[]));
+    assert_eq!(resolved(&s, "r_vec", "v.tamanho()"), r("out_of_project type", &[]));
 }
 
 #[test]

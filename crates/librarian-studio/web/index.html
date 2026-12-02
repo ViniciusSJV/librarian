@@ -1174,11 +1174,16 @@ const STRINGS = {
   'path.unresolved.count.ABOVE_CANDIDATE_LIMIT': ['{n} acima do limite de homônimos', '{n} above the homonym limit'],
   'path.unresolved.count.NO_CANDIDATE_IN_PROJECT': ['{n} sem candidato no projeto', '{n} with no candidate in the project'],
   'path.unresolved.count.NODE_LIMIT': ['{n} omitida(s) pelo limite de pontos', '{n} left out by the point limit'],
+  'path.unresolved.count.OUT_OF_PROJECT': ['{n} fora do projeto, pela regra', '{n} out of the project, by the rule'],
+  'path.unresolved.title.OUT_OF_PROJECT': ['Fora do projeto, pela regra ({n})', 'Out of the project, by the rule ({n})'],
+  'path.unresolved.why.OUT_OF_PROJECT': ['Linha cheia para fora do projeto: há declaração do projeto com esse nome, mas a regra a exclui e sabe que a chamada vai para fora (pelo tipo escrito do receptor ou pela cadeia de classes, por um import de fora do projeto, ou porque o escopo liga o nome a um builtin). Não é seguida: não há ponto do projeto para onde ir.', 'Full link out of the project: a declaration of the project has this name, but the rule rules it out and knows the call goes outside (by the receiver\'s written type or the class chain, by an import from outside the project, or because the scope binds the name to a builtin). Not followed: there is no point of the project to go to.'],
+  'path.unresolved.basis': ['pela regra: {basis}', 'by the rule: {basis}'],
+  'path.resolution.testOnly': ['tracejada, não seguida: o único alvo é código de teste, e código de produção não é ligado com certeza a ele (pode ser também algo de fora do projeto)', 'dashed, not followed: the only target is test code, and production code is not linked to it with certainty (it may also be something outside the project)'],
   'path.unresolved.title.ABOVE_CANDIDATE_LIMIT': ['Acima do limite de homônimos ({n})', 'Above the homonym limit ({n})'],
   'path.unresolved.title.NO_CANDIDATE_IN_PROJECT': ['Sem candidato no projeto ({n})', 'No candidate in the project ({n})'],
   'path.unresolved.title.NODE_LIMIT': ['Omitidas pelo limite de pontos ({n})', 'Left out by the point limit ({n})'],
   'path.unresolved.why.ABOVE_CANDIDATE_LIMIT': ['Ambiguidade: o nome combina com mais declarações do que o grafo liga, e ele guarda só a quantidade. Nenhuma foi escolhida.', 'Ambiguity: the name matches more declarations than the graph links, and it keeps only how many. None was chosen.'],
-  'path.unresolved.why.NO_CANDIDATE_IN_PROJECT': ['Nenhuma declaração do projeto que a forma da chamada alcança corresponde a ela (pelo nome escrito, quando há um). Uma chamada x.m() não alcança função solta, nem nada de um import de fora do projeto; uma chamada sem receptor não alcança método; o tipo escrito do receptor pode excluir o único candidato. Isso não diz que a chamada é externa nem que ela não acontece.', 'No declaration of the project that the call\'s form reaches matches this call (by its written name, when there is one). A call x.m() does not reach a free function, nor anything of an import from outside the project; a call without a receiver does not reach a method; the receiver\'s written type may rule out the one candidate. This does not say the call is external, nor that it does not happen.'],
+  'path.unresolved.why.NO_CANDIDATE_IN_PROJECT': ['Nenhuma declaração do projeto que a forma da chamada alcança corresponde a ela (pelo nome escrito, quando há um). Uma chamada x.m() não alcança função solta; uma chamada sem receptor não alcança método; uma variável chamada como função pode guardar qualquer coisa. Quando a regra sabe que a chamada vai para fora do projeto, ela aparece em "Fora do projeto". Isso não diz que a chamada é externa nem que ela não acontece.', 'No declaration of the project that the call\'s form reaches matches this call (by its written name, when there is one). A call x.m() does not reach a free function; a call without a receiver does not reach a method; a variable called as a function may hold anything. When the rule knows the call goes out of the project, it is under "Out of the project". This does not say the call is external, nor that it does not happen.'],
   'path.unresolved.why.NODE_LIMIT': ['Limite de apresentação, não ambiguidade: o grafo liga estas chamadas, mas o desenho atingiu o teto de {max} pontos. Reduza a profundidade para vê-las.', 'Presentation limit, not ambiguity: the graph links these calls, but the drawing reached the cap of {max} points. Reduce the depth to see them.'],
   'path.unresolved.candidates': ['{n} candidatos', '{n} candidates'],
   'path.unresolved.target': ['seria {label}', 'would be {label}'],
@@ -1187,7 +1192,7 @@ const STRINGS = {
   'path.callsAmbiguous': [' {n} chamada(s) tracejada(s): o nome combina com homônimos e o caminho para ali até você escolher.', ' {n} dashed call(s): the name matches homonyms and the path stops there until you choose.'],
   'path.chosenCount': [' {n} escolha(s) sua(s).', ' {n} choice(s) of yours.'],
   'path.callsClick': [' Clique numa linha tracejada para escolher o candidato.', ' Click a dashed line to choose the candidate.'],
-  'path.resolution.unique': ['seguida: entre as declarações que a forma da chamada alcança, o nome só combina com esta', 'followed: among the declarations the call\'s form reaches, the name matches only this one'],
+  'path.resolution.unique': ['tracejada, seguida até o passo 7: entre as declarações que a forma da chamada alcança, o nome só combina com esta, e nada além do nome escrito a confirma (pode ser também algo de fora do projeto)', 'dashed, followed until step 7: among the declarations the call\'s form reaches, the name matches only this one, and nothing but the written name confirms it (it may also be something outside the project)'],
   'path.resolution.import': ['seguida pelo import do arquivo: o receptor é um módulo do projeto e só esta função dele tem o nome, ou o nome chamado vem de um import (from p import f, use a::f, use a::*) e é esta declaração', 'followed by the file\'s import: the receiver is a module of the project and only this function of it has the name, or the called name comes from an import (from p import f, use a::f, use a::*) and is this declaration'],
   'path.resolution.scope': ['seguida pelo escopo: o nome chamado é definido no próprio arquivo de quem chama (no módulo, ou no corpo da função em volta), e é esta definição', 'followed by the scope: the called name is defined in the caller\'s own file (in the module, or in the body of the function around it), and it is this definition'],
   'path.resolution.receiver': ['seguida: chamada do próprio receptor (self.m()), e só este homônimo está na mesma classe ou impl', 'followed: the receiver\'s own call (self.m()), and only this homonym is in the same class or impl'],
@@ -6964,7 +6969,8 @@ const callsMode = () => pathMode === 'calls';
 const nearEnd = l => callsMode() ? l.from : l.to;
 const farEnd = l => callsMode() ? l.to : l.from;
 // Dashed: a possible use (step 2.4d), or a call left unresolved among homonyms. Dotted: a use by name only.
-const dashed = l => callsMode() ? l.resolution === 'homonym' : l.use === 'possible';
+// Step 4 (RD-121, RD-122): a dashed link says so (`certainty`).
+const dashed = l => callsMode() ? (l.resolution === 'homonym' || l.certainty === 'dashed') : l.use === 'possible';
 const named = l => !callsMode() && l.use === 'name';
 // The kind of a use, which are never added up; the two possible ones are apart (DEC-46).
 const useKind = l => l.use !== 'possible' ? l.use : l.basis === 'type' ? 'type' : 'homonym';
@@ -7079,9 +7085,10 @@ async function drawPath() {
 
 // G3: the calls /api/calls reports in `unresolved`, grouped by its reason, as the server gave them:
 // nothing is resolved, chosen or classified here. Collapsed: a count by reason, then each occurrence.
-const UNRESOLVED_REASONS = ['ABOVE_CANDIDATE_LIMIT', 'NO_CANDIDATE_IN_PROJECT', 'NODE_LIMIT'];
+// Step 4 (RD-125): the calls the rule knows go out of the project come apart, in `out_of_project`.
+const UNRESOLVED_REASONS = ['ABOVE_CANDIDATE_LIMIT', 'NO_CANDIDATE_IN_PROJECT', 'NODE_LIMIT', 'OUT_OF_PROJECT'];
 function renderUnresolved(data) {
-  const box = $('#pathUnresolved'), list = data?.unresolved ?? [];
+  const box = $('#pathUnresolved'), list = [...(data?.unresolved ?? []), ...(data?.out_of_project ?? []).map(o => ({ ...o, reason: 'OUT_OF_PROJECT' }))];
   box.hidden = !list.length;
   if (!list.length) { $('#pathUnresolvedBody').replaceChildren(); return; }
   const by = new Map(UNRESOLVED_REASONS.map(r => [r, list.filter(u => u.reason === r)]));
@@ -7101,6 +7108,7 @@ function renderUnresolved(data) {
     } }),
     el('span', { className: 'muted mono', textContent: ` ${u.evidence.path}:${u.evidence.start_line}` }),
     u.reason === 'ABOVE_CANDIDATE_LIMIT' ? el('span', { className: 'muted', textContent: ` · ${t('path.unresolved.candidates', { n: u.candidates })}` }) : null,
+    u.reason === 'OUT_OF_PROJECT' ? el('span', { className: 'muted', textContent: ` · ${t('path.unresolved.basis', { basis: u.basis })}` }) : null,
     u.reason === 'NODE_LIMIT' ? el('span', { className: 'muted', textContent: ` · ${t('path.unresolved.target', { label: label(u.to) })} · `
       + (STRINGS[`path.resolution.${u.resolution}`] ? t(`path.resolution.${u.resolution}`, { n: u.candidates }) : u.resolution) }) : null);
   $('#pathUnresolvedBody').replaceChildren(...[...by].filter(([, items]) => items.length).flatMap(([r, items]) => [
@@ -7363,13 +7371,16 @@ function showUse(info, nodes) {
   };
   // A link the walk does not go on from (a decorator's call, DEC-40; an instantiation of a class
   // without its own __init__, DEC-39) is settled, not followed: its text must not say "followed".
-  const notWalked = l => l.relation === 'decorates' || (l.relation === 'instantiates' && !l.runs);
+  // Step 4 (RD-129): nor a call from production to test code.
+  const notWalked = l => l.relation === 'decorates' || (l.relation === 'instantiates' && !l.runs) || l.reason === 'TEST_ONLY_CANDIDATE';
   const settledText = l => {
     if (l.resolution === 'homonym' && l.basis === 'type') return l.abstract_method
       ? t('path.resolution.overridesAbstract', { n: l.candidates, method: state.nodes[state.index.get(l.abstract_method)]?.label ?? l.abstract_method })
       : t('path.resolution.overrides', { n: l.candidates });
+    if (l.reason === 'TEST_ONLY_CANDIDATE') return t('path.resolution.testOnly');
     const text = t(l.resolution === 'homonym' && l.candidates === 1 ? 'path.resolution.homonymOne' : `path.resolution.${l.resolution}`, { n: l.candidates });
-    return notWalked(l) ? text.replace(/^(seguida|followed): /, `${t('path.resolution.notWalked')}: `) : text;
+    // Step 4: an import or scope link says how it was settled ("seguida pelo import ..."); not walked, it keeps that, in parentheses.
+    return notWalked(l) ? text.replace(/^(seguida|followed)([^:]*): /, (m, w, how) => `${t('path.resolution.notWalked')}${how.trim() ? ` (${how.trim()})` : ''}: `) : text;
   };
   const resolution = l => el('div', { className: 'muted' }, settledText(l),
     l.many ? el('div', {}, t('path.manyList'), el('ul', { className: 'many-list', style: 'max-height: 320px; overflow: auto' }, ...l.many.map(c => {

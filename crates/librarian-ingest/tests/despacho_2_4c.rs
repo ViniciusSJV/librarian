@@ -77,7 +77,9 @@ fn check(s: &Setup, caller: &str, text: &str, how: &str, targets: &[&str]) {
         Resolution::Homonym(t) => ("homonym", t),
         Resolution::Overrides(t) => ("overrides", t),
         Resolution::AboveLimit(_) => ("above", vec![]),
-        Resolution::NoCandidate | Resolution::OutOfChain => ("none", vec![]),
+        Resolution::NoCandidate => ("none", vec![]),
+        // Step 4 (RD-62, RD-123): the call goes out of the project.
+        Resolution::OutOfChain | Resolution::RuledOut(_) => ("out_of_project", vec![]),
     };
     let mut labels: Vec<&str> = ids.into_iter().map(|t| s.graph.nodes[t].label.as_str()).collect();
     labels.sort();
@@ -112,8 +114,9 @@ fn an_overridden_method_gives_every_body_that_may_run() {
 fn without_an_override_or_with_a_known_body_the_link_stays() {
     let s = real();
     // No subclass overrides it; only a sibling declares the name.
-    check(&s, "d_sem_sobrescrita", "x.parar()", "unique", &["Veiculo.parar"]);
-    check(&s, "Veiculo.frear", "self.parar()", "unique", &["Veiculo.parar"]);
+    // Step 4 (RD-121): the receiver's class chain confirms the one candidate: `type`, no longer `unique`.
+    check(&s, "d_sem_sobrescrita", "x.parar()", "type", &["Veiculo.parar"]);
+    check(&s, "Veiculo.frear", "self.parar()", "type", &["Veiculo.parar"]);
     check(&s, "d_meio", "x.andar()", "type", &["Carro.andar"]);
     check(&s, "d_irma", "x.andar()", "type", &["Moto.andar"]);
     // A constructor, `super()` and the class's name.
@@ -125,7 +128,7 @@ fn without_an_override_or_with_a_known_body_the_link_stays() {
     // subclass's, because the call names the class and not an object (a real Python runs `Veiculo.andar`).
     check(&s, "Veiculo.pelo_nome", "Veiculo.andar(self)", "type", &["Veiculo.andar"]);
     // A base from outside before the class, in a subclass, does not count (a limit).
-    check(&s, "d_fora_antes", "x.girar()", "unique", &["Motor.girar"]);
+    check(&s, "d_fora_antes", "x.girar()", "type", &["Motor.girar"]);
 }
 
 #[test]

@@ -129,11 +129,11 @@ fn g3_a_call_above_the_candidate_limit_is_reported_with_its_count_and_no_candida
     let calls = graph.calls_from(&handler, 1, 50, &syntax, &BTreeMap::new()).unwrap();
     // No link is drawn to any of the nine, and none is chosen.
     assert!(calls.links.iter().all(|l| l.occurrence != notify));
-    // Resolved calls stay as they were.
+    // Resolved calls stay as they were; since step 4 (RD-121) the scope that confirms them names them.
     let resolved = links(&graph, &calls);
     assert_eq!(resolved, [
-        ("helper".to_owned(), "helper".to_owned(), "unique".to_owned(), 1),
-        ("other".to_owned(), "other".to_owned(), "unique".to_owned(), 1),
+        ("helper".to_owned(), "helper".to_owned(), "scope".to_owned(), 1),
+        ("other".to_owned(), "other".to_owned(), "scope".to_owned(), 1),
     ]);
     let entry = unresolved_entry(&sent(&calls), &notify);
     assert_eq!(entry["reason"], "ABOVE_CANDIDATE_LIMIT");
@@ -175,7 +175,7 @@ fn g3_a_link_left_out_by_the_node_limit_is_reported_apart_from_ambiguity() {
     assert_eq!(entry["reason"], "NODE_LIMIT");
     assert_eq!(entry["text"], Value::String(left_out[0].text.clone()));
     // The limit is not an ambiguity: the call's own resolution is kept.
-    assert_eq!(entry["resolution"], "unique");
+    assert_eq!(entry["resolution"], "scope");
     assert_eq!(entry["candidates"], 1);
     // The ambiguous and the unmatched calls are still there with their own reasons.
     let reasons: Vec<&str> = answer["unresolved"].as_array().unwrap().iter().filter_map(|u| u["reason"].as_str()).collect();

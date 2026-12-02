@@ -1,0 +1,123 @@
+diff --git a/crates/librarian-ingest/src/resolve.rs b/C:/Users/beatl/AppData/Local/Temp/claude/09139e964f85837f/fd47fe71-6ae5-4ac6-9e57-f78eb2bda20a/scratchpad/ws/crates/librarian-ingest/src/resolve.rs
+index b489d02..318933c 100644
+--- a/crates/librarian-ingest/src/resolve.rs
++++ b/C:/Users/beatl/AppData/Local/Temp/claude/09139e964f85837f/fd47fe71-6ae5-4ac6-9e57-f78eb2bda20a/scratchpad/ws/crates/librarian-ingest/src/resolve.rs
+@@ -27,6 +27,9 @@ use std::sync::Arc;
+ 
+ /// Resolutions a consumer may take as the one declaration a call reaches. `calls_from` reports
+ /// them only with a single target.
++thread_local! { pub static SUB: Cell<&'static str> = const { Cell::new("") }; }
++thread_local! { pub static WHY: Cell<&'static str> = const { Cell::new("") }; }
++
+ pub const SETTLED: [&str; 6] = ["unique", "import", "scope", "receiver", "type", "trait_default"];
+ 
+ /// Step 2.3a (DEC-39): kinds of declaration that a settled call builds instead of calling: a
+@@ -1688,6 +1691,7 @@ impl<'g> Resolver<'g> {
+                 return Scoped::Undecided;
+             }
+         }
++        SUB.with(|w| w.set("py_builtin_or_unbound"));
+         Scoped::Nothing
+     }
+ 
+@@ -1712,7 +1716,7 @@ impl<'g> Resolver<'g> {
+             Bound::Import(Import::From(package, imported)) => self.python_from(path, package, imported, depth),
+             // A module called (`import m; m()`): not a declaration.
+             Bound::Import(Import::Module(_)) => Scoped::Undecided,
+-            Bound::Local if own => Scoped::Nothing,
++            Bound::Local if own => { SUB.with(|w| w.set("py_local")); Scoped::Nothing },
+             Bound::Local => Scoped::Undecided,
+             Bound::Alias(value) => self.python_alias(path, binding.at, value, depth),
+         }
+@@ -1731,7 +1735,7 @@ impl<'g> Resolver<'g> {
+                 other => other,
+             },
+             None if self.project_module(path, package) => Scoped::Undecided,
+-            None => Scoped::Nothing,
++            None => { SUB.with(|w| w.set("py_import_outside")); Scoped::Nothing },
+         }
+     }
+ 
+@@ -1770,7 +1774,7 @@ impl<'g> Resolver<'g> {
+                 other => other,
+             },
+             None if self.project_module(path, &dotted) => Scoped::Undecided,
+-            None => Scoped::Nothing,
++            None => { SUB.with(|w| w.set("py_alias_outside")); Scoped::Nothing },
+         }
+     }
+ 
+@@ -1817,7 +1821,7 @@ impl<'g> Resolver<'g> {
+             if let Some(ids) = self.rust_items.get(&(path, module_node, name.to_owned())) {
+                 return Scoped::Target(ids[0], How::Scope);
+             }
+-            return self.rust_bound(path, &here, module, name).unwrap_or(Scoped::Nothing);
++            return self.rust_bound(path, &here, module, name).unwrap_or_else(|| { SUB.with(|w| w.set("rs_unbound")); Scoped::Nothing });
+         }
+         // A module path: `super::f`, `m::f` (`m` a module of the project, or bound by a `use`).
+         // `T::f` is the type's rule.
+@@ -1873,7 +1877,7 @@ impl<'g> Resolver<'g> {
+                 Scoped::Target(t, _) => Scoped::Target(t, How::Import),
+                 _ => Scoped::Undecided,
+             },
+-            RustPlace::Outside => Scoped::Nothing,
++            RustPlace::Outside => { SUB.with(|w| w.set("rs_use_outside")); Scoped::Nothing },
+             RustPlace::Unknown => Scoped::Undecided,
+         }
+     }
+@@ -2039,6 +2043,8 @@ impl<'g> Resolver<'g> {
+     /// The rule. `caller` is the symbol whose body writes the call; `chosen`, the candidate the
+     /// person picked for this occurrence, if any.
+     pub fn resolve(&self, caller: &str, occurrence: &str, chosen: Option<&str>) -> Resolution<'g> {
++        WHY.with(|w| w.set(""));
++        SUB.with(|w| w.set(""));
+         let all = self.candidates(occurrence);
+         let (edges, module) = self.admit(caller, occurrence);
+         // Step 2.4b (DEC-43): the receiver's static class, by its chain of bases.
+@@ -2051,6 +2057,7 @@ impl<'g> Resolver<'g> {
+         }
+         let edges = self.in_chain(edges, &chain);
+         if matches!(chain, Chain::Nobody) && edges.is_empty() && (!all.is_empty() || self.graph.nodes[occurrence].ambiguous_candidates.is_some()) {
++            WHY.with(|w| w.set("chain"));
+             return Resolution::OutOfChain;
+         }
+         if let Some(e) = chosen.and_then(|c| edges.iter().find(|e| e.to == c)) {
+@@ -2061,9 +2068,10 @@ impl<'g> Resolver<'g> {
+         let text = self.label(occurrence);
+         let plain = call_parts(text).is_some_and(|(receiver, _)| receiver.is_empty());
+         match self.scoped(caller, occurrence) {
+-            Scoped::Nothing => return Resolution::NoCandidate,
++            Scoped::Nothing => { WHY.with(|w| w.set("scope")); return Resolution::NoCandidate },
+             Scoped::Target(to, how) => {
+                 if edges.len() == 1 && edges[0].to == to && (all.len() == 1 || plain) {
++                    WHY.with(|w| w.set(if how == How::Import { "unique_import" } else { "unique_scope" }));
+                     return Resolution::Linked(How::Unique, vec![&edges[0].to]);
+                 }
+                 return Resolution::Linked(how, vec![to]);
+@@ -2077,6 +2085,7 @@ impl<'g> Resolver<'g> {
+             }
+             if all.len() == 1 || plain || module {
+                 if self.type_rules_out(caller, occurrence, to) {
++                    WHY.with(|w| w.set("type"));
+                     return Resolution::NoCandidate;
+                 }
+                 // Step 2.4b: the chain's method, when it is not this candidate.
+@@ -2085,6 +2094,9 @@ impl<'g> Resolver<'g> {
+                         return Resolution::Linked(How::Type, found.clone());
+                     }
+                 }
++                let types = self.receiver_types(caller, occurrence);
++                let by_type = matches!(&chain, Chain::Methods(found) if found.contains(&to)) || (!types.is_empty() && self.fits(to, &types));
++                WHY.with(|w| w.set(if module { "unique_module" } else if by_type { "unique_type" } else { "unique_name" }));
+                 return Resolution::Linked(How::Unique, vec![to]);
+             }
+         }
+@@ -2146,7 +2158,7 @@ impl<'g> Resolver<'g> {
+         if edges.is_empty() {
+             return match (all.is_empty(), self.graph.nodes[occurrence].ambiguous_candidates) {
+                 (true, Some(count)) => Resolution::AboveLimit(count),
+-                _ => Resolution::NoCandidate,
++                _ => { WHY.with(|w| w.set("empty")); Resolution::NoCandidate },
+             };
+         }
+         Resolution::Homonym(edges.iter().map(|e| e.to.as_str()).collect())

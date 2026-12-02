@@ -80,7 +80,9 @@ fn check(s: &Setup, caller: &str, text: &str, how: &str, targets: &[&str]) {
         Resolution::Homonym(t) => ("homonym", t),
         Resolution::Overrides(t) => ("overrides", t),
         Resolution::AboveLimit(_) => ("above", vec![]),
-        Resolution::NoCandidate | Resolution::OutOfChain => ("none", vec![]),
+        Resolution::NoCandidate => ("none", vec![]),
+        // Step 4 (RD-62, RD-123): the call goes out of the project.
+        Resolution::OutOfChain | Resolution::RuledOut(_) => ("out_of_project", vec![]),
     };
     let mut labels: Vec<&str> = ids.into_iter().map(|t| s.graph.nodes[t].label.as_str()).collect();
     labels.sort();
@@ -134,10 +136,11 @@ fn what_the_chain_does_not_tell_stays_undecided() {
 #[test]
 fn a_class_outside_the_chain_is_never_the_target() {
     let s = real();
-    check(&s, "c_so_fora", "x.topo()", "none", &[]);
-    check(&s, "c_derruba", "x.inexistente()", "none", &[]);
-    check(&s, "r_fora", "x.mm()", "none", &[]);
-    check(&s, "Fio.topo_de_fora", "self.enviar()", "none", &[]);
+    // Step 4 (RD-62, RD-123): ruled out by the chain, a call with a same-named candidate goes out of the project.
+    check(&s, "c_so_fora", "x.topo()", "out_of_project", &[]);
+    check(&s, "c_derruba", "x.inexistente()", "out_of_project", &[]);
+    check(&s, "r_fora", "x.mm()", "out_of_project", &[]);
+    check(&s, "Fio.topo_de_fora", "self.enviar()", "out_of_project", &[]);
     // A subclass of the project brings it (a mixin): it stays, and `Alheia` goes.
     check(&s, "Mistura.ir", "self.vizinho()", "homonym", &["Vizinha.vizinho"]);
     // A base that is an expression, a `metaclass`, a class decorator: they may bring the method.
@@ -145,13 +148,13 @@ fn a_class_outside_the_chain_is_never_the_target() {
         check(&s, caller, "x.mm()", "above", &[]);
     }
     // `super()` does not use `__getattr__`.
-    check(&s, "SuperDelegado.mm", "super().mm()", "none", &[]);
+    check(&s, "SuperDelegado.mm", "super().mm()", "out_of_project", &[]);
 }
 
 #[test]
 fn super_never_reaches_its_own_class() {
     let s = setup(&[("m.py", "from fora import Base\n\n\nclass A(Base):\n    def so(self):\n        return super().so()\n")]);
-    check(&s, "A.so", "super().so()", "none", &[]);
+    check(&s, "A.so", "super().so()", "out_of_project", &[]); // step 4 (RD-123)
 }
 
 #[test]
@@ -165,7 +168,8 @@ fn an_abstract_method_gives_its_overrides() {
     check(&s, "r_abstrato_meio", "x.mandar()", "type", &["EnvioA.mandar"]);
     check(&s, "r_construtor", "e.mandar()", "type", &["Envio.mandar"]);
     check(&s, "EnvioSuper.vazio", "super().vazio()", "type", &["Envio.vazio"]);
-    check(&s, "r_sem_sobrescrita", "x.ninguem()", "unique", &["SemSobrescrita.ninguem"]);
+    // Step 4 (RD-121): the chain confirms the one candidate: `type`.
+    check(&s, "r_sem_sobrescrita", "x.ninguem()", "type", &["SemSobrescrita.ninguem"]);
 }
 
 #[test]

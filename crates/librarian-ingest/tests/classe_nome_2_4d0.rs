@@ -74,7 +74,9 @@ fn answer(s: &Setup, caller: &str, text: &str) -> (String, Vec<String>) {
         Resolution::Homonym(t) => ("homonym", t),
         Resolution::Overrides(t) => ("overrides", t),
         Resolution::AboveLimit(_) => ("above", vec![]),
-        Resolution::NoCandidate | Resolution::OutOfChain => ("none", vec![]),
+        Resolution::NoCandidate => ("none", vec![]),
+        // Step 4 (RD-62, RD-123): the call goes out of the project.
+        Resolution::OutOfChain | Resolution::RuledOut(_) => ("out_of_project", vec![]),
     };
     let mut labels: Vec<String> = ids.into_iter().map(|t| s.graph.nodes[t].label.clone()).collect();
     labels.sort();
@@ -171,11 +173,12 @@ fn a_base_from_outside_stops_the_search_and_a_method_out_of_the_chain_is_never_t
     // Before the project's: a limit, as in the DEC-43.
     check(&s, "cn_f_antes", "CnMisto.", "homonym", &["CnBase.rotulo_cn"]);
     for (caller, text) in [("cn_f_so_de_fora", "CnTarefa."), ("cn_f_classmethod_de_fora", "CnDic."), ("cn_r_ninguem", "CnSem."), ("cn_r_init_ninguem", "CnSem.__init__")] {
-        check(&s, caller, text, "none", &[]);
+        // Step 4 (RD-62, RD-123): ruled out by the chain, the call goes out of the project.
+        check(&s, caller, text, "out_of_project", &[]);
     }
     // Only upwards: a subclass's method is not the class's.
     let s = setup(&[("m.py", "class A:\n    pass\n\n\nclass B(A):\n    @staticmethod\n    def m():\n        return 1\n\n\ndef usa():\n    return A.m()\n")]);
-    check(&s, "usa", "A.m()", "none", &[]);
+    check(&s, "usa", "A.m()", "out_of_project", &[]); // step 4 (RD-123): ruled out by the chain
 }
 
 #[test]

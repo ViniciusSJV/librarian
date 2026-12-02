@@ -120,7 +120,7 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 1 | Sai o que não é do bibliotecário: medição, Escada, Régua, envio ao modelo, prosa, skills, cidade 3D | Parar de fazer experiências de laboratório no balcão | feito |
 | 2 | Inglês e catálogo único de avisos | Etiquetas padronizadas | feito |
 | 3 | Identidade estável de cada símbolo | Número de tombo permanente | feito |
-| 4 | "Só um com esse nome" deixa de ser certeza | Parar de chutar pelo título | planejado |
+| 4 | "Só um com esse nome" deixa de ser certeza | Parar de chutar pelo título | feito |
 | 4b | O tipo escrito no código vira linha cheia | Ler a etiqueta escrita na lombada | planejado |
 | 5 | A pergunta e a resposta por contrato; fatos de agente marcados | Rótulos honestos em cada entrega | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
@@ -159,7 +159,6 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 ## Limitações conhecidas
 
 - **Só o que está escrito.** O Librarian lê nomes e tipos escritos no código e não infere tipos. Homônimos ficam como candidatos (tracejada). Chamadas dentro de macros não são vistas.
-- **Até o passo 4,** quando só uma declaração do projeto tem o nome chamado, a ligação ainda sai como certa. Foi daí que vieram as linhas cheias falsas que o passo 0 encontrou, e é o que o passo 4 corrige.
 - **Relações de campo não são calculadas** (leitura e escrita), nas duas linguagens, e no Python o extrator de hoje não distingue a escrita da leitura de campo. A entrega declara isso.
 - **Dependência de controle** ("B só roda se uma condição em A deixar") não é calculada.
 - **Python acima de cerca do 3.12** vira diagnóstico, até o leitor novo.

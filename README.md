@@ -116,7 +116,7 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 1 | What is not the librarian's job leaves: measurement, the Ladder, the Ruler, model sending, prose, skills, the 3D city | Stop running lab experiments at the desk | done |
 | 2 | English and a single catalog of notices | Standard labels | done |
 | 3 | Stable identity for every symbol | A permanent call number | done |
-| 4 | "Only one with that name" stops counting as certainty | Stop guessing by the title | planned |
+| 4 | "Only one with that name" stops counting as certainty | Stop guessing by the title | done |
 | 4b | A type written in the code becomes a full line | Read the label on the spine | planned |
 | 5 | Question and answer by contract; agent-approved facts marked | Honest labels on every delivery | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
@@ -155,7 +155,6 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 ## Known limitations
  
 - **Only what is written.** Librarian reads names and types written in the code and does not infer types. Homonyms stay as candidates (dashed). Calls inside macros are not seen.
-- **Until step 4,** when only one declaration in the project has the called name, the link still comes out as certain. That is where the false full lines found in step 0 came from, and it is what step 4 fixes.
 - **Field relations are not computed** (reads and writes), in either language, and in Python today's extractor does not tell a field write from a field read. The delivery declares this.
 - **Control dependence** ("B only runs if a condition in A allows it") is not computed.
 - **Python above roughly 3.12** becomes a diagnostic, until the new reader.

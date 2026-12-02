@@ -189,7 +189,7 @@ fn loops_show_what_they_hold_directly_and_through_calls() {
     let comprehension = looped("[address_of(d) for d in deliveries]");
     assert!(comprehension.direct.is_empty());
     let chain = &comprehension.through_calls[0];
-    assert_eq!(chain.steps.iter().map(|s| (s.to_name.as_str(), s.line, s.resolution.as_str())).collect::<Vec<_>>(), [("address_of", 24, "unique")]);
+    assert_eq!(chain.steps.iter().map(|s| (s.to_name.as_str(), s.line, s.resolution.as_str())).collect::<Vec<_>>(), [("address_of", 24, "scope")]); // step 4 (RD-121): the scope confirms it
     assert_eq!(ops(&[chain.operation.clone()]), ["delivery.address"]);
 
     // Level two: the outer loop writes the module dict and calls zone_of; the inner loop is

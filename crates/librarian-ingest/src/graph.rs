@@ -31,6 +31,10 @@ pub struct Node {
     /// (RD-49). Absent when false.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub inside_lambda: bool,
+    /// Step 4 (profile v11; RD-16, RD-131): on a symbol of test code, the criterion that marked it.
+    /// Absent otherwise and before v11.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_criterion: Option<String>,
 }
 
 /// Step 3: an occurrence's identity (RD-50; the shape of the contract's `OccurrenceId`). The
@@ -115,10 +119,15 @@ impl Graph {
                 resolution: "structural".into(),
                 evidence: evidence.clone(),
             });
+            // Step 4 (RD-126): a file's module symbol (the extractor says which) owns only what nothing else holds; it is
+            // never the container of a declaration.
+            let file_module = |s: &crate::Symbol| {
+                s.kind == "module" && catalog.registry.extractor(&catalog.sources[&s.source_id].language).is_some_and(|x| x.file_module())
+            };
             if let Some(parent) = catalog
                 .symbols
                 .values()
-                .filter(|s| s.source_id == symbol.source_id && s.id != symbol.id)
+                .filter(|s| s.source_id == symbol.source_id && s.id != symbol.id && !file_module(s))
                 .filter(|s| {
                     let c = &catalog.chunks[&s.chunk_id];
                     c.start_byte <= chunk.start_byte && c.end_byte >= chunk.end_byte
@@ -178,6 +187,7 @@ impl Graph {
                 occurrence: None,
                 order_dependent: false,
                 inside_lambda: false,
+                test_criterion: None,
             },
         );
     }
@@ -189,6 +199,7 @@ impl Graph {
             if let Some(node) = self.nodes.get_mut(&s.id) {
                 node.identity = s.identity.clone();
                 node.order_dependent = s.order_dependent;
+                node.test_criterion = s.test_criterion.clone();
             }
         }
         // Each occurrence is reached by one edge from its owner (`occurrence` below).

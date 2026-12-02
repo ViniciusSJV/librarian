@@ -1,0 +1,21 @@
+diff --git a/crates/librarian-ingest/src/graph.rs b/C:/Users/beatl/AppData/Local/Temp/claude/09139e964f85837f/fd47fe71-6ae5-4ac6-9e57-f78eb2bda20a/scratchpad/ws/crates/librarian-ingest/src/graph.rs
+index 8a49e4d..f96f88a 100644
+--- a/crates/librarian-ingest/src/graph.rs
++++ b/C:/Users/beatl/AppData/Local/Temp/claude/09139e964f85837f/fd47fe71-6ae5-4ac6-9e57-f78eb2bda20a/scratchpad/ws/crates/librarian-ingest/src/graph.rs
+@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
+ use std::collections::{BTreeMap, BTreeSet, VecDeque};
+ 
+ pub mod uses;
++pub static ORPHANS: std::sync::Mutex<Vec<(String, String, usize, usize, String, usize)>> = std::sync::Mutex::new(Vec::new());
+ pub mod v2;
+ 
+ #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+@@ -399,7 +400,7 @@ impl Graph {
+                 let c = &catalog.chunks[&s.chunk_id];
+                 c.end_byte - c.start_byte
+             });
+-        let Some(owner) = owner else { return };
++        let Some(owner) = owner else { ORPHANS.lock().unwrap().push((catalog.sources[source_id].path.clone(), kind.to_string(), start, end, String::from_utf8_lossy(&catalog.snapshots[source_id][start..end]).into_owned(), matches.len())); return };
+         let id = format!("{source_id}:occurrence:{kind}:{start}:{end}");
+         let label_end = label_end.map_or(end, |e| e.clamp(start + 1, end));
+         let label =

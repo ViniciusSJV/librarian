@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-119)
+# Decisões da reestruturação (RD-1 a RD-131)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -1479,6 +1479,125 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Recusada:** B (a `occKey` em ordem alfabética).
 
 **Onde entra no repositório:** `tools/precisao/amostra.js`, `lib.js`.
+
+## RD-120
+
+**O passo só fecha com o CI verde nos dois sistemas (usuário, 02/12/2026, na correção do CI do passo 3; vale para todo fechamento de passo a partir do passo 4):**
+
+- Depois do push, conferir que o CI passou em Ubuntu e em Windows; só então o passo está fechado. Um job cancelado não conta como verde: a matriz para os outros jobs quando um falha.
+- Sem o `gh` nesta máquina, a conferência é pela API pública do GitHub, com `curl`: o estado e o resultado do run do commit e de cada job. Os logs pedem login: quando um job falhar, o usuário cola o log.
+- Motivo: o CI do passo 3 falhou no Ubuntu (o teste da chave do projeto, `store.rs:1839`) e o Windows foi cancelado; o passo tinha sido dado por fechado sem conferir. A correção (`483ac42`, `83c9bc8`) achou mais um defeito, só do Windows (o caminho curto do runner), que o job cancelado escondia.
+- A correção do Linux: o `project_of` comparava caminhos sem caixa em qualquer sistema (no Linux, `Proj` e `proj` cairiam no mesmo projeto); agora o `same_path` ignora a caixa só no Windows (`crates/librarian-studio/src/store.rs`), com os testes `paths_ignore_case_only_on_windows` e `folders_differing_only_in_case_are_two_projects`.
+
+**Onde entra no repositório:** `CLAUDE.md` ("Como trabalha uma sessão", item 6; "Comandos", linha "CI depois do push").
+
+## RD-121
+
+**Só o `unique` pelo nome vira tracejada; o confirmado sai com o `basis` de quem confirmou (usuário, 02/12/2026: passo 4, Parada 1, decisão D1, opção B; corrige o item 3 da spec-04, que tracejava todo `unique`):**
+
+- O `unique` de hoje tem duas origens: o nome escrito só combina com uma declaração (**só pelo nome**), ou o import, o escopo, o módulo (`m.f()`) ou o tipo do receptor **confirmam** o alvo e o rótulo `unique` fica só pela precedência (`resolve.rs:2066-2067`, `:2078-2089`). Medido no passo 4: pelo nome, 213 de 1.898 no Healthchecks e 96 de 1.028 no ray tracer.
+- **A prova:** os links falsos de linha cheia estão todos no "só pelo nome": as amostras validadas (4 de 4), os usos ligados falsos (18 de 18) e os candidatos do gabarito do 2.4e (42 de 42). Os 48 `unique` confirmados das fixtures estão certos. A RD-8 já mantinha `import`, `scope` e `type` como linha cheia.
+- **Decidido:** o `unique` pelo nome vira tracejada, com a candidata, `out_of_project_possible` e o motivo `SINGLE_SAME_NAME_CANDIDATE` (ou `TEST_ONLY_CANDIDATE`, RD-122). O confirmado continua linha cheia, com o rótulo e o `basis` de quem confirmou (`import`, `scope`, `type`; o `m.f()` é `import`).
+- **Recusada:** A (todo `unique` tracejado: 2.926 ligações, a maioria com o alvo confirmado).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs`; `docs/plano/spec-04-marca-de-teste-e-unique.md` (item 3); relatório `docs/reports/passo-04/parada-1.md`, seção 1.1.
+
+## RD-122
+
+**Chamada de produção a símbolo só de teste: tracejada com o motivo `TEST_ONLY_CANDIDATE` (usuário, 02/12/2026: decisão D2, opção A):**
+
+- A ligação é tracejada, com o símbolo de teste visível como candidata e a opção "fora do projeto". Produção é o chamador sem marca de teste (RD-16, RD-131). Medido: 17 chamadas no Healthchecks (o `FakeCurl`, FM-1), 0 no ray tracer.
+- **Recusada:** B (lacuna, sem a candidata).
+
+**Onde entra no repositório:** `resolve.rs`; `graph/v2.rs`.
+
+## RD-123
+
+**Os descartes que viram linha cheia para fora (usuário, 02/12/2026: decisão D3, opção B; cumpre a RD-62):**
+
+- Viram linha cheia com o alvo `OUT_OF_PROJECT` quando havia candidata de mesmo nome e a regra a descarta: pela cadeia de classes (`basis: type`), pelo tipo do receptor (`type`), pelo escopo ligado a um import de fora (`import`) ou a nada do projeto (o builtin, o prelúdio; `scope`), e pelo receptor importado de fora (`Form::Outside`, `import`). Medido: 186 na previsão; 199 no código (`docs/reports/passo-04/parada-2.md`, seção 4), e 9 no ray tracer.
+- **Um limite:** o receptor importado de fora é decidido pelo primeiro nome do receptor (`resolve.rs:760`) e erraria se uma função de fora devolvesse um objeto do projeto (`get_object_or_404(…).m()`); hoje 0 casos nos dois projetos. Decidir junto da opção C, antes do passo 7 (`PLANO.md:34`).
+- **A variável local chamada fica lacuna:** a regra não sabe para onde vai o valor (`Project = apps.get_model(…)`).
+- **A opção C** (também o "nenhum nome igual" que o escopo liga a algo de fora: 3.052 + 24 chamadas) fica como pergunta aberta no PLANO, a decidir antes do passo 7.
+- **Recusadas:** A (sem o receptor importado de fora) e C agora.
+
+**Onde entra no repositório:** `resolve.rs`; `graph/v2.rs`; `docs/plano/PLANO.md` (a pergunta da C).
+
+## RD-124
+
+**No portão, a tracejada com a verdade `externo` é `candidatos_falsos` (usuário, 02/12/2026: decisão D4, opção A):**
+
+- "Fora do projeto" vai em toda tracejada e não informa nada; a categoria fica como hoje. A A-muda 2 não muda nenhuma categoria.
+- **Recusada:** B (`ambigua`).
+
+**Onde entra no repositório:** `tools/precisao/portao.js`.
+
+## RD-125
+
+**A forma do `/api/calls` (usuário, 02/12/2026: decisão D5, opção A):**
+
+- Cada ligação ganha `certainty` (`full` ou `dashed`); a tracejada ganha `reason` (do catálogo) e `out_of_project_possible`. A linha cheia para fora vai numa lista nova, `out_of_project`, com `basis`, a prova e as candidatas descartadas; o `unresolved` fica só com as lacunas.
+- O contrato v0 já tem tudo o que a entrega vai usar: não é versão nova.
+- **Recusada:** B (a linha cheia para fora no `unresolved`, com um motivo fora do catálogo).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph/v2.rs`; a página; `tools/precisao/lib.js`.
+
+## RD-126
+
+**As ocorrências sem dono e o símbolo de módulo (usuário, 02/12/2026: decisão D6; cumpre a RD-113):**
+
+- No perfil v11, um símbolo `module` por arquivo que tenha alguma ocorrência sem símbolo em volta, com o descritor da RD-113 (`` `hc.api.urls`/ ``). Ele é dono só dessas ocorrências e fica fora dos `contains` (não vira contêiner das declarações do arquivo).
+- Entram todas as ocorrências sem dono, porque a regra de uma chamada lê o `receiver_type` e o `local_binding` dela. Medido: 14 símbolos de módulo no Healthchecks (99 ocorrências, 48 chamadas); 0 no ray tracer.
+- **Recusadas:** um símbolo de módulo por arquivo; só as chamadas.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph.rs`, o extrator e o perfil v11.
+
+## RD-127
+
+**Os 3 testes que fixam um resultado falso (usuário, 02/12/2026: decisão D7; ajusta a A-muda 9):**
+
+- No passo 4, só `tests/retorno_2_3c.rs:515` (era `:514`) é reescrito: a tracejada passa a ter "fora do projeto" como opção.
+- `tests/resolve.rs:324` (os argumentos genéricos) e `tests/usos_2_4d.rs:304-305` (o primitivo acima do teto) não são corrigidos por este passo: ficam, com um comentário do limite que fixam.
+
+**Onde entra no repositório:** os três testes.
+
+## RD-128
+
+**A fixture dos níveis não muda (usuário, 02/12/2026: decisão D8):**
+
+- Os níveis com alvo `unique` ou `no_candidate_in_project` aparecem como `mudou` no relatório do portão, o que não reprova. Ajustar o alvo seria mudar verdade validada (RD-21, RD-57).
+
+**Onde entra no repositório:** nenhum arquivo.
+
+## RD-129
+
+**Até o passo 7, o percurso segue a tracejada pelo nome; a `TEST_ONLY_CANDIDATE` nunca (usuário, 02/12/2026: decisão D9, opção A, com uma exceção):**
+
+- A resposta diz que a ligação é tracejada, com o motivo; o percurso, o envelope, o dono, o inventário e o `used_by` continuam seguindo a `SINGLE_SAME_NAME_CANDIDATE`, para a página e as baterias não encolherem. É uma exceção temporária à RD-36: acaba no passo 7, quando a ponta "não seguida" existir.
+- A `TEST_ONLY_CANDIDATE` não é seguida desde o passo 4 (RD-8: dublê de teste não é alvo de produção).
+- **Recusada:** B (parar em toda tracejada já no passo 4).
+
+**Onde entra no repositório:** `graph/v2.rs`, `graph/uses.rs`, `envelope.rs`, `owner.rs`; `docs/plano/spec-07-percurso-e-entrega.md`.
+
+## RD-130
+
+**A régua do portão do passo 4 (usuário, 02/12/2026: decisão D10; exceção da DEC-34, caso a caso):**
+
+- A classificação lê a certeza da resposta (ou a deduz da `resolution`, antes do passo 4): a linha cheia para fora é `fora_certa` contra a verdade `externo` e `link_falso` contra outra; a tracejada é `ambigua` ou `candidatos_falsos`, como o `homonym`; a linha cheia para o projeto, como antes (DEC-40 incluída).
+- A regra: `link_falso` não sobe; as cheias certas (`correta` + `fora_certa`) não caem; nenhuma chamada some. Com `--previsao`, toda mudança de categoria contra a linha de base tem de estar na previsão aprovada, com a categoria nova; as cheias certas só caem pelas previstas.
+- Conferido na Parada 1: sobre o código de hoje, a classificação nova dá o mesmo veredito e as mesmas contagens da linha de base (241 de 241 chamadas na mesma categoria).
+- A linha de base foi regravada no fechamento do passo 4, depois do diff validado pelo usuário (`docs/reports/passo-04/parada-2.md`, seção 7); a previsão não é gravada na base (o `portao.js` não a grava mais).
+
+**Onde entra no repositório:** `tools/precisao/portao.js`, `lib.js`, o arquivo da previsão.
+
+## RD-131
+
+**A marca de teste na edition: perfil v11 (usuário, 02/12/2026: decisão D11):**
+
+- Perfil novo, v11, com o formato 3 da edition: o texto de escopo do v10 descreve a marca de hoje e não muda (RD-92). O `Symbol` ganha `test_criterion` (`name`, `attribute`, `folder`, `file`), ausente quando o símbolo não é de teste e nos perfis antigos, que geram os mesmos bytes.
+- A ordem dos critérios: o de hoje (`name` no Python, `attribute` no Rust); o `attribute` do `#[cfg(test)]` ou `#[cfg(all(test, …))]` (o `cfg` que só admite teste não marca); o do contêiner marcado, herdado; `file` (`test_*.py`, `*_test.py`, `*_tests.py`, `conftest.py`); `folder` (`tests/`).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/lib.rs`, os extratores, o perfil v11.
 
 ---
 

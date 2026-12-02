@@ -87,7 +87,8 @@ async function pageOnce(browser, base, lang) {
       ok(tag('node_limit em grupo próprio, 11 itens, como limite de apresentação'), count('NODE_LIMIT') === 11 && limited?.items.length === 11 && T(/não ambiguidade/, /not ambiguity/).test(limited.why) && T(/120 pontos/, /120 points/).test(limited.why), JSON.stringify(limited).slice(0, 300));
       // Since step 2.2 (DEC-38, a34059c) the text of `unique` starts with "entre as declarações que a forma da chamada
       // alcança"; until then it was "seguida: o nome só combina". The end, "o nome só combina com esta", is the same.
-      ok(tag('cada item diz o alvo e a resolução original'), limited?.items.every(i => T(/seria f\d+ · seguida: .*o nome só combina com esta/, /would be f\d+ · followed: .*matches only this one/).test(i)), limited?.items[0]);
+      // Since step 4 (RD-121) the scope of the file confirms each fN(): the text is the scope's.
+      ok(tag('cada item diz o alvo e a resolução original'), limited?.items.every(i => T(/seria f\d+ · seguida pelo escopo: .*é esta definição/, /would be f\d+ · followed by the scope: .*it is this definition/).test(i)), limited?.items[0]);
       ok(tag('items[0] em sem candidato'), none?.items.some(i => i.startsWith('items[0]')), JSON.stringify(none)?.slice(0, 200));
       ok(tag('sem candidato não se diz externa'), T(/não diz que a chamada é externa/, /does not say the call is external/).test(none?.why ?? ''), none?.why);
       ok(tag('o aviso de truncado continua na nota'), T(/Parou no teto de 120 pontos/, /Stopped at the cap of 120 points/).test(v.note), v.note);

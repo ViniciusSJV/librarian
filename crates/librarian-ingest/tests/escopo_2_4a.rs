@@ -424,7 +424,10 @@ fn resolved(s: &Setup, caller: &str, text: &str) -> (String, Vec<String>) {
         Resolution::Linked(how, targets) => (how.as_str().to_owned(), labels(targets)),
         Resolution::Homonym(targets) | Resolution::Overrides(targets) => ("homonym".to_owned(), labels(targets)),
         Resolution::AboveLimit(n) => (format!("above_candidate_limit {n}"), vec![]),
-        Resolution::NoCandidate | Resolution::OutOfChain => ("no_candidate_in_project".to_owned(), vec![]),
+        Resolution::NoCandidate => ("no_candidate_in_project".to_owned(), vec![]),
+        // Step 4 (RD-62, RD-123): the call goes out of the project, by this basis.
+        Resolution::OutOfChain => ("out_of_project type".to_owned(), vec![]),
+        Resolution::RuledOut(basis) => (format!("out_of_project {basis}"), vec![]),
     }
 }
 
@@ -468,14 +471,16 @@ fn python_an_import_settles_and_follows_a_re_export() {
 #[test]
 fn python_an_import_from_outside_a_variable_or_a_builtin_rule_the_candidates_out() {
     let s = setup();
-    // `from os.path import join`: the project's `join` is not the one called.
-    assert_eq!(how(&s, "usa_fora", "join"), "no_candidate_in_project");
-    // `g = fabrica()`: a variable, not `g` of base.py or outro.py.
+    // `from os.path import join`: the project's `join` is not the one called. Step 4 (RD-62,
+    // RD-123): the call goes out of the project, by the import.
+    assert_eq!(how(&s, "usa_fora", "join"), "out_of_project import");
+    // `g = fabrica()`: a variable, not `g` of base.py or outro.py. Nothing says what it holds: a gap.
     assert_eq!(how(&s, "usa_local", "g"), "no_candidate_in_project");
-    // `len` is the builtin, not outro.py's.
-    assert_eq!(how(&s, "usa_builtin", "len"), "no_candidate_in_project");
-    // At the module's level the code runs in order: `tarde` is not bound yet.
-    assert_eq!(how(&s, "ANTES", "tarde"), "no_candidate_in_project");
+    // `len` is the builtin, not outro.py's: out of the project, by the scope.
+    assert_eq!(how(&s, "usa_builtin", "len"), "out_of_project scope");
+    // At the module's level the code runs in order: `tarde` is not bound yet, and no declaration
+    // of the project is the one called (a builtin, or nothing).
+    assert_eq!(how(&s, "ANTES", "tarde"), "out_of_project scope");
 }
 
 #[test]
@@ -535,10 +540,10 @@ fn rust_a_use_a_glob_and_a_module_path() {
 #[test]
 fn rust_what_the_scope_rules_out_and_what_it_does_not_tell() {
     let s = setup();
-    // `use std::fs::write`: not outro.rs's `write`.
-    assert_eq!(how(&s, "externo::r_externo", "write"), "no_candidate_in_project");
-    // Not visible from `sem_glob`, and no glob from outside the crate.
-    assert_eq!(how(&s, "sem_glob::r_invisivel", "livre"), "no_candidate_in_project");
+    // `use std::fs::write`: not outro.rs's `write`. Step 4 (RD-62, RD-123): out of the project, by the import.
+    assert_eq!(how(&s, "externo::r_externo", "write"), "out_of_project import");
+    // Not visible from `sem_glob`, and no glob from outside the crate: the prelude, or nothing.
+    assert_eq!(how(&s, "sem_glob::r_invisivel", "livre"), "out_of_project scope");
     // A glob from outside the crate may bring it.
     assert_eq!(how(&s, "fora::r_glob_fora", "livre"), "homonym");
     // A closure in a variable: a value, not an item.

@@ -15,10 +15,12 @@
 //! file's imports and local bindings, the receiver's written type when it is not the project's)
 //! is read from the edition's preserved bytes, through `CallSyntax::facts`.
 //!
-//! Precedence: chosen > unique > import > receiver > type > trait_default > trait > homonym,
-//! always over the admitted candidates. `unique` comes before `type` so that its label stays when
-//! the type agrees; when the receiver's written type rules the one candidate out, the call has no
-//! candidate.
+//! Precedence: chosen > import > scope > receiver > type > trait_default > trait > unique >
+//! homonym, always over the admitted candidates. Step 4 (RD-121): a single candidate that the
+//! scope, the module or the receiver's type confirms gets the label of what confirmed it; `unique`
+//! is left for the one that only the written name gives, a dashed link. When the receiver's
+//! written type, the class chain or the scope rules the candidates out, the call goes out of the
+//! project (`RuledOut`, `OutOfChain`; RD-62, RD-123).
 use crate::graph::v2::{CallSyntax, Edge, Graph};
 use crate::graph::Evidence;
 use std::cell::{Cell, RefCell};
@@ -26,7 +28,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
 /// Resolutions a consumer may take as the one declaration a call reaches. `calls_from` reports
-/// them only with a single target.
+/// them only with a single target. Since step 4 (RD-121) `unique` is a dashed link, by the name
+/// alone; it stays here until step 7, as the walk still follows it (RD-129).
 pub const SETTLED: [&str; 6] = ["unique", "import", "scope", "receiver", "type", "trait_default"];
 
 /// Step 2.3a (DEC-39): kinds of declaration that a settled call builds instead of calling: a
@@ -223,7 +226,8 @@ impl std::fmt::Debug for FileFacts {
 pub enum How {
     /// The person picked it among the candidates.
     Chosen,
-    /// The written name matches only this declaration, among those the call's form reaches.
+    /// The written name matches only this declaration, among those the call's form reaches, and
+    /// nothing else confirms it (step 4, RD-121): a dashed link, `SINGLE_SAME_NAME_CANDIDATE`.
     Unique,
     /// `module.f()`: the receiver is bound to a module of the project, and only this function of
     /// that module has the name. Step 2.4a (DEC-42): also a plain call `f()` whose name the
@@ -286,8 +290,13 @@ pub enum Resolution<'g> {
     /// followed; the targets may have no candidate edge.
     Overrides(Vec<&'g str>),
     /// Step 2.4b (DEC-43): no class that may answer the receiver declares the name: no candidate, also
-    /// above the limit.
+    /// above the limit. Step 4 (RD-62, RD-123): the call goes out of the project, by the type.
     OutOfChain,
+    /// Step 4 (RD-62, RD-123): the rule rules every same-named candidate out and knows the call goes
+    /// out of the project: by the receiver's written type (`type`), by an import from outside the
+    /// project (`import`; the scope's binding or the receiver's), or because the scope binds the
+    /// name to nothing of the project (`scope`: a builtin, the prelude).
+    RuledOut(librarian_core::catalog::Basis),
 }
 
 /// Step 2.2: the form a call is written in, which says what it may reach.
@@ -424,9 +433,13 @@ enum Scoped<'g> {
     /// A declaration of the project: by a definition of the caller's file (`Scope`) or by an
     /// import (`Import`).
     Target(&'g str, How),
-    /// Something that is not a declaration of the project: an import from outside it, a variable,
-    /// a builtin. The call has no candidate.
+    /// A variable of the caller's own scope: not a declaration of the project, and nothing says
+    /// what it holds. The call has no candidate.
     Nothing,
+    /// Step 4 (RD-123): something outside the project: an import from outside it (`import`), a
+    /// builtin or the prelude (`scope`). The call has no candidate; with a same-named one, it goes
+    /// out of the project.
+    Outside(librarian_core::catalog::Basis),
     /// The scope does not tell (a star import, a glob from outside the crate, conditional bindings
     /// that disagree, `TYPE_CHECKING`, a module called): the rule decides as before.
     Undecided,
@@ -581,7 +594,7 @@ impl<'g> Resolver<'g> {
     /// The candidate edges the call's form reaches (step 2.2) and, since the step 2.4b, the receiver's
     /// chain of bases allows: the ones the rule decides among.
     pub fn admitted(&self, caller: &str, occurrence: &str) -> Vec<&'g Edge> {
-        let (edges, module) = self.admit(caller, occurrence);
+        let (edges, module, _) = self.admit(caller, occurrence);
         self.in_chain(edges, &self.chain(caller, occurrence, module))
     }
 
@@ -956,7 +969,7 @@ impl<'g> Resolver<'g> {
                 of_path(by_name.get(name.as_str()).cloned().unwrap_or_default())
             }
             Resolution::Overrides(targets) => targets,
-            Resolution::NoCandidate | Resolution::OutOfChain => vec![],
+            Resolution::NoCandidate | Resolution::OutOfChain | Resolution::RuledOut(_) => vec![],
         };
         (!targets.is_empty()).then_some(targets)
     }
@@ -1128,10 +1141,10 @@ impl<'g> Resolver<'g> {
     }
 
     /// The candidates the call's form admits, and whether the receiver is a module of the project.
-    fn admit(&self, caller: &str, occurrence: &str) -> (Vec<&'g Edge>, bool) {
+    fn admit(&self, caller: &str, occurrence: &str) -> (Vec<&'g Edge>, bool, bool) {
         let form = self.form(caller, occurrence);
         let edges = self.candidates(occurrence).iter().copied().filter(|e| self.form_reaches(&form, &e.to)).collect();
-        (edges, matches!(form, Form::Module(_)))
+        (edges, matches!(form, Form::Module(_)), matches!(form, Form::Outside))
     }
 
     /// The form the call is written in (step 2.2, DEC-38).
@@ -1316,7 +1329,7 @@ impl<'g> Resolver<'g> {
         };
         match scoped {
             Scoped::Target(t, _) if self.kind(t) == "class" => Base::Class(t),
-            Scoped::Nothing => {
+            Scoped::Nothing | Scoped::Outside(_) => {
                 let head = written.split('.').next().unwrap_or_default();
                 match self.file_facts(path).and_then(|f| self.bound(&f, at, head)) {
                     Some(Some(Import::Module(m))) => Base::Outside(format!("{m}{}", &written[head.len()..])),
@@ -1688,7 +1701,7 @@ impl<'g> Resolver<'g> {
                 return Scoped::Undecided;
             }
         }
-        Scoped::Nothing
+        Scoped::Outside(librarian_core::catalog::Basis::Scope)
     }
 
     /// Step 2.4a: what the live bindings of a name say. `own`: they are the caller's own scope's
@@ -1731,7 +1744,7 @@ impl<'g> Resolver<'g> {
                 other => other,
             },
             None if self.project_module(path, package) => Scoped::Undecided,
-            None => Scoped::Nothing,
+            None => Scoped::Outside(librarian_core::catalog::Basis::Import),
         }
     }
 
@@ -1770,7 +1783,7 @@ impl<'g> Resolver<'g> {
                 other => other,
             },
             None if self.project_module(path, &dotted) => Scoped::Undecided,
-            None => Scoped::Nothing,
+            None => Scoped::Outside(librarian_core::catalog::Basis::Import),
         }
     }
 
@@ -1817,7 +1830,7 @@ impl<'g> Resolver<'g> {
             if let Some(ids) = self.rust_items.get(&(path, module_node, name.to_owned())) {
                 return Scoped::Target(ids[0], How::Scope);
             }
-            return self.rust_bound(path, &here, module, name).unwrap_or(Scoped::Nothing);
+            return self.rust_bound(path, &here, module, name).unwrap_or(Scoped::Outside(librarian_core::catalog::Basis::Scope));
         }
         // A module path: `super::f`, `m::f` (`m` a module of the project, or bound by a `use`).
         // `T::f` is the type's rule.
@@ -1873,7 +1886,7 @@ impl<'g> Resolver<'g> {
                 Scoped::Target(t, _) => Scoped::Target(t, How::Import),
                 _ => Scoped::Undecided,
             },
-            RustPlace::Outside => Scoped::Nothing,
+            RustPlace::Outside => Scoped::Outside(librarian_core::catalog::Basis::Import),
             RustPlace::Unknown => Scoped::Undecided,
         }
     }
@@ -2040,7 +2053,8 @@ impl<'g> Resolver<'g> {
     /// person picked for this occurrence, if any.
     pub fn resolve(&self, caller: &str, occurrence: &str, chosen: Option<&str>) -> Resolution<'g> {
         let all = self.candidates(occurrence);
-        let (edges, module) = self.admit(caller, occurrence);
+        let (edges, module, outside) = self.admit(caller, occurrence);
+        let same_named = !all.is_empty() || self.graph.nodes[occurrence].ambiguous_candidates.is_some();
         // Step 2.4b (DEC-43): the receiver's static class, by its chain of bases.
         let chain = self.chain(caller, occurrence, module);
         if let Chain::Overrides(overrides) = &chain {
@@ -2060,14 +2074,13 @@ impl<'g> Resolver<'g> {
         // label; otherwise it settles among homonyms and above the limit, or rules the candidates out.
         let text = self.label(occurrence);
         let plain = call_parts(text).is_some_and(|(receiver, _)| receiver.is_empty());
+        // Step 4 (RD-121): a candidate the scope confirms keeps the scope's label, `import` or `scope`.
+        // Step 4 (RD-123): bound to something outside the project, with a same-named candidate, the
+        // call goes out of the project; a variable of the caller stays a gap.
         match self.scoped(caller, occurrence) {
             Scoped::Nothing => return Resolution::NoCandidate,
-            Scoped::Target(to, how) => {
-                if edges.len() == 1 && edges[0].to == to && (all.len() == 1 || plain) {
-                    return Resolution::Linked(How::Unique, vec![&edges[0].to]);
-                }
-                return Resolution::Linked(how, vec![to]);
-            }
+            Scoped::Outside(basis) => return if same_named { Resolution::RuledOut(basis) } else { Resolution::NoCandidate },
+            Scoped::Target(to, how) => return Resolution::Linked(how, vec![to]),
             Scoped::Undecided => {}
         }
         if edges.len() == 1 {
@@ -2077,13 +2090,23 @@ impl<'g> Resolver<'g> {
             }
             if all.len() == 1 || plain || module {
                 if self.type_rules_out(caller, occurrence, to) {
-                    return Resolution::NoCandidate;
+                    return Resolution::RuledOut(librarian_core::catalog::Basis::Type);
                 }
                 // Step 2.4b: the chain's method, when it is not this candidate.
                 if let Chain::Methods(found) = &chain {
                     if !found.contains(&to) {
                         return Resolution::Linked(How::Type, found.clone());
                     }
+                }
+                // Step 4 (RD-121): `m.f()` with `m` a module of the project is the import's; a candidate
+                // the receiver's class chain or written type confirms is the type's; only the name
+                // left is `unique`.
+                if module {
+                    return Resolution::Linked(How::Import, vec![to]);
+                }
+                let types = self.receiver_types(caller, occurrence);
+                if matches!(&chain, Chain::Methods(found) if found.contains(&to)) || (!types.is_empty() && self.fits(to, &types)) {
+                    return Resolution::Linked(How::Type, vec![to]);
                 }
                 return Resolution::Linked(How::Unique, vec![to]);
             }
@@ -2144,6 +2167,11 @@ impl<'g> Resolver<'g> {
             return Resolution::Linked(How::Trait, edges.iter().map(|e| e.to.as_str()).collect());
         }
         if edges.is_empty() {
+            // Step 4 (RD-123): a receiver bound to an import from outside the project reaches nothing
+            // in it: with a same-named candidate, the call goes out of the project.
+            if outside && !all.is_empty() {
+                return Resolution::RuledOut(librarian_core::catalog::Basis::Import);
+            }
             return match (all.is_empty(), self.graph.nodes[occurrence].ambiguous_candidates) {
                 (true, Some(count)) => Resolution::AboveLimit(count),
                 _ => Resolution::NoCandidate,

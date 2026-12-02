@@ -269,7 +269,10 @@ fn resolved(s: &Setup, caller: &str, text: &str, chosen: Option<&str>) -> (Strin
         Resolution::Linked(how, targets) => (how.as_str().to_owned(), labels(targets)),
         Resolution::Homonym(targets) | Resolution::Overrides(targets) => ("homonym".to_owned(), labels(targets)),
         Resolution::AboveLimit(n) => (format!("above_candidate_limit {n}"), vec![]),
-        Resolution::NoCandidate | Resolution::OutOfChain => ("no_candidate_in_project".to_owned(), vec![]),
+        Resolution::NoCandidate => ("no_candidate_in_project".to_owned(), vec![]),
+        // Step 4 (RD-62, RD-123): the call goes out of the project, by this basis.
+        Resolution::OutOfChain => ("out_of_project type".to_owned(), vec![]),
+        Resolution::RuledOut(basis) => (format!("out_of_project {basis}"), vec![]),
     }
 }
 
@@ -297,8 +300,9 @@ fn reported(s: &Setup, caller: &str, text: &str) -> Vec<(String, usize, String, 
 #[test]
 fn unique_one_declaration_of_the_name() {
     let s = setup();
-    assert_eq!(resolved(&s, "n_unique", "unica", None), r("unique", &["unica"]));
-    assert_eq!(reported(&s, "n_unique", "unica"), [("unique".to_owned(), 1, "name".to_owned(), true, "unica".to_owned())]);
+    // Step 4 (RD-121): the scope of the caller's file confirms the one declaration: `scope`, no longer `unique`.
+    assert_eq!(resolved(&s, "n_unique", "unica", None), r("scope", &["unica"]));
+    assert_eq!(reported(&s, "n_unique", "unica"), [("scope".to_owned(), 1, "scope".to_owned(), true, "unica".to_owned())]);
 }
 
 #[test]
@@ -321,6 +325,8 @@ fn type_by_the_receivers_written_type() {
     // A field of the impl's type: the case of `self.camera.validate()` in the ray tracer.
     assert_eq!(resolved(&s, "impl Cena::validate", "self.camera.validate()", None), r("type", &["impl Camera::validate"]));
     // Generic arguments are not compared: M<3> names both impls of M.
+    // A known limit (A-muda 9; RD-127): only one of the two runs. Not corrected by step 4, which does
+    // not compare generic arguments; the two are answered as a dashed link (more than one target).
     assert_eq!(resolved(&s, "n_generic", "m.det()", None), r("type", &["impl M<2>::det", "impl M<3>::det"]));
     // Python, since step 2.3a: the annotated parameter settles it.
     assert_eq!(resolved(&s, "usa", "c.salvar()", None), r("type", &["Cliente.salvar"]));

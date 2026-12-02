@@ -402,7 +402,7 @@ pub fn called(catalog: &Catalog, targets: &[String], already: &[String], room: u
     for target in targets {
         let calls = graph.calls_from(target, 1, 64, &syntax, &BTreeMap::new())?;
         let qualified = catalog.symbols.get(target).map_or_else(|| target.clone(), |s| s.qualified_name.clone());
-        for link in calls.links.iter().filter(|l| &l.from == target && SETTLED.contains(&l.resolution.as_str())) {
+        for link in calls.links.iter().filter(|l| &l.from == target && SETTLED.contains(&l.resolution.as_str()) && l.reason.as_deref() != Some("TEST_ONLY_CANDIDATE")) {
             if already.contains(&link.to) || !counted.insert(link.occurrence.clone()) {
                 continue;
             }

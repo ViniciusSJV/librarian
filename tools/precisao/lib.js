@@ -157,13 +157,18 @@ async function answers(api, key, run, G, owners) {
   for (const [owner, occs] of owners) {
     const c = readCalls(await api('POST', '/api/calls', { key, run, node: owner, depth: 1, chosen: {} }));
     for (const id of occs) {
+      // Step 4 (RD-62, RD-125): a call the rule knows goes out of the project; a full link, with no target.
+      const o = (c.out_of_project ?? []).find(x => x.occurrence === id);
+      if (o) { out.set(id, { resolution: 'out_of_project', certainty: o.certainty, out_of_project: true, basis: o.basis, candidates: o.ruled_out.length, targets: [], relation: null }); continue; }
       const u = c.unresolved.find(x => x.occurrence === id && x.reason !== 'node_limit');
       const ls = c.links.filter(x => x.occurrence === id);
       const cut = c.unresolved.filter(x => x.occurrence === id && x.reason === 'node_limit');
       const targets = [...ls, ...cut].map(l => ({ label: G.g.nodes[l.to].label, kind: G.g.nodes[l.to].kind, at: G.where(l.to) }));
       // `relation` (step 2.3a, DEC-39): `instantiates` or `calls`; absent before, read as `calls`.
       out.set(id, u ? { resolution: u.reason, candidates: u.candidates, targets: [], relation: null }
-        : { resolution: (ls[0] ?? cut[0]).resolution, candidates: (ls[0] ?? cut[0]).candidates, targets, node_limit: cut.length > 0, relation: ls[0]?.relation ?? 'calls' });
+        : { resolution: (ls[0] ?? cut[0]).resolution, candidates: (ls[0] ?? cut[0]).candidates, targets, node_limit: cut.length > 0, relation: ls[0]?.relation ?? 'calls',
+          // Step 4 (RD-121, RD-122): the certainty and the reason, absent before (the gate then deduces them).
+          certainty: ls[0]?.certainty ?? cut[0]?.certainty, reason: ls[0]?.reason ?? cut[0]?.link_reason });
     }
   }
   return out;

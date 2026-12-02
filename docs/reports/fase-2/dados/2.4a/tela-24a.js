@@ -102,7 +102,8 @@ const CASES = [
   { name: 'Response (escopo: classe do próprio arquivo, instancia e roda o __init__)', root: HC, where: 'hc/lib/curl.py:206', res: 'scope', to: /^Response$/, basis: 'scope', relation: 'instantiates', runs: /^Response\.__init__$/ },
   { name: 'setup_mock (escopo: def do próprio arquivo, em teste)', root: HC, where: 'hc/integrations/signal/tests/test_signal_captcha.py:66', res: 'scope', to: /^setup_mock$/, basis: 'scope', relation: 'calls' },
   { name: 'notify (import do arquivo, acima do teto, em teste)', root: HC, where: 'hc/api/tests/test_sendalerts.py:116', res: 'import', to: /^notify$/, basis: 'import', relation: 'calls', edgeNull: true },
-  { name: 'create_check → _lookup (unique confirmado pelo escopo; sem mudança)', root: HC, where: 'hc/api/views.py:463', res: 'unique', to: /^_lookup$/, basis: 'name', relation: 'calls' },
+  // Passo 4 (RD-121): o escopo que confirmava o `unique` passa a dar o rótulo e o `basis`.
+  { name: 'create_check → _lookup (confirmado pelo escopo; rótulo do escopo desde o passo 4)', root: HC, where: 'hc/api/views.py:463', res: 'scope', to: /^_lookup$/, basis: 'scope', relation: 'calls' },
   { name: 'create_default_world (Rust: escopo, função do próprio mod tests)', root: RT, where: 'src/world.rs:192', res: 'scope', to: /^tests_world::create_default_world$/, basis: 'scope', relation: 'calls' },
 ];
 

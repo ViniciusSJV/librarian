@@ -71,6 +71,12 @@ pub(crate) trait Extractor: Sync {
     fn anonymous_spans(&self, _bytes: &[u8]) -> Vec<(usize, usize)> {
         Vec::new()
     }
+    /// Step 4 (RD-126): whether a `module` symbol of this adapter is the file's module, owner only of
+    /// what no other declaration holds and never a container. False where a `module` is a container
+    /// written in the file (a Rust `mod`).
+    fn file_module(&self) -> bool {
+        false
+    }
 }
 
 /// Step 3: symbols of one file sharing descriptors and no role go by order, marked (RD-49).
@@ -82,6 +88,47 @@ pub(crate) fn number_identities(symbols: &mut [Symbol]) {
             s.identity = Some(d);
             s.order_dependent = marked;
         }
+    }
+}
+
+/// Step 4 (profile v11; RD-16, RD-131): the test mark by place, with the criterion that marked each
+/// symbol. In this order: the adapter's own mark keeps its criterion (`own`: `name` in Python,
+/// `attribute` in Rust, `#[cfg(test)]` included); then what a marked declaration holds, with the
+/// container's criterion; then the file (`test_*.py`, `*_test.py`, `*_tests.py`, `conftest.py`);
+/// then a `tests/` folder. `module_contains`: whether a `module` symbol is a container (a Rust
+/// `mod`); the Python module symbol owns only what nothing else holds (RD-126).
+pub(crate) fn mark_tests(path: &str, symbols: &mut [Symbol], chunks: &[Chunk], own: &str, module_contains: bool) {
+    let by_id: std::collections::BTreeMap<&str, (usize, usize)> = chunks.iter().map(|c| (c.id.as_str(), (c.start_byte, c.end_byte))).collect();
+    let spans: Vec<(usize, usize)> = symbols.iter().map(|s| by_id.get(s.chunk_id.as_str()).copied().unwrap_or((0, 0))).collect();
+    let container = |i: usize| {
+        (0..symbols.len())
+            .filter(|&j| j != i && (module_contains || symbols[j].kind != "module"))
+            .filter(|&j| spans[j].0 <= spans[i].0 && spans[j].1 >= spans[i].1 && spans[j] != spans[i])
+            .min_by_key(|&j| spans[j].1 - spans[j].0)
+    };
+    let name = path.rsplit('/').next().unwrap_or(path);
+    let file = name.ends_with(".py") && (name.starts_with("test_") || name.ends_with("_test.py") || name.ends_with("_tests.py") || name == "conftest.py");
+    let folder = path.split('/').rev().skip(1).any(|d| d == "tests");
+    // Containers first, so that each symbol reads its container's criterion.
+    let mut order: Vec<usize> = (0..symbols.len()).collect();
+    order.sort_by_key(|&i| std::cmp::Reverse(spans[i].1 - spans[i].0));
+    let mut criterion: Vec<Option<String>> = vec![None; symbols.len()];
+    for i in order {
+        criterion[i] = if symbols[i].is_test {
+            Some(own.to_owned())
+        } else if let Some(c) = container(i).and_then(|j| criterion[j].clone()) {
+            Some(c)
+        } else if file {
+            Some("file".to_owned())
+        } else if folder {
+            Some("folder".to_owned())
+        } else {
+            None
+        };
+    }
+    for (s, c) in symbols.iter_mut().zip(criterion) {
+        s.is_test = c.is_some();
+        s.test_criterion = c;
     }
 }
 
@@ -471,6 +518,31 @@ const V9_SKIPPED_DIRS: &[&str] = &[
     ".pytest_cache", ".ruff_cache", "site-packages", "node_modules", "target", ".studio",
 ];
 
+/// Step 4: the v9 texts with the test mark of the v11 profile (RD-131); only that line changes.
+const V11_LIMITS: &[&str] = &[
+    "Structural declarations only; no behavioral claims or executed-test evidence.",
+    "Rust: no macro expansion, cfg evaluation, cross-file name resolution or call graph.",
+    "Python: no import resolution, dynamic dispatch, decorator evaluation or runtime behavior; files that do not parse are diagnostics.",
+    "Fields: Rust named struct fields; Python class-body assignments and self.<name> assignments in __init__. Python module variables: names assigned at module level, declared by their first assignment.",
+    "Calls, attribute accesses, base classes, names used as values, keyword arguments and patterns link to same-named declarations as candidates; receivers and types are not resolved.",
+    "Rust: struct literals, the fields they fill, field writes (x.f = ..., x.f += ...) and the type written in an impl are candidates by name.",
+    "A plain name is a use only when it is not bound in its function (parameters, assignments, patterns) and matches a declaration; names in macros, getattr or strings are not seen.",
+    "Python: a plain name used as a value or written links only to the top-level declaration of its own file when there is one (module scope); otherwise to every same-named declaration. Imports are not followed.",
+    "Python module writes: assignment to a name declared global, and to an item of a module name (x[k] = v); mutating calls (x.update(...)) are reads of the name.",
+    "Rust: a closure passed to for_each, map, filter, fold and the like on a written iterator chain (iter(), par_bridge(), a range, ...) is a loop; one passed to a method on anything else (Option::map) is not.",
+    "Rust: a method call receiver gets a receiver_type when its type is written: self in an impl, an annotated parameter or let, T::f(..), T { .. }, a field or the element of a collection field declared in the same file, a tuple variant pattern of an enum declared in the same file; the base of a field access or write gets one the same way. A later binding of a name replaces the earlier in the whole function; blocks are not scopes.",
+    "Each receiver_type records the rule that gave the type (type_rule); the rule reads what is written, never inferred as a compiler would.",
+    "Python: a method call receiver gets a receiver_type when its type is written in the file: an annotated parameter or variable (T, m.T, \"T\", T | None, Optional[T]; an annotation holds for the whole function), self in a method, a constructor call (x = T(..), x = m.T(..), T(..).m(); every assignment of x in the function agreeing, None ignored), or a field of a class of the same file (self.x = T(..) or self.x = p with p: T in __init__, self.x: T, x: T in the class body). Which class the name means is read at query time from the file's imports.",
+    "Loops and with blocks are structure: being inside one says nothing about how many times or for how long the code runs.",
+    "Python: parameters, `x in name` comparisons and names bound to a list literal, list comprehension, list(...) or sorted(...) in a function are recorded as written; a list built otherwise (append, a call's result) is not seen as a list.",
+    "A name with more than 8 same-language declarations of a candidate kind gets no candidate edges; the occurrence records the count.",
+    "Test markers are observations (Rust #[test] and #[cfg(test)]; Python test*/Test* names; test_*.py, *_test.py, *_tests.py and conftest.py files; tests/ folders; and what a marked declaration holds), each with the criterion that marked it, not evidence that tests ran.",
+    "File-local scopes; ordinary comments are preserved in snapshots, not attached to declarations.",
+    "Files read individually; no atomic repository snapshot or Git/author authentication.",
+    "Parse failures preserve bytes and diagnostics; completeness requires inspecting diagnostics.",
+    "Hashes establish consistency, not authenticity; manifest is not signed.",
+];
+
 /// Step 2.3a: v8 plus the rule that gave each receiver_type, recorded on its node (`type_rule`);
 /// in Python, the written type of a method call's receiver (receiver_type) and a class as a
 /// candidate of a method call (`modulo.Classe(..)`).
@@ -501,25 +573,45 @@ static V10: Registry = Registry {
     owner_context: true,
 };
 
+/// Step 4 (RD-16, RD-126, RD-131): v10 plus the test mark by place, with the criterion of each mark,
+/// and in Python a module symbol owning what no declaration holds. Editions of this profile are
+/// written with schema version 3.
+static V11: Registry = Registry {
+    identity: crate::EXTRACTOR_V11,
+    languages: &[("rs", "rust"), ("py", "python")],
+    extractors: &[("rust", &rust::RUST_V10), ("python", &python::PYTHON_V11)],
+    limits: V11_LIMITS,
+    graph_version: "rust-python-syntax-graph-v8",
+    search_limits: V9_SEARCH_LIMITS,
+    skipped_dirs: V9_SKIPPED_DIRS,
+    max_candidates: Some(8),
+    owner_context: true,
+};
+
 impl Registry {
     /// Profile used for new editions.
     pub fn current() -> &'static Self {
-        &V10
+        &V11
     }
 
-    /// Whether editions of this profile record identities (step 3); they are schema version 2.
+    /// Whether editions of this profile record identities (step 3); they are schema version 2 or more.
     pub fn identities(&self) -> bool {
-        std::ptr::eq(self, &V10)
+        std::ptr::eq(self, &V10) || std::ptr::eq(self, &V11)
+    }
+
+    /// Whether editions of this profile mark test code by place, with the criterion (step 4).
+    pub fn marks_tests(&self) -> bool {
+        std::ptr::eq(self, &V11)
     }
 
     /// Edition format version this profile writes and accepts.
     pub fn schema_version(&self) -> u32 {
-        if self.identities() { 2 } else { 1 }
+        if self.marks_tests() { 3 } else if self.identities() { 2 } else { 1 }
     }
 
     /// Profile that produced an edition; unknown identities are refused, never upgraded.
     pub fn for_identity(identity: &str) -> Option<&'static Self> {
-        [&V1, &V2, &V3, &V4, &V5, &V6, &V7, &V8, &V9, &V10].into_iter().find(|r| r.identity == identity)
+        [&V1, &V2, &V3, &V4, &V5, &V6, &V7, &V8, &V9, &V10, &V11].into_iter().find(|r| r.identity == identity)
     }
 
     /// Unlisted extensions are auxiliary: preserved and hashed, never extracted.

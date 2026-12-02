@@ -1,0 +1,302 @@
+{
+ "hc": {
+  "marca": {
+   "hoje": {
+    "name": 1789
+   },
+   "novos_por_criterio": {
+    "file": 468,
+    "name": 1
+   },
+   "novos_por_como": {
+    "arquivo": 255,
+    "herdado": 214
+   },
+   "novos_por_kind": {
+    "class": 220,
+    "variable": 29,
+    "method": 188,
+    "field": 25,
+    "function": 7
+   },
+   "simbolos": 4718,
+   "relatorio06_sem_marca": 469,
+   "novos_fora_de_pasta_ou_arquivo_de_teste": [],
+   "fakecurl": [
+    "FakeCurl {\"criterion\":\"file\",\"how\":\"arquivo\"}",
+    "FakeCurl.opts {\"criterion\":\"file\",\"how\":\"herdado\"}",
+    "FakeCurl.ip {\"criterion\":\"file\",\"how\":\"herdado\"}",
+    "FakeCurl.getinfo {\"criterion\":\"file\",\"how\":\"herdado\"}",
+    "FakeCurl.close {\"criterion\":\"file\",\"how\":\"herdado\"}",
+    "FakeCurl.__init__ {\"criterion\":\"file\",\"how\":\"herdado\"}",
+    "FakeCurl.setopt {\"criterion\":\"file\",\"how\":\"herdado\"}",
+    "FakeCurl.perform {\"criterion\":\"file\",\"how\":\"herdado\"}",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined",
+    "FakeCurl undefined"
+   ]
+  },
+  "unique": {
+   "total": 1898,
+   "chamador_producao": 1081,
+   "chamador_teste": 817,
+   "chamador_teste_hoje": 648,
+   "por_kind_do_alvo": {
+    "class": 649,
+    "method": 655,
+    "function": 594
+   },
+   "producao_para_alvo_de_teste": [
+    "hc/lib/curl.py:139 c.setopt(pycurl.NOSIGNAL, 1) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:140 c.setopt(pycurl.PROTOCOLS, pycurl.PROTO_HTTP | pycurl.PROTO_ -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:141 c.setopt(pycurl.OPENSOCKETFUNCTION, opensocket) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:142 c.setopt(pycurl.FOLLOWLOCATION, True) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:143 c.setopt(pycurl.MAXREDIRS, 3) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:145 c.setopt(pycurl.TIMEOUT, timeout) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:149 c.setopt(pycurl.URL, url.encode()) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:152 c.setopt(pycurl.USERPWD, \"%s:%s\" % auth) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:165 c.setopt(pycurl.HTTPHEADER, headers_list) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:169 c.setopt(pycurl.POSTFIELDS, urlencode(data)) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:175 c.setopt(pycurl.UPLOAD, 1) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:176 c.setopt(pycurl.INFILESIZE, len(data)) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:177 c.setopt(pycurl.READDATA, BytesIO(data)) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:179 c.setopt(pycurl.CUSTOMREQUEST, method.upper()) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:182 c.setopt(pycurl.WRITEDATA, buffer) -> FakeCurl.setopt (hc/lib/tests/test_curl.py:18) [file]",
+    "hc/lib/curl.py:185 c.perform() -> FakeCurl.perform (hc/lib/tests/test_curl.py:21) [file]",
+    "hc/lib/curl.py:203 c.getinfo(pycurl.RESPONSE_CODE) -> FakeCurl.getinfo (hc/lib/tests/test_curl.py:39) [file]"
+   ],
+   "teste_para_teste": 66
+  },
+  "cheia_nao_unique": {
+   "total": 740,
+   "por_resolution": {
+    "type": 288,
+    "receiver": 330,
+    "import": 64,
+    "scope": 58
+   }
+  },
+  "producao_para_teste_outras_cheias": [],
+  "descartes": {
+   "sem_ligacao_total": 10927,
+   "por_motivo": {
+    "escopo (nenhum nome igual): py_import_outside": 2348,
+    "escopo (nenhum nome igual): py_builtin_or_unbound": 704,
+    "nenhum nome igual": 6617,
+    "forma (x.f() so com funcao)": 1061,
+    "forma (receptor importado de fora)": 53,
+    "cadeia": 23,
+    "escopo (havia candidatas): py_import_outside": 110,
+    "escopo (nenhum nome igual): py_local": 10,
+    "escopo (havia candidatas): py_local": 1
+   },
+   "por_motivo_producao": {
+    "nenhum nome igual": 2032,
+    "escopo (nenhum nome igual): py_builtin_or_unbound": 373,
+    "escopo (nenhum nome igual): py_import_outside": 968,
+    "forma (receptor importado de fora)": 30,
+    "cadeia": 23,
+    "forma (x.f() so com funcao)": 234,
+    "escopo (havia candidatas): py_import_outside": 110,
+    "escopo (nenhum nome igual): py_local": 9,
+    "escopo (havia candidatas): py_local": 1
+   },
+   "por_motivo_e_resposta": {
+    "escopo (nenhum nome igual): py_import_outside -> no_candidate_in_project": 2348,
+    "escopo (nenhum nome igual): py_builtin_or_unbound -> no_candidate_in_project": 704,
+    "nenhum nome igual -> no_candidate_in_project": 6617,
+    "forma (x.f() so com funcao) -> no_candidate_in_project": 1061,
+    "forma (receptor importado de fora) -> no_candidate_in_project": 53,
+    "cadeia -> no_candidate_in_project": 23,
+    "escopo (havia candidatas): py_import_outside -> no_candidate_in_project": 110,
+    "escopo (nenhum nome igual): py_local -> no_candidate_in_project": 10,
+    "escopo (havia candidatas): py_local -> no_candidate_in_project": 1
+   }
+  },
+  "pool": {
+   "total": 1956,
+   "unique": 325,
+   "descartes": {
+    "forma (receptor importado de fora)": 24,
+    "forma (x.f() so com funcao)": 182
+   },
+   "producao_para_teste": 17
+  },
+  "modulo": {
+   "ocorrencias_sem_dono": 99,
+   "por_kind": {
+    "method_call_observed": 31,
+    "attribute_access": 13,
+    "call_observed": 17,
+    "local_binding": 18,
+    "with_block": 2,
+    "name_reference": 15,
+    "loop": 1,
+    "loop_iterable": 1,
+    "receiver_type": 1
+   },
+   "chamadas": 48,
+   "chamadas_com_candidatas": 11,
+   "por_arquivo": {
+    "hc/urls.py": 2,
+    "hc/settings.py": 34,
+    "docker/fetchstatus.py": 2,
+    "manage.py": 4,
+    "docker/gunicorn.conf.py": 2,
+    "hc/wsgi.py": 1,
+    "hc/accounts/admin.py": 1,
+    "hc/api/urls.py": 2
+   },
+   "em_arquivo_de_teste": 0,
+   "com_candidatas": [
+    "hc/settings.py@4538-4545 envbool (1)",
+    "hc/settings.py@7062-7071 envsecret (3)",
+    "hc/settings.py@7121-7127 envint (1)",
+    "hc/settings.py@7852-7861 envsecret (3)",
+    "hc/settings.py@10750-10756 envint (1)",
+    "hc/settings.py@10807-10814 envbool (1)",
+    "hc/settings.py@10869-10876 envbool (1)",
+    "hc/settings.py@10996-11005 envsecret (3)",
+    "manage.py@96-158 os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"hc.settings\") (1)",
+    "manage.py@421-439 \" \".join(sys.argv) (1)",
+    "hc/wsgi.py@331-393 os.environ.setdefault(\"DJANGO_SETTINGS_MODULE\", \"hc.settings\") (1)"
+   ]
+  }
+ },
+ "rt": {
+  "marca": {
+   "hoje": {
+    "attribute": 214
+   },
+   "novos_por_criterio": {
+    "attribute": 29
+   },
+   "novos_por_como": {
+    "cfg_test": 23,
+    "herdado": 6
+   },
+   "novos_por_kind": {
+    "module": 23,
+    "function": 6
+   },
+   "simbolos": 819,
+   "novos_fora_de_pasta_ou_arquivo_de_teste": [
+    "tests_patterns (src/patterns.rs:344) attribute/cfg_test",
+    "tests_transformations (src/transformations.rs:26) attribute/cfg_test",
+    "tests_color (src/color.rs:89) attribute/cfg_test",
+    "tests_sphere (src/sphere.rs:73) attribute/cfg_test",
+    "tests_cylinder (src/cylinder.rs:130) attribute/cfg_test",
+    "tests_obj::a_bvh_keeps_every_object_in_leaves_of_at_most_eight::leaves (src/obj.rs:201) attribute/herdado",
+    "tests_obj (src/obj.rs:173) attribute/cfg_test",
+    "tests_matrix (src/matrix.rs:289) attribute/cfg_test",
+    "tests_plane (src/plane.rs:59) attribute/cfg_test",
+    "tests (src/scene.rs:145) attribute/cfg_test",
+    "tests_triangle (src/triangle.rs:101) attribute/cfg_test",
+    "tests_object (src/object.rs:178) attribute/cfg_test",
+    "tests_intersection (src/intersection.rs:138) attribute/cfg_test",
+    "tests_ray (src/ray.rs:30) attribute/cfg_test",
+    "tests_cone (src/cone.rs:139) attribute/cfg_test",
+    "tests_tuple (src/tuple.rs:140) attribute/cfg_test",
+    "tests_canvas (src/canvas.rs:123) attribute/cfg_test",
+    "tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long::counted (src/count.rs:122) attribute/herdado",
+    "tests_count::a_recursion_counts_every_call_but_the_time_once::down (src/count.rs:139) attribute/herdado",
+    "tests_count (src/count.rs:116) attribute/cfg_test",
+    "tests_cube (src/cube.rs:102) attribute/cfg_test",
+    "tests_lights (src/materials.rs:84) attribute/cfg_test",
+    "tests_groups (src/groups.rs:105) attribute/cfg_test",
+    "tests_world::create_default_world (src/world.rs:146) attribute/herdado",
+    "tests_world (src/world.rs:133) attribute/cfg_test",
+    "tests_camera::create_default_world (src/camera.rs:291) attribute/herdado",
+    "tests_camera::external_scene_render_is_visually_stable::digest (src/camera.rs:373) attribute/herdado",
+    "tests_camera (src/camera.rs:219) attribute/cfg_test",
+    "tests_lights (src/lights.rs:16) attribute/cfg_test"
+   ],
+   "fakecurl": []
+  },
+  "unique": {
+   "total": 1028,
+   "chamador_producao": 325,
+   "chamador_teste": 703,
+   "chamador_teste_hoje": 691,
+   "por_kind_do_alvo": {
+    "function": 30,
+    "method": 984,
+    "trait_method": 12,
+    "struct": 2
+   },
+   "producao_para_alvo_de_teste": [],
+   "teste_para_teste": 6
+  },
+  "cheia_nao_unique": {
+   "total": 708,
+   "por_resolution": {
+    "type": 623,
+    "trait_default": 40,
+    "receiver": 21,
+    "scope": 24
+   }
+  },
+  "producao_para_teste_outras_cheias": [],
+  "descartes": {
+   "sem_ligacao_total": 556,
+   "por_motivo": {
+    "nenhum nome igual": 517,
+    "escopo (nenhum nome igual): rs_unbound": 16,
+    "escopo (nenhum nome igual): rs_use_outside": 8,
+    "tipo": 8,
+    "forma (chamada simples)": 4,
+    "forma (x.f() so com funcao)": 2,
+    "escopo (havia candidatas): rs_unbound": 1
+   },
+   "por_motivo_producao": {
+    "nenhum nome igual": 410,
+    "escopo (nenhum nome igual): rs_unbound": 16,
+    "escopo (nenhum nome igual): rs_use_outside": 8,
+    "tipo": 8,
+    "forma (chamada simples)": 4,
+    "forma (x.f() so com funcao)": 2,
+    "escopo (havia candidatas): rs_unbound": 1
+   },
+   "por_motivo_e_resposta": {
+    "nenhum nome igual -> no_candidate_in_project": 517,
+    "escopo (nenhum nome igual): rs_unbound -> no_candidate_in_project": 16,
+    "escopo (nenhum nome igual): rs_use_outside -> no_candidate_in_project": 8,
+    "tipo -> no_candidate_in_project": 8,
+    "forma (chamada simples) -> no_candidate_in_project": 4,
+    "forma (x.f() so com funcao) -> no_candidate_in_project": 2,
+    "escopo (havia candidatas): rs_unbound -> no_candidate_in_project": 1
+   }
+  },
+  "pool": {
+   "total": 515,
+   "unique": 94,
+   "descartes": {
+    "tipo": 8,
+    "forma (x.f() so com funcao)": 2
+   },
+   "producao_para_teste": 0
+  },
+  "modulo": {
+   "ocorrencias_sem_dono": 0,
+   "por_kind": {},
+   "chamadas": 0,
+   "chamadas_com_candidatas": 0,
+   "por_arquivo": {},
+   "em_arquivo_de_teste": 0,
+   "com_candidatas": []
+  }
+ }
+}

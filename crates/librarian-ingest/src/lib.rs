@@ -23,7 +23,8 @@ use std::{
 };
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
-/// Edition format of the profiles v1 to v9; the v10 profile writes 2 (step 3, RD-112).
+/// Edition format of the profiles v1 to v9; the v10 profile writes 2 (step 3, RD-112) and the v11
+/// profile 3 (step 4, RD-131).
 pub const SCHEMA_VERSION: u32 = 1;
 /// Frozen v1 profile (Rust only); still read and reproducible with `generate_with_profile`.
 pub const EXTRACTOR: &str = "librarian-ingest/0.1.0;syn/3.0.5;rust-structural-v1";
@@ -54,10 +55,15 @@ pub const EXTRACTOR_V8: &str =
 /// Rust and Python; Python records receiver_type and a class as a candidate of a method call.
 pub const EXTRACTOR_V9: &str =
     "librarian-ingest/0.9.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v7;python-structural-v5";
-/// Current profile (step 3): v9 plus the identity of each symbol and occurrence (RD-106 to
-/// RD-114). Its editions are schema version 2.
+/// Step 3: v9 plus the identity of each symbol and occurrence (RD-106 to RD-114). Its editions
+/// are schema version 2.
 pub const EXTRACTOR_V10: &str =
     "librarian-ingest/0.10.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v8;python-structural-v6";
+/// Current profile (step 4): v10 plus the test mark by place, with the criterion that marked each
+/// symbol (RD-16, RD-131), and a Python module symbol owning what no declaration holds (RD-126).
+/// Its editions are schema version 3.
+pub const EXTRACTOR_V11: &str =
+    "librarian-ingest/0.11.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v9;python-structural-v7";
 const RECORDS: [&str; 4] = [
     "sources.jsonl",
     "symbols.jsonl",
@@ -143,6 +149,10 @@ pub struct Symbol {
     /// no role (RD-49). Absent when false.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub order_dependent: bool,
+    /// Step 4 (profile v11; RD-16, RD-131): what marked the symbol as test code: `name`,
+    /// `attribute`, `folder` or `file`. Absent for other symbols and before v11.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_criterion: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

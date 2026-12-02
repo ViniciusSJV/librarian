@@ -133,7 +133,7 @@ fn a_decorators_call_decorates_and_is_not_followed() {
     let calls = s.calls("view", 3);
     // `@guarda("X")`: the one `guarda`, but it runs when the `def` runs; the walk stops there.
     let guarda = link(&calls, "guarda");
-    assert_eq!((s.label(&guarda.to).as_str(), guarda.resolution.as_str(), guarda.relation.as_str()), ("guarda", "unique", "decorates"));
+    assert_eq!((s.label(&guarda.to).as_str(), guarda.resolution.as_str(), guarda.relation.as_str()), ("guarda", "import", "decorates")); // step 4 (RD-121): the import confirms it
     assert_eq!(guarda.from, s.id("view"));
     assert!(!calls.nodes.iter().any(|n| n.label == "guarda.decorador" || n.label == "interno"));
     // The body's call is the view's own.
@@ -159,7 +159,8 @@ fn a_method_answers_for_the_fields_it_declares() {
     // `self.repo = Repo()` and `self.sink = Sink()`: written in the fields, run by `__init__`.
     let repo = link(&calls, "Repo");
     assert_eq!((repo.from.as_str(), repo.via.as_deref()), (init.as_str(), Some(s.id("Servico.repo").as_str())));
-    assert_eq!((repo.relation.as_str(), repo.resolution.as_str()), ("instantiates", "unique"));
+    // Step 4 (RD-121): the scope confirms `Repo`.
+    assert_eq!((repo.relation.as_str(), repo.resolution.as_str()), ("instantiates", "scope"));
     let sink = link(&calls, "Sink");
     assert_eq!(sink.runs.as_deref().map(|r| s.label(r)).as_deref(), Some("Sink.__init__"));
     assert!(calls.nodes.iter().any(|n| n.label == "Sink.__init__"));
@@ -167,7 +168,7 @@ fn a_method_answers_for_the_fields_it_declares() {
     let field = s.calls("Servico.repo", 1);
     let own = link(&field, "Repo");
     assert_eq!((own.from.as_str(), own.via.as_deref(), own.resolution.as_str(), own.relation.as_str()),
-        (s.id("Servico.repo").as_str(), None, "unique", "instantiates"));
+        (s.id("Servico.repo").as_str(), None, "scope", "instantiates"));
     // A method that declares no field answers as before.
     assert!(s.calls("Servico.gravar", 1).links.iter().all(|l| l.via.is_none()));
 }
@@ -237,7 +238,8 @@ fn a_chain_step_says_what_the_link_is() {
     };
     // `view` (line 23, its decorator): `guarda` is its decorator, `Repo` is built by it.
     let view = facts("view", 23);
-    assert!(view.contains("Decorador de `view` (linha 23): é a única declaração com esse nome na edition. A chamada roda quando a declaração de `view` é executada"), "{view}");
+    // Step 4 (RD-121): `guarda` is the import's, no longer `unique`.
+    assert!(view.contains("Decorador de `view` (linha 23): é a única declaração com esse nome no módulo importado. A chamada roda quando a declaração de `view` é executada"), "{view}");
     assert!(view.contains("Instanciada por `view` (linha 25): é a única declaração com esse nome na edition. A chamada constrói um valor dela"), "{view}");
     assert!(!view.contains("Chamada por `view`"), "{view}");
     // `__init__` brings what its fields build, once each.

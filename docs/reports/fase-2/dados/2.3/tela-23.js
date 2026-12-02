@@ -97,8 +97,9 @@ const SEEDS = require('./seeds.json');
 const CASES = [
   { name: 'check.ping (tipo por anotação, HC-F6)', root: HC, where: 'hc/api/views.py:255', res: 'type', to: /^Check\.ping$/, basis: 'type', edgeNull: false, n: 1, relation: 'calls' },
   { name: 'fields.add (construtor, acima do teto, HC-51)', root: HC, where: 'hc/integrations/rocketchat/transport.py:37', res: 'type', to: /^SlackFields\.add$/, basis: 'type', edgeNull: true, n: 29, relation: 'calls' },
-  { name: 'TransportError (instancia, roda o __init__)', root: HC, where: 'hc/integrations/github/transport.py:53', res: 'unique', to: /^TransportError$/, basis: 'name', edgeNull: false, n: 1, relation: 'instantiates', runs: /^TransportError\.__init__$/ },
-  { name: 'forms.WebhookForm (modulo.Classe, instancia, sem __init__)', root: HC, where: 'hc/integrations/webhook/views.py:21', res: 'unique', to: /^WebhookForm$/, basis: 'name', edgeNull: false, n: 1, relation: 'instantiates', runs: null },
+  // Passo 4 (RD-121): o import do arquivo e o módulo confirmam os dois; eram `unique` (basis `name`).
+  { name: 'TransportError (instancia, roda o __init__)', root: HC, where: 'hc/integrations/github/transport.py:53', res: 'import', to: /^TransportError$/, basis: 'import', edgeNull: false, n: 1, relation: 'instantiates', runs: /^TransportError\.__init__$/ },
+  { name: 'forms.WebhookForm (modulo.Classe, instancia, sem __init__)', root: HC, where: 'hc/integrations/webhook/views.py:21', res: 'import', to: /^WebhookForm$/, basis: 'import', edgeNull: false, n: 1, relation: 'instantiates', runs: null },
   { name: 'Object::Cone (variante pelo caminho)', root: RT, where: 'src/object.rs:80', res: 'type', to: /^Object::Cone$/, basis: 'type', edgeNull: false, n: 2, relation: 'instantiates', runs: null },
 ];
 async function unresolvedOf(p, seed) {
@@ -143,7 +144,9 @@ async function unresolvedOf(p, seed) {
         // Since step 2.3b (DEC-40) a link the walk does not go on from, like an instantiation without its own __init__,
         // says "decidida, sem seguir", not "seguida".
         const followed = await said(p, `path.resolution.${c.key ?? c.res}`, r.link?.candidates);
-        const expected = c.runs === null ? followed.replace(/^(seguida|followed): /, `${await said(p, 'path.resolution.notWalked')}: `) : followed;
+        // Passo 4: o texto de import e de escopo começa com "seguida pelo ..."; sem seguir, fica "decidida, sem seguir (pelo ...): ".
+        const notWalkedText = await said(p, 'path.resolution.notWalked');
+        const expected = c.runs === null ? followed.replace(/^(seguida|followed)([^:]*): /, (m, w, how) => `${notWalkedText}${how.trim() ? ` (${how.trim()})` : ''}: `) : followed;
         const toLabel = await labelOf(p, r.link?.to);
         ok(`${tag}: /api/calls dá ${c.res} (${c.n}) → ${c.to}`, r.link?.resolution === c.res && r.link?.candidates === c.n && c.to.test(toLabel), JSON.stringify(r.link && { resolution: r.link.resolution, to: toLabel, basis: r.link.basis, candidate_edge: r.link.candidate_edge, candidates: r.link.candidates }));
         if (c.toFile) ok(`${tag}: o alvo é a declaração de ${c.toFile}`, r.link.to === SEEDS[c.where].to, r.link.to);

@@ -40,7 +40,8 @@ RD-2 (corte declarado, com o ponto de onde continuar; o teto do pedido), RD-15 (
    - o pedido volta inteiro, com o `request_sha256` (registro imutável da pergunta, RD-20).
 4. **O envelope e o inventário** (RD-40; E-muda 2 e 3): o "quem chama" do envelope (`envelope.rs:283-284`) e o "o que é chamado" (`envelope.rs:225-226`, pelo `SETTLED`) passam a ler as ligações guardadas, com as mesmas paradas do percurso; o inventário deixa de seguir todo `Linked` (`inventory.rs:502-528`) e segue o mesmo percurso. A parte do envelope que dependia da medição já saiu no passo 1.
 5. **O `Graph::used_by` antigo** (`graph/v2.rs:186-261`; ES1) sai quando ninguém mais o usar (o Medir tudo saiu no passo 1; o envelope deixa de usar aqui).
-6. **As rotas de hoje** `/api/calls` e `/api/used-by` (`main.rs:130-146`) passam a responder pelo mesmo percurso (as baterias e a página dependem delas até o passo 8).
+6. **O fim da exceção da RD-129:** desde o passo 4, o percurso de hoje segue a tracejada pelo nome (`SINGLE_SAME_NAME_CANDIDATE`), e o envelope, o dono, o inventário e o `used_by` também; a exceção acaba neste passo, quando a ponta "não seguida" existir. A `TEST_ONLY_CANDIDATE` já não é seguida desde o passo 4.
+7. **As rotas de hoje** `/api/calls` e `/api/used-by` (`main.rs:130-146`) passam a responder pelo mesmo percurso (as baterias e a página dependem delas até o passo 8).
 
 ## O que não muda
 

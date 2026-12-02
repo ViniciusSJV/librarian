@@ -223,7 +223,7 @@ pub fn candidates(catalog: &Catalog, chosen: &[String], measure: Option<&Measure
         let target = qualified(id);
         // What it calls, when the rule of "what does it call?" settles it on one declaration.
         let calls = graph.calls_from(id, 1, 64, &syntax, &BTreeMap::new())?;
-        for link in calls.links.iter().filter(|l| &l.from == id && SETTLED.contains(&l.resolution.as_str())) {
+        for link in calls.links.iter().filter(|l| &l.from == id && SETTLED.contains(&l.resolution.as_str()) && l.reason.as_deref() != Some("TEST_ONLY_CANDIDATE")) {
             if !counted.insert(link.occurrence.clone()) {
                 continue;
             }

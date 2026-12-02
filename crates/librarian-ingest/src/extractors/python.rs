@@ -21,14 +21,18 @@ pub(crate) struct Python {
     /// Step 3 (profile v10): each symbol's identity (RD-109, RD-110) and the lambdas, for the
     /// lambda mark of the occurrences inside them (RD-49).
     v10: bool,
+    /// Step 4 (profile v11): the test mark by place, with its criterion (RD-16, RD-131), and a module
+    /// symbol that owns what no declaration of the file holds (RD-113, RD-126).
+    v11: bool,
 }
 
-pub(crate) static PYTHON: Python = Python { g6: false, v5: false, v6: false, v9: false, v10: false };
-pub(crate) static PYTHON_V3: Python = Python { g6: true, v5: false, v6: false, v9: false, v10: false };
-pub(crate) static PYTHON_V5: Python = Python { g6: true, v5: true, v6: false, v9: false, v10: false };
-pub(crate) static PYTHON_V6: Python = Python { g6: true, v5: true, v6: true, v9: false, v10: false };
-pub(crate) static PYTHON_V9: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: false };
-pub(crate) static PYTHON_V10: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: true };
+pub(crate) static PYTHON: Python = Python { g6: false, v5: false, v6: false, v9: false, v10: false, v11: false };
+pub(crate) static PYTHON_V3: Python = Python { g6: true, v5: false, v6: false, v9: false, v10: false, v11: false };
+pub(crate) static PYTHON_V5: Python = Python { g6: true, v5: true, v6: false, v9: false, v10: false, v11: false };
+pub(crate) static PYTHON_V6: Python = Python { g6: true, v5: true, v6: true, v9: false, v10: false, v11: false };
+pub(crate) static PYTHON_V9: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: false, v11: false };
+pub(crate) static PYTHON_V10: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: true, v11: false };
+pub(crate) static PYTHON_V11: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: true, v11: true };
 
 impl Extractor for Python {
     fn extract(&self, source: &Source, bytes: &[u8]) -> Extraction {
@@ -53,8 +57,20 @@ impl Extractor for Python {
         for stmt in suite {
             walker.visit_stmt(stmt);
         }
+        // Step 4 (RD-126): an occurrence no declaration holds belongs to the module. A kind kept only when
+        // its name matches a declaration (`matched_only`) does not make one: whether it matches depends on
+        // the other files, and a module that ends up owning nothing would be left.
+        if self.v11 {
+            let held = |o: &Occurrence| walker.chunks.iter().any(|c| c.start_byte <= o.start && c.end_byte >= o.end);
+            if self.observe(bytes).iter().any(|o| o.start < o.end && !held(o) && !self.matched_only().contains(&o.kind)) {
+                walker.module_symbol();
+            }
+        }
         if self.v10 {
             super::number_identities(&mut walker.symbols);
+        }
+        if self.v11 {
+            super::mark_tests(&source.path, &mut walker.symbols, &walker.chunks, "name", false);
         }
         Extraction {
             symbols: walker.symbols,
@@ -82,6 +98,11 @@ impl Extractor for Python {
             walker.found.push(Occurrence { kind: "receiver_type", start: t.start, end: t.end, candidate: Some(name), label_end: None, rule: Some(t.rule) });
         }
         walker.found
+    }
+
+    /// Step 4 (RD-126): the `module` symbol of the v11 profile is the file's.
+    fn file_module(&self) -> bool {
+        self.v11
     }
 
     /// Step 3: every lambda of the file, its whole range (RD-49).
@@ -881,6 +902,43 @@ impl<'a> Walker<'a> {
             chunk_id: id.clone(),
             identity,
             order_dependent: false,
+            test_criterion: None,
+        });
+        self.chunks.push(Chunk {
+            id,
+            source_id: source.id.clone(),
+            start_byte: start,
+            end_byte: end,
+            start_line: crate::line_at(self.bytes, start),
+            end_line: crate::line_at(self.bytes, end.saturating_sub(1)),
+            sha256: hash(&self.bytes[start..end]),
+        });
+    }
+
+    /// Step 4 (profile v11; RD-113, RD-126): the module as a symbol, spanning the whole file, with the
+    /// identity of RD-113 (`` `hc.api.urls`/ ``). It owns only what no other declaration holds: the graph
+    /// does not make it the container of the declarations of the file.
+    fn module_symbol(&mut self) {
+        let Some(source) = self.source else { return };
+        let (start, end) = (0, self.bytes.len());
+        let id = format!("{}:module:{start}:{end}", source.id);
+        let stem = source.path.strip_suffix(".py").unwrap_or(&source.path);
+        let mut parts: Vec<&str> = stem.split('/').collect();
+        if parts.len() > 1 && parts.last() == Some(&"__init__") {
+            parts.pop();
+        }
+        let name = parts.join(".");
+        self.symbols.push(Symbol {
+            id: id.clone(),
+            source_id: source.id.clone(),
+            name: name.clone(),
+            qualified_name: name,
+            kind: "module".into(),
+            is_test: false,
+            chunk_id: id.clone(),
+            identity: self.ids.then(|| crate::identity::python_file(&source.path)),
+            order_dependent: false,
+            test_criterion: None,
         });
         self.chunks.push(Chunk {
             id,

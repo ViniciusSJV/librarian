@@ -319,7 +319,10 @@ fn resolved(s: &Setup, caller: &str, text: &str) -> (String, Vec<String>) {
         Resolution::Linked(how, targets) => (how.as_str().to_owned(), labels(targets)),
         Resolution::Homonym(targets) | Resolution::Overrides(targets) => ("homonym".to_owned(), labels(targets)),
         Resolution::AboveLimit(n) => (format!("above_candidate_limit {n}"), vec![]),
-        Resolution::NoCandidate | Resolution::OutOfChain => ("no_candidate_in_project".to_owned(), vec![]),
+        Resolution::NoCandidate => ("no_candidate_in_project".to_owned(), vec![]),
+        // Step 4 (RD-62, RD-123): the call goes out of the project, by this basis.
+        Resolution::OutOfChain => ("out_of_project type".to_owned(), vec![]),
+        Resolution::RuledOut(basis) => (format!("out_of_project {basis}"), vec![]),
     }
 }
 
@@ -386,18 +389,18 @@ fn the_class_is_found_by_the_files_imports() {
     assert_eq!(resolved(&s, "n_alias", "c.salvar()"), r("type", &["Cliente.salvar"]));
     // `Apprise` comes from outside the project: the project's homonymous class is not its type,
     // and a type from outside rules nothing out in Python.
-    assert_eq!(resolved(&s, "n_externo", "a.notify()"), r("unique", &["Apprise.notify"]));
+    assert_eq!(resolved(&s, "n_externo", "a.notify()"), r("type", &["Apprise.notify"])); // step 4 (RD-121): the class confirms it
 }
 
 #[test]
 fn a_class_without_base_rules_a_candidate_out_unless_something_may_bring_the_method() {
     let s = setup();
     // `Repo` has no base and no `herdado`: the one candidate, `Base.herdado`, is ruled out.
-    assert_eq!(resolved(&s, "n_derruba", "r.herdado()"), r("no_candidate_in_project", &[]));
+    assert_eq!(resolved(&s, "n_derruba", "r.herdado()"), r("out_of_project type", &[])); // step 4 (RD-123)
     // A base may bring it (inheritance is the 2.4's): the unique stays.
-    assert_eq!(resolved(&s, "n_base", "f.herdado()"), r("unique", &["Base.herdado"]));
+    assert_eq!(resolved(&s, "n_base", "f.herdado()"), r("type", &["Base.herdado"]));
     // `__getattr__` may answer any name (DEC-39): the unique stays.
-    assert_eq!(resolved(&s, "n_getattr", "d.herdado()"), r("unique", &["Base.herdado"]));
+    assert_eq!(resolved(&s, "n_getattr", "d.herdado()"), r("type", &["Base.herdado"]));
 }
 
 #[test]
@@ -430,7 +433,7 @@ fn an_instantiation_is_its_own_relation_and_runs_the_classs_init() {
     // `Cliente(1)`: the class, `instantiates`, and the walk goes on in its `__init__`.
     let calls = walk("n_ctor", 2);
     let cliente = link(&calls, "Cliente");
-    assert_eq!((label(&cliente.to).as_str(), cliente.relation.as_str(), cliente.resolution.as_str()), ("Cliente", "instantiates", "unique"));
+    assert_eq!((label(&cliente.to).as_str(), cliente.relation.as_str(), cliente.resolution.as_str()), ("Cliente", "instantiates", "import")); // step 4 (RD-121)
     assert_eq!(cliente.runs.as_deref().map(label).as_deref(), Some("Cliente.__init__"));
     assert!(calls.nodes.iter().any(|n| n.label == "Cliente.__init__"));
     assert_eq!(link(&calls, "a.salvar()").relation, "calls");
@@ -440,7 +443,7 @@ fn an_instantiation_is_its_own_relation_and_runs_the_classs_init() {
     assert_eq!((repo.relation.as_str(), repo.runs.as_deref()), ("instantiates", None));
     // `forms.Form()`: a class of the project module, now a candidate of the method call.
     let form = link(&walk("n_modulo", 1), "forms.Form()");
-    assert_eq!((label(&form.to).as_str(), form.relation.as_str(), form.resolution.as_str()), ("Form", "instantiates", "unique"));
+    assert_eq!((label(&form.to).as_str(), form.relation.as_str(), form.resolution.as_str()), ("Form", "instantiates", "import"));
 }
 
 #[test]

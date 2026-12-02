@@ -5,7 +5,7 @@
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 119**, em [decisoes.md](decisoes.md) (RD-1 a RD-119; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 131**, em [decisoes.md](decisoes.md) (RD-1 a RD-131; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -56,9 +56,20 @@
   - **Conferido:** `cargo test --workspace --locked` saída 0 (540 passam, 1 ignorado); o portão **APROVADO**, igual à linha de base, sobre a `.studio` original e sobre a migrada; as 10 baterias com uma rodada isolada sem falha (945 verificações), depois de as pastas antigas saírem da `.studio`.
   - **Achado para depois do passo 8:** a cópia de trabalho do Medir fica fora da `.studio`, pela chave do projeto (`execution.rs:444`; PLANO, "Depois do passo 8").
 
+- **Correção do CI do passo 3: 02/12/2026** (`483ac42`, `83c9bc8`). O CI do passo 3 tinha falhado no Ubuntu (o teste da chave do projeto) e o Windows tinha sido cancelado. Corrigidos o teste, a comparação de caminhos sem caixa só no Windows (`store.rs`, `project_of`) e o caminho curto do runner do Windows; os dois jobs verdes no run `46805782299`. Daí a **RD-120**: o passo só fecha com o CI verde em Ubuntu e Windows, conferido pela API pública do GitHub (sem o `gh` nesta máquina).
+
+- **Passo 4, marca de teste e `unique` tracejada: concluído em 02/12/2026; fecha com o CI verde em Ubuntu e Windows depois do push (RD-120)** ([spec-04](spec-04-marca-de-teste-e-unique.md)). Relatórios [parada-1.md](../reports/passo-04/parada-1.md) (a previsão e as decisões D1 a D11) e [parada-2.md](../reports/passo-04/parada-2.md) (o código e o fechamento); decisões RD-121 a RD-131. Fontes do portão `ca8cf3dc…` (244 arquivos).
+  - **Só o `unique` pelo nome vira tracejada** (RD-121): o que o import, o escopo, o módulo ou o tipo do receptor confirmam sai com o rótulo de quem confirmou. Os falsos estavam todos no "só pelo nome" (4 de 4, 18 de 18, 42 de 42). Pelo nome: 213 chamadas no Healthchecks e 96 no ray tracer.
+  - **Produção ligada a teste** é tracejada, `TEST_ONLY_CANDIDATE` (RD-122): as 17 do `FakeCurl`. **Os descartes por regra** viram linha cheia para fora, com o `basis` (RD-123): 199 no Healthchecks, 9 no ray tracer; a variável local fica lacuna. A opção C (o "nenhum nome igual" que a regra sabe ser de fora) e o limite do primeiro nome do receptor ficam no PLANO, a decidir antes do passo 7.
+  - **O `/api/calls`** dá a certeza, o motivo e `out_of_project_possible`, e a lista `out_of_project` (RD-125). **O percurso** segue a tracejada pelo nome até o passo 7 e nunca a `TEST_ONLY_CANDIDATE` (RD-129).
+  - **A marca de teste** pelo lugar, com o critério, no **perfil v11** (formato 3 da edition; RD-131): 469 símbolos novos no Healthchecks, 29 no ray tracer (23 módulos `#[cfg(test)]`). **O símbolo de módulo** do Python, dono das 99 ocorrências sem declaração em volta (14 arquivos do Healthchecks), fora dos `contains` (RD-126).
+  - **No portão:** a régua da RD-130 (a categoria `fora_certa`; as cheias certas não caem; `--previsao` como a exceção do passo). As 24 mudanças da amostra foram as previstas; **`link_falso` de linha cheia 0 nos dois projetos**; os 18 usos ligados falsos viraram possíveis. A linha de base foi regravada (aprovada pelo usuário).
+  - **Conferido:** `cargo test --workspace --locked` saída 0 (547 passam, 1 ignorado); o portão **APROVADO** contra a linha de base nova, sem nenhuma mudança de categoria; as 10 baterias com uma rodada isolada sem falha (945 verificações; seis com as expectativas ajustadas pela RD-121, e um defeito da página corrigido); a `.studio` original inalterada.
+  - **Os 3 testes da A-muda 9** (RD-127): só o de `retorno_2_3c.rs` é corrigido; os outros dois ficam, com o limite escrito.
+
 ## Próximo trabalho
 
-1. **Passo 4** ([spec-04](spec-04-marca-de-teste-e-unique.md)), com autorização do usuário.
+1. **Passo 4b** ([spec-04b](spec-04b-tipo-escrito.md)), com autorização do usuário.
 
 Ordem dos passos: 1, 2, 3, 4, 4b, 5, 6, 7, 8 ([PLANO](PLANO.md)).
 

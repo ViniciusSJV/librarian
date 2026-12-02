@@ -96,7 +96,8 @@ const styleOf = p => p.evaluate(() => { const li = document.querySelector('#path
 const SEEDS = require('./seeds.json');
 const CASES = [
   { name: 'emails.login (import)', root: HC, where: 'hc/accounts/models.py:158', res: 'import', to: /^login$/, toFile: 'hc/lib/emails.py', basis: 'import', edgeNull: false, n: 1 },
-  { name: 'ping (espelho, HC-F7)', root: HC, where: 'hc/api/views.py:300', res: 'unique', to: /^ping$/, toFile: 'hc/api/views.py', basis: 'name', edgeNull: false, n: 1 },
+  // Passo 4 (RD-121): o escopo do arquivo confirma `ping`; era `unique` (basis `name`).
+  { name: 'ping (espelho, HC-F7; o escopo confirma)', root: HC, where: 'hc/api/views.py:300', res: 'scope', to: /^ping$/, toFile: 'hc/api/views.py', basis: 'scope', edgeNull: false, n: 1 },
   { name: 'check.ping (homonym com 1, HC-F6)', root: HC, where: 'hc/api/views.py:255', res: 'homonym', key: 'homonymOne', to: /^Check\.ping$/, basis: 'name', edgeNull: false, n: 1 },
   { name: 'self.transform() acima do teto (RT-55)', root: RT, where: 'src/object.rs:173', res: 'receiver', to: /Object::transform$/, basis: 'receiver', edgeNull: true, n: 15 },
 ];

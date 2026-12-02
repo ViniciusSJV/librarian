@@ -286,7 +286,10 @@ fn resolved(s: &Setup, file: &str, caller: &str, text: &str) -> (String, Vec<Str
         Resolution::Linked(how, targets) => (how.as_str().to_owned(), labels(targets)),
         Resolution::Homonym(targets) | Resolution::Overrides(targets) => ("homonym".to_owned(), labels(targets)),
         Resolution::AboveLimit(n) => (format!("above_candidate_limit {n}"), vec![]),
-        Resolution::NoCandidate | Resolution::OutOfChain => ("no_candidate_in_project".to_owned(), vec![]),
+        Resolution::NoCandidate => ("no_candidate_in_project".to_owned(), vec![]),
+        // Step 4 (RD-62, RD-123): the call goes out of the project, by this basis.
+        Resolution::OutOfChain => ("out_of_project type".to_owned(), vec![]),
+        Resolution::RuledOut(basis) => (format!("out_of_project {basis}"), vec![]),
     }
 }
 
@@ -332,20 +335,22 @@ fn python_a_nonlocal_binding_belongs_to_the_enclosing_function() {
 fn python_a_definition_that_is_not_visible_is_not_picked() {
     let s = setup();
     // Nested in another function of the file.
-    assert_eq!(py(&s, "usa_escondida", "escondida").0, "no_candidate_in_project");
+    // Step 4 (RD-123): no declaration of the project is the one called (a builtin, or nothing).
+    assert_eq!(py(&s, "usa_escondida", "escondida").0, "out_of_project scope");
     // A default is evaluated outside the function: not its nested `no_padrao`.
     assert_eq!(py(&s, "padrao", "no_padrao"), scope("no_padrao", "pkg/casos.py", line(CASOS, "def no_padrao", 0)));
     // The first iterable of a comprehension is evaluated outside it.
     assert_eq!(py(&s, "iterador", "no_iter"), scope("no_iter", "pkg/casos.py", line(CASOS, "def no_iter", 0)));
     // A class body is not seen from its methods.
-    assert_eq!(py(&s, "Caixa.usa", "da_classe").0, "no_candidate_in_project");
+    assert_eq!(py(&s, "Caixa.usa", "da_classe").0, "out_of_project scope");
 }
 
 #[test]
 fn rust_a_definition_that_is_not_visible_is_not_picked() {
     let s = setup();
     // Nested in another function of the file.
-    assert_eq!(rs(&s, "usa_escondida", "escondida").0, "no_candidate_in_project");
+    // Step 4 (RD-123): no item of the project is the one called (the prelude, or nothing).
+    assert_eq!(rs(&s, "usa_escondida", "escondida").0, "out_of_project scope");
     assert_eq!(rs(&s, "esconde", "escondida").0, "scope");
     // In an inner block that ended: the module's. In that block: the block's.
     assert_eq!(rs(&s, "bloco_interno", "irma"), scope("irma", "src/lib.rs", line(RUST, "pub fn irma", 0)));
@@ -358,5 +363,5 @@ fn rust_a_definition_that_is_not_visible_is_not_picked() {
 fn rust_a_use_in_a_function_counts_only_there() {
     let s = setup();
     assert_eq!(rs(&s, "com_use", "importada"), ("import".to_owned(), vec!["importada (src/outro.rs:9)".to_owned()]));
-    assert_eq!(rs(&s, "sem_use", "importada").0, "no_candidate_in_project");
+    assert_eq!(rs(&s, "sem_use", "importada").0, "out_of_project scope");
 }

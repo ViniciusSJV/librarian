@@ -42,6 +42,10 @@ pub struct Node {
     /// Step 3: the occurrence is inside a lambda or closure (RD-49). Absent when false.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub inside_lambda: bool,
+    /// Step 4 (profile v11; RD-16, RD-131): on a symbol of test code, the criterion that marked it
+    /// (`name`, `attribute`, `folder`, `file`). Absent otherwise and before v11.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub test_criterion: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -106,6 +110,7 @@ impl Graph {
                     occurrence: n.occurrence.clone(),
                     order_dependent: n.order_dependent,
                     inside_lambda: n.inside_lambda,
+                    test_criterion: n.test_criterion.clone(),
                 };
                 (id.clone(), node)
             })
@@ -310,6 +315,30 @@ pub struct Calls {
     /// G3: the call occurrences of the walked symbols that are not in `links`, each with why.
     /// Absence from `links` is not absence of a call: these are calls the graph observed.
     pub unresolved: Vec<UnresolvedCall>,
+    /// Step 4 (RD-62, RD-123, RD-125): the calls the rule knows go out of the project, a full link to
+    /// `OUT_OF_PROJECT`: the same-named candidates were ruled out, and `basis` says by what. Never
+    /// followed: there is no node.
+    pub out_of_project: Vec<OutOfProjectCall>,
+}
+
+/// Step 4 (RD-62, RD-125): a call that goes out of the project, by the rule.
+#[derive(Debug, Clone, Serialize, PartialEq, Eq)]
+pub struct OutOfProjectCall {
+    /// The symbol whose body writes the call.
+    pub from: String,
+    pub occurrence: String,
+    pub occurrence_kind: String,
+    pub text: String,
+    /// `full`: the rule knows where the call goes.
+    pub certainty: &'static str,
+    /// `type` (the receiver's written type, the class chain), `import` (an import from outside the
+    /// project) or `scope` (a builtin, the prelude).
+    pub basis: String,
+    /// The same-named declarations of the project the rule ruled out.
+    pub ruled_out: Vec<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub via: Option<String>,
+    pub evidence: Evidence,
 }
 
 /// A call occurrence the walk knows and does not present as a link.
@@ -329,9 +358,14 @@ pub struct UnresolvedCall {
     /// How many declarations the written name matched: the recorded count above the limit, 0 with
     /// no candidate, the link's own count at the node limit.
     pub candidates: usize,
-    /// `node_limit` only: the link left out, as it would have been (`resolution`, `to`, `candidate_edge`).
+    /// `node_limit` only: the link left out, as it would have been (`resolution`, `to`, `candidate_edge`,
+    /// and since step 4 `certainty` and `reason`).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resolution: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub certainty: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub link_reason: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub to: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -360,6 +394,13 @@ pub struct CallLink {
     /// unique, receiver, type, trait_default, chosen or homonym; homonym links are reported,
     /// never followed.
     pub resolution: String,
+    /// Step 4 (RD-121, RD-122, RD-125): `full` or `dashed`. A dashed link has a `reason` from the
+    /// catalog and may also go out of the project (`out_of_project_possible`).
+    pub certainty: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub out_of_project_possible: Option<bool>,
     /// The name_candidate edge to `to`. Null only for a `type`, `trait_default` or `receiver` link, or an
     /// abstract method's override (step 2.4b), of a call above the candidate limit: the graph kept only
     /// the count of its candidates. And for an inherited method the written name does not match.
@@ -404,6 +445,19 @@ pub(crate) struct Answer<'g> {
     pub abstract_method: Option<&'g str>,
     /// Without targets: the reason and the candidates it counts.
     pub unresolved: Option<(Id, usize)>,
+    /// Step 4 (RD-62, RD-123): the call goes out of the project, by this basis; no target.
+    pub out_of_project: Option<Basis>,
+    /// Step 4 (RD-121, RD-122): `full` or `dashed`, and the reason of a dashed link.
+    pub certainty: &'static str,
+    pub reason: Option<Id>,
+}
+
+impl Answer<'_> {
+    /// Step 4 (RD-129): whether "what does it call?" walks on through this answer. A dashed link is
+    /// not followed, except, until step 7, the one the written name alone gives.
+    pub fn followed(&self) -> bool {
+        self.certainty == "full" || self.reason == Some(Id::SingleSameNameCandidate)
+    }
 }
 
 impl<'g> Answer<'g> {
@@ -433,12 +487,18 @@ pub(crate) fn answer<'g>(graph: &'g Graph, resolver: &Resolver<'g>, observer: &s
     // One target settled by the rule; or every candidate edge, as homonyms.
     let out_of_chain = matches!(resolved, Resolution::OutOfChain);
     let overrides = matches!(resolved, Resolution::Overrides(_));
+    // Step 4 (RD-62, RD-123): ruled out by the rule, the call goes out of the project.
+    let out_of_project = match resolved {
+        Resolution::OutOfChain => Some(Basis::Type),
+        Resolution::RuledOut(basis) => Some(basis),
+        _ => None,
+    };
     let (targets, resolution, basis): (Vec<(&'g str, Option<&'g Edge>)>, &'static str, Basis) = match resolved {
         Resolution::Linked(how, targets) if targets.len() == 1 => {
             (vec![(targets[0], edges.iter().copied().find(|e| e.to == targets[0]))], how.as_str(), how.basis())
         }
         // Ruled out by the receiver's written type (step 2.2): no link.
-        Resolution::NoCandidate | Resolution::OutOfChain => (vec![], "homonym", Basis::Name),
+        Resolution::NoCandidate | Resolution::OutOfChain | Resolution::RuledOut(_) => (vec![], "homonym", Basis::Name),
         // Steps 2.4b and 2.4c (DEC-43, DEC-44): the bodies that may run, as homonyms, by the type.
         Resolution::Overrides(targets) => {
             (targets.into_iter().map(|t| (t, resolver.candidates(occurrence).iter().copied().find(|e| e.to == t))).collect(), "homonym", Basis::Type)
@@ -446,7 +506,7 @@ pub(crate) fn answer<'g>(graph: &'g Graph, resolver: &Resolver<'g>, observer: &s
         _ => (edges.iter().map(|e| (e.to.as_str(), Some(*e))).collect(), "homonym", Basis::Name),
     };
     // No candidate edge and nothing settled: what the graph recorded says why.
-    let unresolved = targets.is_empty().then_some(match written.ambiguous_candidates {
+    let unresolved = (targets.is_empty() && out_of_project.is_none()).then_some(match written.ambiguous_candidates {
         Some(count) if !out_of_chain => (Id::AboveCandidateLimit, count),
         _ => (Id::NoCandidateInProject, 0),
     });
@@ -459,7 +519,22 @@ pub(crate) fn answer<'g>(graph: &'g Graph, resolver: &Resolver<'g>, observer: &s
     } else {
         None
     };
-    Answer { targets, resolution, basis, count, decorates, abstract_method, unresolved }
+    // Step 4 (RD-121, RD-122): every homonym is dashed; one target is dashed when production code
+    // reaches test code (`TEST_ONLY_CANDIDATE`; a person's choice aside) or when only the written
+    // name gives it (`unique`). The test mark is in graphs of profile v11 on.
+    let test = |id: &str| graph.nodes.get(id).is_some_and(|n| n.test_criterion.is_some());
+    let (certainty, reason) = if resolution == "homonym" {
+        ("dashed", (!targets.is_empty()).then_some(if overrides { Id::DispatchBodies } else { Id::SameNameCandidates }))
+    } else if targets.len() == 1 && resolution != "chosen" && !test(observer) && test(targets[0].0) {
+        ("dashed", Some(Id::TestOnlyCandidate))
+    } else if resolution == "unique" {
+        ("dashed", Some(Id::SingleSameNameCandidate))
+    } else {
+        ("full", None)
+    };
+    let certainty = if targets.is_empty() && out_of_project.is_none() { "gap" } else { certainty };
+    let basis = out_of_project.unwrap_or(basis);
+    Answer { targets, resolution, basis, count, decorates, abstract_method, unresolved, out_of_project, certainty, reason }
 }
 
 impl Graph {
@@ -513,6 +588,7 @@ impl Graph {
         let mut followed: std::collections::BTreeSet<String> = std::collections::BTreeSet::from([seed.to_owned()]);
         let mut links = vec![];
         let mut unresolved = vec![];
+        let mut out_of_project = vec![];
         let mut truncated = false;
         let mut frontier = vec![seed.to_owned()];
         // Each call occurrence is reported once in an answer, whichever way it is reached.
@@ -536,6 +612,20 @@ impl Graph {
                     // One answer per call, decided for the symbol that observes it: a field's call gets
                     // the same answer in its method. "Where is it used?" inverts this same answer (2.4d).
                     let answer = answer(self, &resolver, observer, occurrence, chosen.get(*occurrence).map(String::as_str));
+                    if let Some(basis) = answer.out_of_project {
+                        out_of_project.push(OutOfProjectCall {
+                            from: caller.clone(),
+                            occurrence: (*occurrence).to_owned(),
+                            occurrence_kind: written.kind.clone(),
+                            text: written.label.clone(),
+                            certainty: "full",
+                            basis: basis.as_str().into(),
+                            ruled_out: resolver.candidates(occurrence).iter().map(|e| e.to.clone()).collect(),
+                            via: via.clone(),
+                            evidence: observation.evidence.clone(),
+                        });
+                        continue;
+                    }
                     if let Some((reason, candidates)) = answer.unresolved {
                         unresolved.push(UnresolvedCall {
                             from: caller.clone(),
@@ -545,6 +635,8 @@ impl Graph {
                             reason: reason.as_str().into(),
                             candidates,
                             resolution: None,
+                            certainty: None,
+                            link_reason: None,
                             to: None,
                             candidate_edge: None,
                             via: via.clone(),
@@ -552,7 +644,9 @@ impl Graph {
                         });
                         continue;
                     }
-                    let Answer { resolution, basis, count, abstract_method, .. } = answer;
+                    let walks_on = answer.followed();
+                    let Answer { resolution, basis, count, abstract_method, certainty, reason, .. } = answer;
+                    let reason = reason.map(|r| r.as_str().to_owned());
                     for &(to, edge) in &answer.targets {
                         let evidence = edge.map_or(&observation.evidence, |e| &e.evidence);
                         if !layer_of.contains_key(to) {
@@ -567,6 +661,8 @@ impl Graph {
                                     reason: Id::NodeLimit.as_str().into(),
                                     candidates: count,
                                     resolution: Some(resolution.into()),
+                                    certainty: Some(certainty),
+                                    link_reason: reason.clone(),
                                     to: Some(to.to_owned()),
                                     candidate_edge: edge.map(|e| e.id.clone()),
                                     via: via.clone(),
@@ -582,7 +678,8 @@ impl Graph {
                         // An instantiation is followed into what it runs, never into the body of the
                         // declaration it builds (DEC-39). A decorator's call runs when the `def`
                         // runs, not when the decorated declaration does: never followed (DEC-40).
-                        let walk = if decorates { None } else if instantiates { runs } else { (resolution != "homonym").then_some(to) };
+                        // Step 4 (RD-129): a dashed link is not followed, except the one by the name alone.
+                        let walk = if decorates || !walks_on { None } else if instantiates { runs } else { Some(to) };
                         if let Some(walk) = walk {
                             if runs.is_some() && !layer_of.contains_key(walk) {
                                 if nodes.len() < max_nodes {
@@ -604,6 +701,9 @@ impl Graph {
                             text: written.label.clone(),
                             candidates: count,
                             resolution: resolution.into(),
+                            certainty,
+                            reason: reason.clone(),
+                            out_of_project_possible: (certainty == "dashed").then_some(true),
                             candidate_edge: edge.map(|e| e.id.clone()),
                             basis: basis.as_str().into(),
                             relation: relation.as_str().into(),
@@ -618,6 +718,6 @@ impl Graph {
             }
             frontier = next;
         }
-        Ok(Calls { seed: seed.into(), depth, max_nodes, truncated, nodes, links, unresolved })
+        Ok(Calls { seed: seed.into(), depth, max_nodes, truncated, nodes, links, unresolved, out_of_project })
     }
 }

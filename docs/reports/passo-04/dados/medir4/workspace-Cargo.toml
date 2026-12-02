@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/librarian-core", "crates/librarian-graph-engine", "crates/librarian-ingest", "medir4"]
+resolver = "2"

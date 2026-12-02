@@ -117,14 +117,15 @@ fn calls_are_followed_only_where_the_written_name_points_to_one_declaration() {
 
     // world.color_at matches World::color_at and Stripe::color_at; `world: &World` settles it by
     // type. From there self.hit is the receiver's own call: of its two homonyms, only World::hit
-    // shares the caller's impl. self.shade and lighting are unique.
+    // shares the caller's impl. self.shade is settled by the receiver's type (step 4, RD-121: it was
+    // `unique`); lighting only by its name, a dashed link the walk still follows until step 7 (RD-129).
     let calls = graph.calls_from(&render, 3, 50, &syntax, &BTreeMap::new()).unwrap();
     let path: Vec<_> = calls.links.iter().map(|l| (label(&graph, &l.from), label(&graph, &l.to), l.resolution.as_str(), l.basis.as_str())).collect();
     let step = |a: &str, b: &str, r: &'static str, basis: &'static str| (a.to_owned(), b.to_owned(), r, basis);
     assert_eq!(path, [
         step("render", "impl World::color_at", "type", "type"),
         step("impl World::color_at", "impl World::hit", "receiver", "receiver"),
-        step("impl World::color_at", "impl World::shade", "unique", "name"),
+        step("impl World::color_at", "impl World::shade", "type", "type"),
         step("impl World::shade", "lighting", "unique", "name"),
     ]);
     assert_eq!(calls.links[0].candidates, 2);

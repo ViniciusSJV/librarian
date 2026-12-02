@@ -14,7 +14,7 @@ const L = require('./lib');
 
 const FIX = path.join(__dirname, 'fixtures');
 const LANGS = { hc: 'Python (Healthchecks)', rt: 'Rust (ray tracer)' };
-const CATS = ['correta', 'link_falso', 'candidatos_falsos', 'ambigua', 'sem_candidato'];
+const CATS = ['correta', 'link_falso', 'candidatos_falsos', 'ambigua', 'sem_candidato', 'fora_certa'];
 // `scope` (step 2.4a, DEC-42): a plain call settled by a definition in the caller's own module or
 // block. A single-target link like the others.
 const LINKED = new Set(['unique', 'receiver', 'type', 'trait_default', 'import', 'scope', 'chosen']);
@@ -31,7 +31,7 @@ const show = t => `${t.label} (${t.at})`;
  *  2.1) lists the bodies that may run: no single link is right, and a homonym is ambiguous when one
  *  of them is among its candidates. A link to a class, struct or variant must be `instantiates`
  *  (DEC-39). */
-function classify(a, truth) {
+function classifyBefore4(a, truth) {
   const shown = a.targets.map(show);
   if (truth.ambigua) {
     const any = truth.ambigua.some(t => shown.includes(t));
@@ -55,6 +55,33 @@ function classify(a, truth) {
   }
   throw new Error(`resolução desconhecida: ${a.resolution}`);
 }
+
+/** Step 4 (RD-130): the certainty the answer gives (`certainty`, `out_of_project`) or, when absent (before
+ *  step 4), the one its resolution meant: a settled resolution is full, a homonym dashed, no candidate and above
+ *  the limit a gap. A dashed link is right when the truth is among its candidates (`ambigua`); a full link to
+ *  OUT_OF_PROJECT is right only against a truth `externo` (`fora_certa`, RD-62). A full link to the project is
+ *  judged as before (DEC-40 included). */
+function certaintyOf(a) {
+  if (a.certainty) return a.certainty;
+  if (a.resolution === 'no_candidate_in_project' || a.resolution === 'above_candidate_limit') return 'gap';
+  if (a.resolution === 'homonym') return 'dashed';
+  if (LINKED.has(a.resolution)) return 'full';
+  throw new Error(`resolução desconhecida: ${a.resolution}`);
+}
+function classify(a, truth) {
+  const cert = certaintyOf(a), shown = a.targets.map(show);
+  if (cert === 'full' && a.out_of_project) return truth.externo ? 'fora_certa' : 'link_falso';
+  if (cert === 'gap') return a.resolution === 'above_candidate_limit' ? (truth.ambigua || truth.alvo ? 'ambigua' : 'candidatos_falsos') : 'sem_candidato';
+  if (cert === 'dashed') {
+    const any = truth.ambigua ? truth.ambigua.some(t => shown.includes(t)) : truth.alvo && shown.includes(truth.alvo);
+    return any ? 'ambigua' : 'candidatos_falsos';
+  }
+  return classifyBefore4({ ...a, resolution: LINKED.has(a.resolution) ? a.resolution : 'chosen' }, truth);
+}
+
+/** Step 4: how the rules before it read an answer: a call out of the project was `no_candidate_in_project`
+ *  (a dashed `unique` keeps its resolution, read as linked, as it was). */
+const before4 = a => a.out_of_project ? { ...a, resolution: 'no_candidate_in_project', targets: [] } : a;
 
 /** The rule before DEC-40 (step 2.3a), frozen: the gate classifies every call by both and
  *  reports where they differ, which is the proof that DEC-40 keeps the baseline's verdict. */
@@ -84,8 +111,10 @@ function classifyBefore40(a, truth) {
 function classifyFactCall(a, truth) {
   if (!a || ['no_candidate_in_project', 'above_candidate_limit'].includes(a.resolution)) return 'nao_depende';
   const shown = a.targets.map(show), right = truth.ambigua ? truth.ambigua.some(t => shown.includes(t)) : truth.alvo && shown.includes(truth.alvo);
-  if (truth.ambigua && a.resolution !== 'homonym') return 'errado';
-  if (a.resolution === 'homonym') return right ? 'suspeito' : 'errado';
+  const dashed = a.resolution === 'homonym' || a.certainty === 'dashed';
+  if (a.certainty === 'full' && a.out_of_project) return truth.externo ? 'correto' : 'errado';
+  if (truth.ambigua && !dashed) return 'errado';
+  if (dashed) return right ? 'suspeito' : 'errado';
   return shown.length === 1 && right ? 'correto' : 'errado';
 }
 const WORST = ['nao_depende', 'correto', 'suspeito', 'errado'];
@@ -95,7 +124,7 @@ async function callsOf(api, key, run, G, owner) {
   const c = L.readCalls(await api('POST', '/api/calls', { key, run, node: owner, depth: 1, chosen: {} }));
   const by = new Map();
   for (const l of c.links) {
-    const o = by.get(l.occurrence) ?? { text: l.text, line: l.evidence.start_line, resolution: l.resolution, candidates: l.candidates, targets: [], relation: l.relation ?? 'calls' };
+    const o = by.get(l.occurrence) ?? { text: l.text, line: l.evidence.start_line, resolution: l.resolution, candidates: l.candidates, targets: [], relation: l.relation ?? 'calls', certainty: l.certainty, reason: l.reason };
     o.targets.push({ label: G.g.nodes[l.to].label, kind: G.g.nodes[l.to].kind, at: G.where(l.to) }); by.set(l.occurrence, o);
   }
   for (const u of c.unresolved) {
@@ -103,6 +132,8 @@ async function callsOf(api, key, run, G, owner) {
       o.targets.push({ label: G.g.nodes[u.to].label, kind: G.g.nodes[u.to].kind, at: G.where(u.to) }); by.set(u.occurrence, o); continue; }
     by.set(u.occurrence, { text: u.text, line: u.evidence.start_line, resolution: u.reason, candidates: u.candidates, targets: [] });
   }
+  // Step 4 (RD-62, RD-125): out of the project, by the rule.
+  for (const o of c.out_of_project ?? []) by.set(o.occurrence, { text: o.text, line: o.evidence.start_line, resolution: 'out_of_project', certainty: o.certainty, out_of_project: true, basis: o.basis, candidates: o.ruled_out.length, targets: [] });
   return [...by.values()];
 }
 
@@ -154,7 +185,7 @@ async function usesOf(api, key, run, G) {
  *  symbol): a link is a use of its target, of its kind; a linked or possible use is a link. */
 function invariant(uses, calls) {
   const errors = [];
-  const kindOf = resolution => resolution === 'homonym' ? 'possible' : 'linked';
+  const kindOf = l => l.resolution === 'homonym' || l.certainty === 'dashed' ? 'possible' : 'linked';
   const inUses = new Map([...uses].map(([b, u]) => [b, new Map(u.links.filter(l => l.to === b).map(l => [l.occurrence, l]))]));
   let links = 0, back = 0;
   const forward = new Map();
@@ -164,7 +195,7 @@ function invariant(uses, calls) {
     const all = [...c.links, ...c.unresolved.filter(u => u.reason === 'node_limit')];
     for (const l of all) for (const b of [l.to, l.runs].filter(Boolean)) {
       links++;
-      const kind = kindOf(l.resolution), u = inUses.get(b)?.get(l.occurrence);
+      const kind = kindOf(l), u = inUses.get(b)?.get(l.occurrence);
       mine.set(`${l.occurrence}|${b}`, kind);
       if (!u || u.use !== kind || (u.from !== a && u.via !== a) || (l.relation && u.relation !== l.relation)) errors.push(`ida: ${a} → ${b} (${l.occurrence}), ${u ? `como ${u.use} de ${u.from}` : 'ausente'}`);
     }
@@ -249,8 +280,9 @@ async function project(ask, root, lang, key, run) {
   const sample = fx.chamadas.map(c => {
     const p = byKey.get(c.ocorrencia), a = p && A.get(p.occ.id);
     if (!a) return { id: c.id, estrato: c.estrato, categoria: 'ocorrência não encontrada', resposta: null };
-    const tag = { instantiates: ' [instancia]', decorates: ' [decora]' }[a.relation] ?? '';
-    return { id: c.id, estrato: c.estrato, parte_c: c.parte_c, categoria: classify(a, c.verdade), categoria_regra_anterior: classifyBefore40(a, c.verdade),
+    const tag = ({ instantiates: ' [instancia]', decorates: ' [decora]' }[a.relation] ?? '')
+      + (a.certainty === 'dashed' ? ` [tracejada${a.reason ? ', ' + a.reason : ''}]` : '') + (a.out_of_project ? ` [fora do projeto, ${a.basis}]` : '');
+    return { id: c.id, estrato: c.estrato, parte_c: c.parte_c, categoria: classify(a, c.verdade), categoria_antes_do_passo4: classifyBefore4(before4(a), c.verdade), categoria_regra_anterior: classifyBefore40(before4(a), c.verdade),
       resposta: `${a.resolution} (${a.candidates})${a.targets.length && a.resolution !== 'homonym' ? ' → ' + a.targets.map(show).join(' | ') : ''}${tag}`, validada: c.verdade_validada_por };
   });
   // DEC-40: the declaration that runs the call (`executor`), when the truth names one: whether its
@@ -331,7 +363,13 @@ function gate(now, base) {
     if ((a.link_falso ?? 0) > (b.link_falso ?? 0)) fail.push(`${LANGS[lang]}: link_falso subiu de ${b.link_falso ?? 0} para ${a.link_falso}`);
     const o = now.projetos[lang].ocorrencias;
     if (o && (o.colisoes || o.sem_identidade || o.fora)) fail.push(`${LANGS[lang]}: identidades das ocorrências das fixtures: ${o.colisoes} colisão(ões), ${o.sem_identidade} sem identidade, ${o.fora} fora de uma chamada só`);
-    if ((a.correta ?? 0) < (b.correta ?? 0)) fail.push(`${LANGS[lang]}: corretas caíram de ${b.correta ?? 0} para ${a.correta ?? 0}`);
+    const prev = now.previsao?.[lang] ?? {}, moved = new Map();
+    for (const s of now.projetos[lang].amostra) { const old = base.projetos[lang].amostra.find(x => x.id === s.id); if (old && old.categoria !== s.categoria) moved.set(s.id, [old.categoria, s.categoria]); }
+    if (now.previsao) for (const [id, [o, n]] of moved) if (prev[id] !== n) fail.push(`${LANGS[lang]}: ${id} mudou de ${o} para ${n}, fora da previsão${prev[id] ? ` (previsto: ${prev[id]})` : ''}`);
+    if (now.previsao) for (const id of Object.keys(prev)) if (!moved.has(id)) fail.push(`${LANGS[lang]}: ${id} previsto para ${prev[id]} e não mudou`);
+    const right = c => (c.correta ?? 0) + (c.fora_certa ?? 0);
+    const allowed = [...moved].filter(([id, [o]]) => now.previsao && prev[id] && ['correta', 'fora_certa'].includes(o)).length;
+    if (right(a) + allowed < right(b)) fail.push(`${LANGS[lang]}: corretas (cheias certas, no projeto ou para fora) caíram de ${right(b)} para ${right(a)}`);
     if (a['ocorrência não encontrada']) fail.push(`${LANGS[lang]}: ${a['ocorrência não encontrada']} chamada(s) da amostra não encontrada(s) no run novo`);
   }
   // Step 2.4d (DEC-46): the invariant, and the sample "who uses B" over what the baseline also has.
@@ -356,13 +394,13 @@ function report(r, base, fail) {
   const delta = (a, b) => b === undefined ? '' : a === b ? '' : ` (${a > b ? '+' : ''}${a - b})`;
   L1.push(`# Portão de precisão da Fase 2`, '', `Binário: ${typeof r.binario === 'string' ? r.binario : L.binaryLine(r.binario)}. Gerado em ${r.quando}.`, '');
   if (r.projetos) {
-    L1.push('## Amostra (contagens reais)', '', '| | Corretas | link_falso | candidatos_falsos | Ambíguas | Sem candidato | Não encontradas |', '|---|---|---|---|---|---|---|');
+    L1.push('## Amostra (contagens reais)', '', '| | Corretas | link_falso | candidatos_falsos | Ambíguas | Sem candidato | Fora certa | Não encontradas |', '|---|---|---|---|---|---|---|---|');
     const added = {};
     for (const [lang, p] of Object.entries(r.projetos)) {
       const b = base?.projetos?.[lang]?.amostra_contagem, n = base?.projetos?.[lang] ? base.projetos[lang].amostra.length : p.amostra.length;
       const c = base?.projetos?.[lang] ? comparable(r, base, lang) : p.amostra_contagem;
       if (n < p.amostra.length) added[lang] = p;
-      L1.push(`| ${LANGS[lang]} (${n}) | ${c.correta ?? 0}${delta(c.correta ?? 0, b && (b.correta ?? 0))} | ${c.link_falso ?? 0}${delta(c.link_falso ?? 0, b && (b.link_falso ?? 0))} | ${c.candidatos_falsos ?? 0}${delta(c.candidatos_falsos ?? 0, b && (b.candidatos_falsos ?? 0))} | ${c.ambigua ?? 0}${delta(c.ambigua ?? 0, b && (b.ambigua ?? 0))} | ${c.sem_candidato ?? 0}${delta(c.sem_candidato ?? 0, b && (b.sem_candidato ?? 0))} | ${c['ocorrência não encontrada'] ?? 0} |`);
+      L1.push(`| ${LANGS[lang]} (${n}) | ${c.correta ?? 0}${delta(c.correta ?? 0, b && (b.correta ?? 0))} | ${c.link_falso ?? 0}${delta(c.link_falso ?? 0, b && (b.link_falso ?? 0))} | ${c.candidatos_falsos ?? 0}${delta(c.candidatos_falsos ?? 0, b && (b.candidatos_falsos ?? 0))} | ${c.ambigua ?? 0}${delta(c.ambigua ?? 0, b && (b.ambigua ?? 0))} | ${c.sem_candidato ?? 0}${delta(c.sem_candidato ?? 0, b && (b.sem_candidato ?? 0))} | ${c.fora_certa ?? 0}${delta(c.fora_certa ?? 0, b && (b.fora_certa ?? 0))} | ${c['ocorrência não encontrada'] ?? 0} |`);
     }
     if (Object.keys(added).length) {
       L1.push('', 'A tabela acima compara só as chamadas que a linha de base tem. A amostra inteira, com os estratos novos:', '', '| | Corretas | link_falso | candidatos_falsos | Ambíguas | Sem candidato | Não encontradas |', '|---|---|---|---|---|---|---|');
@@ -393,6 +431,12 @@ function report(r, base, fail) {
       }
       L1.push('', '## Chamadas da amostra que mudaram de categoria', '', ...(changed.length ? changed : ['Nenhuma.']));
     }
+  }
+  if (r.projetos) {
+    const differ = [];
+    let all = 0;
+    for (const p of Object.values(r.projetos)) for (const s of p.amostra.filter(s => s.categoria_antes_do_passo4)) { all++; if (s.categoria !== s.categoria_antes_do_passo4) differ.push(`- ${s.id}: ${s.categoria_antes_do_passo4} pela regra anterior → ${s.categoria} pela do passo 4 (${s.resposta})`); }
+    L1.push('', '## Classificação do passo 4 contra a anterior', '', `Chamadas classificadas pelas duas: ${all}. Com categoria diferente:`, '', ...(differ.length ? differ : ['Nenhuma.']));
   }
   // DEC-40: every call of the sample by the rule before it, and the declaration that runs it.
   if (r.projetos) {
@@ -445,7 +489,7 @@ function report(r, base, fail) {
     for (const e of r.editions) L1.push(`- ${e.projeto}/${e.run}: ${e.ok ? 'verify-graph ok, arquivos iguais' : 'FALHOU: ' + e.detalhe}; grafo do run novo ${e.grafo_novo_igual ? 'igual' : 'diferente'} ao antigo`);
     L1.push(`- .studio original: ${r.studio_original.inalterado ? 'inalterado' : 'MUDOU'} (${Object.entries(r.studio_original.depois).map(([k, v]) => `${k}: ${v.files} arquivos, ${v.sha256.slice(0, 12)}…`).join('; ')})`);
   }
-  L1.push('', '## Regra do portão', '', 'Reprova se, em Python ou em Rust: link_falso aumentar; corretas diminuírem; uma chamada da amostra sumir do run novo; houver exceção na invariante do used_by (2.4d); um uso ligado falso aumentar ou um uso da verdade sumir na amostra de usos que a linha de base tem; uma edition antiga falhar no verify-graph ou mudar; o .studio original mudar; ou, desde o passo 3, uma `occKey` das fixtures não cair numa chamada só com identidade, ou duas `occKey` distintas terem a mesma identidade. candidatos_falsos, ambíguas, a população, os níveis e a auditoria dos fatos são registrados com a variação. Uma exceção só vale com justificativa caso a caso e aprovação do usuário.', '');
+  L1.push('', '## Regra do portão', '', 'Reprova se, em Python ou em Rust: link_falso aumentar; as cheias certas (corretas, no projeto ou para fora: correta + fora_certa; passo 4, RD-130) diminuírem; com `--previsao` (a exceção de um passo, aprovada pelo usuário), uma chamada mudar de categoria fora da previsão ou uma prevista não mudar, e aí as cheias certas só caem pelas previstas; uma chamada da amostra sumir do run novo; houver exceção na invariante do used_by (2.4d); um uso ligado falso aumentar ou um uso da verdade sumir na amostra de usos que a linha de base tem; uma edition antiga falhar no verify-graph ou mudar; o .studio original mudar; ou, desde o passo 3, uma `occKey` das fixtures não cair numa chamada só com identidade, ou duas `occKey` distintas terem a mesma identidade. candidatos_falsos, ambíguas, a população, os níveis e a auditoria dos fatos são registrados com a variação. Uma exceção só vale com justificativa caso a caso e aprovação do usuário.', '');
   if (base) L1.push(fail.length ? `**REPROVADO**\n\n${fail.map(f => `- ${f}`).join('\n')}` : '**APROVADO** contra a linha de base.');
   else L1.push('Sem `--base`: só medição, sem decisão.');
   return L1.join('\n') + '\n';
@@ -512,6 +556,7 @@ function report(r, base, fail) {
     result.studio_original.inalterado = keys.every(k => result.studio_original.depois[k].sha256 === result.studio_original.antes[k].sha256);
   }
   const base = opt.base ? readJson(path.resolve(opt.base)) : null;
+  if (typeof opt.previsao === 'string') result.previsao = readJson(path.resolve(opt.previsao));
   const fail = base ? gate(result, base) : [];
   const text = report(result, base, fail);
   const out = path.resolve(opt.saida ?? path.join(os.tmpdir(), 'librarian-precisao-relatorio'));
@@ -519,7 +564,8 @@ function report(r, base, fail) {
   fs.writeFileSync(path.join(out, 'resultado.json'), JSON.stringify(result, null, 1) + '\n');
   fs.writeFileSync(path.join(out, 'relatorio.md'), text);
   if (opt['gravar-base']) {
-    const { quando, binario, ...stable } = result;
+    // The forecast (`--previsao`, step 4) is input of one step, not part of the baseline.
+    const { quando, binario, previsao, ...stable } = result;
     fs.writeFileSync(path.resolve(opt['gravar-base']), JSON.stringify(stable, null, 1) + '\n');
   }
   process.stdout.write(text);

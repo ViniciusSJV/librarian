@@ -98,10 +98,11 @@ const styleOf = p => p.evaluate(() => { const li = document.querySelector('#path
 
 const SEEDS = require('./seeds.json');
 const CASES = [
-  { name: 'cors (decorador de checks)', root: HC, where: 'hc/api/views.py:480', res: 'unique', to: /^cors$/, basis: 'name', edgeNull: false, n: 1, relation: 'decorates' },
-  { name: 'NullSink (campo do __init__, via TestServer.stdout)', root: HC, where: 'hc/api/tests/test_smtpd.py:49', res: 'unique', to: /^NullSink$/, basis: 'name', edgeNull: false, n: 1, relation: 'instantiates', runs: null, via: /^TestServer\.stdout$/ },
-  { name: 'forms.WebhookForm (instancia, sem __init__; 2.3a)', root: HC, where: 'hc/integrations/webhook/views.py:21', res: 'unique', to: /^WebhookForm$/, basis: 'name', edgeNull: false, n: 1, relation: 'instantiates', runs: null },
-  { name: 'TransportError (instancia, roda o __init__; 2.3a sem mudança)', root: HC, where: 'hc/integrations/github/transport.py:53', res: 'unique', to: /^TransportError$/, basis: 'name', edgeNull: false, n: 1, relation: 'instantiates', runs: /^TransportError\.__init__$/ },
+  // Passo 4 (RD-121): o import do arquivo, o módulo ou o escopo confirmam os quatro; eram `unique` (basis `name`).
+  { name: 'cors (decorador de checks)', root: HC, where: 'hc/api/views.py:480', res: 'import', to: /^cors$/, basis: 'import', edgeNull: false, n: 1, relation: 'decorates' },
+  { name: 'NullSink (campo do __init__, via TestServer.stdout)', root: HC, where: 'hc/api/tests/test_smtpd.py:49', res: 'scope', to: /^NullSink$/, basis: 'scope', edgeNull: false, n: 1, relation: 'instantiates', runs: null, via: /^TestServer\.stdout$/ },
+  { name: 'forms.WebhookForm (instancia, sem __init__; 2.3a)', root: HC, where: 'hc/integrations/webhook/views.py:21', res: 'import', to: /^WebhookForm$/, basis: 'import', edgeNull: false, n: 1, relation: 'instantiates', runs: null },
+  { name: 'TransportError (instancia, roda o __init__; 2.3a sem mudança)', root: HC, where: 'hc/integrations/github/transport.py:53', res: 'import', to: /^TransportError$/, basis: 'import', edgeNull: false, n: 1, relation: 'instantiates', runs: /^TransportError\.__init__$/ },
 ];
 async function unresolvedOf(p, seed) {
   await p.evaluate(() => { document.querySelector('#pathDepth').value = '1'; });
@@ -150,9 +151,10 @@ async function unresolvedOf(p, seed) {
         const notWalked = c.relation === 'decorates' || (c.relation === 'instantiates' && !c.runs);
         const followedText = await said(p, `path.resolution.${c.key ?? c.res}`, r.link?.candidates);
         const prefix = await said(p, 'path.resolution.notWalked');
-        const expected = notWalked ? followedText.replace(/^(seguida|followed): /, `${prefix}: `) : followedText;
-        if (notWalked) ok(`${tag}: o detalhe não diz "seguida"/"followed", diz "${prefix}"`, !/^(seguida|followed):/m.test(r.detail ?? '') && (r.detail ?? '').includes(`${prefix}: `), r.detail);
-        else ok(`${tag}: o detalhe diz "seguida"/"followed" (o percurso segue)`, /^(seguida|followed):/m.test(r.detail ?? ''), r.detail);
+        const expected = notWalked ? followedText.replace(/^(seguida|followed)([^:]*): /, (m, w, how) => `${prefix}${how.trim() ? ` (${how.trim()})` : ''}: `) : followedText;
+        // Passo 4 (RD-121): o texto de import e de escopo começa com "seguida pelo ..."; sem seguir, fica "decidida, sem seguir (pelo ...): ".
+        if (notWalked) ok(`${tag}: o detalhe não diz "seguida"/"followed", diz "${prefix}"`, !/^(seguida|followed)[^:]*:/m.test(r.detail ?? '') && (r.detail ?? '').includes(prefix), r.detail);
+        else ok(`${tag}: o detalhe diz "seguida"/"followed" (o percurso segue)`, /^(seguida|followed)[^:]*:/m.test(r.detail ?? ''), r.detail);
         const toLabel = await labelOf(p, r.link?.to);
         ok(`${tag}: /api/calls dá ${c.res} (${c.n}) → ${c.to}`, r.link?.resolution === c.res && r.link?.candidates === c.n && c.to.test(toLabel), JSON.stringify(r.link && { resolution: r.link.resolution, to: toLabel, basis: r.link.basis, candidate_edge: r.link.candidate_edge, candidates: r.link.candidates }));
         if (c.toFile) ok(`${tag}: o alvo é a declaração de ${c.toFile}`, r.link.to === SEEDS[c.where].to, r.link.to);

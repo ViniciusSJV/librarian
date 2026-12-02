@@ -19,6 +19,7 @@ node tools/precisao/portao.js --studio .studio --base tools/precisao/linha-de-ba
 | `--refs` | os de `lib.js` (`DEFAULTS`) | Outros runs de referência, `hc=<chave>/<run>,rt=<chave>/<run>` (passo 3: o ensaio da migração numa cópia) |
 | `--gravar-base` | nenhum | Grava o resultado como nova linha de base. Só com aprovação do usuário |
 | `--so-sinteticos` | — | Mede só os níveis N0–N8, sem dados reais. É a parte que pode entrar no CI |
+| `--previsao` | nenhum | Passo 4 (RD-130): o arquivo da previsão aprovada (`previsao-passo-04.json`). Toda mudança de categoria contra a linha de base tem de estar nele, com a categoria nova, e uma prevista que não mudar reprova; as cheias certas só caem pelas previstas. A exceção de um passo (DEC-34): sai de uso quando a linha de base for regravada |
 | `--fontes` | nenhum | O hash das fontes compiladas que a medição precisa ter (o da Parada 2). Com outro, o comando recusa (código 2). Desde o passo 2.4 (Q1) |
 
 Código de saída: 0 aprovado (ou só medição), 1 reprovado, 2 não conseguiu medir.
@@ -54,6 +55,7 @@ O Healthchecks leva cerca de 2 minutos, porque `/api/calls` é chamado uma vez p
 | `candidatos_falsos` | `homonym` ou acima do teto, sem o alvo certo entre os candidatos. Inclui acima do teto com alvo externo |
 | `ambigua` | `homonym` com o alvo certo entre os candidatos, ou acima do teto com alvo no projeto |
 | `sem_candidato` | Sem link (`no_candidate_in_project`) |
+| `fora_certa` | Linha cheia para fora do projeto (`out_of_project`; RD-62, RD-123) contra uma verdade `externo`. Contra outra verdade, é `link_falso` |
 
 Desde o passo 2.3a (DEC-39):
 - um link único para uma classe, uma struct de tupla ou uma variante precisa sair com `relation: instantiates`. Com `relation: calls`, é `link_falso`, mesmo com o alvo certo;
@@ -75,12 +77,15 @@ Desde o passo 2.4d (DEC-46):
 - o portão pede o `/api/used-by` de todos os símbolos dos runs novos e o compara, nas duas direções, com as respostas de `/api/calls` que já pede;
 - a amostra "quem usa B" (`fixtures/amostra-usos.json`) tem, por símbolo, a lista dos usos: `usos` (rodam B), `possiveis` (podem rodar B) e `so_nome`, como `arquivo:linha`. Cada uso da resposta é ligado certo ou falso, possível certo ou falso, e cada uso da verdade pode aparecer só como possível, só na lacuna, só por nome ou não aparecer.
 
+Desde o passo 4 (RD-130): a classificação lê a certeza da resposta (`certainty`; a lista `out_of_project` do `/api/calls`) e, sem ela (antes do passo 4), a deduz da `resolution`. A tracejada (o `homonym` e, desde o passo 4, o `unique` pelo nome e a `TEST_ONLY_CANDIDATE`) é julgada como o `homonym`: `ambigua` com a verdade entre as candidatas, `candidatos_falsos` sem ela, inclusive com a verdade `externo` (RD-124). A linha cheia para o projeto, como antes; a regra anterior fica congelada em `classifyBefore4`, e o relatório lista as chamadas em que as duas diferem. Na auditoria dos fatos, a tracejada é lida como o `homonym`; na invariante do `used_by`, como um uso possível. Sobre o código do passo 3, as duas classificações deram as mesmas 241 categorias (`docs/reports/passo-04/parada-1.md`, seção 3).
+
 ## Regra do portão
 
 Um passo da Fase 2 reprova se, em Python ou em Rust:
 
 - `link_falso` aumentar;
-- `correta` diminuir;
+- as cheias certas (`correta` + `fora_certa`, desde o passo 4) diminuírem; com `--previsao`, só pelas chamadas previstas;
+- com `--previsao`, uma chamada mudar de categoria fora da previsão, ou uma prevista não mudar;
 - uma chamada da amostra não for encontrada no run novo;
 - houver qualquer exceção na invariante do `used_by` (passo 2.4d, DEC-46);
 - na amostra "quem usa B" que a linha de base tem, um uso ligado falso aumentar ou um uso da verdade sumir;
@@ -107,6 +112,6 @@ A regra compara só as chamadas que a linha de base também tem. Um estrato acre
 | `fixtures/fatos.json` | As chamadas que cada fato F1–F26 afirma, com a verdade |
 | `fixtures/niveis.json` | N0–N8: resultado atual e alvo da Fase 2, com o passo (N4-py-dono, do 2.3b: o `Repo()` do campo, perguntado ao `__init__`; N3c-py-* e N3c-rs-*, do 2.3c: o tipo pelo retorno, o campo de outro arquivo e o que não decide; N0-py-*, N0-rs-*, N8-py-* e N8-rs-tipo, do 2.4a: o escopo da chamada simples e o alias. No 2.4a, o alvo do N3c-py-dois-alvos passou ao do N3c-rs-discordam: o `duplo` do próprio módulo. DP-py-*, do 2.4c: o despacho polimórfico; no 2.4c, o alvo de N5-py-sobrescrita, N5-py-prop e N5-py-prop-herdada passou a ambíguo, aprovado pelo usuário. CN-py-*, do 2.4d-0: a chamada pelo nome da classe) |
 | `sinteticos/py`, `sinteticos/rs` | Projetos dos níveis, copiados de `docs/reports/piloto-1b/dados/tipos/`. O 2.3c acrescentou arquivos novos (`py/pkg/retorno.py`, `py/pkg/requisicao.py`, `rs/src/retorno.rs`, `rs/src/apoio.rs` e duas linhas no fim de `rs/src/lib.rs`), sem mudar nenhuma linha dos níveis anteriores. O 2.4a acrescentou `py/pkg/escopo.py`, `py/pkg/escopo_apoio.py`, `py/pkg/escopo_estrela.py`, `py/pkg/sub/`, `rs/src/escopo.rs`, `rs/src/escopo_apoio.rs` e mais duas linhas no fim de `rs/src/lib.rs`, também sem mudar nenhuma linha anterior. O 2.4b acrescentou `py/pkg/heranca.py`, `heranca_apoio.py` e `heranca_regras.py` (níveis N5-py-*, conferidos num Python de verdade), que o teste `heranca_2_4b.rs` embute. O 2.4c acrescentou `py/pkg/despacho.py` (níveis DP-py-*, conferidos num Python de verdade), que o teste `despacho_2_4c.rs` embute. O 2.4d-0 acrescentou `py/pkg/classe_nome.py`, `classe_nome_fora.py` e `classe_nome_usos.py` (níveis CN-py-*, idem), que o teste `classe_nome_2_4d0.rs` embute |
-| `linha-de-base.json` | Resultado com o binário do passo 2.4d, sobre as 171 chamadas do Healthchecks, as 70 do ray tracer e a amostra de usos UB-1 a UB-28 (o mesmo conteúdo que `--gravar-base` grava). Aprovada pelo usuário em 25/11/2026 (as anteriores, do passo 2.4d-0, sobre 171 + 70 chamadas, do passo 2.4c, sobre 157 + 70 chamadas, do passo 2.4b, sobre 143 + 70 chamadas, do passo 2.4a, sobre 123 + 70 chamadas, do 2.3c, sobre 112 + 67 chamadas, do 2.3b, sobre 97 + 65 chamadas, do 2.3a, do 2.2 e do 2.1, estão no histórico do git) |
+| `linha-de-base.json` | Resultado com o binário do passo 4 (fontes `ca8cf3dc…`), sobre as mesmas 171 + 70 chamadas e a amostra de usos, pela régua da RD-130 (com `fora_certa`); aprovada pelo usuário em 02/12/2026, depois da rodada com `--previsao`. A anterior: resultado com o binário do passo 2.4d, sobre as 171 chamadas do Healthchecks, as 70 do ray tracer e a amostra de usos UB-1 a UB-28 (o mesmo conteúdo que `--gravar-base` grava). Aprovada pelo usuário em 25/11/2026 (as anteriores, do passo 2.4d-0, sobre 171 + 70 chamadas, do passo 2.4c, sobre 157 + 70 chamadas, do passo 2.4b, sobre 143 + 70 chamadas, do passo 2.4a, sobre 123 + 70 chamadas, do 2.3c, sobre 112 + 67 chamadas, do 2.3b, sobre 97 + 65 chamadas, do 2.3a, do 2.2 e do 2.1, estão no histórico do git) |
 
 A amostra é identificada pelo caminho e pelo intervalo de bytes da ocorrência (`arquivo@início-fim`), que são os mesmos em qualquer run do mesmo código-fonte. A verdade é do usuário (DEC-22). Uma verdade nova ou corrigida entra na fixture com `verdade_validada_por` indicando quem validou.

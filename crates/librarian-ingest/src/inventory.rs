@@ -524,7 +524,7 @@ pub fn inventory(catalog: &Catalog, project: &RuleSet) -> Result<Inventory> {
                 .collect()),
             Resolution::Homonym(candidates) => Err(candidates.len()),
             Resolution::Overrides(candidates) => Err(candidates.len()),
-            Resolution::AboveLimit(_) | Resolution::NoCandidate | Resolution::OutOfChain => Err(0),
+            Resolution::AboveLimit(_) | Resolution::NoCandidate | Resolution::OutOfChain | Resolution::RuledOut(_) => Err(0),
         }
     };
     let calls_of = |symbol: &str| -> Vec<&v2::Edge> {

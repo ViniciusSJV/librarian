@@ -99,7 +99,8 @@ fn invariant(s: &Setup) -> BTreeMap<String, usize> {
         let calls = s.graph.calls_from(&node.id, 1, 300, &s.syntax, &BTreeMap::new()).unwrap();
         assert!(calls.unresolved.iter().all(|u| u.reason != "node_limit"));
         for l in &calls.links {
-            let kind = if l.resolution == "homonym" { format!("possible {}", l.basis) } else { format!("linked {}", l.relation) };
+            // Step 4 (RD-121, RD-122): every dashed link is a possible use.
+            let kind = if l.certainty == "dashed" { format!("possible {}", l.basis) } else { format!("linked {}", l.relation) };
             *by.entry(format!("{} {}", l.resolution, l.relation)).or_default() += 1;
             let key = |to: &str, instance: Option<String>| (l.from.clone(), to.to_owned(), l.occurrence.clone(), kind.clone(), l.resolution.clone(), instance);
             // The field answers for the call too; the use names the method that declares it, with `via`.
@@ -143,7 +144,9 @@ fn invariant(s: &Setup) -> BTreeMap<String, usize> {
 #[test]
 fn every_link_is_a_use_and_every_use_a_link_in_the_python_synthetic() {
     let by = invariant(&synthetic("py", "pkg"));
-    for how in ["unique calls", "type calls", "receiver calls", "scope calls", "import calls", "homonym calls", "unique instantiates"] {
+    // Step 4 (RD-121): every instantiation of the synthetic is confirmed by the scope or an import; one
+    // call is `unique` by the name alone, a dashed link (a possible use).
+    for how in ["unique calls", "type calls", "receiver calls", "scope calls", "import calls", "homonym calls", "scope instantiates", "import instantiates"] {
         assert!(by.contains_key(how), "{how}: {by:?}");
     }
 }
@@ -151,7 +154,9 @@ fn every_link_is_a_use_and_every_use_a_link_in_the_python_synthetic() {
 #[test]
 fn every_link_is_a_use_and_every_use_a_link_in_the_rust_synthetic() {
     let by = invariant(&synthetic("rs", "src"));
-    for how in ["unique calls", "type calls", "trait_default calls", "scope calls", "homonym calls"] {
+    // Step 4 (RD-121): every `unique` of the Rust synthetic is confirmed by the type, the scope or an import.
+    assert!(!by.contains_key("unique calls"), "{by:?}");
+    for how in ["type calls", "trait_default calls", "scope calls", "import calls", "homonym calls"] {
         assert!(by.contains_key(how), "{how}: {by:?}");
     }
 }
@@ -299,7 +304,9 @@ fn calls_above_the_limit_are_a_gap_filtered_by_the_form_and_the_type() {
     let impls: String = (0..9).map(|i| format!("pub struct A{i};\nimpl From<A{i}> for Alvo {{\n    fn from(_: A{i}) -> Self {{ Alvo }}\n}}\n")).collect();
     let s = setup(&[("lib.rs", &format!("pub struct Alvo;\npub struct Outro;\n{impls}impl Outro {{\n    pub fn from(_: u8) -> Self {{ Outro }}\n}}\npub fn usa() {{\n    Alvo::from(A0);\n    f64::from(1u8);\n}}\n"))]);
     invariant(&s);
-    // The type rules out `Alvo::from(..)` for `Outro`; it does not rule out by a primitive (known limit).
+    // The type rules out `Alvo::from(..)` for `Outro`; it does not rule out by a primitive (known limit;
+    // A-muda 9, RD-127: `f64::from` runs the `From` of `f64`, from outside the project. Step 4 rules out
+    // candidates with an edge, not a call above the limit: not corrected by it).
     let texts = |label: &str| used(&s, label, 1).above_limit.iter().map(|a| a.text.clone()).collect::<Vec<_>>();
     assert_eq!(texts("impl From<A3> for Alvo::from"), ["Alvo::from", "f64::from"]);
     assert_eq!(texts("impl Outro::from"), ["f64::from"]);

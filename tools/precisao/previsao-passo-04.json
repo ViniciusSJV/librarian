@@ -1,0 +1,31 @@
+{
+ "descricao": "Passo 4 (RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base do passo 3, prevista na Parada 1 (docs/reports/passo-04/parada-1.md, seção 2; D3 opção B, RD-123) e aprovada pelo usuário em 02/12/2026. Lida pelo portão com --previsao; sai de uso quando a linha de base for regravada.",
+ "hc": {
+  "HC-02": "ambigua",
+  "HC-15": "ambigua",
+  "HC-17": "ambigua",
+  "HC-23": "ambigua",
+  "HC-26": "ambigua",
+  "HC-27": "candidatos_falsos",
+  "HC-143": "ambigua",
+  "HC-171": "ambigua",
+  "HC-73": "fora_certa",
+  "HC-116": "fora_certa",
+  "HC-117": "fora_certa",
+  "HC-118": "fora_certa",
+  "HC-133": "fora_certa",
+  "HC-134": "fora_certa",
+  "HC-135": "fora_certa",
+  "HC-136": "fora_certa",
+  "HC-137": "fora_certa",
+  "HC-43": "fora_certa",
+  "HC-61": "fora_certa"
+ },
+ "rt": {
+  "RT-56": "fora_certa",
+  "RT-57": "fora_certa",
+  "RT-58": "fora_certa",
+  "RT-59": "fora_certa",
+  "RT-61": "fora_certa"
+ }
+}

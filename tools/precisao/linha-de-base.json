@@ -1,46 +1,49 @@
 {
  "projetos": {
   "hc": {
-   "run_novo": "20261125-210527",
+   "run_novo": "20261202-133814",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 1956,
     "por_resolution": {
-     "no_candidate_in_project": 1313,
-     "unique": 325,
+     "no_candidate_in_project": 1286,
+     "type": 178,
+     "out_of_project": 27,
+     "unique": 146,
      "above_candidate_limit": 24,
      "homonym": 187,
-     "type": 91,
-     "import": 16
+     "import": 108
     },
     "por_estrato": {
-     "no_candidate_in_project": 1313,
-     "unique->outro": 309,
+     "no_candidate_in_project": 1286,
+     "type": 178,
+     "out_of_project": 27,
+     "unique->outro": 146,
      "above_candidate_limit": 24,
      "homonym": 187,
-     "type": 91,
-     "import": 16,
-     "unique->function": 16
+     "import": 108
     },
     "metodo_para_funcao": 30
    },
    "amostra_contagem": {
-    "sem_candidato": 51,
-    "correta": 96,
-    "link_falso": 1,
-    "candidatos_falsos": 15,
-    "ambigua": 8
+    "sem_candidato": 40,
+    "ambigua": 15,
+    "correta": 89,
+    "candidatos_falsos": 16,
+    "fora_certa": 11
    },
    "parte_c_contagem": {
     "sem_candidato": 16,
-    "correta": 4
+    "ambigua": 3,
+    "correta": 1
    },
    "estimativa_populacao": {
-    "correta": 356,
-    "link_falso": 31,
-    "candidatos_falsos": 120,
-    "ambigua": 0,
-    "sem_candidato": 1342
+    "correta": 136,
+    "link_falso": 0,
+    "candidatos_falsos": 135,
+    "ambigua": 73,
+    "sem_candidato": 1286,
+    "fora_certa": 13
    },
    "amostra": [
     {
@@ -48,6 +51,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -56,9 +60,10 @@
      "id": "HC-02",
      "estrato": "unique->outro",
      "parte_c": true,
-     "categoria": "correta",
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Profile.choose_next_report_date (hc/accounts/models.py:365)",
+     "resposta": "unique (1) → Profile.choose_next_report_date (hc/accounts/models.py:365) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -66,6 +71,7 @@
      "estrato": "unique->function",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, 18/11)"
@@ -75,6 +81,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -84,6 +91,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -93,6 +101,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, 18/11)"
@@ -102,6 +111,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -111,6 +121,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -120,6 +131,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -129,6 +141,7 @@
      "estrato": "unique->function",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -138,6 +151,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -147,6 +161,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -156,6 +171,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -165,6 +181,7 @@
      "estrato": "unique->function",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -173,9 +190,10 @@
      "id": "HC-15",
      "estrato": "unique->outro",
      "parte_c": true,
-     "categoria": "correta",
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Check.cloaked_url (hc/api/models.py:275)",
+     "resposta": "unique (1) → Check.cloaked_url (hc/api/models.py:275) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -183,6 +201,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -191,9 +210,10 @@
      "id": "HC-17",
      "estrato": "unique->outro",
      "parte_c": true,
-     "categoria": "correta",
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → ProfileManager.for_user (hc/accounts/models.py:62)",
+     "resposta": "unique (1) → ProfileManager.for_user (hc/accounts/models.py:62) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -201,6 +221,7 @@
      "estrato": "unique->function",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -210,6 +231,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, 18/11)"
@@ -219,8 +241,9 @@
      "estrato": "unique->outro",
      "parte_c": true,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → TokenBucket.authorize_pushover (hc/api/models.py:1530)",
+     "resposta": "type (1) → TokenBucket.authorize_pushover (hc/api/models.py:1530)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -228,6 +251,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -237,6 +261,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -245,9 +270,10 @@
      "id": "HC-23",
      "estrato": "unique->outro",
      "parte_c": false,
-     "categoria": "correta",
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → ProjectManager.for_api_key (hc/accounts/models.py:404)",
+     "resposta": "unique (1) → ProjectManager.for_api_key (hc/accounts/models.py:404) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -255,8 +281,9 @@
      "estrato": "unique->outro",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → TokenBucket.authorize_login_email (hc/api/models.py:1481)",
+     "resposta": "type (1) → TokenBucket.authorize_login_email (hc/api/models.py:1481)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -264,26 +291,29 @@
      "estrato": "unique->outro",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Notification.status_url (hc/api/models.py:1352)",
+     "resposta": "type (1) → Notification.status_url (hc/api/models.py:1352)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
      "id": "HC-26",
      "estrato": "unique->outro",
      "parte_c": false,
-     "categoria": "correta",
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Check.tags_list (hc/api/models.py:413)",
+     "resposta": "unique (1) → Check.tags_list (hc/api/models.py:413) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
      "id": "HC-27",
      "estrato": "unique->outro",
      "parte_c": false,
-     "categoria": "link_falso",
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
      "categoria_regra_anterior": "link_falso",
-     "resposta": "unique (1) → FakeCurl.getinfo (hc/lib/tests/test_curl.py:39)",
+     "resposta": "unique (1) → FakeCurl.getinfo (hc/lib/tests/test_curl.py:39) [tracejada, TEST_ONLY_CANDIDATE]",
      "validada": "usuário (revisada, 18/11)"
     },
     {
@@ -291,8 +321,9 @@
      "estrato": "unique->outro",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → AddGitHubForm.get_labels (hc/integrations/github/forms.py:10)",
+     "resposta": "type (1) → AddGitHubForm.get_labels (hc/integrations/github/forms.py:10)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -300,6 +331,7 @@
      "estrato": "unique->function",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -309,6 +341,7 @@
      "estrato": "unique->function",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, 18/11)"
@@ -318,6 +351,7 @@
      "estrato": "unique->function",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -327,6 +361,7 @@
      "estrato": "unique->function",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, 18/11)"
@@ -336,6 +371,7 @@
      "estrato": "unique->function",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -345,6 +381,7 @@
      "estrato": "unique->function",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -354,6 +391,7 @@
      "estrato": "unique->function",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -363,6 +401,7 @@
      "estrato": "unique->function",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -372,8 +411,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (2)",
+     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -381,8 +421,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (2)",
+     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -390,6 +431,7 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "import (1) → post (hc/lib/curl.py:224)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -399,8 +441,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (7)",
+     "resposta": "homonym (7) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -408,8 +451,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (7)",
+     "resposta": "homonym (7) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -417,6 +461,7 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "import (1) → get (hc/lib/curl.py:210)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -425,9 +470,10 @@
      "id": "HC-43",
      "estrato": "homonym",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (2) [fora do projeto, import]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -435,8 +481,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (7)",
+     "resposta": "homonym (7) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -444,8 +491,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (7)",
+     "resposta": "homonym (7) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -453,8 +501,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (7)",
+     "resposta": "homonym (7) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -462,8 +511,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (7)",
+     "resposta": "homonym (7) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (revisada, 18/11)"
     },
     {
@@ -471,6 +521,7 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "import (1) → get (hc/lib/curl.py:210)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -480,6 +531,7 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "import (1) → login (hc/lib/emails.py:88)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -489,8 +541,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (7)",
+     "resposta": "homonym (7) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -498,6 +551,7 @@
      "estrato": "above_candidate_limit",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (29) → SlackFields.add (hc/integrations/slack/transport.py:21)",
      "validada": "usuário (revisada, 18/11)"
@@ -507,6 +561,7 @@
      "estrato": "above_candidate_limit",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (29) → GoogleChatFields.add (hc/integrations/googlechat/transport.py:14)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -516,6 +571,7 @@
      "estrato": "above_candidate_limit",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (29) → GoogleChatFields.add (hc/integrations/googlechat/transport.py:14)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -525,6 +581,7 @@
      "estrato": "above_candidate_limit",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (9) → WebhookForm.get_value (hc/integrations/webhook/forms.py:79)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -534,6 +591,7 @@
      "estrato": "above_candidate_limit",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (29) → GoogleChatFields.add (hc/integrations/googlechat/transport.py:14)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -543,6 +601,7 @@
      "estrato": "above_candidate_limit",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (29) → SlackFields.add (hc/integrations/slack/transport.py:21)",
      "validada": "usuário (revisada, 18/11)"
@@ -552,8 +611,9 @@
      "estrato": "receiver",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (3)",
+     "resposta": "homonym (3) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -561,6 +621,7 @@
      "estrato": "receiver",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Profile.num_checks_available (hc/accounts/models.py:350)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -570,8 +631,9 @@
      "estrato": "receiver",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (2)",
+     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -579,17 +641,19 @@
      "estrato": "receiver",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (3)",
+     "resposta": "homonym (3) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
      "id": "HC-61",
      "estrato": "metodo_funcao",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, import]",
      "validada": "usuário (revisada, 19/11)"
     },
     {
@@ -597,6 +661,7 @@
      "estrato": "metodo_funcao",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, 19/11)"
@@ -606,6 +671,7 @@
      "estrato": "metodo_funcao",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, 19/11)"
@@ -615,6 +681,7 @@
      "estrato": "metodo_funcao",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, 19/11)"
@@ -624,6 +691,7 @@
      "estrato": "metodo_funcao",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, 19/11)"
@@ -633,8 +701,9 @@
      "estrato": "metodo_funcao",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (1)",
+     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (revisada, conferida no editor, 19/11)"
     },
     {
@@ -642,8 +711,9 @@
      "estrato": "modulo_f",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → report (hc/lib/emails.py:112)",
+     "resposta": "import (1) → report (hc/lib/emails.py:112)",
      "validada": "usuário (revisada, 19/11)"
     },
     {
@@ -651,8 +721,9 @@
      "estrato": "modulo_f",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → join (hc/integrations/matrix/client.py:26)",
+     "resposta": "import (1) → join (hc/integrations/matrix/client.py:26)",
      "validada": "usuário (revisada, 19/11)"
     },
     {
@@ -660,6 +731,7 @@
      "estrato": "modulo_f",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "import (1) → request (hc/lib/curl.py:55)",
      "validada": "usuário (revisada, conferida no editor, 19/11)"
@@ -669,6 +741,7 @@
      "estrato": "modulo_f",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "import (1) → transfer_request (hc/lib/emails.py:92)",
      "validada": "usuário (revisada, 19/11)"
@@ -678,6 +751,7 @@
      "estrato": "modulo_f",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "import (1) → get (hc/lib/curl.py:210)",
      "validada": "usuário (revisada, 19/11)"
@@ -687,17 +761,19 @@
      "estrato": "espelho",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → send (hc/lib/emails.py:71)",
+     "resposta": "scope (1) → send (hc/lib/emails.py:71)",
      "validada": "usuário (revisada, 19/11)"
     },
     {
      "id": "HC-73",
      "estrato": "espelho",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (3) [fora do projeto, import]",
      "validada": "usuário (revisada, 19/11)"
     },
     {
@@ -705,8 +781,9 @@
      "estrato": "espelho",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → request (hc/lib/curl.py:55)",
+     "resposta": "import (1) → request (hc/lib/curl.py:55)",
      "validada": "usuário (revisada, 19/11)"
     },
     {
@@ -714,8 +791,9 @@
      "estrato": "espelho",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → send (hc/lib/emails.py:71)",
+     "resposta": "import (1) → send (hc/lib/emails.py:71)",
      "validada": "usuário (revisada, 19/11)"
     },
     {
@@ -723,6 +801,7 @@
      "estrato": "tipo_py",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (1) → Check.ping (hc/api/models.py:493)",
      "validada": "usuário (20/11/2026, conferido no editor)"
@@ -732,6 +811,7 @@
      "estrato": "tipo_py",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (29) → DowntimeRecorder.add (hc/api/models.py:184)",
      "validada": "usuário (20/11/2026)"
@@ -741,6 +821,7 @@
      "estrato": "tipo_py",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → CreateHelper.verify (hc/lib/webauthn.py:46)",
      "validada": "usuário (20/11/2026)"
@@ -750,8 +831,9 @@
      "estrato": "tipo_py",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (2)",
+     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (Q6 da Parada 1 do 2.3, 19/11)"
     },
     {
@@ -759,6 +841,7 @@
      "estrato": "tipo_py",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (4) → Check.to_dict (hc/api/models.py:439)",
      "validada": "usuário (20/11/2026)"
@@ -768,6 +851,7 @@
      "estrato": "tipo_py",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (17) → Command.handle (hc/logs/management/commands/sendlogs.py:17)",
      "validada": "usuário (20/11/2026, conferido no editor)"
@@ -777,8 +861,9 @@
      "estrato": "instancia",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Flip (hc/api/models.py:1361) [instancia]",
+     "resposta": "import (1) → Flip (hc/api/models.py:1361) [instancia]",
      "validada": "usuário (20/11/2026)"
     },
     {
@@ -786,8 +871,9 @@
      "estrato": "instancia",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → WebhookForm (hc/integrations/webhook/forms.py:55) [instancia]",
+     "resposta": "import (1) → WebhookForm (hc/integrations/webhook/forms.py:55) [instancia]",
      "validada": "usuário (20/11/2026)"
     },
     {
@@ -795,8 +881,9 @@
      "estrato": "instancia",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → TransportError (hc/api/transports.py:56) [instancia]",
+     "resposta": "import (1) → TransportError (hc/api/transports.py:56) [instancia]",
      "validada": "usuário (20/11/2026)"
     },
     {
@@ -804,8 +891,9 @@
      "estrato": "instancia",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Check (hc/api/models.py:192) [instancia]",
+     "resposta": "import (1) → Check (hc/api/models.py:192) [instancia]",
      "validada": "usuário (20/11/2026)"
     },
     {
@@ -813,8 +901,9 @@
      "estrato": "instancia",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → FakeCurl (hc/lib/tests/test_curl.py:13) [instancia]",
+     "resposta": "scope (1) → FakeCurl (hc/lib/tests/test_curl.py:13) [instancia]",
      "validada": "usuário (20/11/2026)"
     },
     {
@@ -822,6 +911,7 @@
      "estrato": "receiver_py_teto",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "receiver (9) → NotifySlackTestCase._setup_data (hc/integrations/slack/tests/test_notify.py:16)",
      "validada": "usuário (20/11/2026)"
@@ -831,8 +921,9 @@
      "estrato": "decorador",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → require_setting (hc/front/decorators.py:13) [decora]",
+     "resposta": "import (1) → require_setting (hc/front/decorators.py:13) [decora]",
      "validada": "usuário (20/11/2026)"
     },
     {
@@ -840,8 +931,9 @@
      "estrato": "decorador",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → cors (hc/api/decorators.py:96) [decora]",
+     "resposta": "import (1) → cors (hc/api/decorators.py:96) [decora]",
      "validada": "usuário (20/11/2026; conferido no editor)"
     },
     {
@@ -849,8 +941,9 @@
      "estrato": "decorador",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → require_setting (hc/front/decorators.py:13) [decora]",
+     "resposta": "import (1) → require_setting (hc/front/decorators.py:13) [decora]",
      "validada": "usuário (20/11/2026)"
     },
     {
@@ -858,6 +951,7 @@
      "estrato": "decorador",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (20/11/2026)"
@@ -867,6 +961,7 @@
      "estrato": "decorador",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (20/11/2026)"
@@ -876,6 +971,7 @@
      "estrato": "decorador",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (20/11/2026)"
@@ -885,8 +981,9 @@
      "estrato": "campo_init",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → NullSink (hc/api/tests/test_smtpd.py:42) [instancia]",
+     "resposta": "scope (1) → NullSink (hc/api/tests/test_smtpd.py:42) [instancia]",
      "validada": "usuário (20/11/2026)"
     },
     {
@@ -894,6 +991,7 @@
      "estrato": "campo_init",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (20/11/2026)"
@@ -903,6 +1001,7 @@
      "estrato": "campo_init",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (20/11/2026)"
@@ -912,6 +1011,7 @@
      "estrato": "campo_init",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (20/11/2026; conferido no editor)"
@@ -921,6 +1021,7 @@
      "estrato": "retorno_py",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Response.json (hc/lib/curl.py:37)",
      "validada": "usuário (20/11/2026, na Parada 2)"
@@ -930,6 +1031,7 @@
      "estrato": "retorno_py",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Response.json (hc/lib/curl.py:37)",
      "validada": "usuário (20/11/2026, na Parada 2)"
@@ -939,6 +1041,7 @@
      "estrato": "retorno_py",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Project.num_checks_available (hc/accounts/models.py:471)",
      "validada": "usuário (20/11/2026, na Parada 2; conferido no editor)"
@@ -948,6 +1051,7 @@
      "estrato": "retorno_py",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Project.num_checks_available (hc/accounts/models.py:471)",
      "validada": "usuário (20/11/2026, na Parada 2)"
@@ -957,6 +1061,7 @@
      "estrato": "campo_outro_arquivo",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Profile.projects (hc/accounts/models.py:203)",
      "validada": "usuário (20/11/2026, na Parada 2)"
@@ -966,6 +1071,7 @@
      "estrato": "campo_outro_arquivo",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Profile.projects (hc/accounts/models.py:203)",
      "validada": "usuário (20/11/2026, na Parada 2)"
@@ -975,6 +1081,7 @@
      "estrato": "campo_outro_arquivo",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Project.num_checks_available (hc/accounts/models.py:471)",
      "validada": "usuário (20/11/2026, na Parada 2)"
@@ -984,8 +1091,9 @@
      "estrato": "retorno_confirma",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Check.going_down_after (hc/api/models.py:339)",
+     "resposta": "type (1) → Check.going_down_after (hc/api/models.py:339)",
      "validada": "usuário (20/11/2026, na Parada 2)"
     },
     {
@@ -993,8 +1101,9 @@
      "estrato": "retorno_confirma",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Ping.formatted_kind_created (hc/api/models.py:828)",
+     "resposta": "type (1) → Ping.formatted_kind_created (hc/api/models.py:828)",
      "validada": "usuário (20/11/2026, na Parada 2)"
     },
     {
@@ -1002,8 +1111,9 @@
      "estrato": "retorno_confirma",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Profile.send_instant_login_link (hc/accounts/models.py:144)",
+     "resposta": "type (1) → Profile.send_instant_login_link (hc/accounts/models.py:144)",
      "validada": "usuário (20/11/2026, na Parada 2)"
     },
     {
@@ -1011,8 +1121,9 @@
      "estrato": "liga_nao_fecha",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (1)",
+     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (20/11/2026, na Parada 2)"
     },
     {
@@ -1020,8 +1131,9 @@
      "estrato": "liga_nao_fecha",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (1)",
+     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (20/11/2026, na Parada 2)"
     },
     {
@@ -1029,6 +1141,7 @@
      "estrato": "liga_nao_fecha",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Member.can_accept (hc/accounts/models.py:625)",
      "validada": "usuário (20/11/2026, na Parada 2; conferido no editor)"
@@ -1038,8 +1151,9 @@
      "estrato": "cadeia",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (7)",
+     "resposta": "homonym (7) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (20/11/2026, na Parada 2)"
     },
     {
@@ -1047,8 +1161,9 @@
      "estrato": "cadeia",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (7)",
+     "resposta": "homonym (7) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (20/11/2026, na Parada 2)"
     },
     {
@@ -1056,6 +1171,7 @@
      "estrato": "escopo_modulo",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "scope (3) → envsecret (hc/settings.py:49)",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a; conferido no editor)"
@@ -1065,6 +1181,7 @@
      "estrato": "escopo_modulo",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "scope (3) → envsecret (hc/settings.py:49)",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
@@ -1074,6 +1191,7 @@
      "estrato": "escopo_modulo",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "scope (2) → Response (hc/lib/curl.py:32) [instancia]",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
@@ -1082,27 +1200,30 @@
      "id": "HC-116",
      "estrato": "escopo_fora",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, import]",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
     },
     {
      "id": "HC-117",
      "estrato": "escopo_fora",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, import]",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
     },
     {
      "id": "HC-118",
      "estrato": "escopo_fora",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, import]",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
     },
     {
@@ -1110,6 +1231,7 @@
      "estrato": "escopo_local",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a; conferido no editor)"
@@ -1119,6 +1241,7 @@
      "estrato": "escopo_import",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "import (33) → notify (hc/api/management/commands/sendalerts.py:24)",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
@@ -1128,6 +1251,7 @@
      "estrato": "escopo_import",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "import (17) → Command (hc/logs/management/commands/sendlogs.py:14) [instancia]",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
@@ -1137,6 +1261,7 @@
      "estrato": "escopo_modulo",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "scope (2) → setup_mock (hc/integrations/signal/tests/test_signal_captcha.py:43)",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
@@ -1146,6 +1271,7 @@
      "estrato": "escopo_modulo",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "scope (2) → counts (hc/accounts/tests/test_senddeletionscheduled.py:19)",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
@@ -1155,6 +1281,7 @@
      "estrato": "heranca_self",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (5) → HttpTransport.post (hc/api/transports.py:199)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
@@ -1164,6 +1291,7 @@
      "estrato": "heranca_self",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (3) → Slackalike.payload (hc/integrations/slack/transport.py:31)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
@@ -1173,6 +1301,7 @@
      "estrato": "heranca_self",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (1) → HttpTransport.request (hc/api/transports.py:166)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
@@ -1182,8 +1311,9 @@
      "estrato": "heranca_self",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → BaseTestCase.set_sudo_flag (hc/test.py:74)",
+     "resposta": "type (1) → BaseTestCase.set_sudo_flag (hc/test.py:74)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
     },
     {
@@ -1191,8 +1321,9 @@
      "estrato": "heranca_tipo",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Server.process_message (hc/api/management/commands/smtpd.py:117)",
+     "resposta": "type (1) → Server.process_message (hc/api/management/commands/smtpd.py:117)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
     },
     {
@@ -1200,6 +1331,7 @@
      "estrato": "heranca_super",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (30) → TransportError.__init__ (hc/api/transports.py:57)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
@@ -1209,6 +1341,7 @@
      "estrato": "heranca_super",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (30) → TransportError.__init__ (hc/api/transports.py:57)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
@@ -1218,6 +1351,7 @@
      "estrato": "heranca_super",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (140) → BaseTestCase.setUp (hc/test.py:25)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
@@ -1227,6 +1361,7 @@
      "estrato": "heranca_super",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (140) → BaseTestCase.setUp (hc/test.py:25)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
@@ -1235,45 +1370,50 @@
      "id": "HC-133",
      "estrato": "fora_da_cadeia",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (6) [fora do projeto, type]",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
     },
     {
      "id": "HC-134",
      "estrato": "fora_da_cadeia",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (0) [fora do projeto, type]",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
     },
     {
      "id": "HC-135",
      "estrato": "fora_da_cadeia",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, type]",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
     },
     {
      "id": "HC-136",
      "estrato": "fora_da_cadeia",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, type]",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
     },
     {
      "id": "HC-137",
      "estrato": "fora_da_cadeia",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, type]",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b; conferido no editor)"
     },
     {
@@ -1281,6 +1421,7 @@
      "estrato": "cls",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (1) → HttpTransport.request (hc/api/transports.py:166)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
@@ -1290,6 +1431,7 @@
      "estrato": "cls",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (5) → HttpTransport.post (hc/api/transports.py:199)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
@@ -1299,8 +1441,9 @@
      "estrato": "cls",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (12)",
+     "resposta": "homonym (12) [tracejada, DISPATCH_BODIES]",
      "validada": "usuário (25/11/2026, verdade corrigida pelo usuário na folha da Parada 2 do 2.4b)"
     },
     {
@@ -1308,8 +1451,9 @@
      "estrato": "propriedade",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (30)",
+     "resposta": "homonym (30) [tracejada, DISPATCH_BODIES]",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b; conferido no editor)"
     },
     {
@@ -1317,17 +1461,19 @@
      "estrato": "propriedade",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (14)",
+     "resposta": "homonym (14) [tracejada, DISPATCH_BODIES]",
      "validada": "usuário (25/11/2026, verdade corrigida pelo usuário na folha da Parada 2 do 2.4b)"
     },
     {
      "id": "HC-143",
      "estrato": "propriedade",
      "parte_c": false,
-     "categoria": "correta",
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → ZulipConf.formatted_to (hc/api/models.py:958)",
+     "resposta": "unique (1) → ZulipConf.formatted_to (hc/api/models.py:958) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4b)"
     },
     {
@@ -1335,8 +1481,9 @@
      "estrato": "despacho",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (2)",
+     "resposta": "homonym (2) [tracejada, DISPATCH_BODIES]",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c; conferido no editor)"
     },
     {
@@ -1344,8 +1491,9 @@
      "estrato": "despacho_sem_sobrescrita",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → HttpTransport._request (hc/api/transports.py:138)",
+     "resposta": "type (1) → HttpTransport._request (hc/api/transports.py:138)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
     },
     {
@@ -1353,6 +1501,7 @@
      "estrato": "despacho_sem_sobrescrita",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "receiver (3) → Slackalike.payload (hc/integrations/slack/transport.py:31)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
@@ -1362,8 +1511,9 @@
      "estrato": "despacho_sem_sobrescrita",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → BaseTestCase.assertEmailContainsText (hc/test.py:79)",
+     "resposta": "type (1) → BaseTestCase.assertEmailContainsText (hc/test.py:79)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
     },
     {
@@ -1371,8 +1521,9 @@
      "estrato": "despacho_sem_sobrescrita",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → BaseTestCase.assertEmailContainsHtml (hc/test.py:84)",
+     "resposta": "type (1) → BaseTestCase.assertEmailContainsHtml (hc/test.py:84)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
     },
     {
@@ -1380,6 +1531,7 @@
      "estrato": "despacho_irma",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "receiver (4) → RocketChat.fix_asterisks (hc/integrations/rocketchat/transport.py:14)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
@@ -1389,6 +1541,7 @@
      "estrato": "despacho_irma",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "receiver (4) → MsTeamsWorkflow.fix_asterisks (hc/integrations/msteamsw/transport.py:14)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
@@ -1398,6 +1551,7 @@
      "estrato": "despacho_irma",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "receiver (2) → AddCheckTestCase._payload (hc/front/tests/test_add_check.py:14)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
@@ -1407,6 +1561,7 @@
      "estrato": "despacho_irma",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "receiver (2) → NotificationsTestCase._payload (hc/accounts/tests/test_notifications.py:14)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
@@ -1416,6 +1571,7 @@
      "estrato": "despacho_construtor",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (3) → PhoneNumberForm.get_json (hc/front/forms.py:151)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
@@ -1425,6 +1581,7 @@
      "estrato": "despacho_construtor",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (3) → PhoneUpDownForm.get_json (hc/front/forms.py:168)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
@@ -1434,8 +1591,9 @@
      "estrato": "despacho_construtor",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Server.process_rcpt (hc/api/management/commands/smtpd.py:109)",
+     "resposta": "type (1) → Server.process_rcpt (hc/api/management/commands/smtpd.py:109)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
     },
     {
@@ -1443,6 +1601,7 @@
      "estrato": "despacho_classe",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Telegram.send (hc/integrations/telegram/transport.py:55)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c; conferido no editor)"
@@ -1452,8 +1611,9 @@
      "estrato": "despacho_classe",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → TokenBucket.authorize_login_email (hc/api/models.py:1481)",
+     "resposta": "type (1) → TokenBucket.authorize_login_email (hc/api/models.py:1481)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4c)"
     },
     {
@@ -1461,6 +1621,7 @@
      "estrato": "classe_pelo_nome",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (1) → TokenBucket.authorize (hc/api/models.py:1442)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0; conferido no editor)"
@@ -1470,6 +1631,7 @@
      "estrato": "classe_pelo_nome",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (1) → TokenBucket.authorize (hc/api/models.py:1442)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0)"
@@ -1479,6 +1641,7 @@
      "estrato": "classe_pelo_nome",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (3) → PdConf.load (hc/api/models.py:909)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0)"
@@ -1488,6 +1651,7 @@
      "estrato": "classe_pelo_nome",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (3) → EmailConf.load (hc/api/models.py:929)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0)"
@@ -1497,6 +1661,7 @@
      "estrato": "classe_pelo_nome",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (3) → TelegramCallback.load (hc/integrations/telegram/views.py:42)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0; conferido no editor)"
@@ -1506,6 +1671,7 @@
      "estrato": "classe_pelo_nome",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Signal.send (hc/integrations/signal/transport.py:60)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0; conferido no editor)"
@@ -1515,8 +1681,9 @@
      "estrato": "classe_pelo_nome_unica",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → TokenBucket.authorize_telegram (hc/api/models.py:1510)",
+     "resposta": "type (1) → TokenBucket.authorize_telegram (hc/api/models.py:1510)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0; conferido no editor)"
     },
     {
@@ -1524,8 +1691,9 @@
      "estrato": "classe_pelo_nome_unica",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Signal._read_replies (hc/integrations/signal/transport.py:105)",
+     "resposta": "type (1) → Signal._read_replies (hc/integrations/signal/transport.py:105)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0)"
     },
     {
@@ -1533,8 +1701,9 @@
      "estrato": "classe_pelo_nome_unica",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → TokenBucket.record_s3_get_object_error (hc/api/models.py:1583)",
+     "resposta": "type (1) → TokenBucket.record_s3_get_object_error (hc/api/models.py:1583)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0)"
     },
     {
@@ -1542,6 +1711,7 @@
      "estrato": "classe_pelo_nome_fora",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0; conferido no editor)"
@@ -1551,6 +1721,7 @@
      "estrato": "classe_pelo_nome_fora",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0)"
@@ -1560,6 +1731,7 @@
      "estrato": "classe_pelo_nome_fora",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
      "resposta": "above_candidate_limit (30)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0; conferido no editor)"
@@ -1569,6 +1741,7 @@
      "estrato": "classe_pelo_nome_atributo",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0)"
@@ -1577,9 +1750,10 @@
      "id": "HC-171",
      "estrato": "classe_pelo_nome_atributo",
      "parte_c": false,
-     "categoria": "correta",
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Ping.GetBodyError (hc/api/models.py:703) [instancia]",
+     "resposta": "unique (1) → Ping.GetBodyError (hc/api/models.py:703) [instancia] [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0)"
     }
    ],
@@ -1611,7 +1785,7 @@
    ],
    "usos": {
     "invariante": {
-     "simbolos": 4718,
+     "simbolos": 4732,
      "simbolos_com_calls": 565,
      "links": 2156,
      "usos_conferidos": 2156,
@@ -1838,14 +2012,9 @@
       "encontrado": true,
       "simbolo": "Ping.get_body (hc/api/models.py:772)",
       "ligado_certo": 0,
-      "ligado_falso": [
-       "hc/api/management/commands/smtpd.py:37",
-       "hc/api/management/commands/smtpd.py:41",
-       "hc/front/views.py:800",
-       "hc/front/views.py:805"
-      ],
+      "ligado_falso": [],
       "possivel_certo": 0,
-      "possivel_falso": 0,
+      "possivel_falso": 4,
       "so_possivel": [],
       "so_lacuna": [],
       "so_nome": 0,
@@ -1853,9 +2022,9 @@
       "contagens": {
        "above_limit": 0,
        "abstract_calls": 0,
-       "linked": 4,
+       "linked": 0,
        "name": 0,
-       "possible_homonym": 0,
+       "possible_homonym": 4,
        "possible_type": 0,
        "ruled_out": 0
       }
@@ -1911,20 +2080,22 @@
       "estrato": "sorteado",
       "encontrado": true,
       "simbolo": "Ping.get_body_size (hc/api/models.py:783)",
-      "ligado_certo": 1,
+      "ligado_certo": 0,
       "ligado_falso": [],
-      "possivel_certo": 0,
+      "possivel_certo": 1,
       "possivel_falso": 0,
-      "so_possivel": [],
+      "so_possivel": [
+       "hc/integrations/rocketchat/transport.py:49"
+      ],
       "so_lacuna": [],
       "so_nome": 0,
       "nao_aparece": [],
       "contagens": {
        "above_limit": 0,
        "abstract_calls": 0,
-       "linked": 1,
+       "linked": 0,
        "name": 0,
-       "possible_homonym": 0,
+       "possible_homonym": 1,
        "possible_type": 0,
        "ruled_out": 0
       }
@@ -2045,36 +2216,62 @@
       }
      }
     ]
+   },
+   "ocorrencias": {
+    "fixtures": {
+     "amostra-hc": {
+      "entradas": 171,
+      "occkeys": 171,
+      "fora": [],
+      "sem_identidade": [],
+      "colisoes": [],
+      "repetidas_na_fixture": []
+     },
+     "estrato-unique": {
+      "entradas": 15,
+      "occkeys": 15,
+      "fora": [],
+      "sem_identidade": [],
+      "colisoes": [],
+      "repetidas_na_fixture": []
+     }
+    },
+    "colisoes": 0,
+    "sem_identidade": 0,
+    "fora": 0
    }
   },
   "rt": {
-   "run_novo": "20261125-210849",
+   "run_novo": "20261202-134312",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 515,
     "por_resolution": {
-     "no_candidate_in_project": 323,
-     "type": 53,
+     "no_candidate_in_project": 315,
+     "type": 89,
      "trait_default": 7,
-     "unique": 94,
+     "unique": 58,
      "homonym": 35,
+     "out_of_project": 8,
      "above_candidate_limit": 3
     },
     "por_estrato": {
-     "no_candidate_in_project": 323,
-     "type": 53,
+     "no_candidate_in_project": 315,
+     "type": 89,
      "trait_default": 7,
-     "unique->outro": 94,
+     "unique->outro": 58,
      "homonym": 35,
+     "out_of_project": 8,
      "above_candidate_limit": 3
     },
     "metodo_para_funcao": 0
    },
    "amostra_contagem": {
     "correta": 44,
-    "sem_candidato": 15,
+    "sem_candidato": 10,
     "ambigua": 10,
-    "candidatos_falsos": 1
+    "candidatos_falsos": 1,
+    "fora_certa": 5
    },
    "parte_c_contagem": {
     "correta": 3,
@@ -2086,7 +2283,8 @@
     "link_falso": 0,
     "candidatos_falsos": 0,
     "ambigua": 31,
-    "sem_candidato": 323
+    "sem_candidato": 315,
+    "fora_certa": 0
    },
    "amostra": [
     {
@@ -2094,8 +2292,9 @@
      "estrato": "unique->outro",
      "parte_c": true,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → impl Tuple::dot (src/tuple.rs:127)",
+     "resposta": "type (1) → impl Tuple::dot (src/tuple.rs:127)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2103,6 +2302,7 @@
      "estrato": "homonym",
      "parte_c": true,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (7) → impl Incuse for Checkers::color_at (src/patterns.rs:255)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2112,6 +2312,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2121,6 +2322,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2130,8 +2332,9 @@
      "estrato": "unique->outro",
      "parte_c": true,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → impl Tuple::is_vector (src/tuple.rs:25)",
+     "resposta": "type (1) → impl Tuple::is_vector (src/tuple.rs:25)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2139,6 +2342,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2148,6 +2352,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, 18/11)"
@@ -2157,6 +2362,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2166,6 +2372,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": true,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2175,8 +2382,9 @@
      "estrato": "homonym",
      "parte_c": true,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8)",
+     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2184,6 +2392,7 @@
      "estrato": "no_candidate_in_project",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2193,8 +2402,9 @@
      "estrato": "unique->outro",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → impl Matrix<4>::inverse (src/matrix.rs:193)",
+     "resposta": "type (1) → impl Matrix<4>::inverse (src/matrix.rs:193)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2202,8 +2412,9 @@
      "estrato": "unique->outro",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → impl Bounds::add_point (src/bounds.rs:23)",
+     "resposta": "type (1) → impl Bounds::add_point (src/bounds.rs:23)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2211,8 +2422,9 @@
      "estrato": "unique->outro",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → impl Bounds::transformed (src/bounds.rs:47)",
+     "resposta": "type (1) → impl Bounds::transformed (src/bounds.rs:47)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2220,6 +2432,7 @@
      "estrato": "unique->function",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2229,6 +2442,7 @@
      "estrato": "unique->function",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2238,8 +2452,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8)",
+     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2247,8 +2462,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8)",
+     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2256,8 +2472,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8)",
+     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2265,8 +2482,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8)",
+     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2274,8 +2492,9 @@
      "estrato": "homonym",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (2)",
+     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2283,6 +2502,7 @@
      "estrato": "above_candidate_limit",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (9) → impl Intersectable for Plane::set_transform (src/plane.rs:54)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2292,6 +2512,7 @@
      "estrato": "above_candidate_limit",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (9) → impl Intersectable for Sphere::set_transform (src/sphere.rs:68)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2301,6 +2522,7 @@
      "estrato": "above_candidate_limit",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (9) → impl Ray::set_transform (src/ray.rs:22)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2310,6 +2532,7 @@
      "estrato": "above_candidate_limit",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
      "resposta": "above_candidate_limit (9)",
      "validada": "usuário (revisada, 18/11)"
@@ -2319,8 +2542,9 @@
      "estrato": "receiver",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8)",
+     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2328,6 +2552,7 @@
      "estrato": "receiver",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (5) → impl CameraSpec::validate (src/scene.rs:12)",
      "validada": "usuário (revisada, 18/11)"
@@ -2337,8 +2562,9 @@
      "estrato": "receiver",
      "parte_c": false,
      "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (2)",
+     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2346,8 +2572,9 @@
      "estrato": "receiver",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8)",
+     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2355,6 +2582,7 @@
      "estrato": "receiver",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (5) → impl MaterialSpec::validate (src/scene.rs:66)",
      "validada": "usuário (aceita por amostragem, 18/11)"
@@ -2364,6 +2592,7 @@
      "estrato": "type",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (8) → impl Intersectable for Plane::set_material (src/plane.rs:50)",
      "validada": "usuário (revisada, 19/11)"
@@ -2373,6 +2602,7 @@
      "estrato": "type",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (8) → impl Intersectable for Plane::set_material (src/plane.rs:50)",
      "validada": "usuário (revisada, 19/11)"
@@ -2382,6 +2612,7 @@
      "estrato": "type",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (7) → impl Incuse for Checkers::set_pattern_transform (src/patterns.rs:251)",
      "validada": "usuário (revisada, 19/11)"
@@ -2391,6 +2622,7 @@
      "estrato": "type",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → impl Site::hit (src/count.rs:31)",
      "validada": "usuário (revisada, 19/11)"
@@ -2400,6 +2632,7 @@
      "estrato": "type",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → impl Groups::intersect (src/groups.rs:86)",
      "validada": "usuário (revisada, 19/11)"
@@ -2409,6 +2642,7 @@
      "estrato": "type_caminho",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (22) → impl Ray::new (src/ray.rs:11)",
      "validada": "usuário (revisada, 19/11)"
@@ -2418,6 +2652,7 @@
      "estrato": "type_caminho",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (22) → impl Ray::new (src/ray.rs:11)",
      "validada": "usuário (revisada, 19/11)"
@@ -2427,6 +2662,7 @@
      "estrato": "type_caminho",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (14) → impl From<[[f64; D]; D]> for Matrix<D>::from (src/matrix.rs:12)",
      "validada": "usuário (revisada, 19/11)"
@@ -2436,6 +2672,7 @@
      "estrato": "type_caminho",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (22) → impl Tuple::new (src/tuple.rs:13)",
      "validada": "usuário (revisada, 19/11)"
@@ -2445,6 +2682,7 @@
      "estrato": "type_caminho",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (22) → impl Triangle::new (src/triangle.rs:24)",
      "validada": "usuário (revisada, 19/11)"
@@ -2454,6 +2692,7 @@
      "estrato": "type_caminho",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (12) → impl Default for Sphere::default (src/sphere.rs:26)",
      "validada": "usuário (revisada, 19/11)"
@@ -2463,6 +2702,7 @@
      "estrato": "type_fora",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (8) → impl Intersectable for Object::material (src/object.rs:113)",
      "validada": "usuário (revisada, 19/11)"
@@ -2472,6 +2712,7 @@
      "estrato": "type_fora",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (9) → impl Intersectable for Sphere::set_transform (src/sphere.rs:68)",
      "validada": "usuário (revisada, 19/11)"
@@ -2481,6 +2722,7 @@
      "estrato": "type_fora",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (7) → impl Incuse for Patterns::color_at (src/patterns.rs:333)",
      "validada": "usuário (revisada, conferida no editor, 19/11)"
@@ -2490,6 +2732,7 @@
      "estrato": "type_fora",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → impl Transform for Tuple::view_transform (src/transformations.rs:9)",
      "validada": "usuário (revisada, 19/11)"
@@ -2499,6 +2742,7 @@
      "estrato": "trait_default",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "trait_default (2) → Intersectable::intersect (src/object.rs:29)",
      "validada": "usuário (revisada, 19/11)"
@@ -2508,6 +2752,7 @@
      "estrato": "trait_default",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "trait_default (2) → Intersectable::intersect (src/object.rs:29)",
      "validada": "usuário (revisada, 19/11)"
@@ -2517,6 +2762,7 @@
      "estrato": "trait_default",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "trait_default (2) → Intersectable::intersect (src/object.rs:29)",
      "validada": "usuário (revisada, 19/11)"
@@ -2526,6 +2772,7 @@
      "estrato": "trait_default",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "trait_default (2) → Incuse::color_at_object (src/patterns.rs:13)",
      "validada": "usuário (revisada, conferida no editor, 19/11)"
@@ -2535,6 +2782,7 @@
      "estrato": "trait_default",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "trait_default (2) → Intersectable::intersect (src/object.rs:29)",
      "validada": "usuário (revisada, conferida no editor, 19/11)"
@@ -2544,6 +2792,7 @@
      "estrato": "type_variavel",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (15) → impl Intersectable for Object::transform (src/object.rs:124)",
      "validada": "usuário (revisada, 19/11)"
@@ -2553,6 +2802,7 @@
      "estrato": "type_variavel",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (9) → impl Ray::set_transform (src/ray.rs:22)",
      "validada": "usuário (revisada, 19/11)"
@@ -2562,6 +2812,7 @@
      "estrato": "type_variavel",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (15) → impl Intersectable for Object::transform (src/object.rs:124)",
      "validada": "usuário (revisada, 19/11)"
@@ -2571,6 +2822,7 @@
      "estrato": "type_variavel",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (9) → impl Intersectable for Plane::set_transform (src/plane.rs:54)",
      "validada": "usuário (revisada, 19/11)"
@@ -2580,6 +2832,7 @@
      "estrato": "type_variavel",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "receiver (15) → impl Intersectable for Object::transform (src/object.rs:124)",
      "validada": "usuário (revisada, 19/11)"
@@ -2588,36 +2841,40 @@
      "id": "RT-56",
      "estrato": "tipo_derruba",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, type]",
      "validada": "usuário (revisada, 19/11)"
     },
     {
      "id": "RT-57",
      "estrato": "tipo_derruba",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, type]",
      "validada": "usuário (revisada, 19/11)"
     },
     {
      "id": "RT-58",
      "estrato": "tipo_derruba",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, type]",
      "validada": "usuário (revisada, 19/11)"
     },
     {
      "id": "RT-59",
      "estrato": "tipo_derruba",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, type]",
      "validada": "usuário (revisada, 19/11)"
     },
     {
@@ -2625,17 +2882,19 @@
      "estrato": "tipo_derruba",
      "parte_c": false,
      "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8)",
+     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (revisada, 19/11)"
     },
     {
      "id": "RT-61",
      "estrato": "espelho",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (1) [fora do projeto, scope]",
      "validada": "usuário (revisada, 19/11)"
     },
     {
@@ -2643,6 +2902,7 @@
      "estrato": "espelho",
      "parte_c": false,
      "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
      "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (revisada, conferida no editor, 19/11)"
@@ -2652,8 +2912,9 @@
      "estrato": "instancia",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → Sorteio (src/bin/cena_video.rs:25) [instancia]",
+     "resposta": "scope (1) → Sorteio (src/bin/cena_video.rs:25) [instancia]",
      "validada": "usuário (20/11/2026, conferido no editor)"
     },
     {
@@ -2661,6 +2922,7 @@
      "estrato": "instancia",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Object::Cone (src/object.rs:50) [instancia]",
      "validada": "usuário (20/11/2026)"
@@ -2670,6 +2932,7 @@
      "estrato": "instancia",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (2) → Patterns::Stripe (src/patterns.rs:26) [instancia]",
      "validada": "usuário (20/11/2026)"
@@ -2679,8 +2942,9 @@
      "estrato": "retorno_rs",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → impl Bounds::add_point (src/bounds.rs:23)",
+     "resposta": "type (1) → impl Bounds::add_point (src/bounds.rs:23)",
      "validada": "usuário (20/11/2026, na Parada 2)"
     },
     {
@@ -2688,6 +2952,7 @@
      "estrato": "retorno_rs",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "type (7) → impl World::color_at (src/world.rs:109)",
      "validada": "usuário (20/11/2026, na Parada 2; conferido no editor)"
@@ -2697,6 +2962,7 @@
      "estrato": "escopo_rs",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "scope (2) → tests_world::create_default_world (src/world.rs:146)",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
@@ -2706,6 +2972,7 @@
      "estrato": "escopo_rs",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
      "resposta": "scope (2) → tests_camera::create_default_world (src/camera.rs:291)",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a; conferido no editor)"
@@ -2715,8 +2982,9 @@
      "estrato": "escopo_rs",
      "parte_c": false,
      "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → render_benchmark (src/camera.rs:143)",
+     "resposta": "import (1) → render_benchmark (src/camera.rs:143)",
      "validada": "usuário (24/11/2026, folha da Parada 2 do 2.4a)"
     }
    ],
@@ -2783,14 +3051,9 @@
       "encontrado": true,
       "simbolo": "impl Groups::len (src/groups.rs:60)",
       "ligado_certo": 0,
-      "ligado_falso": [
-       "src/obj.rs:90",
-       "src/count.rs:133",
-       "src/count.rs:151",
-       "src/camera.rs:129"
-      ],
+      "ligado_falso": [],
       "possivel_certo": 0,
-      "possivel_falso": 0,
+      "possivel_falso": 4,
       "so_possivel": [],
       "so_lacuna": [],
       "so_nome": 0,
@@ -2801,9 +3064,9 @@
       "contagens": {
        "above_limit": 0,
        "abstract_calls": 0,
-       "linked": 4,
+       "linked": 0,
        "name": 0,
-       "possible_homonym": 0,
+       "possible_homonym": 4,
        "possible_type": 0,
        "ruled_out": 8
       }
@@ -2813,20 +3076,22 @@
       "estrato": "escolhido",
       "encontrado": true,
       "simbolo": "impl Camera::ray_from_pixel (src/camera.rs:81)",
-      "ligado_certo": 4,
+      "ligado_certo": 3,
       "ligado_falso": [],
-      "possivel_certo": 0,
+      "possivel_certo": 1,
       "possivel_falso": 0,
-      "so_possivel": [],
+      "so_possivel": [
+       "src/camera.rs:285"
+      ],
       "so_lacuna": [],
       "so_nome": 0,
       "nao_aparece": [],
       "contagens": {
        "above_limit": 0,
        "abstract_calls": 0,
-       "linked": 4,
+       "linked": 3,
        "name": 0,
-       "possible_homonym": 0,
+       "possible_homonym": 1,
        "possible_type": 0,
        "ruled_out": 0
       }
@@ -2837,20 +3102,9 @@
       "encontrado": true,
       "simbolo": "impl Sorteio::next (src/bin/cena_video.rs:29)",
       "ligado_certo": 1,
-      "ligado_falso": [
-       "src/obj.rs:63",
-       "src/obj.rs:66",
-       "src/obj.rs:81",
-       "src/obj.rs:28",
-       "src/obj.rs:19",
-       "src/obj.rs:21",
-       "src/obj.rs:22",
-       "src/obj.rs:23",
-       "src/count.rs:133",
-       "src/count.rs:151"
-      ],
+      "ligado_falso": [],
       "possivel_certo": 0,
-      "possivel_falso": 0,
+      "possivel_falso": 10,
       "so_possivel": [],
       "so_lacuna": [],
       "so_nome": 0,
@@ -2858,9 +3112,9 @@
       "contagens": {
        "above_limit": 0,
        "abstract_calls": 0,
-       "linked": 11,
+       "linked": 1,
        "name": 0,
-       "possible_homonym": 0,
+       "possible_homonym": 10,
        "possible_type": 0,
        "ruled_out": 3
       }
@@ -2981,19 +3235,44 @@
       }
      }
     ]
+   },
+   "ocorrencias": {
+    "fixtures": {
+     "amostra-rt": {
+      "entradas": 70,
+      "occkeys": 69,
+      "fora": [],
+      "sem_identidade": [],
+      "colisoes": [],
+      "repetidas_na_fixture": [
+       "src/world.rs@1163-1189 (RT-24, RT-52)"
+      ]
+     },
+     "estrato-unique": {
+      "entradas": 15,
+      "occkeys": 15,
+      "fora": [],
+      "sem_identidade": [],
+      "colisoes": [],
+      "repetidas_na_fixture": []
+     }
+    },
+    "colisoes": 0,
+    "sem_identidade": 0,
+    "fora": 0
    }
   }
  },
  "editions": [
   {
-   "projeto": "healthchecks-25597e41",
+   "projeto": "healthchecks",
    "run": "20261118-061046",
    "ok": true,
    "detalhe": "",
    "grafo_novo_igual": false
   },
   {
-   "projeto": "renderer-9b78f3a9",
+   "projeto": "raytracer",
    "run": "20261118-020654",
    "ok": true,
    "detalhe": "",
@@ -3073,7 +3352,7 @@
      "linha": 300,
      "texto": "ping",
      "classificacao": "correto",
-     "resposta": "unique (1)"
+     "resposta": "scope (1)"
     }
    ]
   },
@@ -3085,25 +3364,25 @@
      "linha": 345,
      "texto": "self.get_grace_start(",
      "classificacao": "correto",
-     "resposta": "unique (1)"
+     "resposta": "type (1)"
     }
    ]
   },
   {
    "id": "F9",
-   "classificacao": "correto",
+   "classificacao": "suspeito",
    "chamadas": [
     {
      "linha": 59,
      "texto": "Project.objects.for_api_key(",
-     "classificacao": "correto",
+     "classificacao": "suspeito",
      "resposta": "unique (1)"
     },
     {
      "linha": 61,
      "texto": "error",
      "classificacao": "correto",
-     "resposta": "unique (1)"
+     "resposta": "scope (1)"
     }
    ]
   },
@@ -3115,7 +3394,7 @@
      "linha": 65,
      "texto": "_get_api_version",
      "classificacao": "correto",
-     "resposta": "unique (1)"
+     "resposta": "scope (1)"
     }
    ]
   },
@@ -3137,7 +3416,7 @@
      "linha": 415,
      "texto": "check.going_down_after(",
      "classificacao": "correto",
-     "resposta": "unique (1)"
+     "resposta": "type (1)"
     }
    ]
   },
@@ -3179,18 +3458,18 @@
   },
   {
    "id": "F16",
-   "classificacao": "correto",
+   "classificacao": "suspeito",
    "chamadas": [
     {
      "linha": 145,
      "texto": "check.get_status(",
-     "classificacao": "correto",
+     "classificacao": "suspeito",
      "resposta": "unique (1)"
     },
     {
      "linha": 155,
      "texto": "check.going_down_after(",
-     "classificacao": "correto",
+     "classificacao": "suspeito",
      "resposta": "unique (1)"
     }
    ]
@@ -3203,7 +3482,7 @@
      "linha": 170,
      "texto": "Flip",
      "classificacao": "correto",
-     "resposta": "unique (1)"
+     "resposta": "import (1)"
     },
     {
      "linha": 175,
@@ -3257,7 +3536,7 @@
      "linha": 35,
      "texto": "flip.select_channels(",
      "classificacao": "correto",
-     "resposta": "unique (1)"
+     "resposta": "type (1)"
     }
    ]
   },
@@ -3358,7 +3637,7 @@
     ]
    },
    "agora": {
-    "resolution": "unique",
+    "resolution": "import",
     "candidates": 1,
     "alvos": [
      "unica (pkg/models.py:67)"
@@ -3370,7 +3649,7 @@
     "resolution": "unique",
     "passo": "já correto"
    },
-   "estado": "no alvo (já era)"
+   "estado": "mudou"
   },
   {
    "id": "N1-py-construtor",
@@ -3382,7 +3661,7 @@
     ]
    },
    "agora": {
-    "resolution": "unique",
+    "resolution": "import",
     "candidates": 1,
     "alvos": [
      "Cliente (pkg/models.py:1)"
@@ -3517,7 +3796,7 @@
     "alvos": []
    },
    "agora": {
-    "resolution": "unique",
+    "resolution": "import",
     "candidates": 1,
     "alvos": [
      "Repo (pkg/models.py:14)"
@@ -3724,7 +4003,7 @@
     ]
    },
    "agora": {
-    "resolution": "unique",
+    "resolution": "import",
     "candidates": 1,
     "alvos": [
      "unica (src/models.rs:82)"
@@ -3736,7 +4015,7 @@
     "resolution": "unique",
     "passo": "já correto"
    },
-   "estado": "no alvo (já era)"
+   "estado": "mudou"
   },
   {
    "id": "N1-rs-construtor",
@@ -4469,8 +4748,8 @@
     ]
    },
    "agora": {
-    "resolution": "no_candidate_in_project",
-    "candidates": 0,
+    "resolution": "out_of_project",
+    "candidates": 1,
     "alvos": [],
     "relacao": null
    },
@@ -4595,8 +4874,8 @@
     ]
    },
    "agora": {
-    "resolution": "no_candidate_in_project",
-    "candidates": 0,
+    "resolution": "out_of_project",
+    "candidates": 1,
     "alvos": [],
     "relacao": null
    },
@@ -5335,8 +5614,8 @@
     ]
    },
    "agora": {
-    "resolution": "no_candidate_in_project",
-    "candidates": 0,
+    "resolution": "out_of_project",
+    "candidates": 1,
     "alvos": [],
     "relacao": null
    },
@@ -5359,8 +5638,8 @@
     ]
    },
    "agora": {
-    "resolution": "no_candidate_in_project",
-    "candidates": 0,
+    "resolution": "out_of_project",
+    "candidates": 2,
     "alvos": [],
     "relacao": null
    },
@@ -6228,7 +6507,7 @@
     ]
    },
    "agora": {
-    "resolution": "unique",
+    "resolution": "type",
     "candidates": 1,
     "alvos": [
      "Veiculo.parar (pkg/despacho.py:13)"
@@ -6241,7 +6520,7 @@
     "passo": "2.4c",
     "por_que": "nenhuma subclasse o sobrescreve"
    },
-   "estado": "no alvo"
+   "estado": "mudou"
   },
   {
    "id": "DP-py-construtor",
@@ -6356,7 +6635,7 @@
     ]
    },
    "agora": {
-    "resolution": "unique",
+    "resolution": "type",
     "candidates": 1,
     "alvos": [
      "Motor.girar (pkg/despacho.py:99)"
@@ -6369,7 +6648,7 @@
     "passo": "2.4c",
     "por_que": "base de fora antes, na subclasse: não conta (limite)"
    },
-   "estado": "no alvo"
+   "estado": "mudou"
   },
   {
    "id": "CN-py-importada",
@@ -6998,8 +7277,8 @@
     ]
    },
    "agora": {
-    "resolution": "no_candidate_in_project",
-    "candidates": 0,
+    "resolution": "out_of_project",
+    "candidates": 8,
     "alvos": [],
     "relacao": null
    },
@@ -7463,8 +7742,8 @@
     ]
    },
    "agora": {
-    "resolution": "no_candidate_in_project",
-    "candidates": 0,
+    "resolution": "out_of_project",
+    "candidates": 1,
     "alvos": [],
     "relacao": null
    },
@@ -7486,8 +7765,8 @@
     ]
    },
    "agora": {
-    "resolution": "no_candidate_in_project",
-    "candidates": 0,
+    "resolution": "out_of_project",
+    "candidates": 1,
     "alvos": [],
     "relacao": null
    },
@@ -7509,8 +7788,8 @@
     ]
    },
    "agora": {
-    "resolution": "no_candidate_in_project",
-    "candidates": 0,
+    "resolution": "out_of_project",
+    "candidates": 1,
     "alvos": [],
     "relacao": null
    },
@@ -7672,23 +7951,23 @@
  ],
  "studio_original": {
   "antes": {
-   "healthchecks-25597e41": {
-    "files": 932,
-    "sha256": "61cd25c106887c553db891d24cee2e76f862891756cb35eed73f62ec0c5ca3d5"
+   "healthchecks": {
+    "files": 933,
+    "sha256": "d9959019027911653e0f4cb4d49502a1ea4a11f76581afc3fc5f2dd3bff2ea1c"
    },
-   "renderer-9b78f3a9": {
-    "files": 42,
-    "sha256": "612cdbf65e152ea2d3d8c82b86afd206b822c69ad81f9e852a5a9c33308f3ecc"
+   "raytracer": {
+    "files": 43,
+    "sha256": "44c30cc5b50d45d98e8a0fdcb9fab8cade18c05e3ed9f73a95f4201c5d4731ca"
    }
   },
   "depois": {
-   "healthchecks-25597e41": {
-    "files": 932,
-    "sha256": "61cd25c106887c553db891d24cee2e76f862891756cb35eed73f62ec0c5ca3d5"
+   "healthchecks": {
+    "files": 933,
+    "sha256": "d9959019027911653e0f4cb4d49502a1ea4a11f76581afc3fc5f2dd3bff2ea1c"
    },
-   "renderer-9b78f3a9": {
-    "files": 42,
-    "sha256": "612cdbf65e152ea2d3d8c82b86afd206b822c69ad81f9e852a5a9c33308f3ecc"
+   "raytracer": {
+    "files": 43,
+    "sha256": "44c30cc5b50d45d98e8a0fdcb9fab8cade18c05e3ed9f73a95f4201c5d4731ca"
    }
   },
   "inalterado": true

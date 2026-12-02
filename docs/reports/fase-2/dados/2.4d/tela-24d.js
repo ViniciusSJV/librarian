@@ -139,8 +139,10 @@ const NEVER = /\bcert[oa]s?\b|\bcertain\b|undefined|\{\w+\}|path\.use|path\.reso
       await p.mouse.click(join.x, join.y); await p.waitForTimeout(300);
       ok(tag('linha do ponto: Juntar funciona'), (await p.evaluate(() => document.querySelector('#pathPointJoin').textContent)) !== join.text);
       await p.evaluate(() => document.querySelector('#pathPointJoin').click());
-      r = await used(p, ['Ping.get_body']); d = await clickEdge(p);
-      ok(tag('get_body: o motivo, sem prometer'), d?.includes(T('ligado pela regra', 'linked by the rule')) && !NEVER.test(d), d);
+      // Passo 4 (RD-121): os 4 usos de get_body eram os ligados falsos pelo nome (UB-10); agora são possíveis, tracejados.
+      r = await used(p, ['Ping.get_body']);
+      // Como um homônimo, o possível pelo nome é contado e fica fora do desenho.
+      ok(tag('get_body: 4 possíveis pelo nome, nenhum ligado, fora do desenho'), r.body.counts.linked === 0 && r.body.counts.possible_homonym === 4 && r.edges.length === 0 && r.body.links.every(l => l.use === 'possible' && l.certainty === 'dashed' && l.reason === 'SINGLE_SAME_NAME_CANDIDATE'), JSON.stringify({ counts: r.body.counts, edges: r.edges }));
       r = await used(p, ['HttpTransport.post']);
       ok(tag('post: 461 homônimos contados, fora do desenho'), r.body.counts.possible_homonym === 461 && !r.boxes.length && r.note.includes('461') && r.edges.every(e => e.cls === 'edge') && !r.body.truncated, r.note);
       const hom = await p.evaluate(async () => { const u = document.querySelector('#pathUses'), was = u.open, d = u.querySelector('details[data-use="homonym"]'), closed = !d.open; u.open = true; d.open = true; await new Promise(z => setTimeout(z, 400)); return { was, closed, n: d.querySelectorAll('li').length }; });

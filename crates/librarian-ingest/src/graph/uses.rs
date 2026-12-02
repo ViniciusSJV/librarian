@@ -35,6 +35,10 @@ struct Call {
     basis: &'static str,
     count: usize,
     type_rule: Option<String>,
+    /// Step 4: `full` or `dashed`, the reason of a dashed link, and whether the walk follows it (RD-129).
+    certainty: &'static str,
+    reason: Option<&'static str>,
+    followed: bool,
 }
 
 /// The answers of every call of a graph, by target. Valid for the graph it was built from.
@@ -71,6 +75,15 @@ pub struct Use {
     /// As in `/api/calls`; absent for `name`.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub resolution: Option<&'static str>,
+    /// Step 4: as in `/api/calls` (RD-121, RD-122); absent for `name`. A dashed link is a `possible` use.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub certainty: Option<&'static str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub reason: Option<&'static str>,
+    /// Step 4 (RD-129): the walk goes on from this use (a linked one, or until step 7 the dashed one
+    /// by the name alone).
+    #[serde(skip)]
+    pub followed: bool,
     /// For `possible`: `type` (one of the bodies that may run) or `name` (a homonym).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub basis: Option<&'static str>,
@@ -190,6 +203,9 @@ impl UseIndex {
                 basis: said.basis.as_str(),
                 count: said.unresolved.map_or(said.count, |(_, count)| count),
                 type_rule: if said.targets.is_empty() { None } else { said.type_rule(&resolver, observer, occurrence) },
+                certainty: said.certainty,
+                reason: said.reason.map(|r| r.as_str()),
+                followed: said.followed(),
             };
             index.calls.push(entry);
             let mut reached: BTreeSet<&str> = BTreeSet::new();
@@ -250,10 +266,13 @@ impl UseIndex {
                 occurrence: observation.to.clone(),
                 occurrence_kind: written.kind.clone(),
                 text: written.label.clone(),
-                kind: if call.resolution == "homonym" { "possible" } else { "linked" },
+                kind: if call.certainty == "dashed" { "possible" } else { "linked" },
                 candidates: call.count,
                 candidate_edge: edge.map(|e| e.id.clone()),
                 resolution: Some(call.resolution),
+                certainty: Some(call.certainty),
+                reason: call.reason,
+                followed: call.followed,
                 basis: Some(call.basis),
                 relation: Some(r.relation),
                 instance_of: r.instance_of.clone(),
@@ -275,6 +294,9 @@ impl UseIndex {
                 candidates: self.matches[&edge.from],
                 candidate_edge: Some(edge.id.clone()),
                 resolution: None,
+                certainty: None,
+                reason: None,
+                followed: false,
                 basis: None,
                 relation: None,
                 instance_of: None,
@@ -336,7 +358,7 @@ impl UseIndex {
             let mut next = vec![];
             for used in &frontier {
                 let uses = self.uses(graph, used);
-                for u in uses.iter().filter(|u| u.kind == "linked") {
+                for u in uses.iter().filter(|u| u.followed) {
                     if !drawn.contains(&u.from) {
                         if nodes.len() >= max_nodes {
                             truncated = true;
