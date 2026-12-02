@@ -12,7 +12,7 @@ node tools/precisao/portao.js --studio .studio --base tools/precisao/linha-de-ba
 
 | Parâmetro | Padrão | O que é |
 |---|---|---|
-| `--studio` | (obrigatório) | Pasta `.studio` com `healthchecks-25597e41` e `renderer-9b78f3a9`. Só é lida |
+| `--studio` | (obrigatório) | Pasta `.studio` com `healthchecks` e `raytracer`. Só é lida |
 | `--bin` | `target/release` | Pasta com `librarian_studio` e `librarian_ingest` |
 | `--base` | nenhum | Linha de base para aplicar a regra. Sem ela, o comando só mede |
 | `--saida` | pasta temporária | Onde gravar `relatorio.md` e `resultado.json` |

@@ -119,7 +119,7 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 0 | A régua de precisão | Aferir a balança antes de pesar | feito |
 | 1 | Sai o que não é do bibliotecário: medição, Escada, Régua, envio ao modelo, prosa, skills, cidade 3D | Parar de fazer experiências de laboratório no balcão | feito |
 | 2 | Inglês e catálogo único de avisos | Etiquetas padronizadas | feito |
-| 3 | Identidade estável de cada símbolo | Número de tombo permanente | planejado |
+| 3 | Identidade estável de cada símbolo | Número de tombo permanente | feito |
 | 4 | "Só um com esse nome" deixa de ser certeza | Parar de chutar pelo título | planejado |
 | 4b | O tipo escrito no código vira linha cheia | Ler a etiqueta escrita na lombada | planejado |
 | 5 | A pergunta e a resposta por contrato; fatos de agente marcados | Rótulos honestos em cada entrega | planejado |

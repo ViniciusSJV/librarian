@@ -115,7 +115,7 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 0 | The precision ruler | Calibrate the scale before weighing | done |
 | 1 | What is not the librarian's job leaves: measurement, the Ladder, the Ruler, model sending, prose, skills, the 3D city | Stop running lab experiments at the desk | done |
 | 2 | English and a single catalog of notices | Standard labels | done |
-| 3 | Stable identity for every symbol | A permanent call number | planned |
+| 3 | Stable identity for every symbol | A permanent call number | done |
 | 4 | "Only one with that name" stops counting as certainty | Stop guessing by the title | planned |
 | 4b | A type written in the code becomes a full line | Read the label on the spine | planned |
 | 5 | Question and answer by contract; agent-approved facts marked | Honest labels on every delivery | planned |

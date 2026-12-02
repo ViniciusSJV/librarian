@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path'), os = require('os'), crypto = r
 const { spawn, execFileSync } = require('child_process');
 
 const REPO = path.resolve(__dirname, '../..');
-const DEFAULTS = { hc: 'healthchecks-25597e41/20261118-061046', rt: 'renderer-9b78f3a9/20261118-020654' };
+const DEFAULTS = { hc: 'healthchecks/20261118-061046', rt: 'raytracer/20261118-020654' };
 
 /** `--name value` pairs and bare `--flag`s. */
 function parseArgs(argv) {

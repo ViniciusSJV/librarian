@@ -89,7 +89,7 @@ async function clickEdge(p, where) {
 const NEVER = /\bcert[oa]s?\b|\bcertain\b|undefined|\{\w+\}|path\.use|path\.resolution/i;
 
 (async () => {
-  const studio = path.join(REPO, '.studio'), keys = ['renderer-9b78f3a9', 'healthchecks-25597e41'];
+  const studio = path.join(REPO, '.studio'), keys = ['raytracer', 'healthchecks'];
   const before = keys.map(k => L.hashProject(studio, k).sha256);
   const root = L.copyStudio(studio, keys);
   fs.mkdirSync(path.join(root, 'crates/librarian-studio/web'), { recursive: true });

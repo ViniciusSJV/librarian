@@ -1403,7 +1403,7 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Condição:** a spec do passo 6 diz que o visto guarda a identidade sem a chave do projeto (linguagem + descritores + a ocorrência relativa ao dono), para a troca de nome do projeto não invalidar vistos.
 - **Recusada:** B (o id inteiro, com a chave dentro da edition).
 
-**Onde entra no repositório:** `crates/librarian-ingest/src/lib.rs`, `graph.rs`, `graph/v2.rs`; `docs/plano/spec-06-*.md`.
+**Onde entra no repositório:** `crates/librarian-ingest/src/lib.rs`, `graph.rs`, `graph/v2.rs`; `docs/plano/spec-06-ligacoes-guardadas.md`.
 
 ## RD-112
 
@@ -1422,7 +1422,7 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Confirmado ("E"):** a chamada dentro de uma variável do módulo tem a variável como dono. Isso precisa a RD-58: o módulo é dono só do que não tem símbolo em volta.
 - **Recusada:** B (pôr no grafo já no passo 3).
 
-**Onde entra no repositório:** `crates/librarian-ingest/src/graph.rs`; `docs/plano/spec-04-*.md`.
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph.rs`; `docs/plano/spec-04-marca-de-teste-e-unique.md`.
 
 ## RD-114
 
@@ -1433,7 +1433,7 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - A marca `ORDER_DEPENDENT_IDENTITY` em toda chamada cujo `callee_text` se repete no dono (hoje 41,5 % das chamadas do ray tracer e 23,8 % das do Healthchecks).
 - **Condição:** a spec do passo 6 registra, como risco a medir na Parada 1 dele, quantos vistos cairiam em "a revisar" com uma edição típica.
 
-**Onde entra no repositório:** `crates/librarian-ingest/src/graph.rs`; `docs/plano/spec-06-*.md`; `docs/reports/passo-03/parada-1.md`, risco 9.
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph.rs`; `docs/plano/spec-06-ligacoes-guardadas.md`; `docs/reports/passo-03/parada-1.md`, risco 9.
 
 ## RD-115
 

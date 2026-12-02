@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 01/12/2026 (fim do passo 2).
+**Atualizado em:** 02/12/2026 (fim do passo 3).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 105**, em [decisoes.md](decisoes.md) (RD-1 a RD-105; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 119**, em [decisoes.md](decisoes.md) (RD-1 a RD-119; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -42,9 +42,23 @@
   - **O que está gravado ficou como estava** (RD-92): os textos e códigos do query, do bundle, do pacote, da sugestão e do `facts.jsonl` passam ao catálogo no passo 5 (spec-05, item 10). Os scripts do `grep` de português estão em `docs/reports/passo-02/dados/`.
   - **Conferido:** `cargo test --workspace --locked` saída 0 (530 passam, 1 ignorado); as 10 baterias com uma rodada isolada sem falha (945 verificações); o portão **APROVADO**, igual à linha de base, também com o leitor novo sobre o binário do passo 1; a `.studio` original inalterada.
 
+- **Passo 3, ids: fechado em 02/12/2026** ([spec-03](spec-03-ids.md)). Relatórios [parada-1.md](../reports/passo-03/parada-1.md) (a regra e as decisões D1 a D14), [parada-2.md](../reports/passo-03/parada-2.md) (o código) e [parada-3.md](../reports/passo-03/parada-3.md) (a migração e o fechamento); decisões RD-106 a RD-119. Fontes do portão `cd9908f0…` (243 arquivos).
+  - **Identidade de cada símbolo**, na gramática do SCIP: `librarian <linguagem> <projeto> . <descritores>`. A edition e o grafo guardam só os descritores; o id inteiro é montado com a chave do projeto (RD-111). O id de hoje continua como **id de prova**.
+    - Rust: o caminho de módulo, como o rust-analyzer; o caminho do arquivo nos binários e nos testes de integração (RD-106); o trait do `impl` como o índice escreve (RD-107). Casa com o índice SCIP em 692 de 692.
+    - Python: o módulo entre crases (`` `hc.api.models`/Check#ping(). ``, RD-109).
+    - Repetidos: pelo papel (o setter da property) e, sem papel, pela ordem, com a marca `ORDER_DEPENDENT_IDENTITY` (RD-110).
+  - **Identidade de cada ocorrência**, relativa ao dono: `owner`, `callee_text` (sem espaços fora de strings e comentários) e `order` (RD-114). Marcas de ordem (41,5 % das chamadas do ray tracer, 23,7 % das do Healthchecks) e de lambda ou closure.
+  - **Perfil v10** e formato 2 da edition, só para ele; os perfis antigos geram os mesmos bytes (RD-112). Uma linha no topo do arquivo muda a prova e não a identidade.
+  - **A chamada no nível do módulo** sem declaração em volta ainda não entra no grafo: a regra está escrita e testada, e a entrada é do passo 4 (RD-113; spec-04, item 8).
+  - **A chave do projeto** é escolhida ao abrir uma pasta nova; `PROJECT_KEY_TAKEN` no catálogo (136 entradas); a origem num `origin.json` (RD-116).
+  - **A `.studio` migrada:** `healthchecks` e `raytracer` (eram `healthchecks-25597e41` e `renderer-9b78f3a9`), com o registro em `.studio/migracoes/`. As pastas antigas foram movidas para fora da `.studio` (ver "Dados fora do Git").
+  - **No portão:** a conferência das `occKey` das fixtures (0 colisões; RD-115); o `amostra.js` sorteia por semente e `occKey` (RD-119).
+  - **Conferido:** `cargo test --workspace --locked` saída 0 (540 passam, 1 ignorado); o portão **APROVADO**, igual à linha de base, sobre a `.studio` original e sobre a migrada; as 10 baterias com uma rodada isolada sem falha (945 verificações), depois de as pastas antigas saírem da `.studio`.
+  - **Achado para depois do passo 8:** a cópia de trabalho do Medir fica fora da `.studio`, pela chave do projeto (`execution.rs:444`; PLANO, "Depois do passo 8").
+
 ## Próximo trabalho
 
-1. **Passo 3** ([spec-03](spec-03-ids.md)), com autorização do usuário.
+1. **Passo 4** ([spec-04](spec-04-marca-de-teste-e-unique.md)), com autorização do usuário.
 
 Ordem dos passos: 1, 2, 3, 4, 4b, 5, 6, 7, 8 ([PLANO](PLANO.md)).
 
@@ -54,7 +68,8 @@ O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff:
 
 ## Dados fora do Git
 
-- `.studio/` (os runs; `healthchecks-25597e41` e `renderer-9b78f3a9`): toda sessão trabalha sobre cópia.
+- `.studio/` (os runs; `healthchecks` e `raytracer` desde o passo 3, com o registro da migração em `.studio/migracoes/`): toda sessão trabalha sobre cópia.
+- As pastas com as chaves antigas, movidas no fechamento do passo 3, em `C:\Users\beatl\librarian-backups\2026-12-02\studio-chaves-antigas\` (com `LEIAME.txt`). As rodadas do passo 3 (o ensaio da migração, os portões e as baterias) em `C:\Users\beatl\librarian-gabaritos\passo-03\`.
 - A rodada do passo 1 (as baterias e o portão) em `C:\Users\beatl\librarian-gabaritos\passo-01\`.
 - Backup do passo 0 em `C:\Users\beatl\librarian-backups\2026-11-30\` (a `.studio` e o gabarito do 2.4e; manifestos e `LEIAME.txt` ao lado).
 - O gabarito do 2.4e em `C:\Users\beatl\librarian-gabaritos\saida`; a rodada do passo 0 em `C:\Users\beatl\librarian-gabaritos\passo-00\` (a saída, as cópias e as rodadas das baterias); as rodadas do passo pequeno das baterias em `C:\Users\beatl\librarian-gabaritos\passo-baterias\`.

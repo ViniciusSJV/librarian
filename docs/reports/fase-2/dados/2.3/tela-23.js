@@ -115,8 +115,8 @@ async function unresolvedOf(p, seed) {
 
 (async () => {
   const studio = path.join(REPO, '.studio');
-  const before = ['renderer-9b78f3a9', 'healthchecks-25597e41'].map(k => L.hashProject(studio, k).sha256);
-  const root = L.copyStudio(studio, ['renderer-9b78f3a9', 'healthchecks-25597e41']);
+  const before = ['raytracer', 'healthchecks'].map(k => L.hashProject(studio, k).sha256);
+  const root = L.copyStudio(studio, ['raytracer', 'healthchecks']);
   // The page is read from the root: the working-tree page, the one under test.
   fs.mkdirSync(path.join(root, 'crates/librarian-studio/web'), { recursive: true });
   fs.copyFileSync(path.join(REPO, 'crates/librarian-studio/web/index.html'), path.join(root, 'crates/librarian-studio/web/index.html'));
@@ -193,7 +193,7 @@ async function unresolvedOf(p, seed) {
     await browser.close();
     s.stop();
   }
-  const after = ['renderer-9b78f3a9', 'healthchecks-25597e41'].map(k => L.hashProject(studio, k).sha256);
+  const after = ['raytracer', 'healthchecks'].map(k => L.hashProject(studio, k).sha256);
   ok('.studio original igual antes e depois', JSON.stringify(before) === JSON.stringify(after));
   console.log(`\n${passes} passam, ${fails} falham. Capturas em ${OUT}`);
 })().catch(e => { console.error(e); process.exit(1); });
