@@ -1827,7 +1827,8 @@ mod tests {
             let n = e.downcast_ref::<Notice>().expect("a catalog entry");
             (n.id.as_str().to_owned(), serde_json::to_string(&n.details).unwrap())
         };
-        let a = display(&scratch.join("a"));
+        // As `open` records it: canonical, so a short (8.3) temp path such as `RUNNER~1` is written long.
+        let a = display(&scratch.join("a").canonicalize().unwrap());
         let (refused, details) = id(store.open(&a, None));
         assert_eq!(refused, "INVALID_REQUEST");
         assert!(details.contains("project_key_required") && details.contains("\"suggested\":\"a\""), "{details}");
