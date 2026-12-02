@@ -315,10 +315,9 @@ impl Store {
     }
 
     /// The key of the project a folder already has: its settings' root or the folder it was opened
-    /// from (`origin.json`), compared without case, as Windows paths are.
+    /// from (`origin.json`), compared as the system compares paths (`same_path`).
     fn project_of(&self, root: &str) -> Result<Option<String>> {
         let Ok(entries) = fs::read_dir(self.dir.join("projects")) else { return Ok(None) };
-        let wanted = root.to_lowercase();
         let mut keys: Vec<String> = entries.filter_map(|e| e.ok()?.file_name().into_string().ok()).collect();
         keys.sort();
         for key in keys {
@@ -326,7 +325,7 @@ impl Store {
             let Ok(bytes) = fs::read(dir.join("project.json")) else { continue };
             let Ok(settings) = serde_json::from_slice::<Value>(&bytes) else { continue };
             let opened = fs::read(dir.join("origin.json")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok());
-            let same = |v: &Value| v.as_str().is_some_and(|s| s.to_lowercase() == wanted);
+            let same = |v: &Value| v.as_str().is_some_and(|s| same_path(s, root));
             if same(&settings["root"]) || opened.as_ref().is_some_and(|o| same(&o["opened"])) {
                 return Ok(Some(key));
             }
@@ -1557,6 +1556,12 @@ fn slug(name: &str) -> String {
     if s.is_empty() { "project".into() } else { s.chars().take(40).collect() }
 }
 
+/// Whether two paths name the same folder as the system compares them: without case on Windows,
+/// whose paths ignore it; byte for byte elsewhere, where `Proj` and `proj` are two folders.
+fn same_path(a: &str, b: &str) -> bool {
+    if cfg!(windows) { a.to_lowercase() == b.to_lowercase() } else { a == b }
+}
+
 /// Paths without the Windows verbatim prefix, as the user typed them.
 pub fn display(path: &Path) -> String {
     let text = path.to_string_lossy();
@@ -1836,12 +1841,41 @@ mod tests {
         assert_eq!(origin["opened"], a.as_str());
         // The same folder again, with or without another key: the same project.
         assert_eq!(store.open(&a, None).unwrap()["key"], "healthchecks");
-        assert_eq!(store.open(&a.to_uppercase(), Some("other")).unwrap()["key"], "healthchecks");
-        assert!(!scratch.join(".studio/projects/other").exists());
+        // The same folder written in other case exists only where paths ignore case (Windows); on
+        // Linux the upper-case path is another folder, absent here, and `open` cannot canonicalize it.
+        if cfg!(windows) {
+            assert_eq!(store.open(&a.to_uppercase(), Some("other")).unwrap()["key"], "healthchecks");
+            assert!(!scratch.join(".studio/projects/other").exists());
+        }
         // Another folder cannot take the key.
         let (taken, _) = id(store.open(&display(&scratch.join("b")), Some("healthchecks")));
         assert_eq!(taken, "PROJECT_KEY_TAKEN");
         assert_eq!(store.open(&display(&scratch.join("b")), Some("raytracer")).unwrap()["key"], "raytracer");
+        let _ = fs::remove_dir_all(&scratch);
+    }
+
+    /// Paths are compared as the system compares them: without case only on Windows.
+    #[test]
+    fn paths_ignore_case_only_on_windows() {
+        assert!(same_path("/x/Proj", "/x/Proj"));
+        assert_eq!(same_path("/x/Proj", "/x/proj"), cfg!(windows));
+    }
+
+    /// Outside Windows, `Proj` and `proj` are two folders, and so two projects with their own keys.
+    #[cfg(not(windows))]
+    #[test]
+    fn folders_differing_only_in_case_are_two_projects() {
+        let scratch = std::env::temp_dir().join(format!("librarian-case-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&scratch);
+        for p in ["Proj", "proj"] {
+            fs::create_dir_all(scratch.join(p)).unwrap();
+            fs::write(scratch.join(p).join("x.py"), "def f():\n    return 1\n").unwrap();
+        }
+        let store = Store { dir: scratch.join(".studio") };
+        assert_eq!(store.open(&display(&scratch.join("Proj")), Some("upper")).unwrap()["key"], "upper");
+        assert_eq!(store.open(&display(&scratch.join("proj")), Some("lower")).unwrap()["key"], "lower");
+        assert_eq!(store.open(&display(&scratch.join("Proj")), None).unwrap()["key"], "upper");
+        assert_eq!(store.open(&display(&scratch.join("proj")), None).unwrap()["key"], "lower");
         let _ = fs::remove_dir_all(&scratch);
     }
     use super::*;
