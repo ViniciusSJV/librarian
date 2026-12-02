@@ -31,6 +31,7 @@ RD-8 (o `unique` vira tracejada; dublê de teste não é alvo de produção), RD
 5. **O descarte por regra vira linha cheia para fora** (RD-62): quando o escopo (`resolve.rs:2061`), o tipo (`:2077`) ou a cadeia (`:2051`) descartam as candidatas, a ligação é `full` com `target: "OUT_OF_PROJECT"`, o `basis` e a evidência dizendo por quê. Hoje sai como `no_candidate_in_project`, o mesmo motivo de "nenhum nome igual" (`graph/v2.rs:423`, `:431-434`; MAP-O18). "Não achei nada" continua lacuna (`NO_CANDIDATE_IN_PROJECT`). O percurso não segue a linha para fora.
 6. **Os 3 testes que fixam um resultado falso** como esperado: `tests/resolve.rs:324`, `usos_2_4d.rs:304-305`, `retorno_2_3c.rs:514` (relatório 03, F; A-muda 9). São reescritos junto com a mudança, não antes.
 7. **O leitor do portão** (ver abaixo): a classificação muda neste passo.
+8. **As chamadas no nível do módulo entram no grafo** (RD-58, RD-113): hoje a ocorrência sem declaração em volta não entra (`crates/librarian-ingest/src/graph.rs:321`; ex.: `register_converter(…)` em `hc/api/urls.py:30`). Entram com o módulo como dono, pela regra que o passo 3 escreveu e testou (`` `hc.api.urls`/ ``). A chamada dentro de uma variável do módulo continua com a variável como dono. A contagem delas, nos dois projetos, entra na previsão da Parada 1.
 
 ## O que não muda
 
@@ -42,7 +43,7 @@ RD-8 (o `unique` vira tracejada; dublê de teste não é alvo de produção), RD
 
 ## Paradas da sessão de implementação
 
-- **Parada 1 (a previsão, só leitura):** contar, nos dois projetos, quantas ligações mudam de estado (o `unique` que vira tracejada, por linguagem e fora de testes; os descartes que viram linha cheia para fora; os símbolos que ganham marca de teste, por critério); listar as chamadas da amostra que mudam de categoria no portão, uma a uma, com a categoria nova prevista; propor a regra nova de classificação do portão (abaixo) e a forma da marca na edition; **rodar o portão com a classificação nova sobre o código de hoje, sem mudar a regra**, e mostrar que dá o mesmo veredito e as mesmas contagens da linha de base. Pare para o usuário validar a previsão e a classificação.
+- **Parada 1 (a previsão, só leitura):** contar, nos dois projetos, quantas ligações mudam de estado (o `unique` que vira tracejada, por linguagem e fora de testes; os descartes que viram linha cheia para fora; os símbolos que ganham marca de teste, por critério; as chamadas no nível do módulo que entram no grafo, item 8, por projeto); listar as chamadas da amostra que mudam de categoria no portão, uma a uma, com a categoria nova prevista; propor a regra nova de classificação do portão (abaixo) e a forma da marca na edition; **rodar o portão com a classificação nova sobre o código de hoje, sem mudar a regra**, e mostrar que dá o mesmo veredito e as mesmas contagens da linha de base. Pare para o usuário validar a previsão e a classificação.
 - **Parada 2 (o código):** a marca, a regra, o `unique`, o descarte, os 3 testes; o portão com a classificação nova; as baterias; o relatório comparando o medido com o previsto (toda diferença explicada).
 
 ## Critério de pronto

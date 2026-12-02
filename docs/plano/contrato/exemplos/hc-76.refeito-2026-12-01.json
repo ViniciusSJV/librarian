@@ -3,7 +3,7 @@
   "request": {
     "contract_version": "0",
     "project": "healthchecks",
-    "entry_nodes": ["librarian python healthchecks . hc.api.views/ping()."],
+    "entry_nodes": ["librarian python healthchecks . `hc.api.views`/ping()."],
     "delivery": "whole_path",
     "direction": "callees",
     "limits": { "depth": 1, "max_nodes": 120 }
@@ -16,7 +16,7 @@
   "edition": "illustrative",
   "nodes": [
     {
-      "id": "librarian python healthchecks . hc.api.views/ping().",
+      "id": "librarian python healthchecks . `hc.api.views`/ping().",
       "kind": "function",
       "label": "ping",
       "proof": {
@@ -33,7 +33,7 @@
       "seals": []
     },
     {
-      "id": "librarian python healthchecks . hc.api.models/Check#ping().",
+      "id": "librarian python healthchecks . `hc.api.models`/Check#ping().",
       "kind": "method",
       "label": "Check.ping",
       "proof": {
@@ -53,7 +53,7 @@
   "links": [
     {
       "id": {
-        "owner": "librarian python healthchecks . hc.api.views/ping().",
+        "owner": "librarian python healthchecks . `hc.api.views`/ping().",
         "callee_text": "check.ping",
         "order": 1
       },
@@ -71,14 +71,14 @@
         "certainty": "dashed",
         "basis": "name",
         "candidates": [
-          { "target": "librarian python healthchecks . hc.api.models/Check#ping().", "call_kind": "calls" }
+          { "target": "librarian python healthchecks . `hc.api.models`/Check#ping().", "call_kind": "calls" }
         ],
         "out_of_project_possible": true,
         "reason": "ILLUSTRATIVE_DASHED_REASON"
       },
       "review": {
         "state": "valid",
-        "confirmed": "librarian python healthchecks . hc.api.models/Check#ping().",
+        "confirmed": "librarian python healthchecks . `hc.api.models`/Check#ping().",
         "by": "person",
         "at": "2026-11-20T00:00:00Z",
         "project_commit": "6c05a7a",
@@ -93,7 +93,7 @@
       "id": "DEPTH_LIMIT",
       "kind": "cut",
       "message": "Depth limit reached",
-      "continue_from": ["librarian python healthchecks . hc.api.models/Check#ping()."]
+      "continue_from": ["librarian python healthchecks . `hc.api.models`/Check#ping()."]
     },
     {
       "id": "RELATION_KIND_NOT_COMPUTED",

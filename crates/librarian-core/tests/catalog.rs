@@ -47,7 +47,7 @@ fn every_entry_has_one_fixed_sentence_and_one_id() {
         assert!(message.is_ascii(), "{name}: the sentence is English");
         assert_eq!(Id::parse(name), Some(*id));
     }
-    assert_eq!(Id::ALL.len(), 135);
+    assert_eq!(Id::ALL.len(), 136);
 }
 
 #[test]

@@ -1,0 +1,14 @@
+$ node confere-v10.js <graph v10 rt> rust --scip defs.json --parada1 <run rt> amostra-rt.json estrato-unique.json
+rust: 819 symbols; without identity 0; distinct 819; repeated identities 0; order-marked 2
+   order: src/tuple.rs:12 impl tuple/impl#[Tuple]
+   order: src/tuple.rs:118 impl tuple/impl#[Tuple](+1)
+occurrences: 7854 (calls 2545); without identity 0; repeated identities 0; calls with the order mark 1056 (41.5 %); inside a lambda or closure: 142 (calls 95)
+against the SCIP index: same 692; no definition of its own in the index 127; different 0
+symbols against Parada 1: same 819; different 0; absent from the v10 graph 0
+occurrences against Parada 1: same 7823; only spaces inside strings kept (RD-114) 31; other differences 0; absent 0
+   spaces: method_call_observed parada1=["scene/impl#[ObjectSpec]validate().","\"object.kindmustnotbeempty\".into",1] v10=["scene/impl#[ObjectSpec]validate().","\"object.kind must not be empty\".into",1]
+   spaces: method_call_observed parada1=["scene/impl#[MaterialSpec]validate().","\"material.colorvaluesmustbefinite\".into",1] v10=["scene/impl#[MaterialSpec]validate().","\"material.color values must be finite\".into",1]
+   spaces: method_call_observed parada1=["scene/impl#[MaterialSpec]validate().","\"materialscalarvaluesmustbefinite\".into",1] v10=["scene/impl#[MaterialSpec]validate().","\"material scalar values must be finite\".into",1]
+   spaces: method_call_observed parada1=["scene/impl#[CameraSpec]validate().","\"cameradimensionsmustbegreaterthanzero\".into",1] v10=["scene/impl#[CameraSpec]validate().","\"camera dimensions must be greater than zero\".into",1]
+amostra-rt.json: 70 entries, 69 distinct occKeys; not on exactly one call 0; collisions 0; occKey repeated in the fixture: src/world.rs@1163-1189 (RT-24, RT-52)
+estrato-unique.json: 15 entries, 15 distinct occKeys; not on exactly one call 0; collisions 0; occKey repeated in the fixture: none

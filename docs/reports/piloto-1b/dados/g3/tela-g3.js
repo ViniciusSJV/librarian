@@ -60,7 +60,8 @@ async function pageOnce(browser, base, lang) {
   const bin = L.prepareBinaries(path.join(L.REPO, 'target/release'));
   console.log(`binário: ${L.binaryLine(bin)}`);
   const s = await L.startStudio(bin.pasta, root);
-  const { key } = await s.api('POST', '/api/project', { root: syn });
+  // Step 3 (RD-116): a new folder gets a key.
+  const { key } = await s.api('POST', '/api/project', { root: syn, key: 'sintetico' });
   await s.api('POST', '/api/generate', { key });
   const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true });
   try {

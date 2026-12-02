@@ -91,6 +91,42 @@ function loadGraph(root, key, run) {
 /** Stable key of an occurrence: path and byte span, the same in any run of the same source. */
 const occKey = ev => `${ev.path}@${ev.start_byte}-${ev.end_byte}`;
 
+/** Step 3 (RD-57, RD-115): each distinct occKey of the fixtures must fall on exactly one call of the run's graph,
+ *  with an identity (owner, callee text, order; profile v10), and distinct occKeys on distinct identities: a
+ *  collision would be a hole in the rule of RD-50 before any review exists. An occKey repeated inside a fixture
+ *  (the same call drawn twice) is one identity, listed as information. Only entries of the graph's own files count.
+ *  `fixtures`: [[name, entries]]. */
+function occKeyIdentities(G, fixtures) {
+  const paths = new Set(Object.values(G.g.nodes).filter(n => n.category === 'source').map(n => n.label));
+  const calls = new Map();
+  for (const e of G.g.edges) {
+    if (e.kind !== 'observes' || !/call_observed$/.test(G.g.nodes[e.to].kind)) continue;
+    const k = occKey(e.evidence);
+    (calls.get(k) ?? calls.set(k, []).get(k)).push(G.g.nodes[e.to]);
+  }
+  const out = { fixtures: {}, colisoes: 0, sem_identidade: 0, fora: 0 };
+  for (const [name, entries] of fixtures) {
+    const mine = entries.filter(c => c.ocorrencia && paths.has(c.ocorrencia.split('@')[0]));
+    const keys = [...new Set(mine.map(c => c.ocorrencia))];
+    const r = { entradas: mine.length, occkeys: keys.length, fora: [], sem_identidade: [], colisoes: [], repetidas_na_fixture: [] };
+    const byIdentity = new Map();
+    for (const k of keys) {
+      const ids = mine.filter(c => c.ocorrencia === k).map(c => c.id);
+      if (ids.length > 1) r.repetidas_na_fixture.push(`${k} (${ids.join(', ')})`);
+      const found = calls.get(k) ?? [];
+      if (found.length !== 1) { r.fora.push(`${ids.join(', ')} ${k}: ${found.length} chamadas`); continue; }
+      const o = found[0].occurrence;
+      if (!o) { r.sem_identidade.push(`${ids.join(', ')} ${k}`); continue; }
+      const id = JSON.stringify([o.owner, o.callee_text, o.order]);
+      (byIdentity.get(id) ?? byIdentity.set(id, []).get(id)).push(k);
+    }
+    for (const [id, ks] of byIdentity) if (ks.length > 1) r.colisoes.push(`${ks.join(' e ')} → ${id}`);
+    out.fixtures[name] = r;
+    out.colisoes += r.colisoes.length; out.sem_identidade += r.sem_identidade.length; out.fora += r.fora.length;
+  }
+  return out;
+}
+
 /** Part C's pool: object.method() calls of functions and methods outside tests, without self.m(). */
 function pool(G) {
   const out = [];
@@ -100,7 +136,7 @@ function pool(G) {
     if (o.kind !== 'method_call_observed' || !/function|method/.test(owner.kind)) continue;
     if (/(^|\/)tests?\/|test_|_test\.|\/benches\//.test(e.evidence.path) || owner.label.includes('test')) continue;
     if (!/^[A-Za-z_][\w.]*\.\w+\(/.test(o.label) || /^self\.\w+\(/.test(o.label)) continue;
-    out.push({ edge: e, occ: o, owner, key: occKey(e.evidence), h: crypto.createHash('sha256').update(o.id).digest('hex') });
+    out.push({ edge: e, occ: o, owner, key: occKey(e.evidence) });
   }
   return out;
 }
@@ -226,4 +262,4 @@ function playwright() {
   }
 }
 
-module.exports = { REPO, DEFAULTS, parseArgs, hashProject, startStudio, copyStudio, loadGraph, occKey, pool, answers, readCalls, reasonOf, withStudio, gitHead, prepareBinaries, sourceHash, binaryLine, playwright };
+module.exports = { REPO, DEFAULTS, parseArgs, hashProject, startStudio, copyStudio, loadGraph, occKey, occKeyIdentities, pool, answers, readCalls, reasonOf, withStudio, gitHead, prepareBinaries, sourceHash, binaryLine, playwright };

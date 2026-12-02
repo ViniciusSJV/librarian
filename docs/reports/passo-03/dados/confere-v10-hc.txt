@@ -1,0 +1,15 @@
+$ node confere-v10.js <graph v10 hc> python --parada1 <run hc> amostra-hc.json estrato-unique.json
+python: 4718 symbols; without identity 0; distinct 4718; repeated identities 0; order-marked 3
+   order: hc/settings.py:45 function `hc.settings`/envsecret(+1).
+   order: hc/settings.py:49 function `hc.settings`/envsecret(+2).
+   order: hc/settings.py:41 function `hc.settings`/envsecret().
+occurrences: 61590 (calls 16239); without identity 0; repeated identities 0; calls with the order mark 3855 (23.7 %); inside a lambda or closure: 7 (calls 3)
+symbols against Parada 1: same 4718; different 0; absent from the v10 graph 0
+occurrences against Parada 1: same 56101; only spaces inside strings kept (RD-114) 29; other differences 1; absent 0
+   spaces: keyword_argument parada1=["`hc.accounts.tests.test_close_account`/CloseAccountTestCase#test_it_works().","tags=\"foo a-B_1 baz@\"",1] v10=["`hc.accounts.tests.test_close_account`/CloseAccountTestCase#test_it_works().","tags=\"foo a-B_1  baz@\"",1]
+   spaces: keyword_argument parada1=["`hc.front.tests.test_badges`/BadgesTestCase#setUp().","tags=\"foo a-B_1 baz@\"",1] v10=["`hc.front.tests.test_badges`/BadgesTestCase#setUp().","tags=\"foo a-B_1  baz@\"",1]
+   spaces: method_call_observed parada1=["`hc.integrations.pd.transport`/PagerDuty#notify().","\",\".join",1] v10=["`hc.integrations.pd.transport`/PagerDuty#notify().","\", \".join",1]
+   spaces: method_call_observed parada1=["`hc.front.tests.test_asciitable_tag`/AsciiTableTestCase#test_it_works().","\"\"\"+--------+|Header|+========+|Value|+--------+\"\"\".strip",1] v10=["`hc.front.tests.test_asciitable_tag`/AsciiTableTestCase#test_it_works().","\"\"\"\r\n+--------+\r\n| Header |\r\n+========+\r\n| Value  |\r\n+--------+\r\n\"\"\".strip",1]
+   method_call_observed parada1=["`hc.lib.html`/TextOnlyParser#get_text().","\"\".join",2] v10=["`hc.lib.html`/TextOnlyParser#get_text().","\" \".join",1]
+amostra-hc.json: 171 entries, 171 distinct occKeys; not on exactly one call 0; collisions 0; occKey repeated in the fixture: none
+estrato-unique.json: 15 entries, 15 distinct occKeys; not on exactly one call 0; collisions 0; occKey repeated in the fixture: none

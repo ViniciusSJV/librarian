@@ -198,6 +198,7 @@ catalog! {
     RulesVersionMismatch = "RULES_VERSION_MISMATCH", Error, "The record's rules are not this version's.";
     SuggestionOtherEdition = "SUGGESTION_OTHER_EDITION", Error, "The suggestion belongs to another edition.";
     ProjectRootImmutable = "PROJECT_ROOT_IMMUTABLE", Error, "A project's folder does not change; open the other folder as another project.";
+    ProjectKeyTaken = "PROJECT_KEY_TAKEN", Error, "Another project already has this key; choose another.";
     WriteFailed = "WRITE_FAILED", Error, "The record could not be written.";
     WriteConflict = "WRITE_CONFLICT", Error, "A record already exists with other bytes; nothing was overwritten.";
     RecordUnreadable = "RECORD_UNREADABLE", Error, "A stored record cannot be read.";

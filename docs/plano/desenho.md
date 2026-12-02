@@ -19,7 +19,7 @@
 ## 1. O id de identidade (decisão 47)
  
 - **Forma:** gramática de símbolo do SCIP, legível: `librarian <linguagem> <projeto> . <descritores>`.
-  - Ex.: `librarian python healthchecks . hc.api.models/Check#ping().`
+  - Ex.: `` librarian python healthchecks . `hc.api.models`/Check#ping(). `` (o módulo entre crases pela gramática do SCIP; o exemplo sem crases da decisão 47 foi corrigido pela RD-109)
   - O `.` ocupa o lugar da versão (valor vazio no SCIP): a versão não entra (decisão 29).
 - **Descritores:** na convenção de cada indexador (scip-python, rust-analyzer), para a régua casar com o Librarian pelos descritores, sem tradução. O casamento é pelos descritores, não pela linha inteira (o primeiro pedaço é `librarian`).
   - **A conferir no passo 0** (decisão 30): se a convenção dos indexadores é a suposta (módulo com pontos no Python; caminho de módulo no Rust). Se não bater, os descritores caem para o caminho do arquivo.
@@ -44,7 +44,7 @@
 - **Prova:** faixa de bytes + hash do trecho; linha e coluna derivadas dos bytes.
 - **Fixtures:** casam pela prova em bytes direto no commit congelado (HC `6c05a7a`); sem conversão.
 - **Visto (decisão 35):** cai só quando a própria função muda; nova chamada igual acima, na mesma função → "a revisar" (marca da decisão 49).
-- **Chamada fora de função** (decisão 58): o dono é o módulo (descritor de módulo do SCIP, ex.: `hc.api.urls/`).
+- **Chamada fora de função** (decisão 58): o dono é o módulo (descritor de módulo do SCIP, ex.: `` `hc.api.urls`/ ``; RD-109). O módulo é dono só do que não tem símbolo em volta: a chamada dentro de uma variável do módulo tem a variável como dono (RD-113).
 - **A conferir no passo 0:** unidade de coluna do SCIP (UTF-8, UTF-16 ou UTF-32).
 ## 5. A identidade da ligação (decisão 51; MAP-Q27)
  

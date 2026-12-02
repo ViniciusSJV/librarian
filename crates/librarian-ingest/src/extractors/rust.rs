@@ -23,15 +23,19 @@ pub(crate) struct Rust {
     v7: bool,
     /// Step 2.3a: each receiver_type records the rule that gave the type.
     v8: bool,
+    /// Step 3 (profile v10): each symbol's identity (RD-106 to RD-108) and the closures, for the
+    /// lambda mark of the occurrences inside them (RD-49).
+    v9: bool,
 }
 
-pub(crate) static RUST: Rust = Rust { g6: false, g6d: false, v5: false, v6: false, v7: false, v8: false };
-pub(crate) static RUST_V3: Rust = Rust { g6: true, g6d: false, v5: false, v6: false, v7: false, v8: false };
-pub(crate) static RUST_V4: Rust = Rust { g6: true, g6d: true, v5: false, v6: false, v7: false, v8: false };
-pub(crate) static RUST_V5: Rust = Rust { g6: true, g6d: true, v5: true, v6: false, v7: false, v8: false };
-pub(crate) static RUST_V6: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: false, v8: false };
-pub(crate) static RUST_V7: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: false };
-pub(crate) static RUST_V8: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: true };
+pub(crate) static RUST: Rust = Rust { g6: false, g6d: false, v5: false, v6: false, v7: false, v8: false, v9: false };
+pub(crate) static RUST_V3: Rust = Rust { g6: true, g6d: false, v5: false, v6: false, v7: false, v8: false, v9: false };
+pub(crate) static RUST_V4: Rust = Rust { g6: true, g6d: true, v5: false, v6: false, v7: false, v8: false, v9: false };
+pub(crate) static RUST_V5: Rust = Rust { g6: true, g6d: true, v5: true, v6: false, v7: false, v8: false, v9: false };
+pub(crate) static RUST_V6: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: false, v8: false, v9: false };
+pub(crate) static RUST_V7: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: false, v9: false };
+pub(crate) static RUST_V8: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: true, v9: false };
+pub(crate) static RUST_V9: Rust = Rust { g6: true, g6d: true, v5: true, v6: true, v7: true, v8: true, v9: true };
 
 impl Extractor for Rust {
     fn extract(&self, source: &Source, bytes: &[u8]) -> Extraction {
@@ -61,8 +65,14 @@ impl Extractor for Rust {
             scope: vec![],
             symbols: vec![],
             chunks: vec![],
+            ids: self.v9,
+            descriptors: vec![],
+            impl_segment: None,
         };
         visitor.visit_file(&tree);
+        if self.v9 {
+            super::number_identities(&mut visitor.symbols);
+        }
         Extraction {
             symbols: visitor.symbols,
             chunks: visitor.chunks,
@@ -188,6 +198,26 @@ impl Extractor for Rust {
         &["call_observed", "method_call_observed"]
     }
 
+    /// Step 3: every closure of the file, its whole range (RD-49).
+    fn anonymous_spans(&self, bytes: &[u8]) -> Vec<(usize, usize)> {
+        if !self.v9 {
+            return vec![];
+        }
+        let Ok(text) = std::str::from_utf8(bytes) else { return vec![] };
+        let Ok((tree, offset)) = parse(text) else { return vec![] };
+        struct Closures(usize, Vec<(usize, usize)>);
+        impl<'ast> Visit<'ast> for Closures {
+            fn visit_expr_closure(&mut self, c: &'ast syn::ExprClosure) {
+                let r = c.span().byte_range();
+                self.1.push((r.start + self.0, r.end + self.0));
+                visit::visit_expr_closure(self, c);
+            }
+        }
+        let mut found = Closures(offset, vec![]);
+        found.visit_file(&tree);
+        found.1
+    }
+
     fn matched_only(&self) -> &'static [&'static str] {
         if self.v5 {
             &["name_reference", "struct_pattern", "field_pattern"]
@@ -226,10 +256,39 @@ struct Declarations<'a> {
     scope: Vec<String>,
     symbols: Vec<Symbol>,
     chunks: Vec<Chunk>,
+    /// Step 3: whether symbols get an identity.
+    ids: bool,
+    /// Step 3: the descriptor of each enclosing declaration, and whether it is a function (an
+    /// item inside a function body belongs to the enclosing module, as in rust-analyzer; RD-108).
+    descriptors: Vec<(String, bool)>,
+    /// Step 3: the descriptor of the impl about to be added (RD-107).
+    impl_segment: Option<String>,
 }
 
 impl Declarations<'_> {
-    fn add(&mut self, kind: &str, name: String, span: Span, attrs: &[syn::Attribute]) {
+    /// Adds a declaration and returns its own descriptor (empty before profile v10).
+    fn add(&mut self, kind: &str, name: String, span: Span, attrs: &[syn::Attribute]) -> String {
+        use crate::identity::escape;
+        let segment = if !self.ids {
+            String::new()
+        } else {
+            match kind {
+                "impl" => self.impl_segment.take().unwrap_or_default(),
+                "module" => format!("{}/", escape(&name)),
+                "function" | "method" | "trait_method" => format!("{}().", escape(&name)),
+                "field" | "const" | "static" => format!("{}.", escape(&name)),
+                _ => format!("{}#", escape(&name)),
+            }
+        };
+        let identity = self.ids.then(|| {
+            let mut d = crate::identity::rust_file(&self.source.path);
+            for (s, function) in &self.descriptors {
+                if !function {
+                    d.push_str(s);
+                }
+            }
+            d + &segment
+        });
         let parsed_range = span.byte_range();
         let range = (parsed_range.start + self.offset)..(parsed_range.end + self.offset);
         let id = format!("{}:{}:{}:{}", self.source.id, kind, range.start, range.end);
@@ -244,6 +303,8 @@ impl Declarations<'_> {
             // This is an attribute observation, not evidence that a test ran.
             is_test: attrs.iter().any(|a| a.path().is_ident("test")),
             chunk_id: id.clone(),
+            identity,
+            order_dependent: false,
         });
         self.chunks.push(Chunk {
             id,
@@ -254,6 +315,7 @@ impl Declarations<'_> {
             end_line: crate::line_at(self.bytes, range.end.saturating_sub(1)),
             sha256: hash(&self.bytes[range]),
         });
+        segment
     }
 
     fn span_text(&self, span: Span) -> String {
@@ -277,6 +339,21 @@ impl<'ast> Visit<'ast> for Declarations<'_> {
             syn::Item::Static(i) => Some(("static", i.ident.to_string(), &i.attrs)),
             syn::Item::Impl(i) => {
                 let target = self.span_text(i.self_ty.span());
+                if self.ids {
+                    // RD-107: the trait as rust-analyzer writes it.
+                    use crate::identity::{escape, rust_trait};
+                    let mut segment = format!("impl#[{}]", escape(&target));
+                    if let Some((path, _)) = &i.trait_ {
+                        if let Some(last) = path.segments.last() {
+                            let arguments: Option<Vec<String>> = match &last.arguments {
+                                syn::PathArguments::AngleBracketed(a) => Some(a.args.iter().map(|x| self.span_text(x.span())).collect()),
+                                _ => None,
+                            };
+                            segment += &format!("[{}]", escape(&rust_trait(&last.ident.to_string(), arguments.as_deref(), &target)));
+                        }
+                    }
+                    self.impl_segment = Some(segment);
+                }
                 let name = match &i.trait_ {
                     Some((path, _)) => {
                         format!("impl {} for {}", self.span_text(path.span()), target)
@@ -288,8 +365,9 @@ impl<'ast> Visit<'ast> for Declarations<'_> {
             _ => None,
         };
         if let Some((kind, name, attrs)) = declaration {
-            self.add(kind, name.clone(), item.span(), attrs);
+            let segment = self.add(kind, name.clone(), item.span(), attrs);
             self.scope.push(name);
+            self.descriptors.push((segment, kind == "function"));
             // Named fields are declarations of their struct; tuple fields have no name to match.
             if let (true, syn::Item::Struct(s)) = (self.g6, item) {
                 for field in &s.fields {
@@ -306,6 +384,7 @@ impl<'ast> Visit<'ast> for Declarations<'_> {
             }
             visit::visit_item(self, item);
             self.scope.pop();
+            self.descriptors.pop();
         } else {
             visit::visit_item(self, item);
         }
@@ -313,18 +392,22 @@ impl<'ast> Visit<'ast> for Declarations<'_> {
 
     fn visit_impl_item_fn(&mut self, item: &'ast syn::ImplItemFn) {
         let name = item.sig.ident.to_string();
-        self.add("method", name.clone(), item.span(), &item.attrs);
+        let segment = self.add("method", name.clone(), item.span(), &item.attrs);
         self.scope.push(name);
+        self.descriptors.push((segment, true));
         visit::visit_impl_item_fn(self, item);
         self.scope.pop();
+        self.descriptors.pop();
     }
 
     fn visit_trait_item_fn(&mut self, item: &'ast syn::TraitItemFn) {
         let name = item.sig.ident.to_string();
-        self.add("trait_method", name.clone(), item.span(), &item.attrs);
+        let segment = self.add("trait_method", name.clone(), item.span(), &item.attrs);
         self.scope.push(name);
+        self.descriptors.push((segment, true));
         visit::visit_trait_item_fn(self, item);
         self.scope.pop();
+        self.descriptors.pop();
     }
 }
 

@@ -28,7 +28,7 @@ RD-9 (guardar as ligações; a validação humana ao lado, sem apagar a regra), 
    - A forma é a do `Link.verdict` do contrato v0 (`docs/plano/contrato/delivery-v0.schema.json`).
 2. **O índice "quem chama X"** (RD-51): montado das ligações guardadas, lido ao contrário (cada alvo e cada candidata aponta para a chamada). Não é um segundo registro.
 3. **O registro de vistos** (RD-52), à parte, só de acréscimo (como o `facts.jsonl`, `facts.rs:296-301`):
-   - **visto:** a identidade da ligação; quem, quando, o commit do projeto analisado, de onde veio (ex.: `HC-76`, `UB-8`), a candidata confirmada (ou `OUT_OF_PROJECT`) e a prova do momento (hash do trecho do dono e lista de candidatas);
+   - **visto:** a identidade da ligação, **sem a chave do projeto** (a linguagem, os descritores do dono e a ocorrência relativa a ele: `callee_text` e `order`), para a troca de nome do projeto não invalidar vistos (RD-111); quem, quando, o commit do projeto analisado, de onde veio (ex.: `HC-76`, `UB-8`), a candidata confirmada (ou `OUT_OF_PROJECT`) e a prova do momento (hash do trecho do dono e lista de candidatas);
    - **candidata descartada** (RD-55): o mesmo registro, para uma candidata que a pessoa diz que não pode rodar;
    - **visto retirado:** novo registro, com quem e por quê. Nada é apagado.
    - **Só de pessoa:** o portão de claims recusa visto vindo de agente (`REVIEW_BY_AGENT`; DEC-22). A observação em execução é origem "observada", nunca visto (RD-19, RD-41).
@@ -71,6 +71,7 @@ RD-9 (guardar as ligações; a validação humana ao lado, sem apagar a regra), 
 ## Riscos
 
 - **O tamanho:** guardar todas as ligações do Healthchecks junto da edição (61.506 nós e 116.928 arestas no grafo de hoje, MAP-O107). A Parada 1 mede antes.
+- **A marca de ordem** (RD-49, RD-114) cobre hoje 41,5 % das chamadas do ray tracer e 23,8 % das do Healthchecks (`docs/reports/passo-03/parada-1.md`, seção 3.1). A Parada 1 mede quantos vistos cairiam em `to_review` com uma edição típica.
 - **A validade calculada ao ler** depende do hash do trecho do dono: uma mudança de formatação na função derruba o visto (é o esperado pela RD-50, e deve ficar claro para o usuário).
 - **O `chosen` sai:** as baterias que escolhem homônimos na página quebram; a mudança delas é explicada no relatório.
 - **A carga com casamento ambíguo:** uma `occKey` que não acha a chamada ou acha mais de uma não entra; fica listada para o usuário (RD-57).

@@ -3,7 +3,7 @@
   "request": {
     "contract_version": "0",
     "project": "raytracer",
-    "entry_nodes": ["librarian rust raytracer . illustrative-bin-cena_video/main()."],
+    "entry_nodes": ["librarian rust raytracer . `src/bin/cena_video.rs`/main()."],
     "delivery": "whole_path",
     "direction": "callees",
     "limits": { "depth": 1, "max_nodes": 120 }
@@ -16,7 +16,7 @@
   "edition": "illustrative",
   "nodes": [
     {
-      "id": "librarian rust raytracer . illustrative-bin-cena_video/main().",
+      "id": "librarian rust raytracer . `src/bin/cena_video.rs`/main().",
       "kind": "function",
       "label": "main",
       "proof": {
@@ -36,7 +36,7 @@
   "links": [
     {
       "id": {
-        "owner": "librarian rust raytracer . illustrative-bin-cena_video/main().",
+        "owner": "librarian rust raytracer . `src/bin/cena_video.rs`/main().",
         "callee_text": "balls.len",
         "order": 1
       },

@@ -18,6 +18,31 @@ pub struct Node {
     /// Step 2.3a (profile v9): on a receiver_type occurrence, the rule that gave the written type.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub type_rule: Option<String>,
+    /// Step 3 (profile v10): on a symbol, the SCIP descriptors of its identity (RD-47, RD-111).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub identity: Option<String>,
+    /// Step 3 (profile v10): on an occurrence, its identity relative to its owner (RD-50).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub occurrence: Option<OccurrenceIdentity>,
+    /// Step 3: the identity depends on order (RD-49, RD-114). Absent when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub order_dependent: bool,
+    /// Step 3: the occurrence is inside a lambda or closure; its owner is the function around it
+    /// (RD-49). Absent when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub inside_lambda: bool,
+}
+
+/// Step 3: an occurrence's identity (RD-50; the shape of the contract's `OccurrenceId`). The
+/// owner is given by its descriptors; with the language and the project key it is the owner's
+/// whole identity. `order` counts, in byte order, the owner's occurrences with the same callee
+/// text: calls of both kinds together, any other occurrence among those of its own kind.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct OccurrenceIdentity {
+    pub owner: String,
+    pub callee_text: String,
+    pub order: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -125,6 +150,9 @@ impl Graph {
                 graph.occurrence(catalog, &source.id, found, kinds, catalog.registry.max_candidates, scope);
             }
         }
+        if catalog.registry.identities() {
+            graph.identities(catalog);
+        }
         graph.edges.sort_by(|a, b| {
             (&a.from, &a.kind, &a.to, a.evidence.start_byte).cmp(&(
                 &b.from,
@@ -146,8 +174,61 @@ impl Graph {
                 label,
                 ambiguous_candidates: None,
                 type_rule: None,
+                identity: None,
+                occurrence: None,
+                order_dependent: false,
+                inside_lambda: false,
             },
         );
+    }
+
+    /// Step 3 (RD-49, RD-50, RD-114): each symbol's identity and marks, and each occurrence's
+    /// identity relative to its owner, the order mark and the lambda mark.
+    fn identities(&mut self, catalog: &Catalog) {
+        for s in catalog.symbols.values() {
+            if let Some(node) = self.nodes.get_mut(&s.id) {
+                node.identity = s.identity.clone();
+                node.order_dependent = s.order_dependent;
+            }
+        }
+        // Each occurrence is reached by one edge from its owner (`occurrence` below).
+        let mut by_owner: BTreeMap<&str, Vec<(&str, &Evidence)>> = BTreeMap::new();
+        for e in &self.edges {
+            if catalog.symbols.contains_key(&e.from) && !catalog.symbols.contains_key(&e.to) && !catalog.sources.contains_key(&e.to) {
+                by_owner.entry(&e.from).or_default().push((&e.to, &e.evidence));
+            }
+        }
+        let mut spans: BTreeMap<&str, Vec<(usize, usize)>> = BTreeMap::new();
+        let mut found = Vec::new();
+        for (owner, mut list) in by_owner {
+            list.sort_by(|a, b| (a.1.start_byte, a.1.end_byte, a.0).cmp(&(b.1.start_byte, b.1.end_byte, b.0)));
+            let symbol = &catalog.symbols[owner];
+            let source = &catalog.sources[&symbol.source_id];
+            let Some(extractor) = catalog.registry.extractor(&source.language) else { continue };
+            let lambdas = spans.entry(&symbol.source_id).or_insert_with(|| extractor.anonymous_spans(&catalog.snapshots[&symbol.source_id])).clone();
+            let mut seen: BTreeMap<(String, String), Vec<usize>> = BTreeMap::new();
+            for (id, ev) in list {
+                let node = &self.nodes[id];
+                let call = extractor.call_kinds().contains(&node.kind.as_str());
+                let text = crate::identity::callee_text(&node.label, &source.language, call);
+                let family = if call { "call".to_owned() } else { node.kind.clone() };
+                let inside = lambdas.iter().any(|&(s, e)| s <= ev.start_byte && ev.end_byte <= e && (s, e) != (ev.start_byte, ev.end_byte));
+                let group = seen.entry((family, text.clone())).or_default();
+                group.push(found.len());
+                found.push((id.to_owned(), OccurrenceIdentity { owner: symbol.identity.clone().unwrap_or_default(), callee_text: text, order: group.len() }, inside));
+            }
+            for group in seen.values().filter(|g| g.len() > 1) {
+                for &i in group {
+                    let id = found[i].0.clone();
+                    self.nodes.get_mut(&id).expect("occurrence node").order_dependent = true;
+                }
+            }
+        }
+        for (id, identity, inside) in found {
+            let node = self.nodes.get_mut(&id).expect("occurrence node");
+            node.occurrence = Some(identity);
+            node.inside_lambda = inside;
+        }
     }
 
     /// Bidirectional navigation preserves directed edges. Source nodes are leaves,

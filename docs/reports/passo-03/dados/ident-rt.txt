@@ -1,0 +1,18 @@
+$ node ident.js <run rt> rust raytracer amostra-rt.json estrato-unique.json
+rust: 819 symbols, 819 distinct identities; order-dependent (ORDER_DEPENDENT_IDENTITY): 2
+    src/tuple.rs:12 impl tuple/impl#[Tuple]
+    src/tuple.rs:118 impl tuple/impl#[Tuple(+1)]
+occurrences: 7854 (calls 2545); distinct identities 7854; owner without identity 0; order > 1: 1922 (calls 657)
+occKeys of the graph with more than one occurrence: 335 (with more than one call: 0)
+amostra-rt.json: 70 entries with occKey; found 70; not found 0; occKey with >1 call 0; identity collisions 1
+    COLLISION RT-24,RT-52 {"owner":"librarian rust raytracer . world/impl#[World]intersect_world().","callee_text":"ray.set_transform","order":1}
+    entries whose identity has order > 1: 6
+      {"owner":"librarian rust raytracer . `src/bin/librarian_measure_mesh.rs`/main().","callee_text":"world.groups.push","order":2} RT-09
+      {"owner":"librarian rust raytracer . `src/bin/cena_video.rs`/main().","callee_text":"args.get","order":2} RT-11
+      {"owner":"librarian rust raytracer . world/impl#[World]reflected_color().","callee_text":"comps.object.material","order":2} RT-18
+      {"owner":"librarian rust raytracer . world/impl#[World]refracted_color().","callee_text":"comps.object.material","order":2} RT-20
+      {"owner":"librarian rust raytracer . tuple/tests_tuple/mul_tuple_by_fraction().","callee_text":"Tuple::new","order":2} RT-39
+      {"owner":"librarian rust raytracer . cylinder/tests_cylinder/a_ray_strikes_a_cylinder().","callee_text":"cyl.intersect","order":2} RT-46
+estrato-unique.json: 15 entries with occKey; found 15; not found 0; occKey with >1 call 0; identity collisions 0
+    entries whose identity has order > 1: 1
+      {"owner":"librarian rust raytracer . `src/bin/cena_video.rs`/main().","callee_text":"sorteio.between","order":2} UQ-22

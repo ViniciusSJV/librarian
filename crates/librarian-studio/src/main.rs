@@ -114,7 +114,10 @@ fn route(app: &App, req: &Request) -> Result<Response> {
         ("GET", "/") | ("GET", "/index.html") => Ok(Response::html(std::fs::read(&app.viewer)?)),
         ("GET", "/api/status") => ok(json!({ "studio": true, "data": store::display(&store.dir) })),
         ("GET", "/api/browse") => ok(store::browse(req.param("path"))?),
-        ("POST", "/api/project") => ok(store.open(&field(&req.json()?, "root")?)?),
+        ("POST", "/api/project") => {
+            let body = req.json()?;
+            ok(store.open(&field(&body, "root")?, body["key"].as_str())?)
+        }
         ("GET", "/api/project") => ok(store.project(param("key")?)?),
         ("PUT", "/api/project") => {
             let body = req.json()?;

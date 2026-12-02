@@ -785,6 +785,9 @@ const STRINGS = {
   'project.browse': ['Procurar…', 'Browse…'],
   'project.open': ['Abrir', 'Open'],
   'project.opening': ['Abrindo…', 'Opening…'],
+  'project.key.ask': ['Pasta nova. Que chave este projeto vai ter? Só minúsculas, números e hífen (ex.: healthchecks). A chave entra nos ids e não muda depois.',
+    'New folder. Which key will this project have? Lowercase letters, digits and hyphens only (e.g. healthchecks). The key goes into the ids and does not change later.'],
+  'project.key.cancelled': ['Nenhuma chave escolhida: o projeto não foi aberto.', 'No key chosen: the project was not opened.'],
   'project.reset': ['Limpar', 'Clear'],
   'project.reset.title': ['Fecha o projeto e limpa a tela (grafo, conversa e caminho). Não apaga nada em .studio: reabrindo a pasta, tudo volta.',
     'Closes the project and clears the screen (graph, conversation and path). Deletes nothing in .studio: reopen the folder and everything comes back.'],
@@ -2952,6 +2955,19 @@ async function initStudio() {
 }
 
 // ---- project
+// RD-116: a folder that already has a project opens it; a new one gets the key the person chooses, the field
+// filled with the folder's name. Cancelling opens nothing.
+async function openRoot(root) {
+  try {
+    return await api('POST', '/api/project', { root });
+  } catch (error) {
+    if (error.entry?.id !== 'INVALID_REQUEST' || error.entry?.details?.check !== 'project_key_required') throw error;
+    const key = window.prompt(t('project.key.ask'), error.entry.details.suggested ?? '');
+    if (key == null) throw new Error(t('project.key.cancelled'));
+    return api('POST', '/api/project', { root, key: key.trim() });
+  }
+}
+
 async function openProject(options) {
   const restore = options?.restore === true;
   const root = $('#projectPath').value.trim();
@@ -2973,7 +2989,7 @@ async function openProject(options) {
     // in between would be overwritten by the project opened without being asked about (T25).
     lockProfile(true);
     try {
-      const project = await api('POST', '/api/project', { root });
+      const project = await openRoot(root);
       if (again && project.key === previous) {
         // The same project: the record read now is the new base; an edit stays an edit (takeProfile).
         takeProfile(project);
@@ -5685,6 +5701,7 @@ const CATALOG_PT = {
   RULES_VERSION_MISMATCH: 'As regras do registro não são as desta versão.',
   SUGGESTION_OTHER_EDITION: 'A sugestão é de outra edition.',
   PROJECT_ROOT_IMMUTABLE: 'A pasta do projeto não muda; abra a outra pasta como outro projeto.',
+  PROJECT_KEY_TAKEN: 'Outro projeto já tem esta chave; escolha outra.',
   WRITE_FAILED: 'O registro não pôde ser gravado.',
   WRITE_CONFLICT: 'Já existe um registro com outros bytes; nada foi sobrescrito.',
   RECORD_UNREADABLE: 'Um registro guardado não pode ser lido.',

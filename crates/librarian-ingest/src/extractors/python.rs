@@ -18,13 +18,17 @@ pub(crate) struct Python {
     v5: bool,
     v6: bool,
     v9: bool,
+    /// Step 3 (profile v10): each symbol's identity (RD-109, RD-110) and the lambdas, for the
+    /// lambda mark of the occurrences inside them (RD-49).
+    v10: bool,
 }
 
-pub(crate) static PYTHON: Python = Python { g6: false, v5: false, v6: false, v9: false };
-pub(crate) static PYTHON_V3: Python = Python { g6: true, v5: false, v6: false, v9: false };
-pub(crate) static PYTHON_V5: Python = Python { g6: true, v5: true, v6: false, v9: false };
-pub(crate) static PYTHON_V6: Python = Python { g6: true, v5: true, v6: true, v9: false };
-pub(crate) static PYTHON_V9: Python = Python { g6: true, v5: true, v6: true, v9: true };
+pub(crate) static PYTHON: Python = Python { g6: false, v5: false, v6: false, v9: false, v10: false };
+pub(crate) static PYTHON_V3: Python = Python { g6: true, v5: false, v6: false, v9: false, v10: false };
+pub(crate) static PYTHON_V5: Python = Python { g6: true, v5: true, v6: false, v9: false, v10: false };
+pub(crate) static PYTHON_V6: Python = Python { g6: true, v5: true, v6: true, v9: false, v10: false };
+pub(crate) static PYTHON_V9: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: false };
+pub(crate) static PYTHON_V10: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: true };
 
 impl Extractor for Python {
     fn extract(&self, source: &Source, bytes: &[u8]) -> Extraction {
@@ -48,6 +52,9 @@ impl Extractor for Python {
         let mut walker = Walker::new(self, Some(source), bytes, offset);
         for stmt in suite {
             walker.visit_stmt(stmt);
+        }
+        if self.v10 {
+            super::number_identities(&mut walker.symbols);
         }
         Extraction {
             symbols: walker.symbols,
@@ -75,6 +82,55 @@ impl Extractor for Python {
             walker.found.push(Occurrence { kind: "receiver_type", start: t.start, end: t.end, candidate: Some(name), label_end: None, rule: Some(t.rule) });
         }
         walker.found
+    }
+
+    /// Step 3: every lambda of the file, its whole range (RD-49).
+    fn anonymous_spans(&self, bytes: &[u8]) -> Vec<(usize, usize)> {
+        if !self.v10 {
+            return vec![];
+        }
+        let Ok(text) = std::str::from_utf8(bytes) else { return vec![] };
+        let Ok((suite, offset)) = parse(text) else { return vec![] };
+        struct Lambdas(usize, Vec<(usize, usize)>);
+        impl Visitor for Lambdas {
+            fn visit_expr_lambda(&mut self, node: ast::ExprLambda) {
+                self.1.push((usize::from(node.range.start()) + self.0, usize::from(node.range.end()) + self.0));
+                self.generic_visit_expr_lambda(node);
+            }
+            // The default visitor stops at these; a lambda can be inside any of them.
+            fn visit_keyword(&mut self, node: ast::Keyword) {
+                self.visit_expr(node.value);
+            }
+            fn visit_arguments(&mut self, node: ast::Arguments) {
+                for arg in node.posonlyargs.into_iter().chain(node.args).chain(node.kwonlyargs) {
+                    if let Some(default) = arg.default {
+                        self.visit_expr(*default);
+                    }
+                }
+            }
+            fn visit_comprehension(&mut self, node: ast::Comprehension) {
+                self.visit_expr(node.iter);
+                for condition in node.ifs {
+                    self.visit_expr(condition);
+                }
+            }
+            fn visit_withitem(&mut self, node: ast::WithItem) {
+                self.visit_expr(node.context_expr);
+            }
+            fn visit_match_case(&mut self, node: ast::MatchCase) {
+                if let Some(guard) = node.guard {
+                    self.visit_expr(*guard);
+                }
+                for stmt in node.body {
+                    self.visit_stmt(stmt);
+                }
+            }
+        }
+        let mut found = Lambdas(offset, vec![]);
+        for stmt in suite {
+            found.visit_stmt(stmt);
+        }
+        found.1
     }
 
     fn candidate_kinds(&self) -> &'static [&'static str] {
@@ -666,6 +722,8 @@ struct Walker<'a> {
     g6: bool,
     v5: bool,
     v6: bool,
+    /// Step 3: whether symbols get an identity.
+    ids: bool,
     source: Option<&'a Source>,
     bytes: &'a [u8],
     offset: usize,
@@ -690,7 +748,7 @@ struct Bound {
 
 impl<'a> Walker<'a> {
     fn new(python: &Python, source: Option<&'a Source>, bytes: &'a [u8], offset: usize) -> Self {
-        Self { g6: python.g6, v5: python.v5, v6: python.v6, source, bytes, offset, scope: vec![], symbols: vec![], chunks: vec![], found: vec![],
+        Self { g6: python.g6, v5: python.v5, v6: python.v6, ids: python.v10, source, bytes, offset, scope: vec![], symbols: vec![], chunks: vec![], found: vec![],
             fields: Default::default(), locals: vec![] }
     }
 
@@ -788,6 +846,26 @@ impl<'a> Walker<'a> {
             start = self.bytes[..at].iter().rposition(|&b| b == b'@').unwrap_or(start).min(start);
         }
         let id = format!("{}:{}:{}:{}", source.id, kind, start, end);
+        // Step 3 (RD-109, RD-110): the module between backticks, each enclosing class `C#` and
+        // function `f().`; a property's setter and deleter by their role.
+        let identity = self.ids.then(|| {
+            use crate::identity::escape;
+            let mut d = crate::identity::python_file(&source.path);
+            for (i, name) in scope.iter().enumerate() {
+                let class = self.scope.get(i).is_some_and(|(n, class)| n == name && *class);
+                d += &format!("{}{}", escape(name), if class { "#" } else { "()." });
+            }
+            let role = decorators.iter().find_map(|x| match x {
+                ast::Expr::Attribute(a) if matches!(a.attr.as_str(), "setter" | "deleter") => Some(a.attr.to_string()),
+                _ => None,
+            });
+            d + &match (kind, role) {
+                ("class", _) => format!("{}#", escape(name)),
+                ("function" | "method", Some(role)) => format!("{}({role}).", escape(name)),
+                ("function" | "method", None) => format!("{}().", escape(name)),
+                _ => format!("{}.", escape(name)),
+            }
+        });
         let mut qualified: Vec<&str> = scope.iter().map(String::as_str).collect();
         qualified.push(name);
         // A naming convention observed (pytest), not evidence that a test ran.
@@ -801,6 +879,8 @@ impl<'a> Walker<'a> {
             kind: kind.into(),
             is_test,
             chunk_id: id.clone(),
+            identity,
+            order_dependent: false,
         });
         self.chunks.push(Chunk {
             id,

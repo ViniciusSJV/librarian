@@ -1,0 +1,20 @@
+$ node ident.js <run hc> python healthchecks amostra-hc.json estrato-unique.json
+python: 4718 symbols, 4718 distinct identities; order-dependent (ORDER_DEPENDENT_IDENTITY): 3
+    hc/settings.py:41 function hc.settings/envsecret().
+    hc/settings.py:45 function hc.settings/envsecret(+1).
+    hc/settings.py:49 function hc.settings/envsecret(+2).
+occurrences: 56131 (calls 16239); distinct identities 56131; owner without identity 0; order > 1: 8182 (calls 2481)
+occKeys of the graph with more than one occurrence: 1229 (with more than one call: 0)
+amostra-hc.json: 171 entries with occKey; found 171; not found 0; occKey with >1 call 0; identity collisions 0
+    entries whose identity has order > 1: 16
+      {"owner":"librarian python healthchecks . hc.api.management.commands.sendreports/Command#handle_one_report().","callee_text":"profile.choose_next_report_date","order":2} HC-02
+      {"owner":"librarian python healthchecks . hc.integrations.slack.views/add_complete().","callee_text":"messages.warning","order":2} HC-05
+      {"owner":"librarian python healthchecks . hc.integrations.signal.transport/Signal#send().","callee_text":"logger.error","order":2} HC-10
+      {"owner":"librarian python healthchecks . hc.accounts.migrations.`0018_auto_20190112_1426`/create_projects().","callee_text":"Profile.objects.all","order":2} HC-16
+      {"owner":"librarian python healthchecks . hc.accounts.admin/ProfileAdmin#get_queryset().","callee_text":"qs.annotate","order":2} HC-22
+      {"owner":"librarian python healthchecks . hc.api.management.commands.smtpd/_process_message().","callee_text":"Check.objects.get","order":2} HC-41
+      {"owner":"librarian python healthchecks . hc.integrations.email.forms/EmailForm#clean().","callee_text":"self.cleaned_data.get","order":2} HC-45
+      {"owner":"librarian python healthchecks . hc.integrations.discord.views/add_complete().","callee_text":"request.GET.get","order":2} HC-50
+estrato-unique.json: 15 entries with occKey; found 15; not found 0; occKey with >1 call 0; identity collisions 0
+    entries whose identity has order > 1: 1
+      {"owner":"librarian python healthchecks . hc.front.views/_tags_counts().","callee_text":"check.tags_list","order":3} UQ-5

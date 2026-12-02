@@ -111,7 +111,8 @@ async function levels(api, root) {
   const fx = readJson(path.join(FIX, 'niveis.json')), out = [];
   const runs = {};
   for (const p of ['py', 'rs']) {
-    const { key } = await api('POST', '/api/project', { root: path.join(__dirname, 'sinteticos', p) });
+    // Step 3 (RD-116): a new folder gets a key; the synthetic projects are named by their language.
+    const { key } = await api('POST', '/api/project', { root: path.join(__dirname, 'sinteticos', p), key: `sintetico-${p}` });
     const { id: run } = await api('POST', '/api/generate', { key });
     runs[p] = { key, run, G: L.loadGraph(root, key, run) };
   }
@@ -263,7 +264,9 @@ async function project(ask, root, lang, key, run) {
     executores.push({ id: c.id, executor: c.verdade.executor, dono_no_grafo: p ? `${p.owner.label}` : null, mostra: shows });
   }
   const uses = await usesOf(api, key, run, G);
-  return { pop, sample, executores, G, A, usos: uses ? { invariante: invariant(uses, calls), amostra: usesSample(lang, G, uses) } : null };
+  // Step 3 (RD-57, RD-115): the fixtures' occKeys as occurrence identities, without collision.
+  const ocorrencias = L.occKeyIdentities(G, [[`amostra-${lang}`, fx.chamadas], ['estrato-unique', readJson(path.join(FIX, 'estrato-unique.json')).chamadas]]);
+  return { pop, sample, executores, G, A, ocorrencias, usos: uses ? { invariante: invariant(uses, calls), amostra: usesSample(lang, G, uses) } : null };
 }
 
 async function facts(api, root, key, run) {
@@ -326,6 +329,8 @@ function gate(now, base) {
     if (!now.projetos?.[lang] || !base.projetos?.[lang]) continue;
     const a = comparable(now, base, lang), b = base.projetos[lang].amostra_contagem;
     if ((a.link_falso ?? 0) > (b.link_falso ?? 0)) fail.push(`${LANGS[lang]}: link_falso subiu de ${b.link_falso ?? 0} para ${a.link_falso}`);
+    const o = now.projetos[lang].ocorrencias;
+    if (o && (o.colisoes || o.sem_identidade || o.fora)) fail.push(`${LANGS[lang]}: identidades das ocorrências das fixtures: ${o.colisoes} colisão(ões), ${o.sem_identidade} sem identidade, ${o.fora} fora de uma chamada só`);
     if ((a.correta ?? 0) < (b.correta ?? 0)) fail.push(`${LANGS[lang]}: corretas caíram de ${b.correta ?? 0} para ${a.correta ?? 0}`);
     if (a['ocorrência não encontrada']) fail.push(`${LANGS[lang]}: ${a['ocorrência não encontrada']} chamada(s) da amostra não encontrada(s) no run novo`);
   }
@@ -429,12 +434,18 @@ function report(r, base, fail) {
       `| ${c.nao_depende ?? 0}${delta(c.nao_depende ?? 0, b && (b.nao_depende ?? 0))} | ${c.correto ?? 0}${delta(c.correto ?? 0, b && (b.correto ?? 0))} | ${c.suspeito ?? 0}${delta(c.suspeito ?? 0, b && (b.suspeito ?? 0))} | ${c.errado ?? 0}${delta(c.errado ?? 0, b && (b.errado ?? 0))} | ${(c['fato não encontrado'] ?? 0) + (c['ocorrência não encontrada'] ?? 0)} |`, '');
     for (const k of ['correto', 'suspeito', 'errado']) L1.push(`- ${k}: ${r.fatos.filter(f => f.classificacao === k).map(f => f.id).join(', ') || '—'}`);
   }
+  if (r.projetos && Object.values(r.projetos).some(p => p.ocorrencias)) {
+    L1.push('', '## Identidades das ocorrências das fixtures (passo 3; RD-57, RD-115)', '', 'Cada `occKey` distinta cai numa chamada só do run novo, com identidade (dono, texto chamado, ordem), e `occKey` distintas têm identidades distintas.', '', '| Projeto | Fixture | Entradas | occKey distintas | Fora de uma chamada só | Sem identidade | Colisões | occKey repetida na fixture |', '|---|---|---|---|---|---|---|---|');
+    for (const [lang, p] of Object.entries(r.projetos)) for (const [name, f] of Object.entries(p.ocorrencias?.fixtures ?? {}))
+      L1.push(`| ${LANGS[lang]} | ${name} | ${f.entradas} | ${f.occkeys} | ${f.fora.length} | ${f.sem_identidade.length} | ${f.colisoes.length} | ${f.repetidas_na_fixture.join('; ') || '—'} |`);
+    for (const p of Object.values(r.projetos)) for (const f of Object.values(p.ocorrencias?.fixtures ?? {})) for (const x of [...f.fora, ...f.sem_identidade, ...f.colisoes]) L1.push(`- ${x}`);
+  }
   if (r.editions) {
     L1.push('', '## Editions antigas e .studio original', '');
     for (const e of r.editions) L1.push(`- ${e.projeto}/${e.run}: ${e.ok ? 'verify-graph ok, arquivos iguais' : 'FALHOU: ' + e.detalhe}; grafo do run novo ${e.grafo_novo_igual ? 'igual' : 'diferente'} ao antigo`);
     L1.push(`- .studio original: ${r.studio_original.inalterado ? 'inalterado' : 'MUDOU'} (${Object.entries(r.studio_original.depois).map(([k, v]) => `${k}: ${v.files} arquivos, ${v.sha256.slice(0, 12)}…`).join('; ')})`);
   }
-  L1.push('', '## Regra do portão', '', 'Reprova se, em Python ou em Rust: link_falso aumentar; corretas diminuírem; uma chamada da amostra sumir do run novo; houver exceção na invariante do used_by (2.4d); um uso ligado falso aumentar ou um uso da verdade sumir na amostra de usos que a linha de base tem; uma edition antiga falhar no verify-graph ou mudar; ou o .studio original mudar. candidatos_falsos, ambíguas, a população, os níveis e a auditoria dos fatos são registrados com a variação. Uma exceção só vale com justificativa caso a caso e aprovação do usuário.', '');
+  L1.push('', '## Regra do portão', '', 'Reprova se, em Python ou em Rust: link_falso aumentar; corretas diminuírem; uma chamada da amostra sumir do run novo; houver exceção na invariante do used_by (2.4d); um uso ligado falso aumentar ou um uso da verdade sumir na amostra de usos que a linha de base tem; uma edition antiga falhar no verify-graph ou mudar; o .studio original mudar; ou, desde o passo 3, uma `occKey` das fixtures não cair numa chamada só com identidade, ou duas `occKey` distintas terem a mesma identidade. candidatos_falsos, ambíguas, a população, os níveis e a auditoria dos fatos são registrados com a variação. Uma exceção só vale com justificativa caso a caso e aprovação do usuário.', '');
   if (base) L1.push(fail.length ? `**REPROVADO**\n\n${fail.map(f => `- ${f}`).join('\n')}` : '**APROVADO** contra a linha de base.');
   else L1.push('Sem `--base`: só medição, sem decisão.');
   return L1.join('\n') + '\n';
@@ -460,7 +471,9 @@ function report(r, base, fail) {
   } else {
     if (!opt.studio) throw new Error('uso: --studio <pasta .studio> [--bin <dir>] [--saida <dir>] [--base <json>]  (ou --so-sinteticos)');
     const studio = path.resolve(opt.studio);
-    const refs = Object.fromEntries(Object.entries(L.DEFAULTS).map(([lang, s]) => [lang, s.split('/')]));
+    // `--refs hc=<key>/<run>,rt=<key>/<run>`: other reference runs (step 3: the rehearsal of the migration on a copy).
+    const given = typeof opt.refs === 'string' ? Object.fromEntries(opt.refs.split(',').map(x => x.split('='))) : {};
+    const refs = Object.fromEntries(Object.entries({ ...L.DEFAULTS, ...given }).map(([lang, s]) => [lang, s.split('/')]));
     // The run generated now must come from the same source as the reference run.
     for (const [lang, [key, run]] of Object.entries(refs)) {
       const rec = readJson(path.join(studio, 'projects', key, 'runs', run, 'run.json'));
@@ -476,9 +489,9 @@ function report(r, base, fail) {
         const fresh = await api('POST', '/api/generate', { key });
         const old = readJson(path.join(root, '.studio', 'projects', key, 'runs', run, 'run.json'));
         process.stderr.write(`${key}: run novo ${fresh.id}; medindo...\n`);
-        const { pop, sample, executores, usos } = await project(api, root, lang, key, fresh.id);
+        const { pop, sample, executores, usos, ocorrencias } = await project(api, root, lang, key, fresh.id);
         result.projetos[lang] = { run_novo: fresh.id, grafo_novo_igual_ao_de_referencia: fresh.graph_sha256 === old.graph_sha256, populacao: pop,
-          amostra_contagem: count(sample, 'categoria'), parte_c_contagem: count(sample.filter(s => s.parte_c), 'categoria'), estimativa_populacao: estimate(sample, pop), amostra: sample, executores, usos };
+          amostra_contagem: count(sample, 'categoria'), parte_c_contagem: count(sample.filter(s => s.parte_c), 'categoria'), estimativa_populacao: estimate(sample, pop), amostra: sample, executores, usos, ocorrencias };
         if (lang === 'hc') result.fatos = await facts(api, root, key, fresh.id);
         for (const r of oldRuns[key]) {
           const dir = path.join(root, '.studio', 'projects', key, 'runs', r);

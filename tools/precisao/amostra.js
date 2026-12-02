@@ -1,9 +1,15 @@
 // Picks the extended sample (step 2.0) and writes its skeleton, without the truth. Run once, over the
 // baseline; the fixture it writes is what the gate measures afterwards, and the truth is filled by hand.
 // Usage: node tools/precisao/amostra.js --studio <.studio> [--bin target/release] --saida <dir>
+// Since step 3 (RD-57, RD-119) the order is sha256(SEED | occKey), as estrato-unique.js draws: the occKey (path
+// and bytes) is the same in any run of the same source, while the proof id changed with the id format. The
+// fixtures drawn before (amostra-hc.json, amostra-rt.json, by the sha256 of the proof id) do not change; running
+// this again draws another sample.
 'use strict';
-const fs = require('fs'), path = require('path');
+const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const L = require('./lib');
+const SEED = 'amostra-passo-3-2026-12-01';
+const order = p => crypto.createHash('sha256').update(`${SEED}|${p.key}`).digest('hex');
 
 // Calls per stratum. The Part C calls come first and count toward their stratum.
 const QUOTAS = {
@@ -27,7 +33,7 @@ const stratum = a => a.resolution === 'unique' ? `unique->${a.targets[0].kind ==
       const owners = new Map();
       for (const p of P) (owners.get(p.owner.id) ?? owners.set(p.owner.id, []).get(p.owner.id)).push(p.occ.id);
       const A = await L.answers(api, key, run, G, owners);
-      const sorted = [...P].sort((a, b) => a.h.localeCompare(b.h));
+      const sorted = [...P].sort((a, b) => order(a).localeCompare(order(b)));
       // Part C: hash order, one call per file.
       const picked = [], files = new Set();
       for (const p of sorted) {

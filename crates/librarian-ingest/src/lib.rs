@@ -5,6 +5,7 @@ pub mod evidence;
 pub mod inventory;
 mod extractors;
 pub mod graph;
+pub mod identity;
 pub mod owner;
 pub mod prepare;
 pub mod resolve;
@@ -22,6 +23,7 @@ use std::{
 };
 
 pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+/// Edition format of the profiles v1 to v9; the v10 profile writes 2 (step 3, RD-112).
 pub const SCHEMA_VERSION: u32 = 1;
 /// Frozen v1 profile (Rust only); still read and reproducible with `generate_with_profile`.
 pub const EXTRACTOR: &str = "librarian-ingest/0.1.0;syn/3.0.5;rust-structural-v1";
@@ -48,10 +50,14 @@ pub const EXTRACTOR_V7: &str =
 /// v7 plus, in Rust, the written type of the base of a field access or write.
 pub const EXTRACTOR_V8: &str =
     "librarian-ingest/0.8.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v6;python-structural-v4";
-/// Current profile (step 2.3a): v8 plus the rule that gave each receiver_type (`type_rule`), in
+/// Step 2.3a: v8 plus the rule that gave each receiver_type (`type_rule`), in
 /// Rust and Python; Python records receiver_type and a class as a candidate of a method call.
 pub const EXTRACTOR_V9: &str =
     "librarian-ingest/0.9.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v7;python-structural-v5";
+/// Current profile (step 3): v9 plus the identity of each symbol and occurrence (RD-106 to
+/// RD-114). Its editions are schema version 2.
+pub const EXTRACTOR_V10: &str =
+    "librarian-ingest/0.10.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v8;python-structural-v6";
 const RECORDS: [&str; 4] = [
     "sources.jsonl",
     "symbols.jsonl",
@@ -129,6 +135,14 @@ pub struct Symbol {
     pub kind: String,
     pub is_test: bool,
     pub chunk_id: String,
+    /// Step 3 (profile v10): the SCIP descriptors of the symbol's identity, without
+    /// `librarian <language> <project> .` (RD-47, RD-111). Absent before v10.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub identity: Option<String>,
+    /// Step 3: the identity depends on the order of declarations with the same descriptors and
+    /// no role (RD-49). Absent when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub order_dependent: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -376,7 +390,7 @@ fn generate_with(
         serde_json::to_vec_pretty(&diagnostics)?,
     ];
     let manifest = Manifest {
-        schema_version: SCHEMA_VERSION,
+        schema_version: registry.schema_version(),
         extractor: registry.identity.into(),
         config: config.clone(),
         git,
@@ -431,7 +445,7 @@ impl Catalog {
         config_check(&manifest.config)?;
         // The edition's own profile verifies it; a newer extractor is never tried instead.
         let registry = Registry::for_identity(&manifest.extractor)
-            .filter(|r| manifest.schema_version == SCHEMA_VERSION && manifest.limits == r.limits())
+            .filter(|r| manifest.schema_version == r.schema_version() && manifest.limits == r.limits())
             .ok_or(Notice::new(Id::EditionIntegrityFailed).with("check", "schema_extractor_or_limits"))?;
         if manifest
             .files

@@ -29,6 +29,19 @@ pub struct Node {
     /// Absent in graphs of profiles before v9 and on every other node.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub type_rule: Option<String>,
+    /// Step 3 (profile v10): on a symbol, the SCIP descriptors of its identity (RD-47, RD-111).
+    /// Absent before v10.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub identity: Option<String>,
+    /// Step 3 (profile v10): on an occurrence, its identity relative to its owner (RD-50).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub occurrence: Option<super::OccurrenceIdentity>,
+    /// Step 3: the identity depends on order (RD-49, RD-114). Absent when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub order_dependent: bool,
+    /// Step 3: the occurrence is inside a lambda or closure (RD-49). Absent when false.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub inside_lambda: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -89,6 +102,10 @@ impl Graph {
                     label: n.label.clone(),
                     ambiguous_candidates: n.ambiguous_candidates,
                     type_rule: n.type_rule.clone(),
+                    identity: n.identity.clone(),
+                    occurrence: n.occurrence.clone(),
+                    order_dependent: n.order_dependent,
+                    inside_lambda: n.inside_lambda,
                 };
                 (id.clone(), node)
             })

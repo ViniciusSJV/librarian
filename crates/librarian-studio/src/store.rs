@@ -278,22 +278,60 @@ impl Store {
         Ok(self.run_dir(key, run)?.join("edition"))
     }
 
-    /// Opens (or creates) the project for a folder. A `librarian.json` there seeds the settings.
-    pub fn open(&self, root: &str) -> Result<Value> {
+    /// Opens the project of a folder, or creates it with the key the person chose (RD-48, RD-116).
+    /// A folder that already has a project opens it, whatever key is sent. A new folder needs a key:
+    /// lowercase letters, digits and hyphens, up to 40, not taken; without one, the refusal says the
+    /// folder's name as the suggestion. A `librarian.json` there seeds the settings; `origin.json`
+    /// records the Git URL, if any, apart from the key (the commit of each run is in its `run.json`).
+    pub fn open(&self, root: &str, key: Option<&str>) -> Result<Value> {
         let root = display(&Path::new(root.trim()).canonicalize()?);
+        if let Some(existing) = self.project_of(&root)? {
+            return self.project(&existing);
+        }
         let name = Path::new(&root)
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_else(|| "project".into());
-        let key = format!("{}-{}", slug(&name), &hash(root.to_lowercase().as_bytes())[..8]);
-        let dir = self.dir.join("projects").join(&key);
-        let file = dir.join("project.json");
-        if !file.is_file() {
-            fs::create_dir_all(dir.join("runs"))?;
-            let settings = initial_settings(&name, &root)?;
-            fs::write(&file, serde_json::to_vec_pretty(&settings)?)?;
+        let Some(key) = key.map(str::trim).filter(|k| !k.is_empty()) else {
+            return Err(Notice::new(Id::InvalidRequest).with("check", "project_key_required").with("suggested", slug(&name)).into());
+        };
+        if key.len() > 40 || !key.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-') {
+            return Err(Notice::new(Id::InvalidRequest).with("check", "project_key_invalid").with("key", key).with("rule", "^[a-z0-9-]{1,40}$").into());
         }
-        self.project(&key)
+        let dir = self.dir.join("projects").join(key);
+        let settings = initial_settings(&name, &root)?;
+        fs::create_dir_all(self.dir.join("projects"))?;
+        // create_dir fails if the key exists: a taken key is refused, never shared.
+        match fs::create_dir(&dir) {
+            Ok(()) => {}
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => return Err(Notice::new(Id::ProjectKeyTaken).with("key", key).into()),
+            Err(e) => return Err(e.into()),
+        }
+        fs::create_dir(dir.join("runs"))?;
+        let origin = json!({ "opened": root, "git_url": git_url(&root), "recorded_at": stamp() });
+        fs::write(dir.join("origin.json"), serde_json::to_vec_pretty(&origin)?)?;
+        fs::write(dir.join("project.json"), serde_json::to_vec_pretty(&settings)?)?;
+        self.project(key)
+    }
+
+    /// The key of the project a folder already has: its settings' root or the folder it was opened
+    /// from (`origin.json`), compared without case, as Windows paths are.
+    fn project_of(&self, root: &str) -> Result<Option<String>> {
+        let Ok(entries) = fs::read_dir(self.dir.join("projects")) else { return Ok(None) };
+        let wanted = root.to_lowercase();
+        let mut keys: Vec<String> = entries.filter_map(|e| e.ok()?.file_name().into_string().ok()).collect();
+        keys.sort();
+        for key in keys {
+            let dir = self.dir.join("projects").join(&key);
+            let Ok(bytes) = fs::read(dir.join("project.json")) else { continue };
+            let Ok(settings) = serde_json::from_slice::<Value>(&bytes) else { continue };
+            let opened = fs::read(dir.join("origin.json")).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok());
+            let same = |v: &Value| v.as_str().is_some_and(|s| s.to_lowercase() == wanted);
+            if same(&settings["root"]) || opened.as_ref().is_some_and(|o| same(&o["opened"])) {
+                return Ok(Some(key));
+            }
+        }
+        Ok(None)
     }
 
     pub fn project(&self, key: &str) -> Result<Value> {
@@ -1504,6 +1542,12 @@ pub fn safe_id(id: &str) -> Result<&str> {
     }
 }
 
+/// The URL of the folder's `origin` Git remote, if it has one (RD-48).
+fn git_url(root: &str) -> Option<String> {
+    let out = std::process::Command::new("git").arg("-C").arg(root).args(["remote", "get-url", "origin"]).output().ok()?;
+    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_owned()).filter(|u| !u.is_empty())
+}
+
 fn slug(name: &str) -> String {
     let s: String = name
         .chars()
@@ -1754,6 +1798,52 @@ mod tests {
     fn format_now() -> AnswerFormat {
         if super::PROSE_FOR_TESTS.with(|p| p.get()) { AnswerFormat::Prose } else { AnswerFormat::Claims }
     }
+
+    /// A project key of its own for each test (RD-116): the execution copies live outside `.studio`,
+    /// by key (`execution.rs`), so tests running together must not share one.
+    fn test_key() -> String {
+        static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        format!("project-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed))
+    }
+
+    /// RD-116: a new folder needs a key, which is checked and never shared; a folder with a project
+    /// opens it whatever key is sent; the origin is recorded apart.
+    #[test]
+    fn the_key_of_a_project_is_chosen_checked_and_unique() {
+        let scratch = std::env::temp_dir().join(format!("librarian-key-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&scratch);
+        for p in ["a", "b"] {
+            fs::create_dir_all(scratch.join(p)).unwrap();
+            fs::write(scratch.join(p).join("x.py"), "def f():\n    return 1\n").unwrap();
+        }
+        let store = Store { dir: scratch.join(".studio") };
+        let id = |r: Result<Value>| -> (String, String) {
+            let e = r.unwrap_err();
+            let n = e.downcast_ref::<Notice>().expect("a catalog entry");
+            (n.id.as_str().to_owned(), serde_json::to_string(&n.details).unwrap())
+        };
+        let a = display(&scratch.join("a"));
+        let (refused, details) = id(store.open(&a, None));
+        assert_eq!(refused, "INVALID_REQUEST");
+        assert!(details.contains("project_key_required") && details.contains("\"suggested\":\"a\""), "{details}");
+        for bad in ["Healthchecks", "a b", "a_b", "", &"x".repeat(41)] {
+            let r = store.open(&a, Some(bad));
+            if bad.is_empty() { assert!(id(r).1.contains("project_key_required")); } else { assert!(id(r).1.contains("project_key_invalid"), "{bad}"); }
+        }
+        let opened = store.open(&a, Some("healthchecks")).unwrap();
+        assert_eq!(opened["key"], "healthchecks");
+        let origin: Value = serde_json::from_slice(&fs::read(scratch.join(".studio/projects/healthchecks/origin.json")).unwrap()).unwrap();
+        assert_eq!(origin["opened"], a.as_str());
+        // The same folder again, with or without another key: the same project.
+        assert_eq!(store.open(&a, None).unwrap()["key"], "healthchecks");
+        assert_eq!(store.open(&a.to_uppercase(), Some("other")).unwrap()["key"], "healthchecks");
+        assert!(!scratch.join(".studio/projects/other").exists());
+        // Another folder cannot take the key.
+        let (taken, _) = id(store.open(&display(&scratch.join("b")), Some("healthchecks")));
+        assert_eq!(taken, "PROJECT_KEY_TAKEN");
+        assert_eq!(store.open(&display(&scratch.join("b")), Some("raytracer")).unwrap()["key"], "raytracer");
+        let _ = fs::remove_dir_all(&scratch);
+    }
     use super::*;
     use librarian_ingest::evidence::{
         Incomparable, InventoryRuleOrigin, MeasureDivergence, MeasureSelectionBasis, MeasureSide, NotComparable, Representation, RetryRule,
@@ -1791,7 +1881,7 @@ mod tests {
         let scratch = project();
         let root = scratch.0.join("project");
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let git = |args: &[&str]| {
             let out = std::process::Command::new("git").arg("-C").arg(&root).args(["-c", "user.name=t", "-c", "user.email=t@t"]).args(args).output().unwrap();
             assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
@@ -1844,7 +1934,7 @@ mod tests {
         git(&["add", "-A"]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         (scratch, store, key, root)
     }
 
@@ -1994,11 +2084,11 @@ mod tests {
     fn open_generate_and_ask_light_the_graph_and_prepare_a_numbered_query() {
         let scratch = project();
         let store = Store { dir: scratch.0.join("studio") };
-        let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
+        let opened = store.open(&display(&scratch.0.join("project")), Some(&test_key())).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         assert!(key.starts_with("project-"));
         // Reopening the same folder finds the same project.
-        assert_eq!(store.open(&display(&scratch.0.join("project"))).unwrap()["key"], key);
+        assert_eq!(store.open(&display(&scratch.0.join("project")), Some(&test_key())).unwrap()["key"], key);
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         assert_eq!(settings.inputs, ["src", "Cargo.toml"]);
         // Every question asks for claims (step 1); this test follows the prose query, as earlier code wrote it.
@@ -2060,7 +2150,7 @@ mod tests {
     fn claims_questions_derive_a_checked_context_and_pasted_answers_are_checked() {
         let scratch = project();
         let store = Store { dir: scratch.0.join("studio") };
-        let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
+        let opened = store.open(&display(&scratch.0.join("project")), Some(&test_key())).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
@@ -2164,7 +2254,7 @@ mod tests {
     fn approved_facts_pass_every_gate_and_are_rechecked_against_later_editions() {
         let scratch = project();
         let store = Store { dir: scratch.0.join("studio") };
-        let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
+        let opened = store.open(&display(&scratch.0.join("project")), Some(&test_key())).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
@@ -2261,7 +2351,7 @@ mod tests {
     fn chain_steps_carry_checked_locations_and_current_reviewed_facts_never_the_text() {
         let scratch = project();
         let store = Store { dir: scratch.0.join("studio") };
-        let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
+        let opened = store.open(&display(&scratch.0.join("project")), Some(&test_key())).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
@@ -2326,7 +2416,7 @@ mod tests {
         // Two `trace`: only the qualified name settles which one.
         fs::write(scratch.0.join("project/src/lib.rs"), "pub struct Camera;\n\nimpl Camera {\n    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;\n        direction\n    }\n\n    pub fn trace(&self) -> f64 {\n        1.0\n    }\n}\n\npub struct World;\n\nimpl World {\n    pub fn trace(&self) -> f64 {\n        0.0\n    }\n}\n").unwrap();
         let store = Store { dir: scratch.0.join("studio") };
-        let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
+        let opened = store.open(&display(&scratch.0.join("project")), Some(&test_key())).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
@@ -2362,7 +2452,7 @@ mod tests {
     fn allow_patch_is_fixed_with_the_question_and_checks_proposed_edits() {
         let scratch = project();
         let store = Store { dir: scratch.0.join("studio") };
-        let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
+        let opened = store.open(&display(&scratch.0.join("project")), Some(&test_key())).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
@@ -2422,7 +2512,7 @@ mod tests {
         )
         .unwrap();
         let store = Store { dir: scratch.0.join("studio") };
-        let opened = store.open(&display(&root)).unwrap();
+        let opened = store.open(&display(&root), Some(&test_key())).unwrap();
         let settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         assert_eq!(settings.inputs, ["src"]);
         assert_eq!((settings.top, settings.depth, settings.radius, settings.exclude_tests), (3, 1, 1, true));
@@ -2452,7 +2542,7 @@ mod tests {
     fn path_questions_ask_one_picked_declaration_at_a_time() {
         let scratch = project();
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&scratch.0.join("project"))).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&scratch.0.join("project")), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let catalog = Catalog::load(&store.edition(&key, &run).unwrap()).unwrap();
         let id = |name: &str| catalog.symbols().values().find(|s| s.name == name).unwrap().id.clone();
@@ -2505,7 +2595,7 @@ mod tests {
         let scratch = project();
         let root = scratch.0.join("project");
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         // A question whose words "fica" and "hoje" touch no result: candidates for stop words.
         store.ask(&key, &run, "Onde fica o ray_from_pixel da Camera hoje?").unwrap();
@@ -2606,7 +2696,7 @@ mod tests {
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let refusal = |r: Result<Value>| r.err().unwrap().to_string();
 
@@ -2693,7 +2783,7 @@ mod tests {
         let scratch = project();
         let root = scratch.0.join("project");
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sources = |v: &Value| -> Vec<String> { v["inventory"]["rules"].as_array().unwrap().iter().map(|r| r["source"].as_str().unwrap().to_owned()).collect() };
 
@@ -2716,7 +2806,7 @@ mod tests {
         let root = scratch.0.join("project");
         fs::write(root.join("src/scan.rs"), "fn norm(v: f64) -> f64 {\n    v.sqrt()\n}\n\npub fn scan(xs: &[f64]) -> f64 {\n    let mut t = 0.0;\n    for x in xs {\n        t += norm(*x);\n    }\n    t\n}\n").unwrap();
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let found = store.inventory(&key, &run).unwrap();
         let looped = found["inventory"]["loops"].as_array().unwrap().iter().find(|l| l["symbol_name"] == "scan").unwrap().clone();
@@ -2760,7 +2850,7 @@ mod tests {
         git(&["add", "project"]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
         store.approve_command(&key, "probe", &sha).unwrap();
@@ -2822,7 +2912,7 @@ librarian-measure calls=5 at=src/lib.rs:7
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
         store.approve_command(&key, "contagem", &sha).unwrap();
@@ -2882,7 +2972,7 @@ librarian-measure memory_mb=100
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
         store.approve_command(&key, "medir", &sha).unwrap();
@@ -2932,7 +3022,7 @@ librarian-measure memory_mb=100
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         // Before any measure: a question the rules know asks for it, any other is for the model.
         let early = store.performance_question(&key, &run, "Quais funções pesam?").unwrap();
@@ -3011,7 +3101,7 @@ librarian-measure memory_mb=100
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
         store.approve_command(&key, "contagem", &sha).unwrap();
@@ -3230,7 +3320,7 @@ librarian-measure memory_mb=100
         fs::remove_file(root.join("src/lib.rs")).unwrap();
         fs::write(root.join("src/app.py"), "def demo():\n    return {\"a\": 1}\n").unwrap();
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         // Still the same "no measure" answer, the one the route turns into a 404.
         assert!(store.hotspots(&key, &run).unwrap_err().to_string().starts_with("No whole measure"));
@@ -3375,7 +3465,7 @@ librarian-measure memory_mb=100
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
         store.approve_command(&key, "manual", &sha).unwrap();
@@ -3601,7 +3691,7 @@ librarian-measure memory_mb=100
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
         store.approve_command(&key, "contagem", &sha).unwrap();
@@ -3677,7 +3767,7 @@ librarian-measure memory_mb=100
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         (scratch, store, key, run)
     }
@@ -3950,7 +4040,7 @@ librarian-measure memory_mb=100
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
         store.approve_command(&key, "contagem", &sha).unwrap();
@@ -4119,7 +4209,7 @@ librarian-measure memory_mb=100
         let scratch = project();
         fs::write(scratch.0.join("project/src/lib.rs"), source).unwrap();
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&scratch.0.join("project"))).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&scratch.0.join("project")), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let catalog = Catalog::load(&store.edition(&key, &run).unwrap()).unwrap();
         (scratch, catalog)
@@ -4173,7 +4263,7 @@ librarian-measure memory_mb=100
         let scratch = project();
         let root = scratch.0.join("project");
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let node = symbol_id(&store, &key, &run, "ray_from_pixel");
         (scratch, store, key, run, node)
@@ -4784,7 +4874,7 @@ librarian-measure memory_mb=100
         git(&["add", "."]);
         git(&["commit", "-q", "-m", "x"]);
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let sha = store.commands(&key).unwrap()["commands"][0]["sha256"].as_str().unwrap().to_owned();
         store.approve_command(&key, "probe", &sha).unwrap();
@@ -4887,7 +4977,7 @@ librarian-measure memory_mb=100
     fn opened() -> (Scratch, Store, String, Settings) {
         let scratch = project();
         let store = Store { dir: scratch.0.join("studio") };
-        let opened = store.open(&display(&scratch.0.join("project"))).unwrap();
+        let opened = store.open(&display(&scratch.0.join("project")), Some(&test_key())).unwrap();
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
@@ -6889,7 +6979,7 @@ librarian-measure memory_mb=100
         let root = scratch.0.join("project");
         fs::write(root.join("src/scan.rs"), "fn norm(v: f64) -> f64 {\n    v.sqrt()\n}\n\npub fn scan(xs: &[f64]) -> f64 {\n    let mut t = 0.0;\n    for x in xs {\n        t += norm(*x);\n    }\n    t\n}\n").unwrap();
         let store = Store { dir: scratch.0.join("studio") };
-        let key = store.open(&display(&root)).unwrap()["key"].as_str().unwrap().to_owned();
+        let key = store.open(&display(&root), Some(&test_key())).unwrap()["key"].as_str().unwrap().to_owned();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         let found = store.inventory(&key, &run).unwrap();
         let target = found["inventory"]["loops"].as_array().unwrap().iter().find(|l| l["symbol_name"] == "scan").unwrap()["occurrence"].clone();

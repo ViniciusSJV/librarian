@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-105)
+# Decisões da reestruturação (RD-1 a RD-119)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -1347,6 +1347,138 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Recusadas:** B (`WRITE_FAILED` para os dois, perdendo a distinção); C (deixar até o passo 5).
 
 **Onde entra no repositório:** `crates/librarian-core/src/catalog.rs`; `crates/librarian-studio/src/store.rs`; `crates/librarian-studio/web/index.html`; `docs/reports/passo-02/parada-2.md`, seção 8.
+
+## RD-106
+
+**Binários, cenas e testes de integração do Rust: o caminho do arquivo entra no id (usuário, 01/12/2026: decisão D1 da Parada 1 do passo 3, opção A; detalha a RD-69):**
+
+- Todo `.rs` fora da biblioteca (`src/main.rs`, `src/bin/`, `tests/`, qualquer arquivo fora de `src/`) é a raiz de um alvo de compilação: o primeiro descritor é o caminho do arquivo entre crases, ex.: `` `src/bin/cena_video.rs`/main(). ``. Na biblioteca, o caminho de módulo (`matrix/…`). Com isso, 0 colisões entre os 819 símbolos do ray tracer.
+- **Recusada:** B (o nome do alvo de compilação: exige ler o `Cargo.toml`, e um alvo pode ter o nome de um módulo).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/extractors/rust.rs`; `docs/reports/passo-03/parada-1.md`, seção 1.1.
+
+## RD-107
+
+**O trait do `impl` escrito como o rust-analyzer escreve (usuário, 01/12/2026: decisão D2, opção A; detalha a RD-49):**
+
+- O último segmento do caminho do trait; os argumentos genéricos como escritos, com o próprio tipo do `impl` trocado por `Self`; nos traits da biblioteca padrão cujo parâmetro tem `Self` como padrão (`Add`, `Sub`, `Mul`, `Div`, `Rem`, `BitAnd`, `BitOr`, `BitXor`, `Shl`, `Shr`, os `*Assign`, `PartialEq`, `PartialOrd`), `<Self>` quando o código não escreve argumento. Ex.: `` matrix/impl#[`Matrix<4>`][`Mul<Self>`]mul(). ``. Conferido: 692 de 692 descritores casam com o índice.
+- **Recusada:** B (como escrito: 20 não casam).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/extractors/rust.rs`.
+
+## RD-108
+
+**No Rust, um item dentro do corpo de uma função fica no módulo de fora, como no índice (usuário, 01/12/2026: decisão D3, opção A):**
+
+- Ex.: `camera/tests_camera/digest().` (`src/camera.rs:373`). Dois itens com o mesmo nome no mesmo módulo vão pela ordem, com a marca (RD-49).
+- **Recusada:** B (dentro da função de fora).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/extractors/rust.rs`.
+
+## RD-109
+
+**O módulo do Python entre crases, pela gramática do SCIP (usuário, 01/12/2026: decisão D4, opção A, com condição; corrige o exemplo da RD-47):**
+
+- A gramática do SCIP não aceita ponto num nome simples: `hc.api.models/Check#ping().` seria lido como os termos `hc` e `api`. O id fica `` librarian python healthchecks . `hc.api.models`/Check#ping(). ``. O exemplo da RD-47 está corrigido por esta decisão (a RD-47 não se edita).
+- **O schema do contrato não muda:** o padrão do `SymbolId` aceita as duas formas, e o v0 está fechado (RD-74). Mudam o desenho, as specs que citam o exemplo e os exemplos refeitos em `docs/plano/contrato/exemplos/` (ilustração, não contrato).
+- O scip-python no Docker não roda agora.
+- **Recusadas:** B (como o exemplo da RD-47); C (o caminho do arquivo).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/extractors/python.rs`; `docs/plano/desenho.md`; `docs/plano/spec-03-ids.md`; `docs/plano/contrato/exemplos/`.
+
+## RD-110
+
+**Os `def` repetidos sem papel vão pela ordem, também com `@overload` (usuário, 01/12/2026: decisão D5, opção A; aplica a RD-49):**
+
+- `hc/settings.py:41`, `:45`, `:49`: `` `hc.settings`/envsecret(). ``, `envsecret(+1).`, `envsecret(+2).`, os três com a marca `ORDER_DEPENDENT_IDENTITY`. O papel fica para o getter, o setter e o deleter da property: `x().`, `x(setter).`, `x(deleter).`.
+- **Recusada:** B (`@overload` como papel).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/extractors/python.rs`.
+
+## RD-111
+
+**A edition e o grafo gravam só os descritores; o id inteiro é montado ao ler (usuário, 01/12/2026: decisão D6, opção A, com condição):**
+
+- Gravado: os descritores (sem `librarian <linguagem> <projeto> .`). O id inteiro é montado com a linguagem da fonte e a chave do projeto. Renomear o projeto não mexe em edition.
+- **Condição:** a spec do passo 6 diz que o visto guarda a identidade sem a chave do projeto (linguagem + descritores + a ocorrência relativa ao dono), para a troca de nome do projeto não invalidar vistos.
+- **Recusada:** B (o id inteiro, com a chave dentro da edition).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/lib.rs`, `graph.rs`, `graph/v2.rs`; `docs/plano/spec-06-*.md`.
+
+## RD-112
+
+**O formato novo: perfil v10, `SCHEMA_VERSION` 2 só para ele, campos opcionais (usuário, 01/12/2026: decisão D7):**
+
+- Perfil v10 com os textos de escopo iguais aos do v9 (RD-92); `graph_version` `rust-python-syntax-graph-v7`; `SCHEMA_VERSION` 2 só no v10, os perfis v1 a v9 com 1. Os campos novos (identidade, marcas) são opcionais e ausentes nos perfis antigos: as editions e os grafos antigos ficam byte a byte iguais.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/lib.rs`, `extractors/mod.rs`, `graph.rs`, `graph/v2.rs`.
+
+## RD-113
+
+**A chamada no nível do módulo: a regra agora, a entrada no grafo no passo 4 (usuário, 01/12/2026: decisão D8, opção A, com condições; completa a RD-58):**
+
+- **O caso:** hoje a ocorrência sem declaração em volta não entra no grafo (`crates/librarian-ingest/src/graph.rs:321`); ex.: `register_converter(…)` em `hc/api/urls.py:30`.
+- **Decidido:** a regra fica escrita e testada no passo 3 (o dono é o módulo, `` `hc.api.urls`/ ``); a entrada dessas chamadas no grafo é do passo 4, item novo na spec-04, com a contagem delas na previsão da Parada 1 do passo 4.
+- **Confirmado ("E"):** a chamada dentro de uma variável do módulo tem a variável como dono. Isso precisa a RD-58: o módulo é dono só do que não tem símbolo em volta.
+- **Recusada:** B (pôr no grafo já no passo 3).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph.rs`; `docs/plano/spec-04-*.md`.
+
+## RD-114
+
+**A identidade da ocorrência: o texto chamado, a ordem e a marca (usuário, 01/12/2026: decisão D9, com condição; detalha a RD-50):**
+
+- `callee_text`: o texto da chamada até o parêntese que abre os argumentos, **sem os espaços e quebras de linha de fora de strings e comentários; dentro de string ficam** (`"".join` e `" ".join` são chamadas diferentes, como `", ".join` e `",".join`). Um teste com esses casos.
+- `order`: a posição entre as chamadas do mesmo dono com o mesmo `callee_text`, pela ordem dos bytes, contando os dois tipos de chamada e as de dentro de lambda.
+- A marca `ORDER_DEPENDENT_IDENTITY` em toda chamada cujo `callee_text` se repete no dono (hoje 41,5 % das chamadas do ray tracer e 23,8 % das do Healthchecks).
+- **Condição:** a spec do passo 6 registra, como risco a medir na Parada 1 dele, quantos vistos cairiam em "a revisar" com uma edição típica.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph.rs`; `docs/plano/spec-06-*.md`; `docs/reports/passo-03/parada-1.md`, risco 9.
+
+## RD-115
+
+**A conferência das `occKey` conta por `occKey` distinta (usuário, 01/12/2026: decisão D10, opção A):**
+
+- RT-24 e RT-52 são a mesma chamada sorteada duas vezes (`src/world.rs@1163-1189`): uma identidade, listada como repetição da fixture, não como colisão.
+- **Recusada:** B (tratar como colisão).
+
+**Onde entra no repositório:** `tools/precisao/lib.js`, `portao.js`.
+
+## RD-116
+
+**A chave do projeto ao abrir e os nomes dos dois projetos (usuário, 01/12/2026: decisão D11; cumpre a RD-48):**
+
+- Pasta nova: a página pede a chave, já preenchida com o nome da pasta (`^[a-z0-9-]+$`, até 40 caracteres); pasta que já tem projeto: abre o que existe, sem pedir chave; chave em uso: `PROJECT_KEY_TAKEN` (tipo `error`, entrada nova do catálogo; o contrato não muda); chave fora da regra: `INVALID_REQUEST` com `check: project_key_invalid`. A origem (URL do Git) num `origin.json` ao lado do `project.json`; o commit de cada run já fica no `run.json` e na edition.
+- **Os nomes:** `healthchecks` e `raytracer`.
+
+**Onde entra no repositório:** `crates/librarian-studio/src/store.rs`, `main.rs`, `web/index.html`; `crates/librarian-core/src/catalog.rs`.
+
+## RD-117
+
+**Na migração, os caminhos antigos dentro dos envios ficam (usuário, 01/12/2026: decisão D12, opção A):**
+
+- Os 48 arquivos de envio do Healthchecks com o caminho absoluto de quando foram gravados (`directory`, `query_source_path`) não são reescritos: são registro (RD-21), e só são mostrados. O registro da migração os lista.
+- **Recusada:** B (reescrever).
+
+**Onde entra no repositório:** o script e o registro da migração (Parada 3 do passo 3).
+
+## RD-118
+
+**O `v1_regression.rs` fica como está (usuário, 01/12/2026: decisão D13, opção A):**
+
+- O perfil v1 não muda nem ganha identidade; o teste continua passando sem tocar nas fixtures.
+- **Recusada:** B (tirar o teste e o perfil v1).
+
+**Onde entra no repositório:** nenhum arquivo muda.
+
+## RD-119
+
+**O `amostra.js` sorteia por `sha256("<semente>|<occKey>")` (usuário, 01/12/2026: decisão D14, opção A; cumpre a RD-57):**
+
+- Como o `estrato-unique.js`, com a semente fixa no script. As fixtures já sorteadas não mudam; rodar de novo daria outra amostra, e o cabeçalho do script diz isso.
+- **Recusada:** B (a `occKey` em ordem alfabética).
+
+**Onde entra no repositório:** `tools/precisao/amostra.js`, `lib.js`.
 
 ---
 

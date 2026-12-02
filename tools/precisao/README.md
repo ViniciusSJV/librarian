@@ -16,6 +16,7 @@ node tools/precisao/portao.js --studio .studio --base tools/precisao/linha-de-ba
 | `--bin` | `target/release` | Pasta com `librarian_studio` e `librarian_ingest` |
 | `--base` | nenhum | Linha de base para aplicar a regra. Sem ela, o comando só mede |
 | `--saida` | pasta temporária | Onde gravar `relatorio.md` e `resultado.json` |
+| `--refs` | os de `lib.js` (`DEFAULTS`) | Outros runs de referência, `hc=<chave>/<run>,rt=<chave>/<run>` (passo 3: o ensaio da migração numa cópia) |
 | `--gravar-base` | nenhum | Grava o resultado como nova linha de base. Só com aprovação do usuário |
 | `--so-sinteticos` | — | Mede só os níveis N0–N8, sem dados reais. É a parte que pode entrar no CI |
 | `--fontes` | nenhum | O hash das fontes compiladas que a medição precisa ter (o da Parada 2). Com outro, o comando recusa (código 2). Desde o passo 2.4 (Q1) |

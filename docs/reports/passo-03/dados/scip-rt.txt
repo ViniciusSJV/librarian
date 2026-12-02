@@ -1,0 +1,54 @@
+$ node defs.js <passo-00/saida/renderer.scip> defs.json
+2911 definitions, 45 docs
+$ node match.js <edition rt>
+{
+  function: [ 238, 234 ],
+  struct: [ 34, 34 ],
+  impl: [ 97, 0 ],
+  method: [ 231, 231 ],
+  field: [ 133, 133 ],
+  module: [ 48, 22 ],
+  static: [ 1, 1 ],
+  trait: [ 4, 4 ],
+  trait_method: [ 18, 18 ],
+  const: [ 1, 1 ],
+  enum: [ 2, 2 ],
+  variant: [ 11, 11 ],
+  type: [ 1, 1 ]
+}
+NO src/count.rs:116 module tests_count
+NO src/count.rs:120 function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long
+NO src/count.rs:122 function tests_count::each_counted_line_reports_how_many_times_it_ran_and_for_how_long::counted
+NO src/count.rs:137 function tests_count::a_recursion_counts_every_call_but_the_time_once
+NO src/count.rs:139 function tests_count::a_recursion_counts_every_call_but_the_time_once::down
+NO src/lib.rs:3 module scene
+NO src/lib.rs:4 module equivalent
+NO src/lib.rs:5 module bounds
+NO src/lib.rs:6 module tuple
+NO src/lib.rs:7 module color
+NO src/lib.rs:8 module canvas
+NO src/lib.rs:9 module matrix
+NO src/lib.rs:10 module ray
+NO src/lib.rs:11 module sphere
+NO src/lib.rs:12 module intersection
+NO src/lib.rs:13 module object
+NO src/lib.rs:14 module lights
+NO src/lib.rs:15 module materials
+NO src/lib.rs:16 module world
+NO src/lib.rs:17 module transformations
+NO src/lib.rs:18 module camera
+NO src/lib.rs:19 module plane
+NO src/lib.rs:20 module patterns
+NO src/lib.rs:21 module cube
+NO src/lib.rs:22 module cylinder
+NO src/lib.rs:23 module cone
+NO src/lib.rs:24 module groups
+NO src/lib.rs:25 module triangle
+NO src/lib.rs:26 module obj
+NO src/lib.rs:27 module count
+SCIP descriptors defined at more than one place: 3
+   crate/ 20 tests/equivalence_boundary.rs:1 src/bin/librarian_measure_mesh.rs:1 src/bin/librarian_measure.rs:1
+   renderer/ 16 src/bin/librarian_measure_mesh.rs:6 src/bin/librarian_measure.rs:5 src/bin/cena_video.rs:6
+   main(). 18 src/bin/librarian_measure_mesh.rs:24 src/bin/librarian_measure.rs:23 src/bin/cena_video.rs:47
+$ RUN=<run rt> node cmp.js
+{ same: 692, diff: 0, noScip: 127 }
