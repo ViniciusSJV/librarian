@@ -1,0 +1,162 @@
+--- /c/Users/beatl/Documents/Projetos/librarian/crates/librarian-ingest/src/resolve.rs	2026-12-02 03:57:51.875599800 -0300
++++ crates/librarian-ingest/src/resolve.rs	2026-12-02 11:19:25.848366800 -0300
+@@ -40,6 +40,18 @@
+ /// not ruled out by its type (step 2.2, conservative).
+ const WRAPPERS: [&str; 3] = ["Box", "Rc", "Arc"];
+ 
++/// SCRATCH 4b: a step of a receiver's path from a written root.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum Step { Field(String), Index, Method(String) }
++/// SCRATCH 4b: a receiver written as a path from a name with a written type (a parameter, an annotated
++/// `let`, `self`), with the written generic arguments of the root.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub struct RPath { pub root: String, pub args: Option<String>, pub steps: Vec<Step> }
++/// SCRATCH 4b: a struct field's written type.
++#[derive(Debug, Clone, PartialEq, Eq)]
++pub enum FieldTy { Named(String, Option<String>), Array(Box<FieldTy>), Other }
++pub fn off(p: &str) -> bool { std::env::var("LIB4B_OFF").map(|v| v.split(',').any(|x| x == p)).unwrap_or(false) }
++
+ /// What the rule reads from one file's preserved bytes besides the graph (step 2.2).
+ #[derive(Debug, Default, Clone, PartialEq, Eq)]
+ pub struct CallFacts {
+@@ -78,6 +90,9 @@
+     /// parameters, patterns), by the function's declaration span. A call `f()` with `f` one of them
+     /// calls a value, not an item.
+     pub variables: BTreeMap<(usize, usize), BTreeSet<String>>,
++    /// SCRATCH 4b.
++    pub rust_paths: BTreeMap<(usize, usize), RPath>,
++    pub struct_fields: BTreeMap<String, BTreeMap<String, FieldTy>>,
+ }
+ 
+ /// Step 2.3c: what a written return type gives a receiver bound to the call.
+@@ -587,6 +602,71 @@
+     }
+ 
+     /// The candidate edges the graph drew for a call occurrence.
++    /// SCRATCH 4b: the type a receiver path ends in, by written types only: the root's, a struct field's
++    /// (in the struct's own file), an array's element, a method's written return. None when a step is not
++    /// written or not unique.
++    pub fn path_type(&self, occurrence: &str) -> Option<(String, Option<String>, Vec<&'static str>)> {
++        let ev = self.call_evidence.get(occurrence)?;
++        let w = written_receiver(self.label(occurrence))?;
++        let facts = self.file_facts(&ev.path)?;
++        let p = facts.rust_paths.get(&(ev.start_byte, ev.start_byte + w.len()))?.clone();
++        let mut used: Vec<&'static str> = vec![];
++        let mut cur = FieldTy::Named(p.root.clone(), p.args.clone());
++        for step in &p.steps {
++            cur = match (step, cur) {
++                (Step::Field(f), FieldTy::Named(n, _)) => {
++                    if off("P2") { return None; }
++                    used.push("field");
++                    let structs: Vec<&'g str> = self.graph.nodes.iter().filter(|(_, x)| x.kind == "struct" && x.language == "rust" && last_segment(&x.label) == n).map(|(id, _)| id.as_str()).collect();
++                    if structs.len() != 1 { return None; }
++                    let file = *self.declared_in.get(structs[0])?;
++                    self.file_facts(file)?.struct_fields.get(&n)?.get(f)?.clone()
++                }
++                (Step::Index, FieldTy::Array(e)) => { if off("P3") { return None; } used.push("index"); *e }
++                (Step::Method(m), FieldTy::Named(n, _)) => {
++                    if off("P6") { return None; }
++                    used.push("method");
++                    if !self.type_names.contains(&n) { return None; }
++                    let found: Vec<&'g str> = self.methods_by_name.get(m.as_str()).map_or(vec![], |v| v.iter().copied().filter(|t| self.owner_of(t).is_some_and(|(ty, _)| ty.as_deref() == Some(n.as_str()))).collect());
++                    if found.len() != 1 { return None; }
++                    match self.returned_type(found[0])? {
++                        ByReturn::Named(x) => FieldTy::Named(x, None),
++                        ByReturn::Outside(x, _) => FieldTy::Named(x, None),
++                        _ => return None,
++                    }
++                }
++                _ => return None,
++            };
++        }
++        match cur { FieldTy::Named(n, a) => Some((n, a, used)), _ => None }
++    }
++
++    /// SCRATCH 4b: whether any rule gives the receiver a type (class, written type, path).
++    pub fn debug_typed(&self, caller: &str, occurrence: &str) -> bool {
++        self.python_receiver(caller, occurrence).is_some() || !self.receiver_types(caller, occurrence).is_empty() || self.path_type(occurrence).is_some() || matches!(self.by_return(caller, occurrence), Some(_))
++    }
++
++    /// SCRATCH 4b: the written generic arguments of a receiver's type, when its path gives them.
++    pub fn receiver_args(&self, occurrence: &str) -> Option<String> {
++        self.path_type(occurrence).and_then(|(_, a, _)| a)
++    }
++
++    /// SCRATCH (passo 4b, Parada 1): what the file facts hold for the call's whole written receiver.
++    pub fn debug_receiver(&self, caller: &str, occurrence: &str) -> serde_json::Value {
++        let ev = match self.call_evidence.get(occurrence) { Some(e) => e, None => return serde_json::Value::Null };
++        let Some(w) = written_receiver(self.label(occurrence)) else { return serde_json::Value::Null };
++        let span = (ev.start_byte, ev.start_byte + w.len());
++        let facts = self.file_facts(&ev.path);
++        let written = facts.as_ref().and_then(|f| f.receiver_types.get(&span).cloned());
++        let node = self.receiver_type_node(occurrence).map(|(n, _)| (self.graph.nodes[n].label.clone(), self.graph.nodes[n].type_rule.clone(), self.candidates(n).len()));
++        let bound = facts.as_ref().map(|f| f.bound_calls.contains_key(&span)).unwrap_or(false);
++        let field = facts.as_ref().and_then(|f| f.field_receivers.get(&span).cloned());
++        let br = if self.graph.nodes[caller].language != "python" { format!("{:?}", self.by_return(caller, occurrence)) } else { String::new() };
++        let pyc = self.python_class(caller, occurrence).map(|c| self.label(c).to_owned());
++        let imp = written.as_ref().map(|(t, _)| self.impl_traits.iter().filter(|(x, _)| x == t).map(|(_, tr)| tr.clone()).collect::<Vec<_>>());
++        serde_json::json!({"receiver": w, "written": written, "node": node, "bound": bound, "field": field, "by_return": br, "python_class": pyc, "impl_for_written": imp})
++    }
++
+     pub fn candidates(&self, occurrence: &str) -> &[&'g Edge] {
+         self.candidates.get(occurrence).map_or(&[], Vec::as_slice)
+     }
+@@ -683,7 +763,16 @@
+                 };
+             }
+         }
+-        let Some((written, span)) = self.receiver_type_node(occurrence) else { return vec![] };
++        let lang_rust = self.graph.nodes[caller].language == "rust";
++        let by_path = || -> Vec<String> {
++            if !lang_rust { return vec![]; }
++            match self.path_type(occurrence) {
++                Some((n, _, _)) if self.type_names.contains(&n) => vec![n],
++                Some((n, _, _)) if !off("P1") && self.impl_traits.iter().any(|(t, _)| *t == n) => vec![n],
++                _ => vec![],
++            }
++        };
++        let Some((written, span)) = self.receiver_type_node(occurrence) else { return by_path() };
+         let names: BTreeSet<String> = self.candidates(written).iter().map(|t| last_segment(self.label(&t.to))).collect();
+         // Step 2.4a (N8, Rust): a written type no declaration has may be an alias of one.
+         if names.is_empty() && self.graph.nodes[caller].language == "rust" {
+@@ -694,6 +783,7 @@
+                     }
+                 }
+             }
++            return by_path();
+         }
+         names.into_iter().collect()
+     }
+@@ -961,7 +1051,10 @@
+             found.into_iter().filter(|t| self.owner_of(t).is_some_and(|(ty, tr)| ty.is_some_and(|t| path.contains(&t)) || tr.is_some_and(|t| path.contains(&t)))).collect()
+         };
+         let targets = match self.resolve(observer, call, None) {
++            // SCRATCH 4b (P5): a method call binds a type only by a link that is not the name alone.
++            Resolution::Linked(How::Unique, _) if self.kind(call) == "method_call_observed" && self.graph.nodes[observer].language == "rust" && !off("P5U") => return None,
+             Resolution::Linked(_, targets) => targets,
++            Resolution::Homonym(targets) if self.kind(call) == "method_call_observed" && self.graph.nodes[observer].language == "rust" && !off("P5U") => return None,
+             Resolution::Homonym(targets) => of_path(targets),
+             Resolution::AboveLimit(_) => {
+                 let name = call_parts(text)?.1;
+@@ -2147,8 +2240,21 @@
+                     return Resolution::Linked(How::Type, variants);
+                 }
+             }
++            let args = if off("P4") { None } else { self.receiver_args(occurrence) };
++            let impl_args = |m: &str| -> Option<String> {
++                let owner = self.container(m)?;
++                let label = self.label(owner).strip_prefix("impl ")?;
++                let ty = label.rsplit(" for ").next()?;
++                let a = ty.split_once('<')?.1.strip_suffix('>')?;
++                Some(a.replace(' ', ""))
++            };
++            let literal = |a: &str| a.split(',').all(|x| !x.is_empty() && x.chars().all(|c| c.is_ascii_digit()));
+             let own: Vec<&'g str> =
+                 methods.iter().copied().filter(|m| self.owner_of(m).is_some_and(|(t, _)| t.is_some_and(|t| types.contains(&t)))).collect();
++            let own: Vec<&'g str> = match &args {
++                Some(a) if literal(a) => own.into_iter().filter(|m| impl_args(m).map_or(true, |i| !literal(&i) || i == *a)).collect(),
++                _ => own,
++            };
+             if !own.is_empty() {
+                 return Resolution::Linked(How::Type, own);
+             }

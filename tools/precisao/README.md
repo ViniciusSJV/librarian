@@ -19,7 +19,7 @@ node tools/precisao/portao.js --studio .studio --base tools/precisao/linha-de-ba
 | `--refs` | os de `lib.js` (`DEFAULTS`) | Outros runs de referência, `hc=<chave>/<run>,rt=<chave>/<run>` (passo 3: o ensaio da migração numa cópia) |
 | `--gravar-base` | nenhum | Grava o resultado como nova linha de base. Só com aprovação do usuário |
 | `--so-sinteticos` | — | Mede só os níveis N0–N8, sem dados reais. É a parte que pode entrar no CI |
-| `--previsao` | nenhum | Passo 4 (RD-130): o arquivo da previsão aprovada (`previsao-passo-04.json`). Toda mudança de categoria contra a linha de base tem de estar nele, com a categoria nova, e uma prevista que não mudar reprova; as cheias certas só caem pelas previstas. A exceção de um passo (DEC-34): sai de uso quando a linha de base for regravada |
+| `--previsao` | nenhum | Passo 4 (RD-130): o arquivo da previsão aprovada (`previsao-passo-04.json`; no passo 4b, `previsao-passo-04b.json`, RD-140). Toda mudança de categoria contra a linha de base tem de estar nele, com a categoria nova, e uma prevista que não mudar reprova; as cheias certas só caem pelas previstas. A exceção de um passo (DEC-34): sai de uso quando a linha de base for regravada |
 | `--fontes` | nenhum | O hash das fontes compiladas que a medição precisa ter (o da Parada 2). Com outro, o comando recusa (código 2). Desde o passo 2.4 (Q1) |
 
 Código de saída: 0 aprovado (ou só medição), 1 reprovado, 2 não conseguiu medir.

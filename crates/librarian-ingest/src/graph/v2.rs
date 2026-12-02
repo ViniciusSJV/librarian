@@ -523,8 +523,17 @@ pub(crate) fn answer<'g>(graph: &'g Graph, resolver: &Resolver<'g>, observer: &s
     // reaches test code (`TEST_ONLY_CANDIDATE`; a person's choice aside) or when only the written
     // name gives it (`unique`). The test mark is in graphs of profile v11 on.
     let test = |id: &str| graph.nodes.get(id).is_some_and(|n| n.test_criterion.is_some());
+    // Step 4b (RD-76, D5, D10): several candidates and a receiver whose type the code shows comes from
+    // outside what the project writes: `RECEIVER_TYPE_NOT_WRITTEN`.
     let (certainty, reason) = if resolution == "homonym" {
-        ("dashed", (!targets.is_empty()).then_some(if overrides { Id::DispatchBodies } else { Id::SameNameCandidates }))
+        let why = if overrides {
+            Id::DispatchBodies
+        } else if resolver.receiver_type_not_written(observer, occurrence) {
+            Id::ReceiverTypeNotWritten
+        } else {
+            Id::SameNameCandidates
+        };
+        ("dashed", (!targets.is_empty()).then_some(why))
     } else if targets.len() == 1 && resolution != "chosen" && !test(observer) && test(targets[0].0) {
         ("dashed", Some(Id::TestOnlyCandidate))
     } else if resolution == "unique" {

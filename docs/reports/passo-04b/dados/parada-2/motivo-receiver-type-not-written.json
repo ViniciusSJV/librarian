@@ -1,0 +1,312 @@
+{
+ "hc": [
+  {
+   "local": "hc/front/tests/test_asciitable_tag.py:29",
+   "texto": "t.render(Context())",
+   "condicao": "chamada",
+   "ligada_por": [
+    "Template"
+   ]
+  },
+  {
+   "local": "hc/front/tests/test_asciitable_tag.py:35",
+   "texto": "t.render(Context())",
+   "condicao": "chamada",
+   "ligada_por": [
+    "Template"
+   ]
+  },
+  {
+   "local": "hc/front/tests/test_asciitable_tag.py:43",
+   "texto": "t.render(Context())",
+   "condicao": "chamada",
+   "ligada_por": [
+    "Template"
+   ]
+  },
+  {
+   "local": "hc/lib/curl.py:204",
+   "texto": "c.close()",
+   "condicao": "chamada",
+   "ligada_por": [
+    "pycurl.Curl()"
+   ]
+  },
+  {
+   "local": "hc/accounts/backends.py:16",
+   "texto": "q.get(pk=user_id)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "User.objects.select_related(\"profile\")"
+   ]
+  },
+  {
+   "local": "hc/accounts/backends.py:34",
+   "texto": "profiles.get(user__username=username)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "Profile.objects.select_related(\"user\")"
+   ]
+  },
+  {
+   "local": "hc/api/tests/test_ping_by_slug.py:26",
+   "texto": "csrf_client.post(self.url, \"hello world\", content_type=\"text/plain\")",
+   "condicao": "chamada",
+   "ligada_por": [
+    "Client"
+   ]
+  },
+  {
+   "local": "hc/front/views.py:331",
+   "texto": "LAST_PING_TMPL.render(ctx)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_template"
+   ]
+  },
+  {
+   "local": "hc/front/views.py:787",
+   "texto": "parsed.get(\"subject\", \"\")",
+   "condicao": "chamada",
+   "ligada_por": [
+    "email.message_from_bytes(body_bytes, policy=email.policy.SMTP)"
+   ]
+  },
+  {
+   "local": "hc/front/views.py:1146",
+   "texto": "STATUS_TEXT_TMPL.render({\"check\": check, \"rw\": rw})",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_template"
+   ]
+  },
+  {
+   "local": "hc/front/views.py:1153",
+   "texto": "EVENTS_TMPL.render({\"check\": check, \"events\": events})",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_template"
+   ]
+  },
+  {
+   "local": "hc/front/views.py:1155",
+   "texto": "DOWNTIMES_TMPL.render(\r",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_template"
+   ]
+  },
+  {
+   "local": "hc/api/views.py:503",
+   "texto": "check.to_dict(readonly=request.readonly, v=request.v)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_object_or_404"
+   ]
+  },
+  {
+   "local": "hc/api/views.py:534",
+   "texto": "check.to_dict(v=request.v)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_object_or_404"
+   ]
+  },
+  {
+   "local": "hc/api/views.py:546",
+   "texto": "check.to_dict(v=request.v)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_object_or_404"
+   ]
+  },
+  {
+   "local": "hc/api/views.py:571",
+   "texto": "check.to_dict(v=request.v)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_object_or_404"
+   ]
+  },
+  {
+   "local": "hc/api/views.py:585",
+   "texto": "check.to_dict(v=request.v)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_object_or_404"
+   ]
+  },
+  {
+   "local": "hc/api/views.py:607",
+   "texto": "check.to_dict(v=request.v)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_object_or_404"
+   ]
+  },
+  {
+   "local": "hc/api/views.py:901",
+   "texto": "msg.get(\"To\", \"\")",
+   "condicao": "chamada",
+   "ligada_por": [
+    "message_from_bytes"
+   ]
+  },
+  {
+   "local": "hc/integrations/signal/views.py:91",
+   "texto": "reply.get(\"id\")",
+   "condicao": "chamada",
+   "ligada_por": [
+    "json.loads(reply_bytes.decode())"
+   ]
+  },
+  {
+   "local": "hc/api/models.py:511",
+   "texto": "Check.objects.select_for_update().get(id=self.id)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "Check.objects.select_for_update()"
+   ]
+  },
+  {
+   "local": "hc/api/migrations/0044_auto_20181120_2004.py:17",
+   "texto": "doc.get(\"label\", \"\")",
+   "condicao": "chamada",
+   "ligada_por": [
+    "json.loads(channel.value)"
+   ]
+  },
+  {
+   "local": "hc/accounts/views.py:481",
+   "texto": "project.member_set.filter(user__email=email).get()",
+   "condicao": "chamada",
+   "ligada_por": [
+    "project.member_set.filter(user__email=email)"
+   ]
+  },
+  {
+   "local": "hc/accounts/views.py:508",
+   "texto": "project.transfer_request()",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_object_or_404"
+   ]
+  },
+  {
+   "local": "hc/accounts/views.py:533",
+   "texto": "project.transfer_request()",
+   "condicao": "chamada",
+   "ligada_por": [
+    "get_object_or_404"
+   ]
+  },
+  {
+   "local": "hc/api/tests/test_delete_check.py:43",
+   "texto": "r.json()",
+   "condicao": "chamada",
+   "ligada_por": [
+    "self.client.delete(self.urlv1, HTTP_X_API_KEY=\"X\" * 32)"
+   ]
+  },
+  {
+   "local": "hc/api/tests/test_delete_check.py:52",
+   "texto": "r.json()",
+   "condicao": "chamada",
+   "ligada_por": [
+    "self.client.delete(self.url, HTTP_X_API_KEY=\"X\" * 32)"
+   ]
+  },
+  {
+   "local": "hc/front/tests/test_linemode_tag.py:21",
+   "texto": "t.render(ctx)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "Template"
+   ]
+  },
+  {
+   "local": "hc/front/tests/test_linemode_tag.py:27",
+   "texto": "t.render(Context())",
+   "condicao": "chamada",
+   "ligada_por": [
+    "Template"
+   ]
+  },
+  {
+   "local": "hc/api/tests/test_ping.py:383",
+   "texto": "csrf_client.post(self.url, b\"Hello \\xe9 World\", content_type=\"text/plain\")",
+   "condicao": "chamada",
+   "ligada_por": [
+    "Client"
+   ]
+  },
+  {
+   "local": "hc/api/tests/test_ping.py:67",
+   "texto": "csrf_client.post(self.url, \"hello world\", content_type=\"text/plain\")",
+   "condicao": "chamada",
+   "ligada_por": [
+    "Client"
+   ]
+  },
+  {
+   "local": "hc/api/management/commands/sendreports.py:85",
+   "texto": "profile.send_report(nag=True)",
+   "condicao": "chamada",
+   "ligada_por": [
+    "q.first()"
+   ]
+  },
+  {
+   "local": "hc/api/management/commands/sendreports.py:62",
+   "texto": "profile.send_report()",
+   "condicao": "chamada",
+   "ligada_por": [
+    "q.first()"
+   ]
+  },
+  {
+   "local": "hc/api/management/commands/submitchallenge.py:38",
+   "texto": "reply.get(\"id\")",
+   "condicao": "chamada",
+   "ligada_por": [
+    "json.loads(reply_bytes.decode())"
+   ]
+  }
+ ],
+ "rt": [
+  {
+   "local": "src/patterns.rs:177",
+   "texto": "(x.floor() % 2.).equivalent(0.)",
+   "condicao": "operador",
+   "ligada_por": []
+  },
+  {
+   "local": "src/patterns.rs:230",
+   "texto": "((point.x.powi(2) + point.z.powi(2)).sqrt().floor() % 2.).equivalent(0.)",
+   "condicao": "operador",
+   "ligada_por": []
+  },
+  {
+   "local": "src/patterns.rs:256",
+   "texto": "((point.x.floor() + point.y.floor() + point.z.floor()) % 2.).equivalent(0.)",
+   "condicao": "operador",
+   "ligada_por": []
+  },
+  {
+   "local": "src/intersection.rs:84",
+   "texto": "containers.last().unwrap().material()",
+   "condicao": "chamada",
+   "ligada_por": [
+    "containers.last().unwrap()"
+   ]
+  },
+  {
+   "local": "src/intersection.rs:99",
+   "texto": "containers.last().unwrap().material()",
+   "condicao": "chamada",
+   "ligada_por": [
+    "containers.last().unwrap()"
+   ]
+  }
+ ]
+}

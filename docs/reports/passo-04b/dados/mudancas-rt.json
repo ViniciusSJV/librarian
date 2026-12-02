@@ -1,0 +1,893 @@
+[
+ {
+  "at": "src/patterns.rs:14",
+  "text": "object.transform().inverse()",
+  "padroes": [
+   "P6"
+  ],
+  "alvo": "impl Matrix<4>::inverse",
+  "antes": "linked:unique (1)",
+  "occ": "src:041615778c75312f5e4d3d2c44ffca0a5b2e952ea792e095fdc11f7ef897bdc8:0e4689549dc39bb422d11759888474b4af30d4ab328d487c91e28b9630806009:occurrence:method_call_observed:457:485",
+  "observer": "src:041615778c75312f5e4d3d2c44ffca0a5b2e952ea792e095fdc11f7ef897bdc8:0e4689549dc39bb422d11759888474b4af30d4ab328d487c91e28b9630806009:trait_method:359:614"
+ },
+ {
+  "at": "src/color.rs:35",
+  "text": "self.red.equivalent(other.red)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:12d1cf56d5d03c679a5f8f1c48cfe969a5c4276a1bee8647cc548de13f18e465:3bcb78cfb4ed4b50fd75e083539ab6f643602fe9fb82ee1a4f38687cd2e6eda8:occurrence:method_call_observed:820:850",
+  "observer": "src:12d1cf56d5d03c679a5f8f1c48cfe969a5c4276a1bee8647cc548de13f18e465:3bcb78cfb4ed4b50fd75e083539ab6f643602fe9fb82ee1a4f38687cd2e6eda8:method:767:957"
+ },
+ {
+  "at": "src/color.rs:36",
+  "text": "self.green.equivalent(other.green)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:12d1cf56d5d03c679a5f8f1c48cfe969a5c4276a1bee8647cc548de13f18e465:3bcb78cfb4ed4b50fd75e083539ab6f643602fe9fb82ee1a4f38687cd2e6eda8:occurrence:method_call_observed:867:901",
+  "observer": "src:12d1cf56d5d03c679a5f8f1c48cfe969a5c4276a1bee8647cc548de13f18e465:3bcb78cfb4ed4b50fd75e083539ab6f643602fe9fb82ee1a4f38687cd2e6eda8:method:767:957"
+ },
+ {
+  "at": "src/color.rs:37",
+  "text": "self.blue.equivalent(other.blue)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:12d1cf56d5d03c679a5f8f1c48cfe969a5c4276a1bee8647cc548de13f18e465:3bcb78cfb4ed4b50fd75e083539ab6f643602fe9fb82ee1a4f38687cd2e6eda8:occurrence:method_call_observed:918:950",
+  "observer": "src:12d1cf56d5d03c679a5f8f1c48cfe969a5c4276a1bee8647cc548de13f18e465:3bcb78cfb4ed4b50fd75e083539ab6f643602fe9fb82ee1a4f38687cd2e6eda8:method:767:957"
+ },
+ {
+  "at": "src/sphere.rs:34",
+  "text": "local_ray.direction.dot(local_ray.direction)",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Tuple::dot",
+  "antes": "linked:unique (1)",
+  "occ": "src:18c56406e7cb28942052ccce5c984af1ebb5880bd89b7a1fb1ee4237a544b2e7:6e13b71ce340f0d1f9af2c699369eeec843a0a0c9f642e3eff02bfdabeb22437:occurrence:method_call_observed:1103:1147",
+  "observer": "src:18c56406e7cb28942052ccce5c984af1ebb5880bd89b7a1fb1ee4237a544b2e7:6e13b71ce340f0d1f9af2c699369eeec843a0a0c9f642e3eff02bfdabeb22437:method:964:1736"
+ },
+ {
+  "at": "src/sphere.rs:35",
+  "text": "local_ray.direction.dot(sphere_to_ray)",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Tuple::dot",
+  "antes": "linked:unique (1)",
+  "occ": "src:18c56406e7cb28942052ccce5c984af1ebb5880bd89b7a1fb1ee4237a544b2e7:6e13b71ce340f0d1f9af2c699369eeec843a0a0c9f642e3eff02bfdabeb22437:occurrence:method_call_observed:1171:1209",
+  "observer": "src:18c56406e7cb28942052ccce5c984af1ebb5880bd89b7a1fb1ee4237a544b2e7:6e13b71ce340f0d1f9af2c699369eeec843a0a0c9f642e3eff02bfdabeb22437:method:964:1736"
+ },
+ {
+  "at": "src/bin/cena_video.rs:173",
+  "text": "camera.render(world)",
+  "padroes": [
+   "P5"
+  ],
+  "alvo": "impl Camera::render",
+  "antes": "linked:unique (1)",
+  "occ": "src:2d57efce28b29ad103a4a935e61abaea6210e37bc1d5b5da3cc6800885ea97a0:86dafa840b0e71eef76fbb3225a91c46346b104a4dc5eaa9b117771139bdc960:occurrence:method_call_observed:8342:8362",
+  "observer": "src:2d57efce28b29ad103a4a935e61abaea6210e37bc1d5b5da3cc6800885ea97a0:86dafa840b0e71eef76fbb3225a91c46346b104a4dc5eaa9b117771139bdc960:function:1654:8615"
+ },
+ {
+  "at": "src/cylinder.rs:33",
+  "text": "ray.direction.y.equivalent(0.)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:3cf4fec462dc7216043de8c0329719c416d838626a2276f4278bd2466ef9a418:6cc732843dc15f388c77dd18cfe0a93502074ac9d8190687415e6959d5bc7e8a:occurrence:method_call_observed:1106:1136",
+  "observer": "src:3cf4fec462dc7216043de8c0329719c416d838626a2276f4278bd2466ef9a418:6cc732843dc15f388c77dd18cfe0a93502074ac9d8190687415e6959d5bc7e8a:method:1017:1549"
+ },
+ {
+  "at": "src/obj.rs:56",
+  "text": "transform.inverse().transpose()",
+  "padroes": [
+   "P6"
+  ],
+  "alvo": "impl Matrix<4>::transpose",
+  "antes": "linked:unique (1)",
+  "occ": "src:3d0e4f350a2eb55b7d8d4c76ff6985e72306fab4046d2bf88911202e50eb95ee:a22fdb11b8773fa55c1702532a91bce00615b2605e14f9c4fd9b84dd848fc25a:occurrence:method_call_observed:2358:2389",
+  "observer": "src:3d0e4f350a2eb55b7d8d4c76ff6985e72306fab4046d2bf88911202e50eb95ee:a22fdb11b8773fa55c1702532a91bce00615b2605e14f9c4fd9b84dd848fc25a:function:1694:4824"
+ },
+ {
+  "at": "src/matrix.rs:485",
+  "text": "mat3.submatrix(0, 2)",
+  "padroes": [
+   "P4"
+  ],
+  "alvo": "impl Matrix<3>::submatrix",
+  "antes": "linked:type (2)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:14924:14944",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:function:14702:15125"
+ },
+ {
+  "at": "src/matrix.rs:504",
+  "text": "mat4.submatrix(2, 1)",
+  "padroes": [
+   "P4"
+  ],
+  "alvo": "impl Matrix<4>::submatrix",
+  "antes": "linked:type (2)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:15403:15423",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:function:15133:15642"
+ },
+ {
+  "at": "src/matrix.rs:211",
+  "text": "self.data[0][0].equivalent(other.data[0][0])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6271:6315",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6218:6507"
+ },
+ {
+  "at": "src/matrix.rs:212",
+  "text": "self.data[0][1].equivalent(other.data[0][1])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6332:6376",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6218:6507"
+ },
+ {
+  "at": "src/matrix.rs:214",
+  "text": "self.data[1][0].equivalent(other.data[1][0])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6395:6439",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6218:6507"
+ },
+ {
+  "at": "src/matrix.rs:215",
+  "text": "self.data[1][1].equivalent(other.data[1][1])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6456:6500",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6218:6507"
+ },
+ {
+  "at": "src/matrix.rs:221",
+  "text": "self.data[0][0].equivalent(other.data[0][0])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6616:6660",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159"
+ },
+ {
+  "at": "src/matrix.rs:222",
+  "text": "self.data[0][1].equivalent(other.data[0][1])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6677:6721",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159"
+ },
+ {
+  "at": "src/matrix.rs:223",
+  "text": "self.data[0][2].equivalent(other.data[0][2])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6738:6782",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159"
+ },
+ {
+  "at": "src/matrix.rs:225",
+  "text": "self.data[1][0].equivalent(other.data[1][0])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6801:6845",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159"
+ },
+ {
+  "at": "src/matrix.rs:226",
+  "text": "self.data[1][1].equivalent(other.data[1][1])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6862:6906",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159"
+ },
+ {
+  "at": "src/matrix.rs:227",
+  "text": "self.data[1][2].equivalent(other.data[1][2])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6923:6967",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159"
+ },
+ {
+  "at": "src/matrix.rs:229",
+  "text": "self.data[2][0].equivalent(other.data[2][0])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6986:7030",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159"
+ },
+ {
+  "at": "src/matrix.rs:230",
+  "text": "self.data[2][1].equivalent(other.data[2][1])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7047:7091",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159"
+ },
+ {
+  "at": "src/matrix.rs:231",
+  "text": "self.data[2][2].equivalent(other.data[2][2])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7108:7152",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159"
+ },
+ {
+  "at": "src/matrix.rs:237",
+  "text": "self.data[0][0].equivalent(other.data[0][0])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7268:7312",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:238",
+  "text": "self.data[0][1].equivalent(other.data[0][1])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7329:7373",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:239",
+  "text": "self.data[0][2].equivalent(other.data[0][2])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7390:7434",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:240",
+  "text": "self.data[0][3].equivalent(other.data[0][3])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7451:7495",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:242",
+  "text": "self.data[1][0].equivalent(other.data[1][0])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7514:7558",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:243",
+  "text": "self.data[1][1].equivalent(other.data[1][1])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7575:7619",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:244",
+  "text": "self.data[1][2].equivalent(other.data[1][2])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7636:7680",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:245",
+  "text": "self.data[1][3].equivalent(other.data[1][3])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7697:7741",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:247",
+  "text": "self.data[2][0].equivalent(other.data[2][0])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7760:7804",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:248",
+  "text": "self.data[2][1].equivalent(other.data[2][1])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7821:7865",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:249",
+  "text": "self.data[2][2].equivalent(other.data[2][2])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7882:7926",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:250",
+  "text": "self.data[2][3].equivalent(other.data[2][3])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7943:7987",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:252",
+  "text": "self.data[3][0].equivalent(other.data[3][0])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:8006:8050",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:253",
+  "text": "self.data[3][1].equivalent(other.data[3][1])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:8067:8111",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:254",
+  "text": "self.data[3][2].equivalent(other.data[3][2])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:8128:8172",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/matrix.rs:255",
+  "text": "self.data[3][3].equivalent(other.data[3][3])",
+  "padroes": [
+   "P1",
+   "P2",
+   "P3"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:8189:8233",
+  "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240"
+ },
+ {
+  "at": "src/triangle.rs:40",
+  "text": "local_ray.direction.cross(self.e2)",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Tuple::cross",
+  "antes": "linked:unique (1)",
+  "occ": "src:660e9939fa0efec5379f87f73cb3c2aa5f9d70191d8a50ec720441c817a07a7c:3768843abb01c6e0c990da4fec1f86f472bf169bd1357619a7f82658734de31d:occurrence:method_call_observed:1352:1386",
+  "observer": "src:660e9939fa0efec5379f87f73cb3c2aa5f9d70191d8a50ec720441c817a07a7c:3768843abb01c6e0c990da4fec1f86f472bf169bd1357619a7f82658734de31d:method:1237:2150"
+ },
+ {
+  "at": "src/triangle.rs:57",
+  "text": "local_ray.direction.dot(origin_cross_e1)",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Tuple::dot",
+  "antes": "linked:unique (1)",
+  "occ": "src:660e9939fa0efec5379f87f73cb3c2aa5f9d70191d8a50ec720441c817a07a7c:3768843abb01c6e0c990da4fec1f86f472bf169bd1357619a7f82658734de31d:occurrence:method_call_observed:1847:1887",
+  "observer": "src:660e9939fa0efec5379f87f73cb3c2aa5f9d70191d8a50ec720441c817a07a7c:3768843abb01c6e0c990da4fec1f86f472bf169bd1357619a7f82658734de31d:method:1237:2150"
+ },
+ {
+  "at": "src/intersection.rs:41",
+  "text": "ray.direction.reflect(normal_v)",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Tuple::reflect",
+  "antes": "linked:unique (1)",
+  "occ": "src:962563ddfccaf6561f205201d2df6cd1ea40fdd27113eb2aa69e8e54ffe58686:69927d0f3a4335e3d2ed626aaedc67ed41f64c9fbbc7fa8913025605188f6f5c:occurrence:method_call_observed:1158:1189",
+  "observer": "src:962563ddfccaf6561f205201d2df6cd1ea40fdd27113eb2aa69e8e54ffe58686:69927d0f3a4335e3d2ed626aaedc67ed41f64c9fbbc7fa8913025605188f6f5c:method:471:1270"
+ },
+ {
+  "at": "src/intersection.rs:27",
+  "text": "intersection.object.normal_at(point)",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "Intersectable::normal_at",
+  "antes": "linked:unique (1)",
+  "occ": "src:962563ddfccaf6561f205201d2df6cd1ea40fdd27113eb2aa69e8e54ffe58686:69927d0f3a4335e3d2ed626aaedc67ed41f64c9fbbc7fa8913025605188f6f5c:occurrence:method_call_observed:719:755",
+  "observer": "src:962563ddfccaf6561f205201d2df6cd1ea40fdd27113eb2aa69e8e54ffe58686:69927d0f3a4335e3d2ed626aaedc67ed41f64c9fbbc7fa8913025605188f6f5c:method:471:1270"
+ },
+ {
+  "at": "src/intersection.rs:29",
+  "text": "normal_v.dot(eye_v)",
+  "padroes": [
+   "P2",
+   "P5"
+  ],
+  "alvo": "impl Tuple::dot",
+  "antes": "linked:unique (1)",
+  "occ": "src:962563ddfccaf6561f205201d2df6cd1ea40fdd27113eb2aa69e8e54ffe58686:69927d0f3a4335e3d2ed626aaedc67ed41f64c9fbbc7fa8913025605188f6f5c:occurrence:method_call_observed:802:821",
+  "observer": "src:962563ddfccaf6561f205201d2df6cd1ea40fdd27113eb2aa69e8e54ffe58686:69927d0f3a4335e3d2ed626aaedc67ed41f64c9fbbc7fa8913025605188f6f5c:method:471:1270"
+ },
+ {
+  "at": "src/bin/librarian_measure.rs:70",
+  "text": "camera.render(world)",
+  "padroes": [
+   "P5"
+  ],
+  "alvo": "impl Camera::render",
+  "antes": "linked:unique (1)",
+  "occ": "src:9a3b2800680c174ce93bb60ce4f9843a903fec494fe81167d0f5d1ea9bbbd8f0:85564805231a009ae326e1f2f80b00f6a35fd2b7b304f83f4918d0bd0959a16b:occurrence:method_call_observed:2817:2837",
+  "observer": "src:9a3b2800680c174ce93bb60ce4f9843a903fec494fe81167d0f5d1ea9bbbd8f0:85564805231a009ae326e1f2f80b00f6a35fd2b7b304f83f4918d0bd0959a16b:function:791:3107"
+ },
+ {
+  "at": "src/cone.rs:34",
+  "text": "ray.direction.y.equivalent(0.)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:a89de48c94d81a8b5ca7bb0db91fbde2110f7237faec2831ed59813ab38954ed:583d42251b48eeab7c45bda8cb5e876242d61f98ffbf967fe8d8041547e99c2d:occurrence:method_call_observed:1152:1182",
+  "observer": "src:a89de48c94d81a8b5ca7bb0db91fbde2110f7237faec2831ed59813ab38954ed:583d42251b48eeab7c45bda8cb5e876242d61f98ffbf967fe8d8041547e99c2d:method:1063:1595"
+ },
+ {
+  "at": "src/tuple.rs:26",
+  "text": "self.w.equivalent(0.0)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:occurrence:method_call_observed:525:547",
+  "observer": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:method:482:554"
+ },
+ {
+  "at": "src/tuple.rs:30",
+  "text": "self.w.equivalent(1.0)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:occurrence:method_call_observed:604:626",
+  "observer": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:method:562:633"
+ },
+ {
+  "at": "src/tuple.rs:45",
+  "text": "self.z.equivalent(other.z)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:occurrence:method_call_observed:1036:1062",
+  "observer": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:method:897:1112"
+ },
+ {
+  "at": "src/tuple.rs:46",
+  "text": "self.w.equivalent(other.w)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:occurrence:method_call_observed:1079:1105",
+  "observer": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:method:897:1112"
+ },
+ {
+  "at": "src/tuple.rs:43",
+  "text": "self.x.equivalent(other.x)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:occurrence:method_call_observed:950:976",
+  "observer": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:method:897:1112"
+ },
+ {
+  "at": "src/tuple.rs:44",
+  "text": "self.y.equivalent(other.y)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:occurrence:method_call_observed:993:1019",
+  "observer": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:method:897:1112"
+ },
+ {
+  "at": "src/canvas.rs:50",
+  "text": "pixel.clamp(0.0, 1.0)",
+  "padroes": [
+   "P5"
+  ],
+  "alvo": "impl Color::clamp",
+  "antes": "linked:unique (1)",
+  "occ": "src:af63d8624c5bd1727ab668f1b89094874246b79c16f656f6e5cbcdef22c3f3eb:f9c6535d83292da409fbc0a452db8a98b79bf01cfece75319cbc82ccbe98f6e8:occurrence:method_call_observed:1431:1452",
+  "observer": "src:af63d8624c5bd1727ab668f1b89094874246b79c16f656f6e5cbcdef22c3f3eb:f9c6535d83292da409fbc0a452db8a98b79bf01cfece75319cbc82ccbe98f6e8:method:1067:2864"
+ },
+ {
+  "at": "src/bin/librarian_measure_mesh.rs:84",
+  "text": "camera.render(world)",
+  "padroes": [
+   "P5"
+  ],
+  "alvo": "impl Camera::render",
+  "antes": "linked:unique (1)",
+  "occ": "src:d246165e3878abba00c26148279e555a8a662eebaeb3c2f127db9a5ec62de9d2:ed3a6aad1ea18c8a37fd2424d3dab7bf610473ccbfac30c6d0ced5f176effcad:occurrence:method_call_observed:3228:3248",
+  "observer": "src:d246165e3878abba00c26148279e555a8a662eebaeb3c2f127db9a5ec62de9d2:ed3a6aad1ea18c8a37fd2424d3dab7bf610473ccbfac30c6d0ced5f176effcad:function:913:3705"
+ },
+ {
+  "at": "src/world.rs:50",
+  "text": "comps.object.material()",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Intersectable for Object::material",
+  "antes": "linked:trait (8)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:1630:1653",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:1350:2239"
+ },
+ {
+  "at": "src/world.rs:50",
+  "text": "comps.object.material().lighting(comps.object, light, comps.over_point",
+  "padroes": [
+   "P2",
+   "P6"
+  ],
+  "alvo": "impl Material::lighting",
+  "antes": "linked:unique (1)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:1630:1740",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:1350:2239"
+ },
+ {
+  "at": "src/world.rs:56",
+  "text": "comps.object.material()",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Intersectable for Object::material",
+  "antes": "linked:trait (8)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:1949:1972",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:1350:2239"
+ },
+ {
+  "at": "src/world.rs:66",
+  "text": "(comps.object.material().reflective).equivalent(0.)",
+  "padroes": [
+   "P1",
+   "P2",
+   "P6"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2336:2387",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:2247:2648"
+ },
+ {
+  "at": "src/world.rs:66",
+  "text": "comps.object.material()",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Intersectable for Object::material",
+  "antes": "linked:trait (8)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2337:2360",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:2247:2648"
+ },
+ {
+  "at": "src/world.rs:71",
+  "text": "comps.object.material()",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Intersectable for Object::material",
+  "antes": "linked:trait (8)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2607:2630",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:2247:2648"
+ },
+ {
+  "at": "src/world.rs:75",
+  "text": "(comps.object.material().transparency).equivalent(0.)",
+  "padroes": [
+   "P1",
+   "P2",
+   "P6"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2745:2798",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:2656:3403"
+ },
+ {
+  "at": "src/world.rs:75",
+  "text": "comps.object.material()",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Intersectable for Object::material",
+  "antes": "linked:trait (8)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2746:2769",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:2656:3403"
+ },
+ {
+  "at": "src/world.rs:80",
+  "text": "comps.eye_v.dot(comps.normal_v)",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Tuple::dot",
+  "antes": "linked:unique (1)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2933:2964",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:2656:3403"
+ },
+ {
+  "at": "src/world.rs:89",
+  "text": "comps.object.material()",
+  "padroes": [
+   "P2"
+  ],
+  "alvo": "impl Intersectable for Object::material",
+  "antes": "linked:trait (8)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:3360:3383",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:2656:3403"
+ },
+ {
+  "at": "src/world.rs:101",
+  "text": "intersections.hit()",
+  "padroes": [
+   "P5"
+  ],
+  "alvo": "impl Intersections::hit",
+  "antes": "homonym (2)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:3812:3831",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:3411:3946"
+ },
+ {
+  "at": "src/world.rs:112",
+  "text": "xs.hit()",
+  "padroes": [
+   "P5"
+  ],
+  "alvo": "impl Intersections::hit",
+  "antes": "homonym (2)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:4096:4104",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:3954:4327"
+ },
+ {
+  "at": "src/world.rs:113",
+  "text": "xs.hit()",
+  "padroes": [
+   "P5"
+  ],
+  "alvo": "impl Intersections::hit",
+  "antes": "homonym (2)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:4138:4146",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:3954:4327"
+ },
+ {
+  "at": "src/world.rs:35",
+  "text": "object.transform().inverse()",
+  "padroes": [
+   "P6"
+  ],
+  "alvo": "impl Matrix<4>::inverse",
+  "antes": "linked:unique (1)",
+  "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:1072:1100",
+  "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:744:1342"
+ },
+ {
+  "at": "src/camera.rs:322",
+  "text": "camera.render(world)",
+  "padroes": [
+   "P5"
+  ],
+  "alvo": "impl Camera::render",
+  "antes": "linked:unique (1)",
+  "occ": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:occurrence:method_call_observed:11227:11247",
+  "observer": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:function:10849:11354"
+ },
+ {
+  "at": "src/camera.rs:342",
+  "text": "camera.render(world)",
+  "padroes": [
+   "P5"
+  ],
+  "alvo": "impl Camera::render",
+  "antes": "linked:unique (1)",
+  "occ": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:occurrence:method_call_observed:12071:12091",
+  "observer": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:function:11362:12692"
+ },
+ {
+  "at": "src/camera.rs:285",
+  "text": "c.ray_from_pixel(100, 50)",
+  "padroes": [
+   "P5"
+  ],
+  "alvo": "impl Camera::ray_from_pixel",
+  "antes": "linked:unique (1)",
+  "occ": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:occurrence:method_call_observed:9949:9974",
+  "observer": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:function:9695:10170"
+ },
+ {
+  "at": "src/camera.rs:212",
+  "text": "self.transform.equivalent(other.transform)",
+  "padroes": [
+   "P2",
+   "P4"
+  ],
+  "alvo": "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent",
+  "antes": "linked:type (3)",
+  "occ": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:occurrence:method_call_observed:7637:7679",
+  "observer": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:method:7582:7873"
+ },
+ {
+  "at": "src/camera.rs:215",
+  "text": "self.field_of_view.equivalent(other.field_of_view)",
+  "padroes": [
+   "P1",
+   "P2"
+  ],
+  "alvo": "impl Equivalence<f64> for f64::equivalent",
+  "antes": "linked:trait (8)",
+  "occ": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:occurrence:method_call_observed:7816:7866",
+  "observer": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:method:7582:7873"
+ }
+]

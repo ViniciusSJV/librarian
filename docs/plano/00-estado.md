@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 02/12/2026 (fim do passo 3).
+**Atualizado em:** 02/12/2026 (fim do passo 4b).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 131**, em [decisoes.md](decisoes.md) (RD-1 a RD-131; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 144**, em [decisoes.md](decisoes.md) (RD-1 a RD-144; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -58,7 +58,7 @@
 
 - **Correção do CI do passo 3: 02/12/2026** (`483ac42`, `83c9bc8`). O CI do passo 3 tinha falhado no Ubuntu (o teste da chave do projeto) e o Windows tinha sido cancelado. Corrigidos o teste, a comparação de caminhos sem caixa só no Windows (`store.rs`, `project_of`) e o caminho curto do runner do Windows; os dois jobs verdes no run `46805782299`. Daí a **RD-120**: o passo só fecha com o CI verde em Ubuntu e Windows, conferido pela API pública do GitHub (sem o `gh` nesta máquina).
 
-- **Passo 4, marca de teste e `unique` tracejada: concluído em 02/12/2026; fecha com o CI verde em Ubuntu e Windows depois do push (RD-120)** ([spec-04](spec-04-marca-de-teste-e-unique.md)). Relatórios [parada-1.md](../reports/passo-04/parada-1.md) (a previsão e as decisões D1 a D11) e [parada-2.md](../reports/passo-04/parada-2.md) (o código e o fechamento); decisões RD-121 a RD-131. Fontes do portão `ca8cf3dc…` (244 arquivos).
+- **Passo 4, marca de teste e `unique` tracejada: fechado em 02/12/2026**, com o CI verde em Ubuntu e Windows (`904ce90`, run `46896473206`: os jobs `test (ubuntu-latest)` e `test (windows-latest)` `completed`/`success`; RD-120) ([spec-04](spec-04-marca-de-teste-e-unique.md)). Relatórios [parada-1.md](../reports/passo-04/parada-1.md) (a previsão e as decisões D1 a D11) e [parada-2.md](../reports/passo-04/parada-2.md) (o código e o fechamento); decisões RD-121 a RD-131. Fontes do portão `ca8cf3dc…` (244 arquivos).
   - **Só o `unique` pelo nome vira tracejada** (RD-121): o que o import, o escopo, o módulo ou o tipo do receptor confirmam sai com o rótulo de quem confirmou. Os falsos estavam todos no "só pelo nome" (4 de 4, 18 de 18, 42 de 42). Pelo nome: 213 chamadas no Healthchecks e 96 no ray tracer.
   - **Produção ligada a teste** é tracejada, `TEST_ONLY_CANDIDATE` (RD-122): as 17 do `FakeCurl`. **Os descartes por regra** viram linha cheia para fora, com o `basis` (RD-123): 199 no Healthchecks, 9 no ray tracer; a variável local fica lacuna. A opção C (o "nenhum nome igual" que a regra sabe ser de fora) e o limite do primeiro nome do receptor ficam no PLANO, a decidir antes do passo 7.
   - **O `/api/calls`** dá a certeza, o motivo e `out_of_project_possible`, e a lista `out_of_project` (RD-125). **O percurso** segue a tracejada pelo nome até o passo 7 e nunca a `TEST_ONLY_CANDIDATE` (RD-129).
@@ -67,9 +67,19 @@
   - **Conferido:** `cargo test --workspace --locked` saída 0 (547 passam, 1 ignorado); o portão **APROVADO** contra a linha de base nova, sem nenhuma mudança de categoria; as 10 baterias com uma rodada isolada sem falha (945 verificações; seis com as expectativas ajustadas pela RD-121, e um defeito da página corrigido); a `.studio` original inalterada.
   - **Os 3 testes da A-muda 9** (RD-127): só o de `retorno_2_3c.rs` é corrigido; os outros dois ficam, com o limite escrito.
 
+- **Passo 4b, o tipo escrito nas tracejadas (a): concluído em 02/12/2026; fecha com o CI verde em Ubuntu e Windows depois do push (RD-120)** ([spec-04b](spec-04b-tipo-escrito.md)). Relatórios [parada-1.md](../reports/passo-04b/parada-1.md) (a separação, a previsão e as decisões D1 a D7) e [parada-2.md](../reports/passo-04b/parada-2.md) (o código, D8 a D11, e a medição); decisões RD-132 a RD-144. Fontes do portão `6b761a46…` (245 arquivos).
+  - **A separação das 26 (a)** (RD-134): 18 com o tipo escrito, todas do ray tracer, e 8 só inferidas (as 4 do Healthchecks, pelo ORM do Django; 4 do ray tracer, por operador ou pela `std`).
+  - **Seis padrões de leitura, só no Rust** (RD-135 a RD-137): P1 tipo de fora com trait do projeto (`f64`), P2 campo de struct de outro arquivo, P3 elemento de array, P4 argumento genérico literal (`Matrix<4>`), P5 `let x = r.m(..)` só por uma ligação de linha cheia, P6 retorno de método no caminho. **Cada nome de tipo pelo escopo do arquivo onde está escrito** (RD-141). Só os fatos lidos na carga mudam: o grafo e a edition saem idênticos, sem perfil novo.
+  - **Medido:** Healthchecks, 0 mudanças; ray tracer, **73 tracejadas viram linha cheia**, todas conferidas contra o índice SCIP do gabarito. As 18 escritas saem `type`, linha cheia, com o alvo certo; as 8 inferidas ficam tracejadas.
+  - **O motivo `RECEIVER_TYPE_NOT_WRITTEN`** só onde o código mostra que o tipo vem de fora (RD-138, RD-143): 34 no Healthchecks e 5 no ray tracer; das 8 inferidas, PH-2, PH-28, PH-33 e PH-40. A spec-04b, item 3, foi corrigida.
+  - **No portão:** com `--previsao tools/precisao/previsao-passo-04b.json` (RD-140), as 8 mudanças previstas (de `ambigua` a `correta`, todas do ray tracer), 0 `link_falso`; a linha de base foi regravada (aprovada pelo usuário).
+  - **Conferido:** `cargo test --workspace --locked` saída 0 (557 passam, 1 ignorado); o portão **APROVADO** contra a linha de base nova, sem nenhuma mudança de categoria; as 10 baterias com uma rodada isolada sem falha (945 verificações, sem ajuste); a `.studio` original inalterada.
+  - **Dois testes mudaram de resposta, aceitos** (RD-136): o da A-muda 9 em `tests/resolve.rs` (o P4 corrige o limite; a RD-127 não muda) e `tests/resolve_forma.rs` (`x.len()` com `x: f64` sai para fora pelo tipo, RD-123).
+  - **No PLANO, para decidir antes do passo 7:** a linha cheia apoiada numa tracejada (RD-139; Healthchecks 5 de 16, ray tracer 0 de 201), o `receiver_types` de hoje por nome (RD-142) e o limite do P1 (RD-144), junto da opção C e do limite do receptor. **Depois do passo 8:** os modelos do CodeQL como referência para os perfis (RD-132) e a conferência de entrada num projeto novo (RD-133).
+
 ## Próximo trabalho
 
-1. **Passo 4b** ([spec-04b](spec-04b-tipo-escrito.md)), com autorização do usuário.
+1. **Passo 5** ([spec-05](spec-05-lacunas-e-selos.md)), com autorização do usuário.
 
 Ordem dos passos: 1, 2, 3, 4, 4b, 5, 6, 7, 8 ([PLANO](PLANO.md)).
 
@@ -81,6 +91,7 @@ O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff:
 
 - `.studio/` (os runs; `healthchecks` e `raytracer` desde o passo 3, com o registro da migração em `.studio/migracoes/`): toda sessão trabalha sobre cópia.
 - As pastas com as chaves antigas, movidas no fechamento do passo 3, em `C:\Users\beatl\librarian-backups\2026-12-02\studio-chaves-antigas\` (com `LEIAME.txt`). As rodadas do passo 3 (o ensaio da migração, os portões e as baterias) em `C:\Users\beatl\librarian-gabaritos\passo-03\`.
+- As rodadas do passo 4b (os portões, com o `resultado.json` do final, as medições com o protótipo e com o código, a linha de base candidata e as baterias) em `C:Userseatllibrarian-gabaritospasso-04b` (com `LEIAME.txt`).
 - A rodada do passo 1 (as baterias e o portão) em `C:\Users\beatl\librarian-gabaritos\passo-01\`.
 - Backup do passo 0 em `C:\Users\beatl\librarian-backups\2026-11-30\` (a `.studio` e o gabarito do 2.4e; manifestos e `LEIAME.txt` ao lado).
 - O gabarito do 2.4e em `C:\Users\beatl\librarian-gabaritos\saida`; a rodada do passo 0 em `C:\Users\beatl\librarian-gabaritos\passo-00\` (a saída, as cópias e as rodadas das baterias); as rodadas do passo pequeno das baterias em `C:\Users\beatl\librarian-gabaritos\passo-baterias\`.

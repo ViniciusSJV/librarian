@@ -1,0 +1,14 @@
+{
+ "descricao": "Passo 4b (RD-76; a exceção da DEC-34, como na RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base do passo 4, prevista na Parada 1 (docs/reports/passo-04b/parada-1.md, seção 6; D7) e aprovada pelo usuário em 02/12/2026. Lida pelo portão com --previsao; sai de uso quando a linha de base for regravada.",
+ "hc": {},
+ "rt": {
+  "RT-10": "correta",
+  "RT-17": "correta",
+  "RT-18": "correta",
+  "RT-20": "correta",
+  "RT-21": "correta",
+  "RT-26": "correta",
+  "RT-29": "correta",
+  "RT-60": "correta"
+ }
+}

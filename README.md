@@ -117,7 +117,7 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 2 | English and a single catalog of notices | Standard labels | done |
 | 3 | Stable identity for every symbol | A permanent call number | done |
 | 4 | "Only one with that name" stops counting as certainty | Stop guessing by the title | done |
-| 4b | A type written in the code becomes a full line | Read the label on the spine | planned |
+| 4b | A type written in the code becomes a full line | Read the label on the spine | done |
 | 5 | Question and answer by contract; agent-approved facts marked | Honest labels on every delivery | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |

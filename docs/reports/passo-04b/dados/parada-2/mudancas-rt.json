@@ -1,0 +1,513 @@
+[
+ {
+  "local": "src/bin/cena_video.rs:173",
+  "texto": "camera.render(world)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::render",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/bin/librarian_measure_mesh.rs:84",
+  "texto": "camera.render(world)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::render",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/bin/librarian_measure.rs:70",
+  "texto": "camera.render(world)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::render",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/camera.rs:212",
+  "texto": "self.transform.equivalent(other.transform)",
+  "antes": "linked:type (3)",
+  "depois": "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/camera.rs:215",
+  "texto": "self.field_of_view.equivalent(other.field_of_view)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/camera.rs:285",
+  "texto": "c.ray_from_pixel(100, 50)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::ray_from_pixel",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/camera.rs:322",
+  "texto": "camera.render(world)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::render",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/camera.rs:342",
+  "texto": "camera.render(world)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::render",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/canvas.rs:50",
+  "texto": "pixel.clamp(0.0, 1.0)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Color::clamp",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/color.rs:35",
+  "texto": "self.red.equivalent(other.red)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/color.rs:36",
+  "texto": "self.green.equivalent(other.green)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/color.rs:37",
+  "texto": "self.blue.equivalent(other.blue)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/cone.rs:34",
+  "texto": "ray.direction.y.equivalent(0.)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/cylinder.rs:33",
+  "texto": "ray.direction.y.equivalent(0.)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/intersection.rs:27",
+  "texto": "intersection.object.normal_at(point)",
+  "antes": "linked:unique (1)",
+  "depois": "Intersectable::normal_at",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/intersection.rs:29",
+  "texto": "normal_v.dot(eye_v)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::dot",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/intersection.rs:41",
+  "texto": "ray.direction.reflect(normal_v)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::reflect",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:211",
+  "texto": "self.data[0][0].equivalent(other.data[0][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:212",
+  "texto": "self.data[0][1].equivalent(other.data[0][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:214",
+  "texto": "self.data[1][0].equivalent(other.data[1][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:215",
+  "texto": "self.data[1][1].equivalent(other.data[1][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:221",
+  "texto": "self.data[0][0].equivalent(other.data[0][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:222",
+  "texto": "self.data[0][1].equivalent(other.data[0][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:223",
+  "texto": "self.data[0][2].equivalent(other.data[0][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:225",
+  "texto": "self.data[1][0].equivalent(other.data[1][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:226",
+  "texto": "self.data[1][1].equivalent(other.data[1][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:227",
+  "texto": "self.data[1][2].equivalent(other.data[1][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:229",
+  "texto": "self.data[2][0].equivalent(other.data[2][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:230",
+  "texto": "self.data[2][1].equivalent(other.data[2][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:231",
+  "texto": "self.data[2][2].equivalent(other.data[2][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:237",
+  "texto": "self.data[0][0].equivalent(other.data[0][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:238",
+  "texto": "self.data[0][1].equivalent(other.data[0][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:239",
+  "texto": "self.data[0][2].equivalent(other.data[0][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:240",
+  "texto": "self.data[0][3].equivalent(other.data[0][3])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:242",
+  "texto": "self.data[1][0].equivalent(other.data[1][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:243",
+  "texto": "self.data[1][1].equivalent(other.data[1][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:244",
+  "texto": "self.data[1][2].equivalent(other.data[1][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:245",
+  "texto": "self.data[1][3].equivalent(other.data[1][3])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:247",
+  "texto": "self.data[2][0].equivalent(other.data[2][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:248",
+  "texto": "self.data[2][1].equivalent(other.data[2][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:249",
+  "texto": "self.data[2][2].equivalent(other.data[2][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:250",
+  "texto": "self.data[2][3].equivalent(other.data[2][3])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:252",
+  "texto": "self.data[3][0].equivalent(other.data[3][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:253",
+  "texto": "self.data[3][1].equivalent(other.data[3][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:254",
+  "texto": "self.data[3][2].equivalent(other.data[3][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:255",
+  "texto": "self.data[3][3].equivalent(other.data[3][3])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:485",
+  "texto": "mat3.submatrix(0, 2)",
+  "antes": "linked:type (2)",
+  "depois": "impl Matrix<3>::submatrix",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/matrix.rs:504",
+  "texto": "mat4.submatrix(2, 1)",
+  "antes": "linked:type (2)",
+  "depois": "impl Matrix<4>::submatrix",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/obj.rs:56",
+  "texto": "transform.inverse().transpose()",
+  "antes": "linked:unique (1)",
+  "depois": "impl Matrix<4>::transpose",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/patterns.rs:14",
+  "texto": "object.transform().inverse()",
+  "antes": "linked:unique (1)",
+  "depois": "impl Matrix<4>::inverse",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/sphere.rs:34",
+  "texto": "local_ray.direction.dot(local_ray.direction)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::dot",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/sphere.rs:35",
+  "texto": "local_ray.direction.dot(sphere_to_ray)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::dot",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/triangle.rs:40",
+  "texto": "local_ray.direction.cross(self.e2)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::cross",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/triangle.rs:57",
+  "texto": "local_ray.direction.dot(origin_cross_e1)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::dot",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/tuple.rs:26",
+  "texto": "self.w.equivalent(0.0)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/tuple.rs:30",
+  "texto": "self.w.equivalent(1.0)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/tuple.rs:43",
+  "texto": "self.x.equivalent(other.x)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/tuple.rs:44",
+  "texto": "self.y.equivalent(other.y)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/tuple.rs:45",
+  "texto": "self.z.equivalent(other.z)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/tuple.rs:46",
+  "texto": "self.w.equivalent(other.w)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:50",
+  "texto": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:50",
+  "texto": "comps.object.material().lighting(comps.object, light, comps.over_point, comps.eye_v, comps",
+  "antes": "linked:unique (1)",
+  "depois": "impl Material::lighting",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:56",
+  "texto": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:66",
+  "texto": "(comps.object.material().reflective).equivalent(0.)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:66",
+  "texto": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:71",
+  "texto": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:75",
+  "texto": "(comps.object.material().transparency).equivalent(0.)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:75",
+  "texto": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:80",
+  "texto": "comps.eye_v.dot(comps.normal_v)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::dot",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:89",
+  "texto": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:101",
+  "texto": "intersections.hit()",
+  "antes": "homonym (2)",
+  "depois": "impl Intersections::hit",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:112",
+  "texto": "xs.hit()",
+  "antes": "homonym (2)",
+  "depois": "impl Intersections::hit",
+  "resolucao": "type"
+ },
+ {
+  "local": "src/world.rs:113",
+  "texto": "xs.hit()",
+  "antes": "homonym (2)",
+  "depois": "impl Intersections::hit",
+  "resolucao": "type"
+ }
+]

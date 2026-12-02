@@ -1,0 +1,659 @@
+[
+ {
+  "at": "src/patterns.rs:14",
+  "text": "object.transform().inverse()",
+  "antes": "linked:unique (1)",
+  "depois": "impl Matrix<4>::inverse",
+  "scip": "matrix/impl#[`Matrix<4>`]inverse().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/color.rs:35",
+  "text": "self.red.equivalent(other.red)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/color.rs:36",
+  "text": "self.green.equivalent(other.green)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/color.rs:37",
+  "text": "self.blue.equivalent(other.blue)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/sphere.rs:34",
+  "text": "local_ray.direction.dot(local_ray.direction)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::dot",
+  "scip": "tuple/impl#[Tuple]dot().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/sphere.rs:35",
+  "text": "local_ray.direction.dot(sphere_to_ray)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::dot",
+  "scip": "tuple/impl#[Tuple]dot().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/bin/cena_video.rs:173",
+  "text": "camera.render(world)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::render",
+  "scip": "camera/impl#[Camera]render().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/cylinder.rs:33",
+  "text": "ray.direction.y.equivalent(0.)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/obj.rs:56",
+  "text": "transform.inverse().transpose()",
+  "antes": "linked:unique (1)",
+  "depois": "impl Matrix<4>::transpose",
+  "scip": "matrix/impl#[`Matrix<4>`]transpose().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:485",
+  "text": "mat3.submatrix(0, 2)",
+  "antes": "linked:type (2)",
+  "depois": "impl Matrix<3>::submatrix",
+  "scip": "matrix/impl#[`Matrix<3>`]submatrix().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:504",
+  "text": "mat4.submatrix(2, 1)",
+  "antes": "linked:type (2)",
+  "depois": "impl Matrix<4>::submatrix",
+  "scip": "matrix/impl#[`Matrix<4>`]submatrix().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:211",
+  "text": "self.data[0][0].equivalent(other.data[0][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:212",
+  "text": "self.data[0][1].equivalent(other.data[0][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:214",
+  "text": "self.data[1][0].equivalent(other.data[1][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:215",
+  "text": "self.data[1][1].equivalent(other.data[1][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:221",
+  "text": "self.data[0][0].equivalent(other.data[0][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:222",
+  "text": "self.data[0][1].equivalent(other.data[0][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:223",
+  "text": "self.data[0][2].equivalent(other.data[0][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:225",
+  "text": "self.data[1][0].equivalent(other.data[1][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:226",
+  "text": "self.data[1][1].equivalent(other.data[1][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:227",
+  "text": "self.data[1][2].equivalent(other.data[1][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:229",
+  "text": "self.data[2][0].equivalent(other.data[2][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:230",
+  "text": "self.data[2][1].equivalent(other.data[2][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:231",
+  "text": "self.data[2][2].equivalent(other.data[2][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:237",
+  "text": "self.data[0][0].equivalent(other.data[0][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:238",
+  "text": "self.data[0][1].equivalent(other.data[0][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:239",
+  "text": "self.data[0][2].equivalent(other.data[0][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:240",
+  "text": "self.data[0][3].equivalent(other.data[0][3])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:242",
+  "text": "self.data[1][0].equivalent(other.data[1][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:243",
+  "text": "self.data[1][1].equivalent(other.data[1][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:244",
+  "text": "self.data[1][2].equivalent(other.data[1][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:245",
+  "text": "self.data[1][3].equivalent(other.data[1][3])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:247",
+  "text": "self.data[2][0].equivalent(other.data[2][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:248",
+  "text": "self.data[2][1].equivalent(other.data[2][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:249",
+  "text": "self.data[2][2].equivalent(other.data[2][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:250",
+  "text": "self.data[2][3].equivalent(other.data[2][3])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:252",
+  "text": "self.data[3][0].equivalent(other.data[3][0])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:253",
+  "text": "self.data[3][1].equivalent(other.data[3][1])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:254",
+  "text": "self.data[3][2].equivalent(other.data[3][2])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/matrix.rs:255",
+  "text": "self.data[3][3].equivalent(other.data[3][3])",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/triangle.rs:40",
+  "text": "local_ray.direction.cross(self.e2)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::cross",
+  "scip": "tuple/impl#[Tuple]cross().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/triangle.rs:57",
+  "text": "local_ray.direction.dot(origin_cross_e1)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::dot",
+  "scip": "tuple/impl#[Tuple]dot().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/intersection.rs:41",
+  "text": "ray.direction.reflect(normal_v)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::reflect",
+  "scip": "tuple/impl#[Tuple]reflect().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/intersection.rs:27",
+  "text": "intersection.object.normal_at(point)",
+  "antes": "linked:unique (1)",
+  "depois": "Intersectable::normal_at",
+  "scip": "object/Intersectable#normal_at().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/intersection.rs:29",
+  "text": "normal_v.dot(eye_v)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::dot",
+  "scip": "tuple/impl#[Tuple]dot().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/bin/librarian_measure.rs:70",
+  "text": "camera.render(world)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::render",
+  "scip": "camera/impl#[Camera]render().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/cone.rs:34",
+  "text": "ray.direction.y.equivalent(0.)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/tuple.rs:26",
+  "text": "self.w.equivalent(0.0)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/tuple.rs:30",
+  "text": "self.w.equivalent(1.0)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/tuple.rs:45",
+  "text": "self.z.equivalent(other.z)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/tuple.rs:46",
+  "text": "self.w.equivalent(other.w)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/tuple.rs:43",
+  "text": "self.x.equivalent(other.x)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/tuple.rs:44",
+  "text": "self.y.equivalent(other.y)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/canvas.rs:50",
+  "text": "pixel.clamp(0.0, 1.0)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Color::clamp",
+  "scip": "color/impl#[Color]clamp().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/bin/librarian_measure_mesh.rs:84",
+  "text": "camera.render(world)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::render",
+  "scip": "camera/impl#[Camera]render().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:50",
+  "text": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "scip": "object/impl#[Object][Intersectable]material().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:50",
+  "text": "comps.object.material().lighting(comps.object, light, comps.over_point",
+  "antes": "linked:unique (1)",
+  "depois": "impl Material::lighting",
+  "scip": "materials/impl#[Material]lighting().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:56",
+  "text": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "scip": "object/impl#[Object][Intersectable]material().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:66",
+  "text": "(comps.object.material().reflective).equivalent(0.)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:66",
+  "text": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "scip": "object/impl#[Object][Intersectable]material().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:71",
+  "text": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "scip": "object/impl#[Object][Intersectable]material().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:75",
+  "text": "(comps.object.material().transparency).equivalent(0.)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:75",
+  "text": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "scip": "object/impl#[Object][Intersectable]material().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:80",
+  "text": "comps.eye_v.dot(comps.normal_v)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Tuple::dot",
+  "scip": "tuple/impl#[Tuple]dot().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:89",
+  "text": "comps.object.material()",
+  "antes": "linked:trait (8)",
+  "depois": "impl Intersectable for Object::material",
+  "scip": "object/impl#[Object][Intersectable]material().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:101",
+  "text": "intersections.hit()",
+  "antes": "homonym (2)",
+  "depois": "impl Intersections::hit",
+  "scip": "intersection/impl#[Intersections]hit().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:112",
+  "text": "xs.hit()",
+  "antes": "homonym (2)",
+  "depois": "impl Intersections::hit",
+  "scip": "intersection/impl#[Intersections]hit().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/world.rs:113",
+  "text": "xs.hit()",
+  "antes": "homonym (2)",
+  "depois": "impl Intersections::hit",
+  "scip": "intersection/impl#[Intersections]hit().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/camera.rs:322",
+  "text": "camera.render(world)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::render",
+  "scip": "camera/impl#[Camera]render().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/camera.rs:342",
+  "text": "camera.render(world)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::render",
+  "scip": "camera/impl#[Camera]render().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/camera.rs:285",
+  "text": "c.ray_from_pixel(100, 50)",
+  "antes": "linked:unique (1)",
+  "depois": "impl Camera::ray_from_pixel",
+  "scip": "camera/impl#[Camera]ray_from_pixel().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/camera.rs:212",
+  "text": "self.transform.equivalent(other.transform)",
+  "antes": "linked:type (3)",
+  "depois": "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent",
+  "scip": "matrix/impl#[`Matrix<4>`][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ },
+ {
+  "at": "src/camera.rs:215",
+  "text": "self.field_of_view.equivalent(other.field_of_view)",
+  "antes": "linked:trait (8)",
+  "depois": "impl Equivalence<f64> for f64::equivalent",
+  "scip": "equivalent/impl#[f64][`Equivalence<Self>`]equivalent().",
+  "confere": true,
+  "usado": []
+ }
+]

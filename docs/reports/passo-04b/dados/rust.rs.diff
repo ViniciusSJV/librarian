@@ -1,0 +1,214 @@
+--- /c/Users/beatl/Documents/Projetos/librarian/crates/librarian-ingest/src/extractors/rust.rs	2026-12-02 03:57:51.870597600 -0300
++++ crates/librarian-ingest/src/extractors/rust.rs	2026-12-02 11:12:09.180371600 -0300
+@@ -118,6 +118,9 @@
+             written: None,
+             bound: vec![],
+             bound_calls: None,
++            paths: None,
++            targs: vec![],
++            impl_args: None,
+         };
+         observer.visit_file(&tree);
+         observer.found
+@@ -150,6 +153,9 @@
+             written: Some(BTreeMap::new()),
+             bound: vec![],
+             bound_calls: Some(BTreeMap::new()),
++            paths: Some(BTreeMap::new()),
++            targs: vec![],
++            impl_args: None,
+         };
+         observer.visit_file(&tree);
+         let mut returns = Returns { offset, out: BTreeMap::new() };
+@@ -165,6 +171,8 @@
+             modules: modules.modules,
+             blocks: modules.blocks,
+             variables: modules.variables,
++            rust_paths: observer.paths.unwrap_or_default(),
++            struct_fields: observer.shapes.full,
+             ..Default::default()
+         }
+     }
+@@ -489,6 +497,10 @@
+     bound: Vec<BTreeMap<String, (usize, usize)>>,
+     /// Step 2.3c: when Some, each receiver bound so, for the rule's file facts.
+     bound_calls: Option<BTreeMap<(usize, usize), Vec<(usize, usize)>>>,
++    /// SCRATCH 4b.
++    paths: Option<BTreeMap<(usize, usize), crate::resolve::RPath>>,
++    targs: Vec<BTreeMap<String, String>>,
++    impl_args: Option<String>,
+ }
+ 
+ use std::collections::BTreeMap;
+@@ -506,6 +518,8 @@
+     /// Step 2.2: (struct, field) and free functions whose written type is a reference.
+     ref_fields: std::collections::BTreeSet<(String, String)>,
+     ref_returns: std::collections::BTreeSet<String>,
++    /// SCRATCH 4b: struct -> field -> written type.
++    full: BTreeMap<String, BTreeMap<String, crate::resolve::FieldTy>>,
+ }
+ 
+ impl<'ast> Visit<'ast> for Shapes {
+@@ -514,6 +528,7 @@
+         for field in &value.fields {
+             if let Some(ident) = &field.ident {
+                 fields.insert(ident.to_string(), (type_name(&field.ty), element_name(&field.ty)));
++                self.full.entry(value.ident.to_string()).or_default().insert(ident.to_string(), field_ty(&field.ty));
+                 if is_reference(&field.ty) {
+                     self.ref_fields.insert((value.ident.to_string(), ident.to_string()));
+                 }
+@@ -569,6 +584,45 @@
+     }
+ }
+ 
++/// SCRATCH 4b: a field's written type: a name with its generic arguments, or an array of one.
++fn field_ty(ty: &syn::Type) -> crate::resolve::FieldTy {
++    use crate::resolve::FieldTy;
++    match ty {
++        syn::Type::Reference(r) => field_ty(&r.elem),
++        syn::Type::Paren(p) => field_ty(&p.elem),
++        syn::Type::Group(g) => field_ty(&g.elem),
++        syn::Type::Array(a) => FieldTy::Array(Box::new(field_ty(&a.elem))),
++        syn::Type::Path(_) => match type_name(ty) { Some(n) if !matches!(n.as_str(), "Option" | "Result" | "Box" | "Rc" | "Arc" | "Vec") => FieldTy::Named(n, type_args(ty)), _ => FieldTy::Other },
++        _ => FieldTy::Other,
++    }
++}
++
++/// SCRATCH 4b: the generic arguments written on a type's last segment, when each is a literal or a
++/// one-segment name: `Matrix<4>` -> `4`.
++fn type_args(ty: &syn::Type) -> Option<String> {
++    match ty {
++        syn::Type::Reference(r) => type_args(&r.elem),
++        syn::Type::Paren(p) => type_args(&p.elem),
++        syn::Type::Group(g) => type_args(&g.elem),
++        syn::Type::Path(p) => {
++            let syn::PathArguments::AngleBracketed(args) = &p.path.segments.last()?.arguments else { return None };
++            let mut out = vec![];
++            for a in &args.args {
++                out.push(match a {
++                    syn::GenericArgument::Const(syn::Expr::Lit(l)) => match &l.lit { syn::Lit::Int(i) => i.base10_digits().to_owned(), _ => return None },
++                    syn::GenericArgument::Type(syn::Type::Path(t)) => match &t.path.segments.last()?.arguments {
++                        syn::PathArguments::None => { let s = t.path.segments.last()?.ident.to_string(); if s.chars().all(|c| c.is_ascii_digit()) { s } else { s } }
++                        _ => return None,
++                    },
++                    _ => return None,
++                });
++            }
++            Some(out.join(","))
++        }
++        _ => None,
++    }
++}
++
+ /// Step 2.2: whether a written type is a reference (`&T`, `&mut T`), parentheses dropped.
+ fn is_reference(ty: &syn::Type) -> bool {
+     match ty {
+@@ -853,6 +907,15 @@
+                     }
+                 }
+             }
++            let mut targs = BTreeMap::new();
++            for input in &sig.inputs {
++                if let syn::FnArg::Typed(typed) = input {
++                    if let (syn::Pat::Ident(ident), Some(a)) = (typed.pat.as_ref(), type_args(&typed.ty)) {
++                        targs.insert(ident.ident.to_string(), a);
++                    }
++                }
++            }
++            self.targs.push(targs);
+             self.types.push(types);
+             self.rules.push(rules);
+             self.refs.push(refs);
+@@ -860,6 +923,7 @@
+         }
+         visit(self);
+         if self.v6 {
++            self.targs.pop();
+             self.types.pop();
+             self.rules.pop();
+             self.refs.pop();
+@@ -963,6 +1027,30 @@
+         }
+     }
+ 
++    /// SCRATCH 4b: a receiver as a path from a name with a written type.
++    fn path_of(&self, expr: &syn::Expr) -> Option<crate::resolve::RPath> {
++        use crate::resolve::{RPath, Step};
++        match expr {
++            syn::Expr::Paren(p) => self.path_of(&p.expr),
++            syn::Expr::Reference(r) => self.path_of(&r.expr),
++            syn::Expr::Path(p) if p.path.is_ident("self") => Some(RPath { root: self.impl_name.clone()?, args: self.impl_args.clone(), steps: vec![] }),
++            syn::Expr::Path(p) => {
++                let name = p.path.get_ident()?.to_string();
++                let root = self.types.last()?.get(&name)?.clone();
++                Some(RPath { root, args: self.targs.last().and_then(|t| t.get(&name).cloned()), steps: vec![] })
++            }
++            syn::Expr::Field(f) => {
++                let syn::Member::Named(ident) = &f.member else { return None };
++                let mut p = self.path_of(&f.base)?;
++                p.steps.push(Step::Field(ident.to_string()));
++                Some(p)
++            }
++            syn::Expr::Index(i) => { let mut p = self.path_of(&i.expr)?; p.steps.push(Step::Index); Some(p) }
++            syn::Expr::MethodCall(m) => { let mut p = self.path_of(&m.receiver)?; p.steps.push(Step::Method(m.method.to_string())); Some(p) }
++            _ => None,
++        }
++    }
++
+     /// Step 2.3a: the rule by which `type_of` reads an expression's type, branch by branch.
+     fn rule_of(&self, expr: &syn::Expr) -> &'static str {
+         match expr {
+@@ -1025,12 +1113,15 @@
+             }
+         }
+         let outer = self.impl_name.take();
++        let outer_args = self.impl_args.take();
+         if self.v6 {
+             self.impl_name = type_name(&value.self_ty);
++            self.impl_args = type_args(&value.self_ty);
+         }
+         visit::visit_item_impl(self, value);
+         self.impl_type = None;
+         self.impl_name = outer;
++        self.impl_args = outer_args;
+     }
+     fn visit_item_trait(&mut self, value: &'ast syn::ItemTrait) {
+         // A trait's default method has no written type for `self`.
+@@ -1200,6 +1291,13 @@
+                 self.note(&value.receiver, value.receiver.span(), &ty);
+                 self.push_type(&value.receiver, value.receiver.span(), ty);
+             }
++            if self.paths.is_some() {
++                if let Some(p) = self.path_of(&value.receiver) {
++                    let range = value.receiver.span().byte_range();
++                    let key = (range.start + self.offset, range.end + self.offset);
++                    self.paths.as_mut().unwrap().insert(key, p);
++                }
++            }
+             // Step 2.3c: a receiver bound by `let x = T::f(..)` or `let x = f(..)`.
+             if let syn::Expr::Path(p) = value.receiver.as_ref() {
+                 let call = p.path.get_ident().and_then(|i| self.bound.last()?.get(&i.to_string()).copied());
+@@ -1251,6 +1349,12 @@
+             if let (syn::Pat::Ident(ident), Some(ty)) = (pat, written) {
+                 self.bind(ident.ident.to_string(), ty, by_reference, rule);
+             }
++            if let syn::Pat::Ident(ident) = pat {
++                let a = if let syn::Pat::Type(typed) = &value.pat { type_args(&typed.ty) } else { None };
++                if let Some(t) = self.targs.last_mut() {
++                    match a { Some(a) => { t.insert(ident.ident.to_string(), a); } None => { t.remove(&ident.ident.to_string()); } }
++                }
++            }
+             // Step 2.3c: `let x = T::f(..)` or `let x = f(..)`, unannotated: the call that binds
+             // `x`. Any other binding of `x` takes it away.
+             if let syn::Pat::Ident(ident) = &value.pat {
+@@ -1259,6 +1363,10 @@
+                         let range = call.func.span().byte_range();
+                         Some((range.start + self.offset, range.end + self.offset))
+                     }
++                    syn::Expr::MethodCall(m) if !crate::resolve::off("P5") => {
++                        let range = m.span().byte_range();
++                        Some((range.start + self.offset, range.end + self.offset))
++                    }
+                     _ => None,
+                 });
+                 if let Some(bound) = self.bound.last_mut() {

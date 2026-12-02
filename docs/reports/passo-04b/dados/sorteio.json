@@ -1,0 +1,375 @@
+{
+ "semente": "passo-4b-parada-1-2026-12-02",
+ "na_verdade": [
+  "src/color.rs:35 self.red.equivalent(other.red)",
+  "src/color.rs:36 self.green.equivalent(other.green)",
+  "src/matrix.rs:504 mat4.submatrix(2, 1)",
+  "src/matrix.rs:215 self.data[1][1].equivalent(other.data[1][1])",
+  "src/matrix.rs:226 self.data[1][1].equivalent(other.data[1][1])",
+  "src/matrix.rs:231 self.data[2][2].equivalent(other.data[2][2])",
+  "src/matrix.rs:239 self.data[0][2].equivalent(other.data[0][2])",
+  "src/matrix.rs:249 self.data[2][2].equivalent(other.data[2][2])",
+  "src/matrix.rs:252 self.data[3][0].equivalent(other.data[3][0])",
+  "src/matrix.rs:253 self.data[3][1].equivalent(other.data[3][1])",
+  "src/intersection.rs:41 ray.direction.reflect(normal_v)",
+  "src/intersection.rs:27 intersection.object.normal_at(point)",
+  "src/cone.rs:34 ray.direction.y.equivalent(0.)",
+  "src/tuple.rs:26 self.w.equivalent(0.0)",
+  "src/world.rs:50 comps.object.material()",
+  "src/world.rs:50 comps.object.material().lighting(comps.object, light, comps.over_point",
+  "src/world.rs:66 comps.object.material()",
+  "src/world.rs:71 comps.object.material()",
+  "src/world.rs:75 (comps.object.material().transparency).equivalent(0.)",
+  "src/world.rs:75 comps.object.material()",
+  "src/world.rs:89 comps.object.material()",
+  "src/world.rs:112 xs.hit()",
+  "src/camera.rs:285 c.ray_from_pixel(100, 50)",
+  "src/camera.rs:215 self.field_of_view.equivalent(other.field_of_view)"
+ ],
+ "fora": 50,
+ "estratos": {
+  "P6": 3,
+  "P1+P2": 7,
+  "P2": 6,
+  "P5": 8,
+  "P4": 1,
+  "P1+P2+P3": 22,
+  "P2+P5": 1,
+  "P1+P2+P6": 1,
+  "P2+P4": 1
+ },
+ "amostra": [
+  {
+   "at": "src/matrix.rs:242",
+   "text": "self.data[1][0].equivalent(other.data[1][0])",
+   "padroes": [
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "alvo": "impl Equivalence<f64> for f64::equivalent",
+   "antes": "linked:trait (8)",
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7514:7558",
+   "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240",
+   "occKey": "src/matrix.rs@7514-7558",
+   "na_verdade": false,
+   "estrato": "P1+P2+P3",
+   "populacao_do_estrato": 22
+  },
+  {
+   "at": "src/matrix.rs:214",
+   "text": "self.data[1][0].equivalent(other.data[1][0])",
+   "padroes": [
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "alvo": "impl Equivalence<f64> for f64::equivalent",
+   "antes": "linked:trait (8)",
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6395:6439",
+   "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6218:6507",
+   "occKey": "src/matrix.rs@6395-6439",
+   "na_verdade": false,
+   "estrato": "P1+P2+P3",
+   "populacao_do_estrato": 22
+  },
+  {
+   "at": "src/matrix.rs:221",
+   "text": "self.data[0][0].equivalent(other.data[0][0])",
+   "padroes": [
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "alvo": "impl Equivalence<f64> for f64::equivalent",
+   "antes": "linked:trait (8)",
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6616:6660",
+   "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159",
+   "occKey": "src/matrix.rs@6616-6660",
+   "na_verdade": false,
+   "estrato": "P1+P2+P3",
+   "populacao_do_estrato": 22
+  },
+  {
+   "at": "src/matrix.rs:240",
+   "text": "self.data[0][3].equivalent(other.data[0][3])",
+   "padroes": [
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "alvo": "impl Equivalence<f64> for f64::equivalent",
+   "antes": "linked:trait (8)",
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:7451:7495",
+   "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:7215:8240",
+   "occKey": "src/matrix.rs@7451-7495",
+   "na_verdade": false,
+   "estrato": "P1+P2+P3",
+   "populacao_do_estrato": 22
+  },
+  {
+   "at": "src/matrix.rs:229",
+   "text": "self.data[2][0].equivalent(other.data[2][0])",
+   "padroes": [
+    "P1",
+    "P2",
+    "P3"
+   ],
+   "alvo": "impl Equivalence<f64> for f64::equivalent",
+   "antes": "linked:trait (8)",
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:6986:7030",
+   "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:method:6563:7159",
+   "occKey": "src/matrix.rs@6986-7030",
+   "na_verdade": false,
+   "estrato": "P1+P2+P3",
+   "populacao_do_estrato": 22
+  },
+  {
+   "at": "src/world.rs:66",
+   "text": "(comps.object.material().reflective).equivalent(0.)",
+   "padroes": [
+    "P1",
+    "P2",
+    "P6"
+   ],
+   "alvo": "impl Equivalence<f64> for f64::equivalent",
+   "antes": "linked:trait (8)",
+   "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2336:2387",
+   "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:2247:2648",
+   "occKey": "src/world.rs@2336-2387",
+   "na_verdade": false,
+   "estrato": "P1+P2+P6",
+   "populacao_do_estrato": 1
+  },
+  {
+   "at": "src/tuple.rs:44",
+   "text": "self.y.equivalent(other.y)",
+   "padroes": [
+    "P1",
+    "P2"
+   ],
+   "alvo": "impl Equivalence<f64> for f64::equivalent",
+   "antes": "linked:trait (8)",
+   "occ": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:occurrence:method_call_observed:993:1019",
+   "observer": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:method:897:1112",
+   "occKey": "src/tuple.rs@993-1019",
+   "na_verdade": false,
+   "estrato": "P1+P2",
+   "populacao_do_estrato": 7
+  },
+  {
+   "at": "src/tuple.rs:30",
+   "text": "self.w.equivalent(1.0)",
+   "padroes": [
+    "P1",
+    "P2"
+   ],
+   "alvo": "impl Equivalence<f64> for f64::equivalent",
+   "antes": "linked:trait (8)",
+   "occ": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:occurrence:method_call_observed:604:626",
+   "observer": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:method:562:633",
+   "occKey": "src/tuple.rs@604-626",
+   "na_verdade": false,
+   "estrato": "P1+P2",
+   "populacao_do_estrato": 7
+  },
+  {
+   "at": "src/tuple.rs:45",
+   "text": "self.z.equivalent(other.z)",
+   "padroes": [
+    "P1",
+    "P2"
+   ],
+   "alvo": "impl Equivalence<f64> for f64::equivalent",
+   "antes": "linked:trait (8)",
+   "occ": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:occurrence:method_call_observed:1036:1062",
+   "observer": "src:ab5b2c48af54d78b8733c2154a213cac5e93687280a6d6c745ecb1412621f24d:e08c7927c5f700086f036882c28d9d94acc0e30b2fa6a05e487805a34b0eb216:method:897:1112",
+   "occKey": "src/tuple.rs@1036-1062",
+   "na_verdade": false,
+   "estrato": "P1+P2",
+   "populacao_do_estrato": 7
+  },
+  {
+   "at": "src/camera.rs:212",
+   "text": "self.transform.equivalent(other.transform)",
+   "padroes": [
+    "P2",
+    "P4"
+   ],
+   "alvo": "impl Equivalence<Matrix<4>> for Matrix<4>::equivalent",
+   "antes": "linked:type (3)",
+   "occ": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:occurrence:method_call_observed:7637:7679",
+   "observer": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:method:7582:7873",
+   "occKey": "src/camera.rs@7637-7679",
+   "na_verdade": false,
+   "estrato": "P2+P4",
+   "populacao_do_estrato": 1
+  },
+  {
+   "at": "src/intersection.rs:29",
+   "text": "normal_v.dot(eye_v)",
+   "padroes": [
+    "P2",
+    "P5"
+   ],
+   "alvo": "impl Tuple::dot",
+   "antes": "linked:unique (1)",
+   "occ": "src:962563ddfccaf6561f205201d2df6cd1ea40fdd27113eb2aa69e8e54ffe58686:69927d0f3a4335e3d2ed626aaedc67ed41f64c9fbbc7fa8913025605188f6f5c:occurrence:method_call_observed:802:821",
+   "observer": "src:962563ddfccaf6561f205201d2df6cd1ea40fdd27113eb2aa69e8e54ffe58686:69927d0f3a4335e3d2ed626aaedc67ed41f64c9fbbc7fa8913025605188f6f5c:method:471:1270",
+   "occKey": "src/intersection.rs@802-821",
+   "na_verdade": false,
+   "estrato": "P2+P5",
+   "populacao_do_estrato": 1
+  },
+  {
+   "at": "src/sphere.rs:34",
+   "text": "local_ray.direction.dot(local_ray.direction)",
+   "padroes": [
+    "P2"
+   ],
+   "alvo": "impl Tuple::dot",
+   "antes": "linked:unique (1)",
+   "occ": "src:18c56406e7cb28942052ccce5c984af1ebb5880bd89b7a1fb1ee4237a544b2e7:6e13b71ce340f0d1f9af2c699369eeec843a0a0c9f642e3eff02bfdabeb22437:occurrence:method_call_observed:1103:1147",
+   "observer": "src:18c56406e7cb28942052ccce5c984af1ebb5880bd89b7a1fb1ee4237a544b2e7:6e13b71ce340f0d1f9af2c699369eeec843a0a0c9f642e3eff02bfdabeb22437:method:964:1736",
+   "occKey": "src/sphere.rs@1103-1147",
+   "na_verdade": false,
+   "estrato": "P2",
+   "populacao_do_estrato": 6
+  },
+  {
+   "at": "src/triangle.rs:40",
+   "text": "local_ray.direction.cross(self.e2)",
+   "padroes": [
+    "P2"
+   ],
+   "alvo": "impl Tuple::cross",
+   "antes": "linked:unique (1)",
+   "occ": "src:660e9939fa0efec5379f87f73cb3c2aa5f9d70191d8a50ec720441c817a07a7c:3768843abb01c6e0c990da4fec1f86f472bf169bd1357619a7f82658734de31d:occurrence:method_call_observed:1352:1386",
+   "observer": "src:660e9939fa0efec5379f87f73cb3c2aa5f9d70191d8a50ec720441c817a07a7c:3768843abb01c6e0c990da4fec1f86f472bf169bd1357619a7f82658734de31d:method:1237:2150",
+   "occKey": "src/triangle.rs@1352-1386",
+   "na_verdade": false,
+   "estrato": "P2",
+   "populacao_do_estrato": 6
+  },
+  {
+   "at": "src/world.rs:80",
+   "text": "comps.eye_v.dot(comps.normal_v)",
+   "padroes": [
+    "P2"
+   ],
+   "alvo": "impl Tuple::dot",
+   "antes": "linked:unique (1)",
+   "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:2933:2964",
+   "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:2656:3403",
+   "occKey": "src/world.rs@2933-2964",
+   "na_verdade": false,
+   "estrato": "P2",
+   "populacao_do_estrato": 6
+  },
+  {
+   "at": "src/matrix.rs:485",
+   "text": "mat3.submatrix(0, 2)",
+   "padroes": [
+    "P4"
+   ],
+   "alvo": "impl Matrix<3>::submatrix",
+   "antes": "linked:type (2)",
+   "occ": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:occurrence:method_call_observed:14924:14944",
+   "observer": "src:4e8710790926fde8fbd0a1e9702bf5c22abdf03b6fcd52e192977a6d45b91ac7:f85c1a68c26f7f42e92544b1903df49f21f91267866f9c705b40599f8a73ef0a:function:14702:15125",
+   "occKey": "src/matrix.rs@14924-14944",
+   "na_verdade": false,
+   "estrato": "P4",
+   "populacao_do_estrato": 1
+  },
+  {
+   "at": "src/canvas.rs:50",
+   "text": "pixel.clamp(0.0, 1.0)",
+   "padroes": [
+    "P5"
+   ],
+   "alvo": "impl Color::clamp",
+   "antes": "linked:unique (1)",
+   "occ": "src:af63d8624c5bd1727ab668f1b89094874246b79c16f656f6e5cbcdef22c3f3eb:f9c6535d83292da409fbc0a452db8a98b79bf01cfece75319cbc82ccbe98f6e8:occurrence:method_call_observed:1431:1452",
+   "observer": "src:af63d8624c5bd1727ab668f1b89094874246b79c16f656f6e5cbcdef22c3f3eb:f9c6535d83292da409fbc0a452db8a98b79bf01cfece75319cbc82ccbe98f6e8:method:1067:2864",
+   "occKey": "src/canvas.rs@1431-1452",
+   "na_verdade": false,
+   "estrato": "P5",
+   "populacao_do_estrato": 8
+  },
+  {
+   "at": "src/camera.rs:342",
+   "text": "camera.render(world)",
+   "padroes": [
+    "P5"
+   ],
+   "alvo": "impl Camera::render",
+   "antes": "linked:unique (1)",
+   "occ": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:occurrence:method_call_observed:12071:12091",
+   "observer": "src:e73f90ab0f0491e6368341bc6018aad7721ea34aff137e157619a6b75f5b4529:9204a3356e27f5755aa411eb1d6dbbbf082f02780ed07b41974f73d0cec497b8:function:11362:12692",
+   "occKey": "src/camera.rs@12071-12091",
+   "na_verdade": false,
+   "estrato": "P5",
+   "populacao_do_estrato": 8
+  },
+  {
+   "at": "src/world.rs:101",
+   "text": "intersections.hit()",
+   "padroes": [
+    "P5"
+   ],
+   "alvo": "impl Intersections::hit",
+   "antes": "homonym (2)",
+   "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:3812:3831",
+   "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:3411:3946",
+   "occKey": "src/world.rs@3812-3831",
+   "na_verdade": false,
+   "estrato": "P5",
+   "populacao_do_estrato": 8
+  },
+  {
+   "at": "src/world.rs:35",
+   "text": "object.transform().inverse()",
+   "padroes": [
+    "P6"
+   ],
+   "alvo": "impl Matrix<4>::inverse",
+   "antes": "linked:unique (1)",
+   "occ": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:occurrence:method_call_observed:1072:1100",
+   "observer": "src:e6dd259bfdeeca4e2cbfd0644f1b4798b16642266a8ee788775ccbd62878aea7:f198aa9669a8161b4148d3dd012bb2346e1f49fb59081cd1dd2bb4ae4df98bbf:method:744:1342",
+   "occKey": "src/world.rs@1072-1100",
+   "na_verdade": false,
+   "estrato": "P6",
+   "populacao_do_estrato": 3
+  },
+  {
+   "at": "src/patterns.rs:14",
+   "text": "object.transform().inverse()",
+   "padroes": [
+    "P6"
+   ],
+   "alvo": "impl Matrix<4>::inverse",
+   "antes": "linked:unique (1)",
+   "occ": "src:041615778c75312f5e4d3d2c44ffca0a5b2e952ea792e095fdc11f7ef897bdc8:0e4689549dc39bb422d11759888474b4af30d4ab328d487c91e28b9630806009:occurrence:method_call_observed:457:485",
+   "observer": "src:041615778c75312f5e4d3d2c44ffca0a5b2e952ea792e095fdc11f7ef897bdc8:0e4689549dc39bb422d11759888474b4af30d4ab328d487c91e28b9630806009:trait_method:359:614",
+   "occKey": "src/patterns.rs@457-485",
+   "na_verdade": false,
+   "estrato": "P6",
+   "populacao_do_estrato": 3
+  },
+  {
+   "at": "src/obj.rs:56",
+   "text": "transform.inverse().transpose()",
+   "padroes": [
+    "P6"
+   ],
+   "alvo": "impl Matrix<4>::transpose",
+   "antes": "linked:unique (1)",
+   "occ": "src:3d0e4f350a2eb55b7d8d4c76ff6985e72306fab4046d2bf88911202e50eb95ee:a22fdb11b8773fa55c1702532a91bce00615b2605e14f9c4fd9b84dd848fc25a:occurrence:method_call_observed:2358:2389",
+   "observer": "src:3d0e4f350a2eb55b7d8d4c76ff6985e72306fab4046d2bf88911202e50eb95ee:a22fdb11b8773fa55c1702532a91bce00615b2605e14f9c4fd9b84dd848fc25a:function:1694:4824",
+   "occKey": "src/obj.rs@2358-2389",
+   "na_verdade": false,
+   "estrato": "P6",
+   "populacao_do_estrato": 3
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
  "projetos": {
   "hc": {
-   "run_novo": "20261202-133814",
+   "run_novo": "20261202-232415",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 1956,
@@ -503,7 +503,7 @@
      "categoria": "candidatos_falsos",
      "categoria_antes_do_passo4": "candidatos_falsos",
      "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "homonym (7) [tracejada, SAME_NAME_CANDIDATES]",
+     "resposta": "homonym (7) [tracejada, RECEIVER_TYPE_NOT_WRITTEN]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2242,47 +2242,46 @@
    }
   },
   "rt": {
-   "run_novo": "20261202-134312",
+   "run_novo": "20261202-232902",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 515,
     "por_resolution": {
      "no_candidate_in_project": 315,
-     "type": 89,
+     "type": 126,
      "trait_default": 7,
-     "unique": 58,
-     "homonym": 35,
+     "unique": 43,
      "out_of_project": 8,
+     "homonym": 13,
      "above_candidate_limit": 3
     },
     "por_estrato": {
      "no_candidate_in_project": 315,
-     "type": 89,
+     "type": 126,
      "trait_default": 7,
-     "unique->outro": 58,
-     "homonym": 35,
+     "unique->outro": 43,
      "out_of_project": 8,
+     "homonym": 13,
      "above_candidate_limit": 3
     },
     "metodo_para_funcao": 0
    },
    "amostra_contagem": {
-    "correta": 44,
+    "correta": 52,
     "sem_candidato": 10,
-    "ambigua": 10,
+    "ambigua": 2,
     "candidatos_falsos": 1,
     "fora_certa": 5
    },
    "parte_c_contagem": {
-    "correta": 3,
-    "sem_candidato": 6,
-    "ambigua": 1
+    "correta": 4,
+    "sem_candidato": 6
    },
    "estimativa_populacao": {
-    "correta": 161,
+    "correta": 189,
     "link_falso": 0,
     "candidatos_falsos": 0,
-    "ambigua": 31,
+    "ambigua": 3,
     "sem_candidato": 315,
     "fora_certa": 0
    },
@@ -2381,10 +2380,10 @@
      "id": "RT-10",
      "estrato": "homonym",
      "parte_c": true,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (8) → impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2451,20 +2450,20 @@
      "id": "RT-17",
      "estrato": "homonym",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (8) → impl Intersectable for Object::material (src/object.rs:113)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
      "id": "RT-18",
      "estrato": "homonym",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (8) → impl Intersectable for Object::material (src/object.rs:113)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2481,20 +2480,20 @@
      "id": "RT-20",
      "estrato": "homonym",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (8) → impl Intersectable for Object::material (src/object.rs:113)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
      "id": "RT-21",
      "estrato": "homonym",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (2) → impl Intersections::hit (src/intersection.rs:119)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2541,10 +2540,10 @@
      "id": "RT-26",
      "estrato": "receiver",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (8) → impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2571,10 +2570,10 @@
      "id": "RT-29",
      "estrato": "receiver",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (8) → impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -2881,10 +2880,10 @@
      "id": "RT-60",
      "estrato": "tipo_derruba",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (8) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (8) → impl Equivalence<f64> for f64::equivalent (src/equivalent.rs:12)",
      "validada": "usuário (revisada, 19/11)"
     },
     {
@@ -2993,8 +2992,8 @@
     "invariante": {
      "simbolos": 819,
      "simbolos_com_calls": 117,
-     "links": 868,
-     "usos_conferidos": 868,
+     "links": 717,
+     "usos_conferidos": 717,
      "excecoes": 0,
      "exemplos": []
     },
@@ -3076,22 +3075,20 @@
       "estrato": "escolhido",
       "encontrado": true,
       "simbolo": "impl Camera::ray_from_pixel (src/camera.rs:81)",
-      "ligado_certo": 3,
+      "ligado_certo": 4,
       "ligado_falso": [],
-      "possivel_certo": 1,
+      "possivel_certo": 0,
       "possivel_falso": 0,
-      "so_possivel": [
-       "src/camera.rs:285"
-      ],
+      "so_possivel": [],
       "so_lacuna": [],
       "so_nome": 0,
       "nao_aparece": [],
       "contagens": {
        "above_limit": 0,
        "abstract_calls": 0,
-       "linked": 3,
+       "linked": 4,
        "name": 0,
-       "possible_homonym": 1,
+       "possible_homonym": 0,
        "possible_type": 0,
        "ruled_out": 0
       }
@@ -3150,7 +3147,7 @@
       "ligado_certo": 0,
       "ligado_falso": [],
       "possivel_certo": 0,
-      "possivel_falso": 8,
+      "possivel_falso": 2,
       "so_possivel": [],
       "so_lacuna": [],
       "so_nome": 0,
@@ -3160,9 +3157,9 @@
        "abstract_calls": 0,
        "linked": 0,
        "name": 0,
-       "possible_homonym": 8,
+       "possible_homonym": 2,
        "possible_type": 0,
-       "ruled_out": 4
+       "ruled_out": 10
       }
      },
      {

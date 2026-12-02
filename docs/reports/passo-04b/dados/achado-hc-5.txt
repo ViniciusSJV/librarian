@@ -1,0 +1,5 @@
+hc/accounts/models.py:491 | profile.send_instant_login_link(membership=m, redirect_url=checks_url) | linked:type Profile.send_instant_login_link -> linked:unique 1
+hc/accounts/views.py:494 | profile.send_transfer_request(project) | linked:type Profile.send_transfer_request -> linked:unique 1
+hc/accounts/views.py:512 | tr.can_accept() | linked:type Member.can_accept -> homonym: 2
+hc/accounts/views.py:181 | profile.send_instant_login_link(redirect_url=redirect_url) | linked:type Profile.send_instant_login_link -> linked:unique 1
+hc/accounts/views.py:239 | profile.send_instant_login_link() | linked:type Profile.send_instant_login_link -> linked:unique 1

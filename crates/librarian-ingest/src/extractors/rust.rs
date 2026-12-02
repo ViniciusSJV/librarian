@@ -118,6 +118,12 @@ impl Extractor for Rust {
             written: None,
             bound: vec![],
             bound_calls: None,
+            paths: None,
+            written_types: vec![],
+            impl_written: None,
+            generics: vec![],
+            operators: None,
+            operator_bound: vec![],
         };
         observer.visit_file(&tree);
         observer.found
@@ -127,7 +133,7 @@ impl Extractor for Rust {
     fn call_facts(&self, bytes: &[u8]) -> crate::resolve::CallFacts {
         let Ok(text) = std::str::from_utf8(bytes) else { return Default::default() };
         let Ok((tree, offset)) = parse(text) else { return Default::default() };
-        let mut shapes = Shapes::default();
+        let mut shapes = Shapes { offset, ..Default::default() };
         if self.v6 {
             shapes.visit_file(&tree);
         }
@@ -150,9 +156,15 @@ impl Extractor for Rust {
             written: Some(BTreeMap::new()),
             bound: vec![],
             bound_calls: Some(BTreeMap::new()),
+            paths: Some(BTreeMap::new()),
+            written_types: vec![],
+            impl_written: None,
+            generics: vec![],
+            operators: Some(BTreeMap::new()),
+            operator_bound: vec![],
         };
         observer.visit_file(&tree);
-        let mut returns = Returns { offset, out: BTreeMap::new() };
+        let mut returns = Returns { offset, out: BTreeMap::new(), generics: vec![], generic: std::collections::BTreeSet::new() };
         returns.visit_file(&tree);
         // Step 2.4a (DEC-42): the file's modules, their `use` items and type aliases, and the
         // variables of each function.
@@ -165,6 +177,10 @@ impl Extractor for Rust {
             modules: modules.modules,
             blocks: modules.blocks,
             variables: modules.variables,
+            rust_paths: observer.paths.unwrap_or_default(),
+            rust_structs: observer.shapes.structs,
+            generic_returns: returns.generic,
+            operator_receivers: observer.operators.unwrap_or_default(),
             ..Default::default()
         }
     }
@@ -489,6 +505,22 @@ struct Occurrences {
     bound: Vec<BTreeMap<String, (usize, usize)>>,
     /// Step 2.3c: when Some, each receiver bound so, for the rule's file facts.
     bound_calls: Option<BTreeMap<(usize, usize), Vec<(usize, usize)>>>,
+    /// Step 4b (RD-76): when Some, each method call receiver written as a path from a name whose type
+    /// is written, for the rule's file facts.
+    paths: Option<BTreeMap<(usize, usize), crate::resolve::RustPath>>,
+    /// Step 4b: the type written for each parameter and annotated `let` in each enclosing function, as
+    /// written (name, arguments, where); a later binding of the name takes it away.
+    written_types: Vec<BTreeMap<String, crate::resolve::WrittenType>>,
+    /// Step 4b: the type written in the impl being visited, for `self` and `Self`.
+    impl_written: Option<crate::resolve::WrittenType>,
+    /// Step 4b: the generic parameters of the enclosing impls and functions.
+    generics: Vec<std::collections::BTreeSet<String>>,
+    /// Step 4b (D5, D10): when Some, the receivers written as an operator expression or bound to one,
+    /// with the operator's trait.
+    operators: Option<BTreeMap<(usize, usize), String>>,
+    /// Step 4b (D5): the names an unannotated `let` binds to an operator expression, and its trait, in
+    /// each function.
+    operator_bound: Vec<BTreeMap<String, String>>,
 }
 
 use std::collections::BTreeMap;
@@ -506,10 +538,25 @@ struct Shapes {
     /// Step 2.2: (struct, field) and free functions whose written type is a reference.
     ref_fields: std::collections::BTreeSet<(String, String)>,
     ref_returns: std::collections::BTreeSet<String>,
+    /// Step 4b (RD-76): where the file's bytes start in the parsed text.
+    offset: usize,
+    /// Step 4b: struct -> its named fields' written types; None for a name declared twice in the file.
+    structs: BTreeMap<String, Option<crate::resolve::RustStruct>>,
 }
 
 impl<'ast> Visit<'ast> for Shapes {
     fn visit_item_struct(&mut self, value: &'ast syn::ItemStruct) {
+        // Step 4b: the fields as written; a generic parameter of the struct is not a type to read.
+        let generics = generic_names(&value.generics);
+        let written: BTreeMap<String, crate::resolve::FieldType> = value.fields.iter().filter_map(|f| Some((f.ident.as_ref()?.to_string(), field_type(&f.ty, &generics, self.offset)))).collect();
+        match self.structs.entry(value.ident.to_string()) {
+            std::collections::btree_map::Entry::Vacant(e) => {
+                e.insert(Some(crate::resolve::RustStruct { fields: written }));
+            }
+            std::collections::btree_map::Entry::Occupied(mut e) => {
+                e.insert(None);
+            }
+        }
         let fields = self.fields.entry(value.ident.to_string()).or_default();
         for field in &value.fields {
             if let Some(ident) = &field.ident {
@@ -546,15 +593,144 @@ impl<'ast> Visit<'ast> for Shapes {
 struct Returns {
     offset: usize,
     out: BTreeMap<(usize, usize), crate::resolve::Returned>,
+    /// Step 4b: the generic parameters of the enclosing impls, traits and functions.
+    generics: Vec<std::collections::BTreeSet<String>>,
+    /// Step 4b: the returns that name one of them.
+    generic: std::collections::BTreeSet<(usize, usize)>,
+}
+
+impl Returns {
+    fn within(&mut self, generics: &syn::Generics, visit: impl FnOnce(&mut Self)) {
+        self.generics.push(generic_names(generics));
+        visit(self);
+        self.generics.pop();
+    }
 }
 
 impl<'ast> Visit<'ast> for Returns {
     fn visit_return_type(&mut self, value: &'ast syn::ReturnType) {
         if let syn::ReturnType::Type(_, ty) = value {
             let range = ty.span().byte_range();
-            self.out.insert((range.start + self.offset, range.end + self.offset), returned(ty));
+            let span = (range.start + self.offset, range.end + self.offset);
+            self.out.insert(span, returned(ty));
+            if type_name(ty).is_some_and(|n| self.generics.iter().any(|g| g.contains(&n))) {
+                self.generic.insert(span);
+            }
         }
         visit::visit_return_type(self, value);
+    }
+    fn visit_item_impl(&mut self, value: &'ast syn::ItemImpl) {
+        self.within(&value.generics, |s| visit::visit_item_impl(s, value));
+    }
+    fn visit_item_trait(&mut self, value: &'ast syn::ItemTrait) {
+        self.within(&value.generics, |s| visit::visit_item_trait(s, value));
+    }
+    fn visit_item_fn(&mut self, value: &'ast syn::ItemFn) {
+        self.within(&value.sig.generics, |s| visit::visit_item_fn(s, value));
+    }
+    fn visit_impl_item_fn(&mut self, value: &'ast syn::ImplItemFn) {
+        self.within(&value.sig.generics, |s| visit::visit_impl_item_fn(s, value));
+    }
+    fn visit_trait_item_fn(&mut self, value: &'ast syn::TraitItemFn) {
+        self.within(&value.sig.generics, |s| visit::visit_trait_item_fn(s, value));
+    }
+}
+
+/// Step 4b: the names of a declaration's generic type and const parameters.
+fn generic_names(generics: &syn::Generics) -> std::collections::BTreeSet<String> {
+    generics
+        .params
+        .iter()
+        .filter_map(|p| match p {
+            syn::GenericParam::Type(t) => Some(t.ident.to_string()),
+            syn::GenericParam::Const(c) => Some(c.ident.to_string()),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Step 4b (RD-76): a written type the rule reads by its scope: one segment (a longer path is not
+/// read), not a generic parameter, not a wrapper; with its generic arguments and where it is written.
+fn written_type(ty: &syn::Type, generics: &std::collections::BTreeSet<String>, offset: usize) -> Option<crate::resolve::WrittenType> {
+    match ty {
+        syn::Type::Reference(r) => written_type(&r.elem, generics, offset),
+        syn::Type::Paren(p) => written_type(&p.elem, generics, offset),
+        syn::Type::Group(g) => written_type(&g.elem, generics, offset),
+        syn::Type::Path(p) if p.qself.is_none() && p.path.segments.len() == 1 => {
+            let name = p.path.segments[0].ident.to_string();
+            if generics.contains(&name) || matches!(name.as_str(), "Option" | "Result" | "Box" | "Rc" | "Arc" | "Vec") {
+                return None;
+            }
+            Some(crate::resolve::WrittenType { name, args: type_args(ty), at: p.span().byte_range().start + offset })
+        }
+        _ => None,
+    }
+}
+
+/// Step 4b: a struct field's written type: a type the rule reads, an array of one, or neither.
+fn field_type(ty: &syn::Type, generics: &std::collections::BTreeSet<String>, offset: usize) -> crate::resolve::FieldType {
+    use crate::resolve::FieldType;
+    match ty {
+        syn::Type::Reference(r) => field_type(&r.elem, generics, offset),
+        syn::Type::Paren(p) => field_type(&p.elem, generics, offset),
+        syn::Type::Group(g) => field_type(&g.elem, generics, offset),
+        syn::Type::Array(a) => FieldType::Array(Box::new(field_type(&a.elem, generics, offset))),
+        _ => written_type(ty, generics, offset).map_or(FieldType::Other, FieldType::Named),
+    }
+}
+
+/// Step 4b (P4): the generic arguments written on a type's last segment, when each is an integer
+/// literal or a one-segment name: `Matrix<4>` -> `4`.
+fn type_args(ty: &syn::Type) -> Option<String> {
+    match ty {
+        syn::Type::Reference(r) => type_args(&r.elem),
+        syn::Type::Paren(p) => type_args(&p.elem),
+        syn::Type::Group(g) => type_args(&g.elem),
+        syn::Type::Path(p) => {
+            let syn::PathArguments::AngleBracketed(args) = &p.path.segments.last()?.arguments else { return None };
+            let mut out = vec![];
+            for a in &args.args {
+                out.push(match a {
+                    syn::GenericArgument::Const(syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Int(i), .. })) => i.base10_digits().to_owned(),
+                    syn::GenericArgument::Type(syn::Type::Path(t)) if t.qself.is_none() && t.path.segments.len() == 1 && t.path.segments[0].arguments.is_none() => {
+                        t.path.segments[0].ident.to_string()
+                    }
+                    _ => return None,
+                });
+            }
+            Some(out.join(","))
+        }
+        _ => None,
+    }
+}
+
+/// Step 4b (D5, D10): the trait of the operator an expression is written with, parentheses dropped: `Rem`
+/// for `a % b`, `Neg` for `-x`; `bool` for a comparison or `&&`/`||`, whose type is always `bool`. None
+/// for anything else (a dereference's type is the reference's; an assignment is `()`).
+fn operator(expr: &syn::Expr) -> Option<&'static str> {
+    use syn::BinOp as B;
+    match expr {
+        syn::Expr::Paren(p) => operator(&p.expr),
+        syn::Expr::Binary(b) => match b.op {
+            B::Add(_) => Some("Add"),
+            B::Sub(_) => Some("Sub"),
+            B::Mul(_) => Some("Mul"),
+            B::Div(_) => Some("Div"),
+            B::Rem(_) => Some("Rem"),
+            B::BitXor(_) => Some("BitXor"),
+            B::BitAnd(_) => Some("BitAnd"),
+            B::BitOr(_) => Some("BitOr"),
+            B::Shl(_) => Some("Shl"),
+            B::Shr(_) => Some("Shr"),
+            B::And(_) | B::Or(_) | B::Eq(_) | B::Lt(_) | B::Le(_) | B::Ne(_) | B::Ge(_) | B::Gt(_) => Some("bool"),
+            _ => None,
+        },
+        syn::Expr::Unary(u) => match u.op {
+            syn::UnOp::Neg(_) => Some("Neg"),
+            syn::UnOp::Not(_) => Some("Not"),
+            _ => None,
+        },
+        _ => None,
     }
 }
 
@@ -857,6 +1033,18 @@ impl Occurrences {
             self.rules.push(rules);
             self.refs.push(refs);
             self.bound.push(BTreeMap::new());
+            // Step 4b: each parameter's type as written; `Self` is the impl's.
+            self.generics.push(generic_names(&sig.generics));
+            let mut written = BTreeMap::new();
+            for input in &sig.inputs {
+                if let syn::FnArg::Typed(typed) = input {
+                    if let (syn::Pat::Ident(ident), Some(w)) = (typed.pat.as_ref(), self.written_type(&typed.ty)) {
+                        written.insert(ident.ident.to_string(), w);
+                    }
+                }
+            }
+            self.written_types.push(written);
+            self.operator_bound.push(BTreeMap::new());
         }
         visit(self);
         if self.v6 {
@@ -864,8 +1052,66 @@ impl Occurrences {
             self.rules.pop();
             self.refs.pop();
             self.bound.pop();
+            self.generics.pop();
+            self.written_types.pop();
+            self.operator_bound.pop();
         }
         self.locals.pop();
+    }
+
+    /// Step 4b (RD-76): a type as written, for a parameter or an annotated `let`: `Self` is the impl's.
+    fn written_type(&self, ty: &syn::Type) -> Option<crate::resolve::WrittenType> {
+        if type_name(ty).as_deref() == Some("Self") {
+            return self.impl_written.clone();
+        }
+        let generics: std::collections::BTreeSet<String> = self.generics.iter().flatten().cloned().collect();
+        written_type(ty, &generics, self.offset)
+    }
+
+    /// Step 4b: a pattern binds its names anew: their written types and operator bindings go away.
+    fn unbind(&mut self, pat: &syn::Pat) {
+        let mut names = Bindings::default();
+        names.visit_pat(pat);
+        for name in names.0 {
+            if let Some(w) = self.written_types.last_mut() {
+                w.remove(&name);
+            }
+            if let Some(o) = self.operator_bound.last_mut() {
+                o.remove(&name);
+            }
+        }
+    }
+
+    /// Step 4b (RD-76): a receiver as a path from a name whose type is written: `self`, a parameter or
+    /// an annotated `let`; then fields, indexes and method calls.
+    fn path_of(&self, expr: &syn::Expr) -> Option<crate::resolve::RustPath> {
+        use crate::resolve::{PathStep, RustPath};
+        match expr {
+            syn::Expr::Paren(p) => self.path_of(&p.expr),
+            syn::Expr::Reference(r) => self.path_of(&r.expr),
+            syn::Expr::Path(p) if p.path.is_ident("self") => Some(RustPath { root: self.impl_written.clone()?, steps: vec![] }),
+            syn::Expr::Path(p) => {
+                let name = p.path.get_ident()?.to_string();
+                Some(RustPath { root: self.written_types.last()?.get(&name)?.clone(), steps: vec![] })
+            }
+            syn::Expr::Field(f) => {
+                let syn::Member::Named(ident) = &f.member else { return None };
+                let mut p = self.path_of(&f.base)?;
+                p.steps.push(PathStep::Field(ident.to_string()));
+                Some(p)
+            }
+            syn::Expr::Index(i) => {
+                let mut p = self.path_of(&i.expr)?;
+                p.steps.push(PathStep::Index);
+                Some(p)
+            }
+            syn::Expr::MethodCall(m) => {
+                let mut p = self.path_of(&m.receiver)?;
+                p.steps.push(PathStep::Method(m.method.to_string()));
+                Some(p)
+            }
+            _ => None,
+        }
     }
 
     /// v6: a written type by its last segment, `Self` read as the impl's type.
@@ -1025,18 +1271,27 @@ impl<'ast> Visit<'ast> for Occurrences {
             }
         }
         let outer = self.impl_name.take();
+        let outer_written = self.impl_written.take();
         if self.v6 {
             self.impl_name = type_name(&value.self_ty);
+            self.generics.push(generic_names(&value.generics));
+            self.impl_written = self.written_type(&value.self_ty);
         }
         visit::visit_item_impl(self, value);
+        if self.v6 {
+            self.generics.pop();
+        }
         self.impl_type = None;
         self.impl_name = outer;
+        self.impl_written = outer_written;
     }
     fn visit_item_trait(&mut self, value: &'ast syn::ItemTrait) {
         // A trait's default method has no written type for `self`.
         let outer = self.impl_name.take();
+        let outer_written = self.impl_written.take();
         visit::visit_item_trait(self, value);
         self.impl_name = outer;
+        self.impl_written = outer_written;
     }
     fn visit_expr_struct(&mut self, value: &'ast syn::ExprStruct) {
         // G6d: `Camera { transform, .. }` constructs the written type, and each named field it
@@ -1141,6 +1396,7 @@ impl<'ast> Visit<'ast> for Occurrences {
             self.push("loop_iterable", value.expr.span(), None);
         }
         if self.v6 {
+            self.unbind(&value.pat);
             if let Some((ty, enumerated)) = self.element_of(&value.expr) {
                 let name = match (value.pat.as_ref(), enumerated) {
                     (syn::Pat::Ident(ident), false) => Some(&ident.ident),
@@ -1156,6 +1412,26 @@ impl<'ast> Visit<'ast> for Occurrences {
             }
         }
         visit::visit_expr_for_loop(self, value);
+    }
+    fn visit_expr_closure(&mut self, value: &'ast syn::ExprClosure) {
+        if self.v6 {
+            for input in &value.inputs {
+                self.unbind(input);
+            }
+        }
+        visit::visit_expr_closure(self, value);
+    }
+    fn visit_arm(&mut self, value: &'ast syn::Arm) {
+        if self.v6 {
+            self.unbind(&value.pat);
+        }
+        visit::visit_arm(self, value);
+    }
+    fn visit_expr_let(&mut self, value: &'ast syn::ExprLet) {
+        if self.v6 {
+            self.unbind(&value.pat);
+        }
+        visit::visit_expr_let(self, value);
     }
     fn visit_expr_while(&mut self, value: &'ast syn::ExprWhile) {
         if self.v5 {
@@ -1199,6 +1475,24 @@ impl<'ast> Visit<'ast> for Occurrences {
             if let Some(ty) = self.type_of(&value.receiver) {
                 self.note(&value.receiver, value.receiver.span(), &ty);
                 self.push_type(&value.receiver, value.receiver.span(), ty);
+            }
+            // Step 4b (RD-76): the receiver's path; and (D5) a receiver written as an operator
+            // expression or bound to one.
+            let range = value.receiver.span().byte_range();
+            let span = (range.start + self.offset, range.end + self.offset);
+            if self.paths.is_some() {
+                if let Some(p) = self.path_of(&value.receiver) {
+                    self.paths.as_mut().unwrap().insert(span, p);
+                }
+            }
+            let bound = match value.receiver.as_ref() {
+                syn::Expr::Path(p) => p.path.get_ident().and_then(|i| self.operator_bound.last()?.get(&i.to_string()).cloned()),
+                _ => None,
+            };
+            if let Some(trait_name) = operator(&value.receiver).map(str::to_owned).or(bound) {
+                if let Some(o) = self.operators.as_mut() {
+                    o.insert(span, trait_name);
+                }
             }
             // Step 2.3c: a receiver bound by `let x = T::f(..)` or `let x = f(..)`.
             if let syn::Expr::Path(p) = value.receiver.as_ref() {
@@ -1251,12 +1545,32 @@ impl<'ast> Visit<'ast> for Occurrences {
             if let (syn::Pat::Ident(ident), Some(ty)) = (pat, written) {
                 self.bind(ident.ident.to_string(), ty, by_reference, rule);
             }
+            // Step 4b: an annotated `let` writes the type; any other binding takes it away. An
+            // unannotated `let x = <operator expression>` binds `x` to one (D5).
+            self.unbind(&value.pat);
+            if let syn::Pat::Ident(ident) = pat {
+                let name = ident.ident.to_string();
+                if let syn::Pat::Type(typed) = &value.pat {
+                    if let (Some(w), Some(map)) = (self.written_type(&typed.ty), self.written_types.len().checked_sub(1)) {
+                        self.written_types[map].insert(name, w);
+                    }
+                } else if let Some(trait_name) = value.init.as_ref().and_then(|i| operator(&i.expr)) {
+                    if let Some(o) = self.operator_bound.last_mut() {
+                        o.insert(name, trait_name.to_owned());
+                    }
+                }
+            }
             // Step 2.3c: `let x = T::f(..)` or `let x = f(..)`, unannotated: the call that binds
             // `x`. Any other binding of `x` takes it away.
             if let syn::Pat::Ident(ident) = &value.pat {
                 let call = value.init.as_ref().and_then(|i| match i.expr.as_ref() {
                     syn::Expr::Call(call) if matches!(call.func.as_ref(), syn::Expr::Path(_)) => {
                         let range = call.func.span().byte_range();
+                        Some((range.start + self.offset, range.end + self.offset))
+                    }
+                    // Step 4b (P5): `let x = r.m(..)`, by the method's written return.
+                    syn::Expr::MethodCall(call) => {
+                        let range = call.span().byte_range();
                         Some((range.start + self.offset, range.end + self.offset))
                     }
                     _ => None,

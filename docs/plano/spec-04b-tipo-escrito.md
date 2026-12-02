@@ -23,7 +23,7 @@ RD-72 (as 26 (a)), RD-76 (o passo próprio, entre o 4 e o 5; só o tipo escrito;
 
 1. **A separação** (Parada 1): cada uma das 26 vai para "tipo escrito no código" (anotação, construtor, retorno escrito, parâmetro tipado…; com o `ARQUIVO:linha` de onde o tipo está escrito) ou "tipo só inferido" (com o motivo: onde a régua o deduziu e por que a regra não tem onde lê-lo).
 2. **A regra lê o tipo escrito** nos padrões que a separação achar (só eles): a ligação vira linha cheia, com o `basis` `type` e a evidência de onde o tipo está escrito.
-3. **As de tipo só inferido** ficam tracejadas, com o motivo declarado por um identificador do catálogo: `RECEIVER_TYPE_NOT_WRITTEN` (RD-98).
+3. **As de tipo só inferido** ficam tracejadas, com o motivo declarado por um identificador do catálogo: `RECEIVER_TYPE_NOT_WRITTEN` (RD-98), **só onde o código mostra que o tipo vem de fora** (RD-138, RD-143): o receptor é, ou está ligado a, uma expressão com um operador que o projeto não implementa, ou chamadas que a regra manda para fora do projeto ou deixa sem candidata. As outras ficam com `SAME_NAME_CANDIDATES`, que também é verdade: no passo 4b, as 3 do Django (HC-59, HC-108, HC-109) e o RT-19 (o `+`, que o projeto implementa). *Corrigido no fechamento do passo 4b (RD-138): o texto validado na documentação 2 punha o motivo em todas as de tipo só inferido, e a frase do catálogo afirma "não está escrito", quando a regra só sabe "não li".*
 4. **Os testes** do extrator e da regra para cada padrão novo, com um caso do Healthchecks e um do ray tracer quando houver.
 
 ## O que não muda

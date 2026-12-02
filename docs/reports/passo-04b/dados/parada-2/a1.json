@@ -1,0 +1,47 @@
+{
+ "hc": {
+  "pelo_retorno": 16,
+  "casos": [
+   {
+    "local": "hc/accounts/models.py:491",
+    "texto": "profile.send_instant_login_link(membership=m, redirect_url=checks_url)",
+    "ligada_por": [
+     "unique:1:Profile.objects.for_user(user)"
+    ]
+   },
+   {
+    "local": "hc/accounts/views.py:494",
+    "texto": "profile.send_transfer_request(project)",
+    "ligada_por": [
+     "unique:1:Profile.objects.for_user(membership.user)"
+    ]
+   },
+   {
+    "local": "hc/accounts/views.py:512",
+    "texto": "tr.can_accept()",
+    "ligada_por": [
+     "homonym:1:project.transfer_request()",
+     "homonym:1:project.transfer_request()"
+    ]
+   },
+   {
+    "local": "hc/accounts/views.py:181",
+    "texto": "profile.send_instant_login_link(redirect_url=redirect_url)",
+    "ligada_por": [
+     "unique:1:Profile.objects.for_user(magic_form.user)"
+    ]
+   },
+   {
+    "local": "hc/accounts/views.py:239",
+    "texto": "profile.send_instant_login_link()",
+    "ligada_por": [
+     "unique:1:Profile.objects.for_user(user)"
+    ]
+   }
+  ]
+ },
+ "rt": {
+  "pelo_retorno": 201,
+  "casos": []
+ }
+}

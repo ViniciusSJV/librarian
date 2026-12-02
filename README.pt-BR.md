@@ -121,7 +121,7 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 2 | Inglês e catálogo único de avisos | Etiquetas padronizadas | feito |
 | 3 | Identidade estável de cada símbolo | Número de tombo permanente | feito |
 | 4 | "Só um com esse nome" deixa de ser certeza | Parar de chutar pelo título | feito |
-| 4b | O tipo escrito no código vira linha cheia | Ler a etiqueta escrita na lombada | planejado |
+| 4b | O tipo escrito no código vira linha cheia | Ler a etiqueta escrita na lombada | feito |
 | 5 | A pergunta e a resposta por contrato; fatos de agente marcados | Rótulos honestos em cada entrega | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
 | 7 | Percurso e entrega pelo contrato | Entregar o pacote pelo formulário | planejado |

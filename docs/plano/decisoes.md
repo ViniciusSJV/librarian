@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-131)
+# Decisões da reestruturação (RD-1 a RD-144)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -1598,6 +1598,146 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - A ordem dos critérios: o de hoje (`name` no Python, `attribute` no Rust); o `attribute` do `#[cfg(test)]` ou `#[cfg(all(test, …))]` (o `cfg` que só admite teste não marca); o do contêiner marcado, herdado; `file` (`test_*.py`, `*_test.py`, `*_tests.py`, `conftest.py`); `folder` (`tests/`).
 
 **Onde entra no repositório:** `crates/librarian-ingest/src/lib.rs`, os extratores, o perfil v11.
+
+## RD-132
+
+**Os modelos de framework do CodeQL como referência para escrever os perfis (ideia proposta pelo Claude no chat, aceita pelo usuário, 02/12/2026; sem data, para depois do passo 8):**
+
+- Os modelos de framework do CodeQL (Django, Flask/FastAPI, Spring) servem de referência para escrever os perfis do Librarian. Não são dependência: o CodeQL não roda nem entra no Librarian (a RD-32 continua).
+- Cada regra é rejulgada pela régua do Librarian, porque o CodeQL é feito para segurança (na dúvida, avisa). Linha cheia só quando está escrito; o que o framework gera sem corpo, como o `findByNome` do JPA, vira ligação a "gerado pelo framework", com selo.
+- O perfil grava de onde veio cada regra e para que versão do framework ela vale, e passa pelo portão com amostra validada.
+- A licença das bibliotecas do CodeQL se confere na hora.
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`, "Depois do passo 8".
+
+## RD-133
+
+**A conferência de entrada num projeto novo (ideia proposta pelo Claude no chat, aceita pelo usuário, 02/12/2026; sem data, para depois do passo 8):**
+
+- Com o Librarian pronto, ao abrir um projeto novo, sortear uma amostra pequena de ligações (por semente, como a RD-119) e validá-la à mão antes de confiar nas linhas cheias. O "zero linha cheia falsa" foi medido só no Healthchecks e no ray tracer.
+- A lacuna não é erro; o que se procura é a certeza falsa.
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`, "Depois do passo 8".
+
+## RD-134
+
+**A separação das 26 tracejadas (a) (usuário, 02/12/2026: passo 4b, decisão D1):**
+
+- 18 têm o tipo escrito no código, todas do ray tracer; 8 têm o tipo só inferido: as 4 do Healthchecks (o ORM do Django) e 4 do ray tracer (operador aritmético ou `std`). A tabela, com o `ARQUIVO:linha` de cada uma, está em `docs/reports/passo-04b/parada-1.md`, seção 2.
+- PH-40 e PH-2 ficam na lista de dúvidas: um tipo do projeto aparece escrito na expressão, mas a ligação passa pela assinatura de algo de fora. Ficam tracejadas.
+
+**Onde entra no repositório:** `docs/reports/passo-04b/parada-1.md`.
+
+## RD-135
+
+**O índice de array conta como tipo escrito (usuário, 02/12/2026: passo 4b, decisão D2, opção A):**
+
+- `x[i]` com `x` declarado `[T; N]` tem o tipo `T`: o elemento está escrito na declaração, e indexar um array é da linguagem, não de biblioteca. São 7 das 18 (as `self.data[i][j]` da verdade) e 22 fora dela.
+- O índice de um `Vec` não entra: passa pela `std`.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/extractors/rust.rs`, `resolve.rs` (P3).
+
+## RD-136
+
+**Os seis padrões de leitura do tipo escrito, só no Rust (usuário, 02/12/2026: passo 4b, decisão D3, opção A; com os dois testes aceitos na validação da Parada 2):**
+
+- P1, tipo de fora com trait do projeto: o receptor tem um tipo de fora (um primitivo, ou um nome que um `use` traz de outra crate) para o qual o projeto implementa um trait (`impl Equivalence<f64> for f64`); vale só quando nenhum tipo do projeto tem o mesmo nome.
+- P2, campo de struct de outro arquivo, em cadeia.
+- P3, elemento de array (RD-135).
+- P4, argumento genérico literal: `Matrix<4>` escrito escolhe o `impl Matrix<4>`; um `impl<const D: usize> … Matrix<D>` cabe em todos.
+- P5, `let x = r.m(..)` pelo retorno escrito do método (RD-137).
+- P6, o retorno escrito de um método no meio do caminho, com o método achado pelo tipo e um só.
+- **O limite do P1**, escrito e testado: o método próprio de um tipo de fora ganha, no Rust, do método de trait do projeto (`x.floor()` com `impl Arredonda for f64`); a regra não conhece os métodos da `std`. 0 casos nos dois projetos; a pergunta vai ao PLANO (RD-144).
+- **O P4 corrige o limite que a RD-127 deixou escrito** em `tests/resolve.rs` (`m.det()` com `m: &M<3>`): a resposta passa a ser `impl M<3>::det`, linha cheia. A RD-127 não muda.
+- **Com o P1, o descarte da RD-123 alcança o tipo lido:** `x.len()` com `x: f64`, `impl Quase for f64` e só `impl Groups::len` no projeto sai para fora pelo tipo, porque um método próprio de `Groups` nunca roda num `f64` (`tests/resolve_forma.rs`, `n_trait_externo`; até o 4b, `unique`). 0 casos nos dois projetos.
+- Medido: 0 mudanças no Healthchecks; 73 tracejadas viram linha cheia no ray tracer, todas conferidas contra o índice SCIP; o portão com a previsão aprovou as 8 da amostra (`docs/reports/passo-04b/parada-2.md`).
+- **Recusada:** B (sem o P6).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs`, `extractors/rust.rs`; `tests/tipo_escrito_4b.rs`, `tests/resolve.rs`, `tests/resolve_forma.rs`.
+
+## RD-137
+
+**O P5 só quando a ligação da variável é linha cheia (usuário, 02/12/2026: passo 4b, decisão D4, opção A):**
+
+- Em `let x = r.m(..)`, a chamada que liga `x` tem de ter um alvo só, ligado pelo tipo, pelo receptor, pelo import ou pelo escopo, e não ser código de produção chegando a código de teste. Nunca `unique` (só o nome), homônimos ou o trait inteiro.
+- Assim nenhuma linha cheia depende de uma tracejada. Tira 8 ligações que o protótipo dava: 3 com o receptor inferido (pelo operador `-`) e 5 escritas a dois níveis, que ficam tracejadas (o 2.3c lê um nível só, DEC-41).
+- **Recusada:** B (sem a restrição: 82 mudanças, 3 com o receptor inferido pelo operador).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs` (`binding_targets`, `binding_return`).
+
+## RD-138
+
+**O motivo `RECEIVER_TYPE_NOT_WRITTEN` só onde o código mostra que o tipo vem de fora (usuário, 02/12/2026: passo 4b, decisão D5, opção B; corrige o item 3 da spec-04b):**
+
+- Entra numa tracejada com várias candidatas cujo receptor nenhuma regra tipa quando o receptor é uma expressão de operador, ou está ligado a uma (com a condição da RD-143), ou quando é, ou está ligado a, chamadas que a regra manda para fora do projeto ou deixa sem candidata.
+- O `unique` continua com `SINGLE_SAME_NAME_CANDIDATE`; o resto continua com `SAME_NAME_CANDIDATES`, que também é verdade.
+- A frase do catálogo afirma "não está escrito", e a regra só sabe "não li": por isso o motivo não vai a toda tracejada sem tipo (havia tipos escritos e não lidos entre elas, como `matrix.rs:50`).
+- Das 8 inferidas, recebem PH-2, PH-28, PH-33 e PH-40; as 3 do Django (HC-59, HC-108, HC-109) e o RT-19 ficam com `SAME_NAME_CANDIDATES`. Medido: 34 no Healthchecks, 5 no ray tracer.
+- **Recusadas:** A (em toda tracejada sem tipo: 2.181 no Healthchecks e 23 no ray tracer; a frase seria falsa em parte) e C (frase nova, versão nova do catálogo, RD-54).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs` (`receiver_type_not_written`), `graph/v2.rs`, `extractors/rust.rs`; `docs/plano/spec-04b-tipo-escrito.md`, item 3.
+
+## RD-139
+
+**O achado A1 vai ao PLANO; o 4b não mexe no Python (usuário, 02/12/2026: passo 4b, decisão D6, opção A):**
+
+- Hoje há linhas cheias cujo tipo do receptor vem do retorno escrito de uma chamada que a regra liga só pelo nome (`unique`) ou por homônimos (o 2.3c): no Healthchecks, 5 de 16 linhas cheias tipadas pelo retorno (ex.: `profile = Profile.objects.for_user(user)` e `profile.send_instant_login_link()`, `hc/accounts/views.py:238-239`); no ray tracer, 0 de 201.
+- Vai ao PLANO como pergunta "decidir antes do passo 7", junto da opção C (RD-123), do limite do receptor, da RD-142 e da RD-144.
+- **Recusada:** B (corrigir no 4b).
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`.
+
+## RD-140
+
+**A previsão do portão e a amostra do passo 4b (usuário, 02/12/2026: passo 4b, decisão D7):**
+
+- `tools/precisao/previsao-passo-04b.json`: as 8 chamadas do ray tracer da amostra (RT-10, RT-17, RT-18, RT-20, RT-21, RT-26, RT-29, RT-60) passam de `ambigua` a `correta`; a exceção da DEC-34, como na RD-130. Sai de uso quando a linha de base é regravada.
+- A amostra fora da verdade validada: 21 de 50, sorteada por semente (`passo-4b-parada-1-2026-12-02`, como a RD-119), estratificada pela combinação de padrões; todas certas pela leitura e pelo índice SCIP.
+
+**Onde entra no repositório:** `tools/precisao/previsao-passo-04b.json`; `docs/reports/passo-04b/dados/`.
+
+## RD-141
+
+**Os padrões novos acham o tipo pelo escopo do arquivo onde o nome está escrito (usuário, 02/12/2026: passo 4b, decisão D8, opção A):**
+
+- Cada nome de tipo é lido onde está escrito: a raiz (parâmetro, `let` anotado, `self`) no arquivo da chamada; o tipo do campo, no arquivo da struct; o tipo do `impl` e o retorno, no arquivo da declaração. Reusa o da 2.4a (`rust_scoped`, `rust_bound`, `rust_use`, `rust_in_module`).
+- Se o escopo não decide, o padrão não se aplica e a chamada fica como estava. O P1 só quando o escopo diz que o nome não é item do projeto.
+- Um parâmetro genérico da struct, da função ou do `impl` não é lido como tipo; um caminho de vários segmentos (`a::b::T`) não é lido.
+- **O limite que fica, escrito e testado:** entre os `impl` do projeto, o método é escolhido pelo nome do tipo. Dois tipos do projeto com o mesmo nome em módulos diferentes deixam a chamada tracejada entre os dois, nunca uma linha cheia falsa.
+- **Testes:** um `Tupla` de fora (`use outra::Tupla;`) não é ligado ao `Tupla` do projeto; um campo de tipo genérico (`inner: Item`, com `Item` parâmetro da struct) não é lido. O teste do `Tupla` de fora pegou um erro do P1, corrigido: um nome de fora só vale se nenhum tipo do projeto tiver o mesmo nome (`resolve.rs:787`, `path_types`).
+- O `for` sobre um `Vec` não dá tipo à variável (passa pela `std`, como o PH-40): `src/world.rs:35` fica tracejada, e as 74 da previsão viram 73.
+- **Recusada:** B (só pelo nome, como o `receiver_types` de hoje: levaria o risco do `unique` para dentro das linhas cheias).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs` (`rust_type_at`), `extractors/rust.rs`; `tests/tipo_escrito_4b.rs`.
+
+## RD-142
+
+**O `receiver_types` de hoje acha o tipo só pelo nome: pergunta no PLANO (proposta da sessão, aceita pelo usuário, 02/12/2026: passo 4b, decisão D9):**
+
+- O `receiver_types` de hoje (`basis: type`, linha cheia no Rust) acha o tipo só pelo nome (`resolve.rs:686-687`; `graph/v2.rs:58-60`). Um tipo de fora com o mesmo nome de um do projeto daria linha cheia falsa; hoje, 0 casos nos dois projetos (`grep`).
+- Decidir antes do passo 7, junto da opção C (RD-123), do limite do receptor, da RD-139 e da RD-144.
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`.
+
+## RD-143
+
+**A condição "operador" do motivo vale só para operadores que o projeto não implementa (usuário, 02/12/2026: passo 4b, decisão D10, opção A; recomendação do Claude no chat; a sessão recomendava B):**
+
+- Um operador conta quando o projeto não implementa o seu trait (`Rem` para `%`, `Add` para `+`, …) para nenhum tipo, lido nos `impl ops::…` do projeto, pelo escopo como na RD-141, sem raciocinar sobre os operandos. Na dúvida, conta como implementado. As comparações e o `&&`/`||` sempre dão `bool`.
+- RT-19 (`cylinder.rs:59`) e `cone.rs:69-70` ficam com `SAME_NAME_CANDIDATES`, porque o projeto implementa `ops::Add` e `ops::Sub`.
+- Testado: `(to - self).normalize()`, com `impl ops::Sub for Tuple`, não recebe o motivo, mesmo com várias candidatas.
+- **Recusadas:** B (examinar os operandos: mais código no extrator, uma pequena dedução, para o rótulo em 3 chamadas) e C (tirar a condição de operador).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs` (`implements_operator`), `extractors/rust.rs` (`operator`).
+
+## RD-144
+
+**O limite do P1 vai ao PLANO (usuário, 02/12/2026: passo 4b, decisão D11; recomendação do Claude na avaliação da Parada 2):**
+
+- O método próprio de um tipo de fora ganha, no Rust, do método de trait do projeto; a regra não conhece os métodos da `std` (o teste com `x.floor()` e `impl Arredonda for f64`). 0 casos nos dois projetos.
+- Entra no PLANO como mais uma pergunta "decidir antes do passo 7", junto da opção C (RD-123), do limite do receptor, da RD-139 e da RD-142.
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`; `tests/tipo_escrito_4b.rs`.
 
 ---
 
