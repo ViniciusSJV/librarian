@@ -119,7 +119,7 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 4 | "Only one with that name" stops counting as certainty | Stop guessing by the title | done |
 | 4b | A type written in the code becomes a full line | Read the label on the spine | done |
 | 5a | Recorded formats with no text for the model; unread files declared; agent-approved facts marked | Honest labels on every delivery | done |
-| 5b | What it does not see, declared on the routes | Say what was left off the shelf | planned |
+| 5b | What it does not see, declared on the routes: macros, dynamic access, why a call has no link, the node limit; seals on every node and link | Say what was left off the shelf | done |
 | 5c | The answer by contract | Check the form that comes back | planned |
 | 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
@@ -157,7 +157,7 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
  
 ## Known limitations
  
-- **Only what is written.** Librarian reads names and types written in the code and does not infer types. Homonyms stay as candidates (dashed). Calls inside macros are not seen.
+- **Only what is written.** Librarian reads names and types written in the code and does not infer types. Homonyms stay as candidates (dashed). Calls inside macros are not seen; since step 5b the routes declare each macro that may hide one.
 - **Field relations are not computed** (reads and writes), in either language, and in Python today's extractor does not tell a field write from a field read. The delivery declares this.
 - **Control dependence** ("B only runs if a condition in A allows it") is not computed.
 - **Python above roughly 3.12** becomes a diagnostic, until the new reader.

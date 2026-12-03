@@ -12,7 +12,7 @@ Fazer o Librarian **declarar** o que não sabe e o que deixou de fora, com as en
 
 O passo 5 é feito em três subpassos, cada um com as suas paradas e o seu fechamento (CI verde, RD-120):
 - **5a, os formatos gravados:** os itens 8, 9 e 10; o A1 inteiro; o que o A2 e o A5 escrevem na sugestão e no bundle; da seção B, os selos da evidência inteira, o `MECHANICAL_CHECK_ONLY`, a marca dos 26 fatos e o `FACTS_APPROVED_BY_AGENT` (os outros fatos saem sem selo de revisão; o `REVIEWED_BY_PERSON` fica para o visto, no passo 6, e para o fato com o campo de revisor); a consulta de claims passa a citar o schema da resposta pelo identificador e leva as permissões na forma do `answer_permissions` do contrato v0. Toda fixture de formato é regravada aqui, uma vez.
-- **5b, as declarações nas rotas:** o resto do A2 ao A5 e os selos de nó e de ligação. **Não muda formato gravado.**
+- **5b, as declarações nas rotas:** do A3 ao A5 e os selos de nó e de ligação, em `/api/calls` e `/api/used-by`. **Não muda formato gravado.** Os arquivos não extraídos (A3) e o que o envelope declara ficam para o passo 7 (spec-07, itens 3 e 4; RD-165, RD-166).
 - **5c, o lado da resposta:** C1 a C7, o `answer-v0.schema.json` e a palavra `LACUNA`. Não muda os bytes da consulta de claims.
 
 A Parada 1 de cada subpasso confere que ele não regrava o que outro regravou (`docs/reports/passo-05a/parada-1.md`, seção 1.3).

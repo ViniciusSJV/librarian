@@ -3,6 +3,7 @@ use crate::{extractors::Occurrence, hash, Catalog, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
+pub(crate) mod declare;
 pub mod uses;
 pub mod v2;
 

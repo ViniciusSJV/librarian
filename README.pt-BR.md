@@ -123,7 +123,7 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 4 | "Só um com esse nome" deixa de ser certeza | Parar de chutar pelo título | feito |
 | 4b | O tipo escrito no código vira linha cheia | Ler a etiqueta escrita na lombada | feito |
 | 5a | Os formatos gravados sem texto para o modelo; arquivo não lido declarado; fatos de agente marcados | Rótulos honestos em cada entrega | feito |
-| 5b | O que não vê, declarado nas rotas | Avisar o que ficou fora da estante | planejado |
+| 5b | O que não vê, declarado nas rotas: macros, acesso dinâmico, por que uma chamada não tem ligação, o limite de nós; selos em cada nó e ligação | Avisar o que ficou fora da estante | feito |
 | 5c | A resposta por contrato | Conferir o formulário de volta | planejado |
 | 5d | Endurecer a certeza: as cinco perguntas que ficaram abertas | Rever as etiquetas duvidosas antes de passar a tinta | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
@@ -161,7 +161,7 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 
 ## Limitações conhecidas
 
-- **Só o que está escrito.** O Librarian lê nomes e tipos escritos no código e não infere tipos. Homônimos ficam como candidatos (tracejada). Chamadas dentro de macros não são vistas.
+- **Só o que está escrito.** O Librarian lê nomes e tipos escritos no código e não infere tipos. Homônimos ficam como candidatos (tracejada). Chamadas dentro de macros não são vistas; desde o passo 5b as rotas declaram cada macro que pode esconder uma.
 - **Relações de campo não são calculadas** (leitura e escrita), nas duas linguagens, e no Python o extrator de hoje não distingue a escrita da leitura de campo. A entrega declara isso.
 - **Dependência de controle** ("B só roda se uma condição em A deixar") não é calculada.
 - **Python acima de cerca do 3.12** vira diagnóstico, até o leitor novo.

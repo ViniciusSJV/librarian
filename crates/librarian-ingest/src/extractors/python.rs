@@ -112,46 +112,11 @@ impl Extractor for Python {
         }
         let Ok(text) = std::str::from_utf8(bytes) else { return vec![] };
         let Ok((suite, offset)) = parse(text) else { return vec![] };
-        struct Lambdas(usize, Vec<(usize, usize)>);
-        impl Visitor for Lambdas {
-            fn visit_expr_lambda(&mut self, node: ast::ExprLambda) {
-                self.1.push((usize::from(node.range.start()) + self.0, usize::from(node.range.end()) + self.0));
-                self.generic_visit_expr_lambda(node);
-            }
-            // The default visitor stops at these; a lambda can be inside any of them.
-            fn visit_keyword(&mut self, node: ast::Keyword) {
-                self.visit_expr(node.value);
-            }
-            fn visit_arguments(&mut self, node: ast::Arguments) {
-                for arg in node.posonlyargs.into_iter().chain(node.args).chain(node.kwonlyargs) {
-                    if let Some(default) = arg.default {
-                        self.visit_expr(*default);
-                    }
-                }
-            }
-            fn visit_comprehension(&mut self, node: ast::Comprehension) {
-                self.visit_expr(node.iter);
-                for condition in node.ifs {
-                    self.visit_expr(condition);
-                }
-            }
-            fn visit_withitem(&mut self, node: ast::WithItem) {
-                self.visit_expr(node.context_expr);
-            }
-            fn visit_match_case(&mut self, node: ast::MatchCase) {
-                if let Some(guard) = node.guard {
-                    self.visit_expr(*guard);
-                }
-                for stmt in node.body {
-                    self.visit_stmt(stmt);
-                }
-            }
-        }
-        let mut found = Lambdas(offset, vec![]);
+        let mut found = Reads { offset, ..Default::default() };
         for stmt in suite {
             found.visit_stmt(stmt);
         }
-        found.1
+        found.lambdas
     }
 
     fn candidate_kinds(&self) -> &'static [&'static str] {
@@ -217,6 +182,11 @@ impl Extractor for Python {
         let Ok(text) = std::str::from_utf8(bytes) else { return CallFacts::default() };
         let Ok((suite, offset)) = parse(text) else { return CallFacts::default() };
         let suite_for_types = if self.v9 { suite.clone() } else { vec![] };
+        // Step 5b (D3): the dynamic accesses, read for every profile (the call occurrence is in each).
+        let mut reads = Reads { offset, ..Default::default() };
+        for stmt in suite.clone() {
+            reads.visit_stmt(stmt);
+        }
         let mut scopes = Scopes {
             offset,
             open: vec![0],
@@ -232,7 +202,7 @@ impl Extractor for Python {
         }
         scopes.leave();
         scopes.nonlocals();
-        let mut facts = CallFacts { scopes: scopes.scopes, decorators: scopes.decorators, ..Default::default() };
+        let mut facts = CallFacts { scopes: scopes.scopes, decorators: scopes.decorators, dynamic: reads.dynamic, ..Default::default() };
         if self.v9 {
             let read = super::python_types::read(&suite_for_types, offset);
             // Step 2.3c: the calls that bind a receiver, read with the same rules as its type.
@@ -731,6 +701,67 @@ static OWNER: OwnerSyntax = OwnerSyntax {
     write: None,
     literal: None,
 };
+
+/// Step 3 (RD-49): every lambda of a file, its whole range. Step 5b (RD-148, D3): every call of
+/// `getattr`, `setattr`, `hasattr` or `delattr` written by name, with the fixed string of its second
+/// argument when it is one, by the span of the name (the span of its `call_observed`).
+#[derive(Default)]
+struct Reads {
+    offset: usize,
+    lambdas: Vec<(usize, usize)>,
+    dynamic: std::collections::BTreeMap<(usize, usize), (String, Option<String>)>,
+}
+
+impl Visitor for Reads {
+    fn visit_expr_lambda(&mut self, node: ast::ExprLambda) {
+        self.lambdas.push((usize::from(node.range.start()) + self.offset, usize::from(node.range.end()) + self.offset));
+        self.generic_visit_expr_lambda(node);
+    }
+    fn visit_expr_call(&mut self, node: ast::ExprCall) {
+        if let ast::Expr::Name(name) = node.func.as_ref() {
+            if crate::resolve::DYNAMIC_FUNCTIONS.contains(&name.id.as_str()) {
+                let written = match node.args.get(1) {
+                    Some(ast::Expr::Constant(c)) => match &c.value {
+                        ast::Constant::Str(text) => Some(text.to_string()),
+                        _ => None,
+                    },
+                    _ => None,
+                };
+                let span = (usize::from(name.range.start()) + self.offset, usize::from(name.range.end()) + self.offset);
+                self.dynamic.insert(span, (name.id.to_string(), written));
+            }
+        }
+        self.generic_visit_expr_call(node);
+    }
+    // The default visitor stops at these; a lambda or a call can be inside any of them.
+    fn visit_keyword(&mut self, node: ast::Keyword) {
+        self.visit_expr(node.value);
+    }
+    fn visit_arguments(&mut self, node: ast::Arguments) {
+        for arg in node.posonlyargs.into_iter().chain(node.args).chain(node.kwonlyargs) {
+            if let Some(default) = arg.default {
+                self.visit_expr(*default);
+            }
+        }
+    }
+    fn visit_comprehension(&mut self, node: ast::Comprehension) {
+        self.visit_expr(node.iter);
+        for condition in node.ifs {
+            self.visit_expr(condition);
+        }
+    }
+    fn visit_withitem(&mut self, node: ast::WithItem) {
+        self.visit_expr(node.context_expr);
+    }
+    fn visit_match_case(&mut self, node: ast::MatchCase) {
+        if let Some(guard) = node.guard {
+            self.visit_expr(*guard);
+        }
+        for stmt in node.body {
+            self.visit_stmt(stmt);
+        }
+    }
+}
 
 /// The parser does not skip a UTF-8 BOM; the offset restores original bytes.
 fn parse(text: &str) -> Result<(ast::Suite, usize), rustpython_parser::ParseError> {

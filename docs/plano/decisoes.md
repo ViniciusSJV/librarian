@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-161)
+# Decisões da reestruturação (RD-1 a RD-170)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -1915,6 +1915,101 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Recusadas:** B (traduzir agora, com a fixture de entrada); C (um passo à parte).
 
 **Onde entra no repositório:** `crates/librarian-graph-engine/src/graph_engine.rs` (sem mudança); `docs/reports/passo-05a/parada-2.md` (o registro do `grep` de português).
+
+## RD-162
+
+**Os avisos nas rotas vão numa lista `notices` no topo de cada resposta (usuário, 03/12/2026: passo 5b, Parada 1, decisão D1, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- Os avisos do catálogo como o `Notice` já sai (`{id, kind, message, details}`), sem tirar nem mudar nenhum campo de hoje; os detalhes levam os ids do grafo.
+- O `at_link`, o `at_node` e o `continue_from` de topo do contrato ficam para a entrega do passo 7.
+- A página não muda no 5b.
+- **Motivo:** o portão, as baterias e a página leem o `reason` de hoje e continuam iguais.
+- **Recusadas:** B (trocar o `reason` pelo aviso inteiro); C (um aviso dentro de cada entrada).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph/v2.rs` e `graph/uses.rs`; `docs/plano/spec-07-percurso-e-entrega.md`, item 3.
+
+## RD-163
+
+**`MACRO_NOT_EXPANDED` nas invocações que podem esconder uma chamada (usuário, 03/12/2026: passo 5b, decisão D2, opção B, proposta pela sessão, recomendada pelo Claude):**
+
+- No `/api/calls`: as invocações com uma chamada escrita nos tokens e as de macro definida no próprio projeto.
+- No `/api/used-by`: as invocações cujos tokens escrevem uma chamada com o nome da semente, como "pode usar".
+- Lidas das fontes preservadas na carga; nada gravado.
+- **Recusadas:** A (toda invocação); C (só as que chamam nome do projeto).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/extractors/rust.rs`, `resolve.rs`, `graph/declare.rs`, `graph/v2.rs` e `graph/uses.rs`.
+
+## RD-164
+
+**`DYNAMIC_ACCESS` no `getattr`, `setattr`, `hasattr` e `delattr` que a regra não liga (usuário, 03/12/2026: passo 5b, decisão D3, opção B, recomendação do Claude; a sessão recomendava A):**
+
+- No `/api/calls`, em cada um deles, ao lado do `NO_CANDIDATE_IN_PROJECT`.
+- No `/api/used-by`, quando o segundo argumento é uma string fixa igual ao nome da semente, como "pode usar", nunca como ligação.
+- **Motivo:** o nome está escrito, entre aspas; é o chamador invisível, simétrico à D2 (RD-76).
+- **Recusadas:** A (só no `/api/calls`); C (também `import_module` e `__import__`).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/extractors/python.rs`, `resolve.rs`, `graph/declare.rs`, `graph/v2.rs` e `graph/uses.rs`.
+
+## RD-165
+
+**Os arquivos não extraídos (`FILE_TYPE_NOT_EXTRACTED`) vão para o passo 7 (usuário, 03/12/2026: passo 5b, decisão D4, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- **Motivo:** as rotas de hoje só aceitam um símbolo do grafo.
+- **Junto (pedido do Claude, aceito):** uma linha na spec-07, além da spec-05.
+- **Recusadas:** B (um aviso fixo com as extensões em toda resposta); C (um parâmetro novo nas rotas).
+
+**Onde entra no repositório:** `docs/plano/spec-05-lacunas-e-selos.md` ("Divisão"); `docs/plano/spec-07-percurso-e-entrega.md`, item 3.
+
+## RD-166
+
+**O envelope fica como o 5a o deixou; as declarações do 5b entram nele no passo 7 (usuário, 03/12/2026: passo 5b, decisão D5, opção A, proposta pela sessão; o lugar, ajuste do Claude, aceito):**
+
+- As macros, o `getattr` e os selos de nó no envelope entram no passo 7, quando o envelope passa a ler as ligações guardadas (spec-07, item 4; RD-40).
+- **Motivo:** a resposta do envelope é o registro gravado da sugestão (`store.rs:635`), e o 5b não muda formato gravado (RD-148).
+- **Recusadas:** B (acrescentar à resposta depois de gravar: uma parte que o H4 não confere); C (um formato `envelope-3` no 5b).
+
+**Onde entra no repositório:** `docs/plano/spec-07-percurso-e-entrega.md`, item 4; `docs/plano/PLANO.md`, linha do passo 7.
+
+## RD-167
+
+**Um `NODE_LIMIT` por ligação deixada de fora e por nó não desenhado (usuário, 03/12/2026: passo 5b, decisão D6, opção B, proposta pela sessão, recomendada pelo Claude):**
+
+- No `/api/calls`, um aviso por ligação deixada de fora, incluindo o `__init__` de uma instanciação, que antes sumia sem entrada.
+- No `/api/used-by`, um por nó não desenhado.
+- Cada um com `continue_from` nos detalhes.
+- **Recusada:** A (um aviso por resposta).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph/v2.rs` e `graph/uses.rs`.
+
+## RD-168
+
+**O campo `seals` sempre presente (usuário, 03/12/2026: passo 5b, decisão D7, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- Vazio quando não há selo, em cada ligação, entrada e nó das duas rotas, como no contrato.
+- **Recusada:** B (só quando há selo).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph/declare.rs`, `graph/v2.rs` e `graph/uses.rs`.
+
+## RD-169
+
+**O 5b continua passo próprio (usuário, 03/12/2026: passo 5b, decisão D8, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- O 5c é de outro lugar (o portão de claims) e de outra natureza.
+- **Recusada:** B (juntar ao 5c).
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`; `docs/plano/00-estado.md`.
+
+## RD-170
+
+**Um passo pequeno só das baterias, entre o 5b e o 5c, para a falha "linha não desenhada" (usuário, 03/12/2026: passo 5b, Parada 2, opção A, recomendada pelo Claude):**
+
+- A falha intermitente na vista Caminho: 2.4a no 5a; 2.4c e 2.4d-0 no 5b.
+- Primeiro achar a causa (se coincide com o ELK do CDN não carregar).
+- Depois, se for o CDN, estender a nova tentativa por CDN à vista Caminho; se não for, corrigir o defeito.
+- **Motivo:** três baterias em dois passos; uma bateria que oscila pode esconder um defeito real.
+- **Recusada:** B (esperar o passo 8, quando o ELK fica local, RD-73).
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`; `docs/plano/00-estado.md` ("Próximo trabalho").
 
 ---
 

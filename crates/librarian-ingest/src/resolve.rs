@@ -91,7 +91,31 @@ pub struct CallFacts {
     /// ones bound by an unannotated `let x = <such an expression>`, with the operator's trait (`Rem`,
     /// `Neg`), or `bool` for a comparison or `&&`/`||`, whose type is always `bool`.
     pub operator_receivers: BTreeMap<(usize, usize), String>,
+    /// Step 5b (RD-148, D2; Rust): each macro invocation the file writes, in source order. Its tokens
+    /// are read, never expanded. Not recorded: read from the preserved bytes, as the rest of these facts.
+    pub macros: Vec<MacroCall>,
+    /// Step 5b (D2; Rust): the names of the macros the file defines (`macro_rules! name`).
+    pub macro_definitions: BTreeSet<String>,
+    /// Step 5b (D3; Python): each call of `getattr`, `setattr`, `hasattr` or `delattr` written by name, by
+    /// the span of that name (the span of its `call_observed`): the function and the fixed string of its
+    /// second argument, when it is one.
+    pub dynamic: BTreeMap<(usize, usize), (String, Option<String>)>,
 }
+
+/// Step 5b (D2): a macro invocation as written: its name, its span (path to closing delimiter), its line, and
+/// the names its tokens write as calls (`f(`, `x.m(`, `T::f(`), nested groups included.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MacroCall {
+    pub name: String,
+    pub start: usize,
+    pub end: usize,
+    /// The line the invocation starts on.
+    pub line: usize,
+    pub calls: Vec<String>,
+}
+
+/// Step 5b (D3): the functions that reach a name by a value, not by writing it.
+pub const DYNAMIC_FUNCTIONS: [&str; 4] = ["getattr", "setattr", "hasattr", "delattr"];
 
 /// Step 4b (RD-76): a type name as written, with its generic arguments when each is a literal or a
 /// one-segment name (`Matrix<4>` -> `4`), and where it is written: the scope there says what it names.
@@ -700,7 +724,7 @@ impl<'g> Resolver<'g> {
         self.parent.get(id).copied()
     }
 
-    fn file_facts(&self, path: &str) -> Option<Arc<CallFacts>> {
+    pub(crate) fn file_facts(&self, path: &str) -> Option<Arc<CallFacts>> {
         let read = self.facts.as_ref()?;
         self.cache.borrow_mut().entry(path.to_owned()).or_insert_with(|| (read.0)(path).map(Arc::new)).clone()
     }

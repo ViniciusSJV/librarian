@@ -8,9 +8,11 @@
 //! uses: calls above the limit of homonyms, calls written against an abstract method, and the names the
 //! rule rules out.
 use super::{
+    declare,
     v2::{answer, CallSyntax, Edge, Graph, UsedNode},
     Evidence,
 };
+use librarian_core::catalog::{Id, Notice, Seal};
 use crate::{resolve::Resolver, Result};
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -56,6 +58,14 @@ pub struct UseIndex {
     observed: BTreeMap<String, usize>,
     parent: BTreeMap<String, String>,
     declared: BTreeMap<String, usize>,
+    /// Step 5b (A4): the declarations each call above the limit may name, by the call.
+    above_candidates: BTreeMap<usize, Vec<String>>,
+    /// Step 5b (RD-148, D2): the macro invocations whose tokens write a call, by (language, written name):
+    /// the file, the symbol that writes it (if any) and the invocation.
+    macro_uses: BTreeMap<(String, String), Vec<(String, Option<String>, crate::resolve::MacroCall)>>,
+    /// Step 5b (D3): the calls of `getattr` and the like the rule does not link, by (language, the fixed
+    /// string of their second argument): the call and the function.
+    dynamic_uses: BTreeMap<(String, String), Vec<(usize, String)>>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -97,6 +107,8 @@ pub struct Use {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub type_rule: Option<String>,
     pub evidence: Evidence,
+    /// Step 5b (D7): the seals of the use, from its occurrence; always present, maybe empty.
+    pub seals: Vec<Seal>,
 }
 
 /// A written call that is not a use: above the limit, against an abstract method, or ruled out.
@@ -108,6 +120,8 @@ pub struct Aside {
     pub text: String,
     pub candidates: usize,
     pub evidence: Evidence,
+    /// Step 5b (D7): the seals of the occurrence; always present, maybe empty.
+    pub seals: Vec<Seal>,
 }
 
 /// The direct uses of the seed, by kind; never a total.
@@ -138,10 +152,12 @@ pub struct Uses {
     pub abstract_calls: Vec<Aside>,
     /// Calls whose name matches the seed and that the rule links elsewhere or rules out.
     pub ruled_out: Vec<Aside>,
+    /// Step 5b (RD-148, D1): the catalog notices of the answer, `{id, kind, message, details}`, by the graph's
+    /// ids: each call above the limit, the macros whose tokens write the seed's name as a call and the
+    /// dynamic accesses whose fixed string is the seed's name ("may use it", never a link), and each node
+    /// left out of the drawing, with where to continue. Nothing above changes for them.
+    pub notices: Vec<serde_json::Value>,
 }
-
-/// The kinds of declaration a call may name (the extractors' candidate kinds for calls).
-const CALLED: [&str; 6] = ["function", "method", "trait_method", "class", "struct", "variant"];
 
 impl UseIndex {
     pub fn build(graph: &Graph, syntax: &CallSyntax) -> Self {
@@ -157,6 +173,9 @@ impl UseIndex {
             observed: BTreeMap::new(),
             parent: BTreeMap::new(),
             declared: BTreeMap::new(),
+            above_candidates: BTreeMap::new(),
+            macro_uses: BTreeMap::new(),
+            dynamic_uses: BTreeMap::new(),
         };
         let mut edge_at: BTreeMap<(&str, &str), usize> = BTreeMap::new();
         for (i, e) in graph.edges.iter().enumerate() {
@@ -177,12 +196,7 @@ impl UseIndex {
                 _ => {}
             }
         }
-        let mut named: BTreeMap<(&str, &str), Vec<&str>> = BTreeMap::new();
-        for (id, n) in &graph.nodes {
-            if n.category == "symbol" && CALLED.contains(&n.kind.as_str()) {
-                named.entry((&n.language, n.label.rsplit([':', '.']).next().unwrap_or_default())).or_default().push(id);
-            }
-        }
+        let named = declare::named_index(graph);
         let is_call = |occurrence: &str| {
             let n = &graph.nodes[occurrence];
             syntax.languages.get(&n.language).is_some_and(|(kinds, _)| kinds.contains(&n.kind.as_str()))
@@ -224,16 +238,35 @@ impl UseIndex {
                 index.abstract_calls.entry(method.to_owned()).or_default().push(call);
                 reached.insert(method);
             }
-            if let Some((librarian_core::catalog::Id::AboveCandidateLimit, _)) = said.unresolved {
-                if let Some((_, name)) = crate::resolve::call_parts(&graph.nodes[occurrence].label) {
-                    for target in named.get(&(graph.nodes[occurrence].language.as_str(), name.as_str())).into_iter().flatten() {
-                        if resolver.may_reach(observer, occurrence, target) {
-                            index.above_limit.entry((*target).to_owned()).or_default().push(call);
-                        }
+            if let Some((Id::AboveCandidateLimit, _)) = said.unresolved {
+                let targets = declare::above_limit_candidates(graph, &resolver, &named, observer, occurrence);
+                for target in &targets {
+                    index.above_limit.entry((*target).to_owned()).or_default().push(call);
+                }
+                index.above_candidates.insert(call, targets.into_iter().map(str::to_owned).collect());
+            }
+            // Step 5b (D3): a dynamic access the rule does not link, by the fixed string it names.
+            if said.targets.is_empty() {
+                let written = &graph.nodes[occurrence];
+                if let Some(facts) = resolver.file_facts(&e.evidence.path) {
+                    if let Some((function, Some(name))) = facts.dynamic.get(&(e.evidence.start_byte, e.evidence.end_byte)) {
+                        index.dynamic_uses.entry((written.language.clone(), name.clone())).or_default().push((call, function.clone()));
                     }
                 }
             }
             answered.insert(occurrence, (reached, call));
+        }
+        // Step 5b (D2): each macro invocation of the project whose tokens write a call, by the name written.
+        let by_path = declare::declared_by_path(graph);
+        for n in graph.nodes.values().filter(|n| n.category == "source") {
+            let Some(facts) = resolver.file_facts(&n.label) else { continue };
+            let spans = by_path.get(n.label.as_str()).map_or(&[][..], Vec::as_slice);
+            for m in &facts.macros {
+                let from = declare::innermost(spans, m.start, m.end).map(str::to_owned);
+                for name in m.calls.iter().collect::<BTreeSet<_>>() {
+                    index.macro_uses.entry((n.language.clone(), name.clone())).or_default().push((n.label.clone(), from.clone(), m.clone()));
+                }
+            }
         }
         for (i, e) in graph.edges.iter().enumerate().filter(|(_, e)| e.kind == "name_candidate") {
             match answered.get(e.from.as_str()) {
@@ -279,6 +312,7 @@ impl UseIndex {
                 via: call.method.is_some().then(|| observation.from.clone()),
                 type_rule: call.type_rule.clone(),
                 evidence: edge.map_or(&observation.evidence, |e| &e.evidence).clone(),
+                seals: declare::occurrence_seals(graph, &observation.to),
             });
         }
         for i in self.names.get(to).into_iter().flatten() {
@@ -303,6 +337,7 @@ impl UseIndex {
                 via: None,
                 type_rule: None,
                 evidence: edge.evidence.clone(),
+                seals: declare::occurrence_seals(graph, &edge.from),
             });
         }
         out.sort_by_key(rank);
@@ -321,6 +356,7 @@ impl UseIndex {
                 text: written.label.clone(),
                 candidates: call.count,
                 evidence: observation.evidence.clone(),
+                seals: declare::occurrence_seals(graph, &observation.to),
             }
         };
         calls.into_iter().flatten().map(one).collect()
@@ -346,12 +382,15 @@ impl UseIndex {
                 container: self.parent.get(id).map(|p| graph.nodes[p].label.clone()),
                 path: place.map_or_else(String::new, |e| e.path.clone()),
                 line: place.map_or(0, |e| e.start_line),
+                seals: super::declare::symbol_seals(graph, id),
             }
         };
         let mut nodes = vec![node(seed, 0)];
         let mut drawn: BTreeSet<String> = BTreeSet::from([seed.to_owned()]);
         let mut walked: BTreeSet<String> = BTreeSet::from([seed.to_owned()]);
         let mut truncated = false;
+        // Step 5b (D6): the nodes left out of the drawing, in the order they were met.
+        let mut left_out: Vec<String> = vec![];
         let mut frontier = vec![seed.to_owned()];
         let mut found: Vec<(usize, Vec<Use>)> = vec![];
         for layer in 1..=depth {
@@ -362,6 +401,9 @@ impl UseIndex {
                     if !drawn.contains(&u.from) {
                         if nodes.len() >= max_nodes {
                             truncated = true;
+                            if !left_out.contains(&u.from) {
+                                left_out.push(u.from.clone());
+                            }
                             continue;
                         }
                         drawn.insert(u.from.clone());
@@ -384,6 +426,9 @@ impl UseIndex {
                     }
                     if nodes.len() >= max_nodes {
                         truncated = true;
+                        if !left_out.contains(&u.from) {
+                            left_out.push(u.from.clone());
+                        }
                         continue;
                     }
                     drawn.insert(u.from.clone());
@@ -405,7 +450,41 @@ impl UseIndex {
             ruled_out: ruled_out.len(),
         };
         let links = found.into_iter().flat_map(|(_, uses)| uses).filter(|u| u.to == seed || (rank(u) != 2 && drawn.contains(&u.from))).collect();
-        Ok(Uses { seed: seed.into(), depth, max_nodes, truncated, nodes, links, counts, above_limit, abstract_calls, ruled_out })
+        let notices = self.notices(graph, seed, &left_out).iter().map(Notice::to_json).collect();
+        Ok(Uses { seed: seed.into(), depth, max_nodes, truncated, nodes, links, counts, above_limit, abstract_calls, ruled_out, notices })
+    }
+
+    /// Step 5b (RD-148): the notices of the answer for `seed`, in a fixed order: the calls above the limit
+    /// that may name it, the macros and the dynamic accesses that write its name, the nodes left out.
+    fn notices(&self, graph: &Graph, seed: &str, left_out: &[String]) -> Vec<Notice> {
+        let mut out = vec![];
+        let call_at = |i: usize| {
+            let call = &self.calls[i];
+            let observation = &graph.edges[call.observation];
+            let from = call.method.clone().unwrap_or_else(|| observation.from.clone());
+            (from, observation)
+        };
+        for &i in self.above_limit.get(seed).into_iter().flatten() {
+            let (from, observation) = call_at(i);
+            let text = &graph.nodes[&observation.to].label;
+            out.push(declare::at_call(Notice::new(Id::AboveCandidateLimit), &from, &observation.to, text, &observation.evidence)
+                .with("count", self.calls[i].count).with("candidates", self.above_candidates.get(&i).cloned().unwrap_or_default()));
+        }
+        let n = &graph.nodes[seed];
+        let key = (n.language.clone(), n.label.rsplit([':', '.']).next().unwrap_or_default().to_owned());
+        for (path, from, m) in self.macro_uses.get(&key).into_iter().flatten() {
+            out.push(declare::macro_notice(from.as_deref(), path, m).with("name", key.1.as_str()));
+        }
+        for (i, function) in self.dynamic_uses.get(&key).into_iter().flatten() {
+            let (from, observation) = call_at(*i);
+            let text = &graph.nodes[&observation.to].label;
+            out.push(declare::at_call(Notice::new(Id::DynamicAccess), &from, &observation.to, text, &observation.evidence)
+                .with("function", function.as_str()).with("name", key.1.as_str()));
+        }
+        for node in left_out {
+            out.push(Notice::new(Id::NodeLimit).with("node", node.as_str()).with("continue_from", vec![node.as_str()]));
+        }
+        out
     }
 }
 

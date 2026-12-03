@@ -170,7 +170,12 @@ impl Extractor for Rust {
         // variables of each function.
         let mut modules = Modules { offset, modules: vec![crate::resolve::RustModule { start: 0, end: usize::MAX, ..Default::default() }], blocks: vec![], open: vec![(false, 0)], variables: BTreeMap::new() };
         modules.visit_file(&tree);
+        // Step 5b (D2): the macro invocations and definitions, tokens read and never expanded.
+        let mut macros = Macros { offset, calls: vec![], defined: Default::default() };
+        macros.visit_file(&tree);
         crate::resolve::CallFacts {
+            macros: macros.calls,
+            macro_definitions: macros.defined,
             receiver_types: observer.written.unwrap_or_default(),
             bound_calls: observer.bound_calls.unwrap_or_default(),
             returns: returns.out,
@@ -586,6 +591,85 @@ impl<'ast> Visit<'ast> for Shapes {
                 }
             }
         }
+    }
+}
+
+/// Step 5b (RD-148, D2): every macro invocation of a file, with the names its tokens write as calls,
+/// and the names of the macros the file defines. The tokens are read as written; nothing is expanded.
+struct Macros {
+    offset: usize,
+    calls: Vec<crate::resolve::MacroCall>,
+    defined: std::collections::BTreeSet<String>,
+}
+
+impl<'ast> Visit<'ast> for Macros {
+    fn visit_item_macro(&mut self, item: &'ast syn::ItemMacro) {
+        if item.mac.path.is_ident("macro_rules") {
+            if let Some(name) = &item.ident {
+                self.defined.insert(name.to_string());
+            }
+            return;
+        }
+        visit::visit_item_macro(self, item);
+    }
+
+    fn visit_macro(&mut self, mac: &'ast syn::Macro) {
+        let Some(last) = mac.path.segments.last() else { return };
+        let close = match &mac.delimiter {
+            syn::MacroDelimiter::Paren(p) => p.span,
+            syn::MacroDelimiter::Brace(b) => b.span,
+            syn::MacroDelimiter::Bracket(b) => b.span,
+        };
+        let mut calls = vec![];
+        written_calls(mac.tokens.clone(), &mut calls);
+        self.calls.push(crate::resolve::MacroCall {
+            name: last.ident.to_string(),
+            start: mac.path.span().byte_range().start + self.offset,
+            end: close.close().byte_range().end + self.offset,
+            line: mac.path.span().start().line,
+            calls,
+        });
+    }
+}
+
+/// Step 5b (D2): the names a token stream writes as calls: a name right before a parenthesized group
+/// (`f(..)`, `x.m(..)`, `T::f(..)`), or before a turbofish and then one (`f::<T>(..)`); nested groups too.
+/// A macro call inside (`m!(..)`) is not a call by this, and a keyword before parentheses is not one.
+fn written_calls(tokens: proc_macro2::TokenStream, out: &mut Vec<String>) {
+    use proc_macro2::{Delimiter, TokenTree};
+    const KEYWORDS: [&str; 12] = ["if", "while", "match", "return", "for", "in", "fn", "loop", "let", "mut", "as", "move"];
+    let trees: Vec<TokenTree> = tokens.into_iter().collect();
+    for (i, tree) in trees.iter().enumerate() {
+        let TokenTree::Group(group) = tree else { continue };
+        if group.delimiter() == Delimiter::Parenthesis {
+            // Back over a turbofish: `f :: < .. >`.
+            let mut at = i;
+            if matches!(trees.get(at.wrapping_sub(1)), Some(TokenTree::Punct(p)) if p.as_char() == '>') {
+                let mut depth = 0usize;
+                while at > 0 {
+                    at -= 1;
+                    match &trees[at] {
+                        TokenTree::Punct(p) if p.as_char() == '>' => depth += 1,
+                        TokenTree::Punct(p) if p.as_char() == '<' => {
+                            depth -= 1;
+                            if depth == 0 {
+                                break;
+                            }
+                        }
+                        _ => {}
+                    }
+                }
+                // `::` before the `<`.
+                at = at.saturating_sub(2);
+            }
+            if let Some(TokenTree::Ident(name)) = at.checked_sub(1).and_then(|j| trees.get(j)) {
+                let name = name.to_string();
+                if !KEYWORDS.contains(&name.as_str()) {
+                    out.push(name.trim_start_matches("r#").to_owned());
+                }
+            }
+        }
+        written_calls(group.stream(), out);
     }
 }
 

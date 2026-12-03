@@ -1,8 +1,8 @@
 //! Neutral graph contract: a projection of the verified graph, never a source of new relations.
 //! Every v2 edge corresponds to exactly one edge of the graph built from the same catalog.
 use crate::resolve::{Resolution, Resolver};
-use librarian_core::catalog::{Basis, CallKind, Id, Notice};
-use super::Evidence;
+use librarian_core::catalog::{Basis, CallKind, Id, Notice, Seal};
+use super::{declare, Evidence};
 use crate::{hash, Catalog, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -185,6 +185,8 @@ pub struct UsedNode {
     pub container: Option<String>,
     pub path: String,
     pub line: usize,
+    /// Step 5b (RD-148, D7): the node's seals; always present, maybe empty.
+    pub seals: Vec<Seal>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -245,6 +247,7 @@ impl Graph {
                 container: parent.get(id).map(|p| self.nodes[*p].label.clone()),
                 path: place.map_or_else(String::new, |e| e.path.clone()),
                 line: place.map_or(0, |e| e.start_line),
+                seals: declare::symbol_seals(self, id),
             }
         };
         let mut nodes = vec![node(seed, 0)];
@@ -319,6 +322,10 @@ pub struct Calls {
     /// `OUT_OF_PROJECT`: the same-named candidates were ruled out, and `basis` says by what. Never
     /// followed: there is no node.
     pub out_of_project: Vec<OutOfProjectCall>,
+    /// Step 5b (RD-148, D1): the catalog notices of the answer, `{id, kind, message, details}`, by the graph's
+    /// ids: why each call in `unresolved` has no link, the dynamic accesses, what is written and not expanded, and each
+    /// cut by `max_nodes` with where to continue. Nothing above changes for them.
+    pub notices: Vec<serde_json::Value>,
 }
 
 /// Step 4 (RD-62, RD-125): a call that goes out of the project, by the rule.
@@ -339,6 +346,8 @@ pub struct OutOfProjectCall {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub via: Option<String>,
     pub evidence: Evidence,
+    /// Step 5b (D7): the seals of the occurrence; always present, maybe empty.
+    pub seals: Vec<Seal>,
 }
 
 /// A call occurrence the walk knows and does not present as a link.
@@ -376,6 +385,8 @@ pub struct UnresolvedCall {
     pub via: Option<String>,
     /// Where the call is written: the edge observing it, or the candidate edge left out.
     pub evidence: Evidence,
+    /// Step 5b (D7): the seals of the occurrence; always present, maybe empty.
+    pub seals: Vec<Seal>,
 }
 
 #[derive(Debug, Clone, Serialize, PartialEq, Eq)]
@@ -430,6 +441,9 @@ pub struct CallLink {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub abstract_method: Option<String>,
     pub evidence: Evidence,
+    /// Step 5b (D7): the seals of the link, from its occurrence; always present, maybe empty. The person's
+    /// review (step 6) and the dashed choices (step 7) add theirs here.
+    pub seals: Vec<Seal>,
 }
 
 /// What the rule says of one call, for both directions: `calls_from` reads it forward and
@@ -590,6 +604,7 @@ impl Graph {
                 container: container(id).map(str::to_owned),
                 path: place.map_or_else(String::new, |e| e.path.clone()),
                 line: place.map_or(0, |e| e.start_line),
+                seals: declare::symbol_seals(self, id),
             }
         };
         let mut nodes = vec![node(seed, 0)];
@@ -598,6 +613,11 @@ impl Graph {
         let mut links = vec![];
         let mut unresolved = vec![];
         let mut out_of_project = vec![];
+        // Step 5b (RD-148): the notices, and what they read only when needed.
+        let mut notices: Vec<Notice> = vec![];
+        let mut named: Option<BTreeMap<(&str, &str), Vec<&str>>> = None;
+        let mut defined: Option<std::collections::BTreeSet<String>> = None;
+        let by_path = declare::declared_by_path(self);
         let mut truncated = false;
         let mut frontier = vec![seed.to_owned()];
         // Each call occurrence is reported once in an answer, whichever way it is reached.
@@ -606,6 +626,10 @@ impl Graph {
             let mut next = vec![];
             for caller in &frontier {
                 let Some((kinds, _)) = syntax.languages.get(&self.nodes[caller].language) else { continue };
+                // Step 5b (D2): what the caller's file facts say is written and not expanded (declare.rs).
+                if let Some(place) = declared.get(caller.as_str()) {
+                    notices.extend(declare::unexpanded(self, &resolver, &by_path, &mut defined, caller, place));
+                }
                 // The caller's own calls, then those of the fields it declares (step 2.3b), each
                 // with the symbol the graph says observes it.
                 let own = observed.get(caller.as_str()).into_iter().flatten().map(|o| (caller.as_str(), o));
@@ -632,10 +656,20 @@ impl Graph {
                             ruled_out: resolver.candidates(occurrence).iter().map(|e| e.to.clone()).collect(),
                             via: via.clone(),
                             evidence: observation.evidence.clone(),
+                            seals: declare::occurrence_seals(self, occurrence),
                         });
+                        notices.extend(declare::dynamic_access(&resolver, written, caller, occurrence, &observation.evidence));
                         continue;
                     }
                     if let Some((reason, candidates)) = answer.unresolved {
+                        // Step 5b (A4, D1): why there is no link, with the count; above the limit, the candidates.
+                        let mut notice = declare::at_call(Notice::new(reason), caller, occurrence, &written.label, &observation.evidence).with("count", candidates);
+                        if reason == Id::AboveCandidateLimit {
+                            let named = named.get_or_insert_with(|| declare::named_index(self));
+                            notice = notice.with("candidates", declare::above_limit_candidates(self, &resolver, named, observer, occurrence));
+                        }
+                        notices.push(notice);
+                        notices.extend(declare::dynamic_access(&resolver, written, caller, occurrence, &observation.evidence));
                         unresolved.push(UnresolvedCall {
                             from: caller.clone(),
                             occurrence: (*occurrence).to_owned(),
@@ -650,6 +684,7 @@ impl Graph {
                             candidate_edge: None,
                             via: via.clone(),
                             evidence: observation.evidence.clone(),
+                            seals: declare::occurrence_seals(self, occurrence),
                         });
                         continue;
                     }
@@ -676,7 +711,10 @@ impl Graph {
                                     candidate_edge: edge.map(|e| e.id.clone()),
                                     via: via.clone(),
                                     evidence: evidence.clone(),
+                                    seals: declare::occurrence_seals(self, occurrence),
                                 });
+                                // Step 5b (D6): the cut, with where to continue.
+                                notices.push(declare::at_call(Notice::new(Id::NodeLimit), caller, occurrence, &written.label, evidence).with("continue_from", vec![to]));
                                 continue;
                             }
                             layer_of.insert(to.to_owned(), layer);
@@ -696,6 +734,8 @@ impl Graph {
                                     nodes.push(node(walk, layer));
                                 } else {
                                     truncated = true;
+                                    // Step 5b (D6): what an instantiation runs, left out: the link is in, its walk is cut.
+                                    notices.push(declare::at_call(Notice::new(Id::NodeLimit), caller, occurrence, &written.label, evidence).with("continue_from", vec![walk]));
                                 }
                             }
                             if layer_of.contains_key(walk) && followed.insert(walk.to_owned()) {
@@ -721,12 +761,14 @@ impl Graph {
                             type_rule: answer.type_rule(&resolver, observer, occurrence),
                             abstract_method: abstract_method.map(str::to_owned),
                             evidence: evidence.clone(),
+                            seals: declare::occurrence_seals(self, occurrence),
                         });
                     }
                 }
             }
             frontier = next;
         }
-        Ok(Calls { seed: seed.into(), depth, max_nodes, truncated, nodes, links, unresolved, out_of_project })
+        let notices = notices.iter().map(Notice::to_json).collect();
+        Ok(Calls { seed: seed.into(), depth, max_nodes, truncated, nodes, links, unresolved, out_of_project, notices })
     }
 }

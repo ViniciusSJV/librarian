@@ -1,0 +1,6 @@
+ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 261 s
+ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 276 s
+ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 259 s
+ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 276 s
+ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 259 s
+ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 276 s
