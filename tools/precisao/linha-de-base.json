@@ -1,7 +1,7 @@
 {
  "projetos": {
   "hc": {
-   "run_novo": "20261202-232415",
+   "run_novo": "20261203-104049",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 1956,
@@ -2242,7 +2242,7 @@
    }
   },
   "rt": {
-   "run_novo": "20261202-232902",
+   "run_novo": "20261203-104532",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 515,
@@ -7950,7 +7950,7 @@
   "antes": {
    "healthchecks": {
     "files": 933,
-    "sha256": "d9959019027911653e0f4cb4d49502a1ea4a11f76581afc3fc5f2dd3bff2ea1c"
+    "sha256": "cbf718d99cc626612b94dcfd98b242807913246d3dfdceeb594e1e70d86709a3"
    },
    "raytracer": {
     "files": 43,
@@ -7960,7 +7960,7 @@
   "depois": {
    "healthchecks": {
     "files": 933,
-    "sha256": "d9959019027911653e0f4cb4d49502a1ea4a11f76581afc3fc5f2dd3bff2ea1c"
+    "sha256": "cbf718d99cc626612b94dcfd98b242807913246d3dfdceeb594e1e70d86709a3"
    },
    "raytracer": {
     "files": 43,

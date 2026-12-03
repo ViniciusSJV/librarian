@@ -231,19 +231,28 @@ fn a_chain_step_says_what_the_link_is() {
             "owner_context": true, "callees": true
         })).unwrap()
     };
-    let facts = |name: &str, line: usize| -> String {
+    // What the link is, as data: the relation, how it was resolved and its line. Since step 5a the
+    // dossier says no sentence of it (RD-38); the agent writes one if it wants.
+    let links = |name: &str, line: usize| -> Vec<(String, String, String, Vec<u64>)> {
         let prepared = prepare::prepare(&s.catalog, &request(name, line)).unwrap();
         let dossier: Value = serde_json::from_str(&prepared.dossier).unwrap();
-        dossier["facts"].to_string()
+        assert!(dossier["facts"].as_array().unwrap().iter().all(|f| f.get("statement").is_none()), "{dossier:#}");
+        let search: Value = serde_json::from_slice(&prepared.search).unwrap();
+        search["owner_context"]["added"].as_array().unwrap().iter().filter(|a| a["reason"] == "called").map(|a| (
+            a["name"].as_str().unwrap().to_owned(),
+            a["relation"].as_str().unwrap_or("calls").to_owned(),
+            a["resolution"].as_str().unwrap().to_owned(),
+            a["evidence"].as_array().unwrap().iter().map(|e| e["start_line"].as_u64().unwrap()).collect(),
+        )).collect()
     };
     // `view` (line 23, its decorator): `guarda` is its decorator, `Repo` is built by it.
-    let view = facts("view", 23);
+    let view = links("view", 23);
     // Step 4 (RD-121): `guarda` is the import's, no longer `unique`.
-    assert!(view.contains("Decorador de `view` (linha 23): é a única declaração com esse nome no módulo importado. A chamada roda quando a declaração de `view` é executada"), "{view}");
-    assert!(view.contains("Instanciada por `view` (linha 25): é a única declaração com esse nome na edition. A chamada constrói um valor dela"), "{view}");
-    assert!(!view.contains("Chamada por `view`"), "{view}");
+    assert!(view.iter().any(|(_, relation, resolution, lines)| (relation.as_str(), resolution.as_str(), lines.as_slice()) == ("decorates", "import", &[23][..])), "{view:?}");
+    assert!(view.iter().any(|(_, relation, resolution, lines)| (relation.as_str(), resolution.as_str(), lines.as_slice()) == ("instantiates", "scope", &[25][..])), "{view:?}");
+    assert!(!view.iter().any(|(_, relation, _, _)| relation == "calls"), "{view:?}");
     // `__init__` brings what its fields build, once each.
-    let init = facts("__init__", 15);
-    assert!(init.contains("Instanciada por `Servico.__init__` (linha 16)"), "{init}");
-    assert!(init.contains("Instanciada por `Servico.__init__` (linha 17)"), "{init}");
+    let init = links("__init__", 15);
+    let built: Vec<(&str, &[u64])> = init.iter().filter(|l| l.1 == "instantiates").map(|l| (l.0.as_str(), l.3.as_slice())).collect();
+    assert_eq!(built, [("Repo", &[16][..]), ("Sink", &[17][..])], "{init:?}");
 }

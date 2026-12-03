@@ -1,0 +1,14 @@
+edition: .studio/projects/healthchecks/runs/20261118-061046/edition (copiada; manifest sha256 96303e34d980d371e716558e9fc6e8e8b35a9e430a169809053dab9220334fd4)
+codigo: a12525f51a5e184ab06ead0a6ebcaf6450228730 com a arvore de trabalho
+SYMBOL Check.ping hc/api/models.py
+GAP FIELD_WRITE_NOT_DISTINGUISHED | Check.ping | alert_after | None
+GAP FIELD_WRITE_NOT_DISTINGUISHED | Check.ping | code | None
+GAP FIELD_WRITE_NOT_DISTINGUISHED | Check.ping | has_confirmation_link | None
+GAP FIELD_WRITE_NOT_DISTINGUISHED | Check.ping | last_duration | None
+GAP FIELD_WRITE_NOT_DISTINGUISHED | Check.ping | last_ping | None
+GAP FIELD_WRITE_NOT_DISTINGUISHED | Check.ping | last_start | None
+GAP FIELD_WRITE_NOT_DISTINGUISHED | Check.ping | last_start_rid | None
+GAP FIELD_WRITE_NOT_DISTINGUISHED | Check.ping | manual_resume | None
+GAP FIELD_WRITE_NOT_DISTINGUISHED | Check.ping | n_pings | None
+GAP FIELD_WRITE_NOT_DISTINGUISHED | Check.ping | status | None
+GAP SAME_NAME_CANDIDATES | Check.ping | Check.objects.select_for_update().get(id=self.id) | Some(7)

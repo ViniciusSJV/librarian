@@ -1,0 +1,33 @@
+{
+  "dossier": {
+    "file": "dossier.json",
+    "id": "chain:4b117209f43eeee2ea6fc875d404ae95af1f8580ba25ce7d8cdaa0e7014883d5",
+    "sha256": "1ea8e9976a64871a9d3e749fcaae98476c0be1deebfcc434507efd26904907d5",
+    "source_path": "edition:ada31f71d900469634d730d48a791a20af3788148f0d99e61a71dc1261d5e33a"
+  },
+  "export_finished_unix_ms": 1796291688101,
+  "format_version": 1,
+  "kind": "validated_query_export",
+  "query": {
+    "bytes": 1384,
+    "file": "query.json",
+    "sha256": "25411d703a5d824dfaddbb82377ef69baa16cb069594dd8f93ffb42394cf670e"
+  },
+  "question": {
+    "file": "question.txt",
+    "sha256": "3d7be19beee9362a38a84388d4b7936e77801ee4dafaf81e02a3ddf31842cd4d",
+    "source_path": "request.json"
+  },
+  "seals": [
+    "SOURCE_DESCRIBES_CODE_NOT_EXECUTION",
+    "NOT_ATOMIC_SNAPSHOT",
+    "MECHANICAL_CHECK_ONLY",
+    "NOT_SIGNED"
+  ],
+  "selection": {
+    "context": 0,
+    "fact_ids": [
+      "E1"
+    ]
+  }
+}

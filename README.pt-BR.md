@@ -122,7 +122,10 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 3 | Identidade estável de cada símbolo | Número de tombo permanente | feito |
 | 4 | "Só um com esse nome" deixa de ser certeza | Parar de chutar pelo título | feito |
 | 4b | O tipo escrito no código vira linha cheia | Ler a etiqueta escrita na lombada | feito |
-| 5 | A pergunta e a resposta por contrato; fatos de agente marcados | Rótulos honestos em cada entrega | planejado |
+| 5a | Os formatos gravados sem texto para o modelo; arquivo não lido declarado; fatos de agente marcados | Rótulos honestos em cada entrega | feito |
+| 5b | O que não vê, declarado nas rotas | Avisar o que ficou fora da estante | planejado |
+| 5c | A resposta por contrato | Conferir o formulário de volta | planejado |
+| 5d | Endurecer a certeza: as cinco perguntas que ficaram abertas | Rever as etiquetas duvidosas antes de passar a tinta | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
 | 7 | Percurso e entrega pelo contrato | Entregar o pacote pelo formulário | planejado |
 | 8 | Uma página simples para buscar e dar o visto | O balcão de consulta | planejado |
@@ -163,7 +166,7 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 - **Dependência de controle** ("B só roda se uma condição em A deixar") não é calculada.
 - **Python acima de cerca do 3.12** vira diagnóstico, até o leitor novo.
 - **Ausência numa vista não prova que ninguém usa.** O Librarian diz o que viu e o que não conseguiu ver.
-- **Os 26 fatos do piloto no Healthchecks** foram aprovados pela revisão de um agente, não por uma pessoa. Até o passo 5, eles ainda aparecem como se fossem de pessoa.
+- **Os 26 fatos do piloto no Healthchecks** foram aprovados pela revisão de um agente, não por uma pessoa. Desde o passo 5a eles saem com o selo `FACTS_APPROVED_BY_AGENT`; nenhum fato sai como revisado por pessoa até existir o campo de quem revisou.
 - **Plataforma.** O uso real está registrado só no Windows. O CI roda `cargo test` em Ubuntu e Windows; as baterias de tela da página ficam fora dele e dependem de dados locais.
 
 ## Tecnologias

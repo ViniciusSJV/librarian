@@ -1,0 +1,447 @@
+{
+  "kind": "evidence_package",
+  "format_version": 3,
+  "versions": {
+    "normalization": "lines-v1",
+    "rules": "envelope-2",
+    "builder": {
+      "status": "recorded",
+      "git_commit": "a12525f51a5e184ab06ead0a6ebcaf6450228730",
+      "git_dirty": true
+    }
+  },
+  "edition": {
+    "origin": "edition:ada31f71d900469634d730d48a791a20af3788148f0d99e61a71dc1261d5e33a",
+    "catalog_sha256": "ada31f71d900469634d730d48a791a20af3788148f0d99e61a71dc1261d5e33a",
+    "extractor": "librarian-ingest/0.11.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v9;python-structural-v7",
+    "git_head": "0fa675d6d692f8abd9817569cd26992ebdb37eab",
+    "git_dirty": false
+  },
+  "route": "gathered",
+  "origin_kind": "selection",
+  "representation": "claims",
+  "fichas": [
+    {
+      "ref": "E1",
+      "kind": "symbol",
+      "unit": "E1",
+      "symbol_id": "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30",
+      "chunk_id": "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30",
+      "path": "src/lib.rs",
+      "start_line": 1,
+      "end_line": 3,
+      "role": null,
+      "reasons": [],
+      "reason_status": "not_recorded",
+      "declared_by": "client"
+    }
+  ],
+  "units": [
+    {
+      "evidence_id": "E1",
+      "source_id": "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9",
+      "source_sha256": "ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9",
+      "path": "src/lib.rs",
+      "window_start_line": 1,
+      "window_end_line": 3,
+      "start_line": 1,
+      "end_line": 3,
+      "text_sha256": "427fc2485ff1bfad5dabf69ecd993746232856af2f9bc1083eda54f700a5c2e7",
+      "excerpt_sha256": "427fc2485ff1bfad5dabf69ecd993746232856af2f9bc1083eda54f700a5c2e7"
+    }
+  ],
+  "query": {
+    "sha256": "9ff258218135ec69f655a5d8280960b8024ab53432bc691b77980daa94783860",
+    "code": {
+      "units": [
+        "E1"
+      ],
+      "provenance": "edition_verified"
+    },
+    "person_text": {
+      "sha256": "3d7be19beee9362a38a84388d4b7936e77801ee4dafaf81e02a3ddf31842cd4d",
+      "declared_by": "client",
+      "provenance": "unverified_client_text"
+    },
+    "server_suffixes": [],
+    "prepared_question_sha256": "3d7be19beee9362a38a84388d4b7936e77801ee4dafaf81e02a3ddf31842cd4d",
+    "limits": [
+      {
+        "index": 0,
+        "text_sha256": "3877a987b9ddf61a197f546df46f00f3b588db271a33b6df0523f78a8ae2eaba",
+        "producer": "step_kind",
+        "input": "route",
+        "rule_version": "chain-step-v1",
+        "basis": null,
+        "class": "system_text",
+        "provenance": "system_fixed"
+      },
+      {
+        "index": 1,
+        "text_sha256": "e1b330832d77dfd9ae886b82920834fbd7d7216f9299bd467f6013738179538b",
+        "producer": "profile_search",
+        "input": "edition_profile",
+        "rule_version": "librarian-ingest/0.11.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v9;python-structural-v7",
+        "basis": null,
+        "class": "system_text",
+        "provenance": "system_fixed"
+      },
+      {
+        "index": 2,
+        "text_sha256": "24eeddd6daafa29bb10bcb3a5defb323feb7fec86179229b9b31c0bda1cdd69c",
+        "producer": "profile_search",
+        "input": "edition_profile",
+        "rule_version": "librarian-ingest/0.11.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v9;python-structural-v7",
+        "basis": null,
+        "class": "system_text",
+        "provenance": "system_fixed"
+      },
+      {
+        "index": 3,
+        "text_sha256": "677c49aac98207475b3b1badf7bb4a4405b847e5a33dd723312379477e11d3d0",
+        "producer": "profile_search",
+        "input": "edition_profile",
+        "rule_version": "librarian-ingest/0.11.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v9;python-structural-v7",
+        "basis": null,
+        "class": "system_text",
+        "provenance": "system_fixed"
+      }
+    ],
+    "reviewed_facts": [],
+    "fixed_contract_sha256": "00bca4020a879c5eabecc63eb07ebfc575bced8a08857d80256313a88c7d1bc8",
+    "fields": [
+      {
+        "path": "$.answer_permissions.edits",
+        "class": "project_settings",
+        "origin": "project",
+        "producer": "claims_engine",
+        "rule_version": null,
+        "provenance": "project_declared",
+        "places": [
+          [
+            null,
+            null,
+            "456e2e3fa05ee1e2f4e529558008ce162bbd388a9dd4a923c79543a4a1dba618"
+          ]
+        ]
+      },
+      {
+        "path": "$.answer_permissions.hypothesis",
+        "class": "project_settings",
+        "origin": "project",
+        "producer": "claims_engine",
+        "rule_version": null,
+        "provenance": "project_declared",
+        "places": [
+          [
+            null,
+            null,
+            "456e2e3fa05ee1e2f4e529558008ce162bbd388a9dd4a923c79543a4a1dba618"
+          ]
+        ]
+      },
+      {
+        "path": "$.answer_permissions.inference",
+        "class": "project_settings",
+        "origin": "project",
+        "producer": "claims_engine",
+        "rule_version": null,
+        "provenance": "project_declared",
+        "places": [
+          [
+            null,
+            null,
+            "456e2e3fa05ee1e2f4e529558008ce162bbd388a9dd4a923c79543a4a1dba618"
+          ]
+        ]
+      },
+      {
+        "path": "$.answer_schema",
+        "class": "fixed_contract",
+        "origin": "contract",
+        "producer": "claims_engine",
+        "rule_version": null,
+        "provenance": "system_fixed",
+        "places": [
+          [
+            null,
+            null,
+            null
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.items[].end_line",
+        "class": "code",
+        "origin": "edition",
+        "producer": "claims_context",
+        "rule_version": "lines-v1",
+        "provenance": "edition_verified",
+        "places": [
+          [
+            null,
+            "E1",
+            "06d033ece6645de592db973644cf7357255f24536ff7b03c3b2ace10736f7636"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.items[].id",
+        "class": "structure",
+        "origin": "server",
+        "producer": "claims_engine",
+        "rule_version": null,
+        "provenance": "system_generated",
+        "places": [
+          [
+            null,
+            "E1",
+            "b5b76a4693c10eceb15342a085c6b44e283a4f9779b6c9dc79719e01f46ecdc6"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.items[].path",
+        "class": "code",
+        "origin": "edition",
+        "producer": "claims_context",
+        "rule_version": "lines-v1",
+        "provenance": "edition_verified",
+        "places": [
+          [
+            null,
+            "E1",
+            "7587ab147dd0e26249ac883d66a62329f8cfe5e5a056b64844553a10ca604948"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.items[].start_line",
+        "class": "code",
+        "origin": "edition",
+        "producer": "claims_context",
+        "rule_version": "lines-v1",
+        "provenance": "edition_verified",
+        "places": [
+          [
+            null,
+            "E1",
+            "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.items[].symbols[].declaration_line",
+        "class": "derived_from_edition",
+        "origin": "edition",
+        "producer": "claims_context",
+        "rule_version": null,
+        "provenance": "system_generated",
+        "places": [
+          [
+            null,
+            "E1",
+            "080a9ed428559ef602668b4c00f114f1a11c3f6b02a435f0bdc154578e4d7f22"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.items[].symbols[].end_line",
+        "class": "derived_from_edition",
+        "origin": "edition",
+        "producer": "claims_context",
+        "rule_version": null,
+        "provenance": "system_generated",
+        "places": [
+          [
+            null,
+            "E1",
+            "06d033ece6645de592db973644cf7357255f24536ff7b03c3b2ace10736f7636"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.items[].symbols[].name",
+        "class": "derived_from_edition",
+        "origin": "edition",
+        "producer": "claims_context",
+        "rule_version": null,
+        "provenance": "system_generated",
+        "places": [
+          [
+            null,
+            "E1",
+            "d3455c4c8ebe4d505d83393573fdb6db17a790c4b1813496a9f73c193e651260"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.items[].symbols[].name_column",
+        "class": "derived_from_edition",
+        "origin": "edition",
+        "producer": "claims_context",
+        "rule_version": null,
+        "provenance": "system_generated",
+        "places": [
+          [
+            null,
+            "E1",
+            "a8f2ecf6c811b67c050190173c8b89ce2c99b7993d29235ff3bf656b6a2c505e"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.line_map[].evidence_id",
+        "class": "structure",
+        "origin": "server",
+        "producer": "claims_engine",
+        "rule_version": null,
+        "provenance": "system_generated",
+        "places": [
+          [
+            null,
+            "E1",
+            "b5b76a4693c10eceb15342a085c6b44e283a4f9779b6c9dc79719e01f46ecdc6"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.line_map[].lines[].number",
+        "class": "code",
+        "origin": "edition",
+        "producer": "claims_context",
+        "rule_version": "lines-v1",
+        "provenance": "edition_verified",
+        "places": [
+          [
+            null,
+            "E1",
+            "a615eeaee21de5179de080de8c3052c8da901138406ba71c38c032845f7d54f4"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.line_map[].lines[].text",
+        "class": "code",
+        "origin": "edition",
+        "producer": "claims_context",
+        "rule_version": "lines-v1",
+        "provenance": "edition_verified",
+        "places": [
+          [
+            null,
+            "E1",
+            "dbf6c70f445aae01a29f81c14f1aa49c97d41298472e7c462f138770aacc8c6d"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.seals[]",
+        "class": "seal",
+        "origin": "contract",
+        "producer": "preparation",
+        "rule_version": null,
+        "provenance": "system_fixed",
+        "places": [
+          [
+            null,
+            null,
+            "f4e6670e554284f084bd485f837d50990353843a59d4e4d60322128168b4eca6"
+          ]
+        ]
+      },
+      {
+        "path": "$.evidence.search_limits[]",
+        "class": "limit",
+        "origin": "server",
+        "producer": "limit_entries",
+        "rule_version": null,
+        "provenance": "system_generated",
+        "places": [
+          [
+            null,
+            null,
+            "f9a5ef8ab6acc515cc0696fabff5cfa8772a069bc912867cc85f2f5799a28a15"
+          ]
+        ]
+      },
+      {
+        "path": "$.precise_location",
+        "class": "fixed_contract",
+        "origin": "contract",
+        "producer": "claims_engine",
+        "rule_version": null,
+        "provenance": "system_fixed",
+        "places": [
+          [
+            null,
+            null,
+            null
+          ]
+        ]
+      },
+      {
+        "path": "$.question",
+        "class": "client_text",
+        "origin": "client",
+        "producer": "client",
+        "rule_version": null,
+        "provenance": "unverified_client_text",
+        "places": [
+          [
+            null,
+            null,
+            "3f87904bd6c911059269cd090465f7c996056c7d9e39ab2b7320607a20296ca6"
+          ]
+        ]
+      },
+      {
+        "path": "$.require_location",
+        "class": "derived_from_edition",
+        "origin": "edition",
+        "producer": "claims_context",
+        "rule_version": null,
+        "provenance": "system_generated",
+        "places": [
+          [
+            null,
+            null,
+            "1c28f2eb0958c3d15db1f0f0e7f2b8998ca2b8f67ab426a1fbb3d561fe76fad9"
+          ]
+        ]
+      },
+      {
+        "path": "$.strict_text",
+        "class": "fixed_contract",
+        "origin": "contract",
+        "producer": "claims_engine",
+        "rule_version": null,
+        "provenance": "system_fixed",
+        "places": [
+          [
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    ]
+  },
+  "selection": {
+    "record_format": 3,
+    "record_sha256": "d42224adb6a48e921c07cdca4c2fa8d1b3e394e2870e4200048b7842a1cf6039",
+    "suggestions": [
+      "9a86e1f36d3ab928c6a42ac5fa34315eb02d46aad2a76dcf84db0fe9a3945ec6"
+    ],
+    "declared_by": "server"
+  },
+  "server_additions": [],
+  "bound": {
+    "request_sha256": "1746b71c8bce5f68d6eec9e4af2afc181a91842b85fdff2fccb7f212178538de",
+    "search_sha256": "4b117209f43eeee2ea6fc875d404ae95af1f8580ba25ce7d8cdaa0e7014883d5",
+    "dossier_sha256": "1ea8e9976a64871a9d3e749fcaae98476c0be1deebfcc434507efd26904907d5",
+    "bundle_query_sha256": "25411d703a5d824dfaddbb82377ef69baa16cb069594dd8f93ffb42394cf670e",
+    "claims_context_sha256": "feb9e867e7264ba6a1cf2c3a79ab24254425b02341823dfbdf11ad8648f1cd63",
+    "criteria_sha256": null
+  }
+}

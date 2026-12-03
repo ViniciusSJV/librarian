@@ -9,13 +9,14 @@
 //! or drops each item before asking.
 use crate::resolve::SETTLED;
 use crate::{graph::v2, graph::Evidence, inventory::Inventory, owner, Catalog, Result};
+use librarian_core::catalog::{Id, Notice, Seal};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// The version of the rules below, as a suggestion's record names it. A change in what `select`,
 /// `candidates` or `behavior` decide for the same input is a new version; on its own it does not
-/// bring back the rules it names.
-pub const RULES_VERSION: &str = "envelope-1";
+/// bring back the rules it names. `envelope-2` (step 5a): the gaps and the cuts are the catalog's.
+pub const RULES_VERSION: &str = "envelope-2";
 
 /// The code a selection may carry, in bytes. The chosen declarations always go, even past it.
 pub const BUDGET_BYTES: usize = 6 * 1024;
@@ -25,15 +26,18 @@ pub struct Candidates {
     pub items: Vec<Item>,
     /// What the graph could not settle about the chosen declarations.
     pub gaps: Vec<Gap>,
-    pub limits: Vec<String>,
+    /// Seals of the whole suggestion, by their contract names (RD-58).
+    pub seals: Vec<String>,
 }
 
 /// Something a change may need that the selection cannot vouch for, found without a model.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Gap {
-    /// `homonym_call`, `homonym_type` (the written name matches several declarations),
-    /// `write_not_followed` (a read field written through a receiver of unknown type),
-    /// `field_without_writer` or `origin_left_out` (an origin that did not fit).
+    /// A catalog identifier (RD-54): `SAME_NAME_CANDIDATES` or `ABOVE_CANDIDATE_LIMIT` (a call whose
+    /// written name matches several declarations, listed or past the cap), `TYPE_REFERENCE_AMBIGUOUS`,
+    /// `FIELD_WRITE_RECEIVER_UNKNOWN` (a read field written through a receiver of unknown type),
+    /// `FIELD_WRITE_NOT_DISTINGUISHED` (the reader does not tell a field write from a read) or
+    /// `FIELD_WRITER_NOT_FOUND`, and `ITEM_LIMIT` or `BYTE_BUDGET_LIMIT` for an origin left out.
     pub code: String,
     pub for_target: String,
     pub text: String,
@@ -47,6 +51,9 @@ pub struct Gap {
     /// How many declarations the name matches, also past the graph's cap on candidates.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub count: Option<usize>,
+    /// For a cut: the role of what was left out (`origin`).
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub role: String,
 }
 
 /// Something written in a declaration that a change must preserve or may depend on.
@@ -101,7 +108,8 @@ pub struct Entry {
     pub bytes: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub calls: Option<f64>,
-    /// Why it stayed out: `did_not_run`, `test` (the gate runs the tests), `budget` or `max_items`.
+    /// Why it stayed out: `TEST_CODE_LEFT_OUT` (the gate runs the tests), `BYTE_BUDGET_LIMIT` or
+    /// `ITEM_LIMIT`, the catalog's cuts; `did_not_run` only with a measure, which no suggestion reads.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub left_out: Option<String>,
 }
@@ -117,9 +125,12 @@ pub struct Selection {
     pub notes: Vec<Note>,
     pub budget_bytes: usize,
     pub used_bytes: usize,
-    /// False when no measure was available and the order comes from the structure alone.
+    /// False when no measure was available and the order comes from the structure alone. For the
+    /// page only: no record keeps it (RD-88).
     pub measured: bool,
-    pub limits: Vec<String>,
+    /// The gaps of the catalog the selection declares about itself.
+    pub notices: Vec<serde_json::Value>,
+    pub seals: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -173,7 +184,7 @@ pub fn candidates(catalog: &Catalog, chosen: &[String], measure: Option<&Measure
     if chosen.is_empty() || chosen.iter().any(|id| !catalog.symbols.contains_key(id)) {
         return Err(librarian_core::catalog::Notice::new(librarian_core::catalog::Id::InvalidRequest).with("check", "no_declaration_of_edition").into());
     }
-    let mut suggestion = Candidates { items: vec![], gaps: vec![], limits: vec![] };
+    let mut suggestion = Candidates { items: vec![], gaps: vec![], seals: vec![] };
     let qualified = |id: &str| catalog.symbols[id].qualified_name.clone();
     for id in chosen {
         push(catalog, &mut suggestion, id, Reason { code: "chosen".into(), for_target: qualified(id), fields: vec![], lines: vec![] });
@@ -198,13 +209,17 @@ pub fn candidates(catalog: &Catalog, chosen: &[String], measure: Option<&Measure
         }
         for (field, writes) in unfollowed {
             let shown: Vec<String> = writes.iter().take(3).map(|w| format!("{}:{} {}", w.path, w.line, w.text)).collect();
-            suggestion.gaps.push(Gap { code: "write_not_followed".into(), for_target: field.into(), text: shown.join(", "), path: String::new(), line: None, candidates: vec![], count: Some(writes.len()) });
+            suggestion.gaps.push(Gap { code: Id::FieldWriteReceiverUnknown.as_str().into(), for_target: field.into(), text: shown.join(", "), path: String::new(), line: None, candidates: vec![], count: Some(writes.len()), role: String::new() });
         }
-        // A field read whose writers were all looked for and none was found.
+        // A field read with no writer added: where the reader tells writes apart, none was found;
+        // where its language's reader does not (RD-45), it could not be looked for.
         for owner in context.added.iter().filter(|a| a.reason == "owner_type") {
+            let language = catalog.symbols.get(&owner.symbol_id).map(|s| &catalog.sources[&s.source_id].language);
+            let tells_writes = language.and_then(|l| catalog.registry.owner_syntax(l)).is_some_and(|s| s.write.is_some());
+            let code = if tells_writes { Id::FieldWriterNotFound } else { Id::FieldWriteNotDistinguished };
             for field in &owner.fields {
                 if !context.added.iter().any(|a| a.reason == "field_writer" && a.for_target == owner.for_target && a.fields.contains(field)) {
-                    suggestion.gaps.push(Gap { code: "field_without_writer".into(), for_target: owner.for_target.clone(), text: field.clone(), path: String::new(), line: None, candidates: vec![], count: None });
+                    suggestion.gaps.push(Gap { code: code.as_str().into(), for_target: owner.for_target.clone(), text: field.clone(), path: String::new(), line: None, candidates: vec![], count: None, role: String::new() });
                 }
             }
         }
@@ -266,15 +281,16 @@ pub fn candidates(catalog: &Catalog, chosen: &[String], measure: Option<&Measure
             let shown: Vec<&&v2::CallLink> = if ran.is_empty() { links.iter().collect() } else { ran };
             // Steps 2.4b and 2.4c (DEC-43, DEC-44): the bodies that may run may pass the cap on homonyms (DEC-06): their count.
             let shown = if shown.len() > 8 { vec![] } else { shown };
-            suggestion.gaps.push(Gap { code: "homonym_call".into(), for_target: target.clone(), text: links[0].text.clone(), path: links[0].evidence.path.clone(), line: Some(links[0].evidence.start_line),
-                candidates: shown.iter().filter_map(|l| catalog.symbols.get(&l.to).map(|s| s.qualified_name.clone())).collect(), count: Some(links[0].candidates) });
+            let code = if shown.is_empty() { Id::AboveCandidateLimit } else { Id::SameNameCandidates };
+            suggestion.gaps.push(Gap { code: code.as_str().into(), for_target: target.clone(), text: links[0].text.clone(), path: links[0].evidence.path.clone(), line: Some(links[0].evidence.start_line),
+                candidates: shown.iter().filter_map(|l| catalog.symbols.get(&l.to).map(|s| s.qualified_name.clone())).collect(), count: Some(links[0].candidates), role: String::new() });
         }
         // Names past the graph's cap on homonyms have no candidates to choose from at all.
         let call_kinds = syntax.languages.get(&catalog.sources[&catalog.symbols[id].source_id].language).map(|(k, _)| k.clone()).unwrap_or_default();
         for edge in graph.edges.iter().filter(|e| e.kind == "observes" && e.from == *id) {
             let occurrence = &graph.nodes[&edge.to];
             if let (Some(count), true) = (occurrence.ambiguous_candidates, call_kinds.contains(&occurrence.kind.as_str()) && !homonyms.contains_key(edge.to.as_str())) {
-                suggestion.gaps.push(Gap { code: "homonym_call".into(), for_target: target.clone(), text: occurrence.label.clone(), path: edge.evidence.path.clone(), line: Some(edge.evidence.start_line), candidates: vec![], count: Some(count) });
+                suggestion.gaps.push(Gap { code: Id::AboveCandidateLimit.as_str().into(), for_target: target.clone(), text: occurrence.label.clone(), path: edge.evidence.path.clone(), line: Some(edge.evidence.start_line), candidates: vec![], count: Some(count), role: String::new() });
             }
         }
         // Who calls it, when the call's name matches it alone.
@@ -300,8 +316,8 @@ pub fn candidates(catalog: &Catalog, chosen: &[String], measure: Option<&Measure
                     push(catalog, &mut suggestion, &one.to, reason);
                 }
             } else if candidates.len() > 1 {
-                suggestion.gaps.push(Gap { code: "homonym_type".into(), for_target: target.clone(), text: occurrence.label.clone(), path: edge.evidence.path.clone(), line: Some(edge.evidence.start_line),
-                    candidates: candidates.iter().filter_map(|c| catalog.symbols.get(&c.to).map(|s| s.qualified_name.clone())).collect(), count: Some(candidates.len()) });
+                suggestion.gaps.push(Gap { code: Id::TypeReferenceAmbiguous.as_str().into(), for_target: target.clone(), text: occurrence.label.clone(), path: edge.evidence.path.clone(), line: Some(edge.evidence.start_line),
+                    candidates: candidates.iter().filter_map(|c| catalog.symbols.get(&c.to).map(|s| s.qualified_name.clone())).collect(), count: Some(candidates.len()), role: String::new() });
             }
         }
     }
@@ -325,10 +341,8 @@ pub fn candidates(catalog: &Catalog, chosen: &[String], measure: Option<&Measure
     // The same name written twice in a declaration is one question about it.
     let mut seen = BTreeSet::new();
     suggestion.gaps.retain(|g| seen.insert((g.code.clone(), g.for_target.clone(), g.text.clone())));
-    suggestion.limits = vec![
-        "Suggested envelope: written names only (owner, field writes, calls, callers, type names, file heads); nothing was resolved by a compiler, and what is not written by name is not found.".into(),
-        "Callers and types are added only when the written name matches one declaration; homonyms are left out.".into(),
-    ];
+    // Written names only: nothing was resolved by a compiler (RD-58).
+    suggestion.seals = vec![Seal::WrittenNamesOnly.as_str().into()];
     Ok(suggestion)
 }
 
@@ -447,25 +461,26 @@ pub fn select(catalog: &Catalog, candidates: &Candidates, measure: Option<&Measu
     }).collect();
     // The sort is stable: within a rank, candidates keep the order the graph gave them.
     entries.sort_by(|(a, x), (b, y)| a.cmp(b).then(y.calls.unwrap_or(0.).total_cmp(&x.calls.unwrap_or(0.))));
-    let mut selection = Selection { items: vec![], left_out: vec![], gaps: candidates.gaps.clone(), behavior: vec![], notes: vec![], budget_bytes: budget, used_bytes: 0, measured: measure.is_some(), limits: candidates.limits.clone() };
+    let mut selection = Selection { items: vec![], left_out: vec![], gaps: candidates.gaps.clone(), behavior: vec![], notes: vec![], budget_bytes: budget, used_bytes: 0, measured: measure.is_some(), notices: vec![], seals: candidates.seals.clone() };
     for (rank, mut entry) in entries {
         let cold = rank >= 2 && measure.is_some_and(|m| m.did_not_run(&entry.item.id));
         entry.left_out = if rank == 0 {
             None
         } else if rank == 5 {
-            Some("test".into())
+            Some(Id::TestCodeLeftOut.as_str().into())
         } else if cold {
             Some("did_not_run".into())
         } else if selection.items.len() >= max_items {
-            Some("max_items".into())
+            Some(Id::ItemLimit.as_str().into())
         } else if selection.used_bytes + entry.bytes > budget {
-            Some("budget".into())
+            Some(Id::ByteBudgetLimit.as_str().into())
         } else {
             None
         };
         if entry.left_out.is_some() {
-            if rank == 1 && entry.item.kind != "header" {
-                selection.gaps.push(Gap { code: "origin_left_out".into(), for_target: entry.item.reasons[0].for_target.clone(), text: entry.item.name.clone(), path: entry.item.path.clone(), line: Some(entry.item.start_line), candidates: vec![], count: None });
+            // An origin left out is a cut of its own: what a target reads did not come.
+            if let (1, Some(code)) = (rank, entry.left_out.as_ref().filter(|_| entry.item.kind != "header")) {
+                selection.gaps.push(Gap { code: code.clone(), for_target: entry.item.reasons[0].for_target.clone(), text: entry.item.name.clone(), path: entry.item.path.clone(), line: Some(entry.item.start_line), candidates: vec![], count: None, role: "origin".into() });
             }
             selection.left_out.push(entry);
         } else {
@@ -473,10 +488,12 @@ pub fn select(catalog: &Catalog, candidates: &Candidates, measure: Option<&Measu
             selection.items.push(entry);
         }
     }
-    selection.limits.push("Behavior covers loops, inventory operations, field writes and tests the graph sees; conditions, alternative paths and invariants are not extracted, and calls inside macros are not seen.".into());
-    if measure.is_none() {
-        selection.limits.push("No measure of this edition: the order comes from the structure alone, and what did not run cannot be told apart.".into());
+    // The item limit, as a cut with its number, when it left something out (as the owner context's).
+    if selection.left_out.iter().any(|e| e.left_out.as_deref() == Some(Id::ItemLimit.as_str())) {
+        selection.notices.push(Notice::new(Id::ItemLimit).with("limit", max_items).to_json());
     }
+    // Behavior is what the graph sees: conditions, alternative paths and invariants are not.
+    selection.notices.push(Notice::new(Id::BehaviorNotExtracted).to_json());
     selection
 }
 
@@ -535,12 +552,13 @@ pub fn notes(selection: &Selection) -> Vec<Note> {
     for gap in &selection.gaps {
         let place = gap.line.map_or(String::new(), |l| format!(" at {}:{l}", gap.path));
         let text = match gap.code.as_str() {
-            "homonym_call" if gap.candidates.is_empty() => format!("Not resolved: in {}, the call `{}`{place} matches {} declarations.", gap.for_target, gap.text, gap.count.unwrap_or(0)),
-            "homonym_call" => format!("Not resolved: in {}, the call `{}`{place} may be {}.", gap.for_target, gap.text, gap.candidates.join(" or ")),
-            "homonym_type" => format!("Not resolved: in {}, the type `{}`{place} may be {}.", gap.for_target, gap.text, gap.candidates.join(" or ")),
-            "write_not_followed" => format!("Not resolved: the field `{}` is also written by receivers of unknown type ({} places, such as {}).", gap.for_target, gap.count.unwrap_or(0), gap.text),
-            "field_without_writer" => format!("Not resolved: {} reads `{}`, and no writer of it was found.", gap.for_target, gap.text),
-            "origin_left_out" => format!("Left out of the evidence for lack of room: {}, origin of a value of {}{place}. If you need it, answer with a LACUNA.", gap.text, gap.for_target),
+            "ABOVE_CANDIDATE_LIMIT" => format!("Not resolved: in {}, the call `{}`{place} matches {} declarations.", gap.for_target, gap.text, gap.count.unwrap_or(0)),
+            "SAME_NAME_CANDIDATES" => format!("Not resolved: in {}, the call `{}`{place} may be {}.", gap.for_target, gap.text, gap.candidates.join(" or ")),
+            "TYPE_REFERENCE_AMBIGUOUS" => format!("Not resolved: in {}, the type `{}`{place} may be {}.", gap.for_target, gap.text, gap.candidates.join(" or ")),
+            "FIELD_WRITE_RECEIVER_UNKNOWN" => format!("Not resolved: the field `{}` is also written by receivers of unknown type ({} places, such as {}).", gap.for_target, gap.count.unwrap_or(0), gap.text),
+            "FIELD_WRITER_NOT_FOUND" => format!("Not resolved: {} reads `{}`, and no writer of it was found.", gap.for_target, gap.text),
+            "FIELD_WRITE_NOT_DISTINGUISHED" => format!("Not resolved: {} reads `{}`; the reader of its language does not tell a field write from a read, so its writers were not looked for.", gap.for_target, gap.text),
+            _ if gap.role == "origin" => format!("Left out of the evidence for lack of room: {}, origin of a value of {}{place}. If you need it, answer with a LACUNA.", gap.text, gap.for_target),
             _ => continue,
         };
         out.push(Note { id: String::new(), text });

@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 02/12/2026 (fim do passo 4b).
+**Atualizado em:** 03/12/2026 (fim do passo 5a).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 144**, em [decisoes.md](decisoes.md) (RD-1 a RD-144; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 161**, em [decisoes.md](decisoes.md) (RD-1 a RD-161; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -67,7 +67,7 @@
   - **Conferido:** `cargo test --workspace --locked` saída 0 (547 passam, 1 ignorado); o portão **APROVADO** contra a linha de base nova, sem nenhuma mudança de categoria; as 10 baterias com uma rodada isolada sem falha (945 verificações; seis com as expectativas ajustadas pela RD-121, e um defeito da página corrigido); a `.studio` original inalterada.
   - **Os 3 testes da A-muda 9** (RD-127): só o de `retorno_2_3c.rs` é corrigido; os outros dois ficam, com o limite escrito.
 
-- **Passo 4b, o tipo escrito nas tracejadas (a): concluído em 02/12/2026; fecha com o CI verde em Ubuntu e Windows depois do push (RD-120)** ([spec-04b](spec-04b-tipo-escrito.md)). Relatórios [parada-1.md](../reports/passo-04b/parada-1.md) (a separação, a previsão e as decisões D1 a D7) e [parada-2.md](../reports/passo-04b/parada-2.md) (o código, D8 a D11, e a medição); decisões RD-132 a RD-144. Fontes do portão `6b761a46…` (245 arquivos).
+- **Passo 4b, o tipo escrito nas tracejadas (a): fechado em 02/12/2026**, com o CI verde em Ubuntu e Windows (`a12525f`, run `46995866176`: os jobs `test (ubuntu-latest)` e `test (windows-latest)` `completed`/`success`, conferidos em 03/12/2026; RD-120) ([spec-04b](spec-04b-tipo-escrito.md)). Relatórios [parada-1.md](../reports/passo-04b/parada-1.md) (a separação, a previsão e as decisões D1 a D7) e [parada-2.md](../reports/passo-04b/parada-2.md) (o código, D8 a D11, e a medição); decisões RD-132 a RD-144. Fontes do portão `6b761a46…` (245 arquivos).
   - **A separação das 26 (a)** (RD-134): 18 com o tipo escrito, todas do ray tracer, e 8 só inferidas (as 4 do Healthchecks, pelo ORM do Django; 4 do ray tracer, por operador ou pela `std`).
   - **Seis padrões de leitura, só no Rust** (RD-135 a RD-137): P1 tipo de fora com trait do projeto (`f64`), P2 campo de struct de outro arquivo, P3 elemento de array, P4 argumento genérico literal (`Matrix<4>`), P5 `let x = r.m(..)` só por uma ligação de linha cheia, P6 retorno de método no caminho. **Cada nome de tipo pelo escopo do arquivo onde está escrito** (RD-141). Só os fatos lidos na carga mudam: o grafo e a edition saem idênticos, sem perfil novo.
   - **Medido:** Healthchecks, 0 mudanças; ray tracer, **73 tracejadas viram linha cheia**, todas conferidas contra o índice SCIP do gabarito. As 18 escritas saem `type`, linha cheia, com o alvo certo; as 8 inferidas ficam tracejadas.
@@ -75,13 +75,29 @@
   - **No portão:** com `--previsao tools/precisao/previsao-passo-04b.json` (RD-140), as 8 mudanças previstas (de `ambigua` a `correta`, todas do ray tracer), 0 `link_falso`; a linha de base foi regravada (aprovada pelo usuário).
   - **Conferido:** `cargo test --workspace --locked` saída 0 (557 passam, 1 ignorado); o portão **APROVADO** contra a linha de base nova, sem nenhuma mudança de categoria; as 10 baterias com uma rodada isolada sem falha (945 verificações, sem ajuste); a `.studio` original inalterada.
   - **Dois testes mudaram de resposta, aceitos** (RD-136): o da A-muda 9 em `tests/resolve.rs` (o P4 corrige o limite; a RD-127 não muda) e `tests/resolve_forma.rs` (`x.len()` com `x: f64` sai para fora pelo tipo, RD-123).
-  - **No PLANO, para decidir antes do passo 7:** a linha cheia apoiada numa tracejada (RD-139; Healthchecks 5 de 16, ray tracer 0 de 201), o `receiver_types` de hoje por nome (RD-142) e o limite do P1 (RD-144), junto da opção C e do limite do receptor. **Depois do passo 8:** os modelos do CodeQL como referência para os perfis (RD-132) e a conferência de entrada num projeto novo (RD-133).
+  - **No PLANO, para decidir antes do passo 7** (desde o 5a, no passo 5d, RD-156): a linha cheia apoiada numa tracejada (RD-139; Healthchecks 5 de 16, ray tracer 0 de 201), o `receiver_types` de hoje por nome (RD-142) e o limite do P1 (RD-144), junto da opção C e do limite do receptor. **Depois do passo 8:** os modelos do CodeQL como referência para os perfis (RD-132) e a conferência de entrada num projeto novo (RD-133).
+
+- **A divisão do passo 5** (RD-147): três passos, **5a** (os formatos gravados), **5b** (as declarações nas rotas, sem mudar formato gravado) e **5c** (o lado da resposta), cada um com sessão, commit, push e CI próprios; a seção "Divisão" da [spec-05](spec-05-lacunas-e-selos.md). **O passo 5d, "endurecer a certeza"** (RD-156), entre o 5c e o 6: as cinco perguntas que eram "decidir antes do passo 7" (a opção C, o limite do receptor, a RD-139, a RD-142 e a RD-144); o 6 passa a depender dele; spec a escrever. Duas ideias para depois do passo 8, na fase do acervo (RD-145, RD-146).
+
+- **Passo 5a, os formatos gravados: concluído em 03/12/2026; fecha com o CI verde em Ubuntu e Windows depois do push (RD-120)** ([spec-05](spec-05-lacunas-e-selos.md), seção "Divisão"). Relatórios [parada-1.md](../reports/passo-05a/parada-1.md) (o mapa dos formatos e as decisões D1 a D8) e [parada-2.md](../reports/passo-05a/parada-2.md) (o código, o adendo da seção 11 com D9 a D12, e o fechamento na seção 12); decisões RD-147 a RD-161. Fontes do portão `17592156…` (240 arquivos).
+  - **Os formatos:** pacote 3 (só o `V3`; os formatos 1 e 2 são recusados com `PACKAGE_CHECK_FAILED`, `mark_format_unknown` ou `package_unreadable`), seleção 3, registro da sugestão 2, regras do envelope `envelope-2`, inventário `operation-inventory-v2` (RD-159).
+  - **Saíram dos formatos gravados:** as instruções ao modelo e as do projeto (RD-150), o `response_schema` (a consulta cita `answer_schema` `librarian/answer/v0` e leva `answer_permissions`, RD-149), o `language` (fica só para o pedido do léxico, RD-151), a medição e a prosa. Os textos gravados viraram entradas do catálogo, selos e `search_limits` (RD-153); o arquivo não lido vira `FILE_NOT_READ` e a pergunta segue (RD-148); o `ITEM_LIMIT` leva `details.limit`.
+  - **Os 26 fatos** ganharam a marca `approved_by_agent` no `facts.jsonl` (migração com carimbo `2026-12-03T12:00:00Z`, RD-154) e saem com `FACTS_APPROVED_BY_AGENT`; os outros fatos saem sem selo de revisão (RD-155).
+  - **O `evidence-v1`** foi refeito com o código do 5a (RD-152, RD-159); o antigo está em `C:\Users\beatl\librarian-gabaritos\passo-05a\evidence-v1-antigo\`. As fixtures de bytes fixados ficam em LF pelo `.gitattributes` (RD-157).
+  - **O `grep` de português:** 26 textos sobram, todos justificados (`parada-2.md`, seção 12); a exceção nova são os prefixos do cabeçalho de execução (RD-161).
+  - **Conferido:** `cargo test --workspace --locked` saída 0 (532 passam, 1 ignorado; também num checkout limpo com `core.autocrlf=true`); o portão **APROVADO** sobre a `.studio` original marcada, antes e depois de regravar a linha de base (só os ids dos runs e o registro da `.studio` mudaram), sem nenhuma mudança de categoria; as 10 baterias com uma rodada isolada (945 verificações), com uma falha única na 2.4a (ver "Para acompanhar"); a `.studio` original só mudou pela migração.
+  - **A nova referência da `.studio`:** Healthchecks `cbf718d99cc626612b94dcfd98b242807913246d3dfdceeb594e1e70d86709a3` (933 arquivos; era `d9959019…`), ray tracer `44c30cc5b50d…` (igual), `projects/healthchecks/facts.jsonl` `57a5546d7f894a1cc7b0c90e1ccab17af121b67ccbdde0b675bcffbb747685aa` (52 linhas; era `487d031a…`). O registro em `.studio/migracoes/2026-12-03T12-00-00Z-marcas.json`.
+  - **Avisos do binário do studio:** 79, como no passo 4b (RD-158).
 
 ## Próximo trabalho
 
-1. **Passo 5** ([spec-05](spec-05-lacunas-e-selos.md)), com autorização do usuário.
+1. **Passo 5b** ([spec-05](spec-05-lacunas-e-selos.md), seção "Divisão"), com autorização do usuário.
 
-Ordem dos passos: 1, 2, 3, 4, 4b, 5, 6, 7, 8 ([PLANO](PLANO.md)).
+Ordem dos passos: 1, 2, 3, 4, 4b, 5a → 5b → 5c → 5d ("endurecer a certeza") → 6 → 7 → 8 ([PLANO](PLANO.md)).
+
+## Para acompanhar
+
+- **A bateria 2.4a falhou uma vez** no adendo do 5a (03/12/2026): "tema claro: o detalhe aparece com o texto do escopo", "linha não desenhada" (a linha da ligação não estava no SVG da vista Caminho, `tela-24a.js:89`). Passou em 5 rodadas isoladas seguidas logo depois (88/88 cada) e nas rodadas da Parada 2. Leitura: instabilidade de desenho; o ELK ainda vem do CDN na vista Caminho. Se voltar, olhar a espera da linha na bateria.
 
 ## Congelado até o passo 8 (RD-27)
 
@@ -91,7 +107,9 @@ O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff:
 
 - `.studio/` (os runs; `healthchecks` e `raytracer` desde o passo 3, com o registro da migração em `.studio/migracoes/`): toda sessão trabalha sobre cópia.
 - As pastas com as chaves antigas, movidas no fechamento do passo 3, em `C:\Users\beatl\librarian-backups\2026-12-02\studio-chaves-antigas\` (com `LEIAME.txt`). As rodadas do passo 3 (o ensaio da migração, os portões e as baterias) em `C:\Users\beatl\librarian-gabaritos\passo-03\`.
-- As rodadas do passo 4b (os portões, com o `resultado.json` do final, as medições com o protótipo e com o código, a linha de base candidata e as baterias) em `C:Userseatllibrarian-gabaritospasso-04b` (com `LEIAME.txt`).
+- As rodadas do passo 4b (os portões, com o `resultado.json` do final, as medições com o protótipo e com o código, a linha de base candidata e as baterias) em `C:\Users\beatl\librarian-gabaritos\passo-04b\` (com `LEIAME.txt`).
+- **Passo 5a:** o backup da `.studio` antes das marcas em `C:\Users\beatl\librarian-backups\2026-12-03\studio-antes-marcas\` (idêntico à original antes da migração: Healthchecks `d9959019…`, ray tracer `44c30cc5…`, `facts.jsonl` `487d031a…`); o registro da migração, os relatórios do portão, o diff da linha de base e o `evidence-v1` antigo em `C:\Users\beatl\librarian-gabaritos\passo-05a\`.
+- **Os 4 backups anteriores são de antes da migração do 5a** (sem as marcas dos 26 fatos; `facts.jsonl` `487d031a…`): `C:\Users\beatl\librarian-backups\2026-11-30\studio\` (projeto `healthchecks-25597e41`), `C:\Users\beatl\librarian-backups\2026-12-02\studio-chaves-antigas\` (`healthchecks-25597e41`) e as duas cópias do ensaio do passo 3 em `C:\Users\beatl\librarian-gabaritos\passo-03\ensaio\.studio\` (`healthchecks` e `healthchecks-25597e41`). Para usar um deles como `.studio`, rodar antes o `docs/reports/passo-05a/dados/marcar-fatos.js` com o mesmo carimbo.
 - A rodada do passo 1 (as baterias e o portão) em `C:\Users\beatl\librarian-gabaritos\passo-01\`.
 - Backup do passo 0 em `C:\Users\beatl\librarian-backups\2026-11-30\` (a `.studio` e o gabarito do 2.4e; manifestos e `LEIAME.txt` ao lado).
 - O gabarito do 2.4e em `C:\Users\beatl\librarian-gabaritos\saida`; a rodada do passo 0 em `C:\Users\beatl\librarian-gabaritos\passo-00\` (a saída, as cópias e as rodadas das baterias); as rodadas do passo pequeno das baterias em `C:\Users\beatl\librarian-gabaritos\passo-baterias\`.

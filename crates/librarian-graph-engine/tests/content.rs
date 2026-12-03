@@ -29,12 +29,9 @@ fn code_in_any_language_never_exports_execution_claims() {
         let source = &selection["source"];
         assert!(source.get("executed").is_none(), "{kind}");
         assert_eq!(source["content"], "code");
-        assert!(source["execution_scope"]
-            .as_str()
-            .unwrap()
-            .contains("não informa se, quando ou com qual resultado"));
-        let scope = selection["metadata_scope"].as_str().unwrap();
-        assert!(scope.ends_with("omitido para fontes de código."), "{scope}");
+        // Code says nothing of whether, when or how it ran: a seal of the contract, not a text (RD-58).
+        assert_eq!(source["seals"], json!(["SOURCE_DESCRIBES_CODE_NOT_EXECUTION"]), "{kind}");
+        assert!(source.get("execution_scope").is_none() && selection.get("metadata_scope").is_none(), "{kind}");
     }
 }
 

@@ -8,6 +8,15 @@
 
 Fazer o Librarian **declarar** o que não sabe e o que deixou de fora, com as entradas do catálogo (lacunas e cortes, com detalhes estruturados), pôr os selos onde valem, e fechar o lado da resposta do agente: o portão de claims com `refusal` e `adjustment`, as permissões no pedido, o modelo e a versão declarados, e o schema da resposta referenciado pelo contrato. Os 26 fatos de agente saem com o selo certo; o campo de quem revisou fica para depois do passo 8 (RD-65).
 
+## Divisão (RD-147)
+
+O passo 5 é feito em três subpassos, cada um com as suas paradas e o seu fechamento (CI verde, RD-120):
+- **5a, os formatos gravados:** os itens 8, 9 e 10; o A1 inteiro; o que o A2 e o A5 escrevem na sugestão e no bundle; da seção B, os selos da evidência inteira, o `MECHANICAL_CHECK_ONLY`, a marca dos 26 fatos e o `FACTS_APPROVED_BY_AGENT` (os outros fatos saem sem selo de revisão; o `REVIEWED_BY_PERSON` fica para o visto, no passo 6, e para o fato com o campo de revisor); a consulta de claims passa a citar o schema da resposta pelo identificador e leva as permissões na forma do `answer_permissions` do contrato v0. Toda fixture de formato é regravada aqui, uma vez.
+- **5b, as declarações nas rotas:** o resto do A2 ao A5 e os selos de nó e de ligação. **Não muda formato gravado.**
+- **5c, o lado da resposta:** C1 a C7, o `answer-v0.schema.json` e a palavra `LACUNA`. Não muda os bytes da consulta de claims.
+
+A Parada 1 de cada subpasso confere que ele não regrava o que outro regravou (`docs/reports/passo-05a/parada-1.md`, seção 1.3).
+
 ## RD que cumpre
 
 RD-18 (o arquivo não lido vira lacuna; a pergunta segue), RD-20 (o contrato com o agente em claims; permissões no pedido; o portão confere; modelo e versão gravados; registro da pergunta imutável), RD-24 (só a parte de marcar os 26 fatos como aprovados por agente; o campo de quem revisou fica para depois do passo 8, RD-65), RD-26 (textos de escopo e selos no contrato; conferência na hora de entregar; ajuste declarado), RD-33 (até o Ruff, o arquivo que o leitor não entende é lacuna), RD-45 (a lacuna de campo diz o motivo verdadeiro), RD-54, RD-58, RD-60 (a entrega leva `gap` e `cut`; o portão de claims, `refusal` e `adjustment`), RD-63 (os selos de toda a evidência), RD-65 (os 26 fatos de agente: no passo 5, só a marca no dado e o selo certo na entrega).

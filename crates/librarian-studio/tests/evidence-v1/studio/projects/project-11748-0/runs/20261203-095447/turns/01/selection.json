@@ -1,0 +1,88 @@
+{
+  "kind": "selection_record",
+  "format_version": 3,
+  "edition_origin": "edition:ada31f71d900469634d730d48a791a20af3788148f0d99e61a71dc1261d5e33a",
+  "rules_version": "envelope-2",
+  "checked_by_server": {
+    "declared_by": "server",
+    "checks": [
+      "shape",
+      "included_is_nodes",
+      "partition",
+      "seeds_included",
+      "edition",
+      "suggestions",
+      "absorption",
+      "included_bytes"
+    ],
+    "suggestions": [
+      {
+        "sha256": "9a86e1f36d3ab928c6a42ac5fa34315eb02d46aad2a76dcf84db0fe9a3945ec6"
+      }
+    ],
+    "included_bytes": 30
+  },
+  "declared_by_client": {
+    "declared_by": "client",
+    "suggestion_order": [
+      "9a86e1f36d3ab928c6a42ac5fa34315eb02d46aad2a76dcf84db0fe9a3945ec6"
+    ],
+    "seeds": [
+      "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30"
+    ],
+    "decisions": [
+      {
+        "id": "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30",
+        "decision": "included",
+        "decision_scope": "single"
+      }
+    ],
+    "manual": [
+      "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30"
+    ]
+  },
+  "received": {
+    "kind": "selection_record",
+    "format_version": 3,
+    "suggestions": [
+      "9a86e1f36d3ab928c6a42ac5fa34315eb02d46aad2a76dcf84db0fe9a3945ec6"
+    ],
+    "seeds": [
+      "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30"
+    ],
+    "suggested_from": [
+      "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30"
+    ],
+    "budget_bytes": 6144,
+    "suggested_bytes": 30,
+    "included_bytes": 30,
+    "included": [
+      {
+        "id": "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30",
+        "name": "roda",
+        "path": "src/lib.rs",
+        "kind": "function",
+        "start_line": 1,
+        "end_line": 3,
+        "role": "target",
+        "bytes": 30,
+        "calls": null,
+        "reasons": [
+          {
+            "code": "chosen",
+            "for_target": "roda"
+          }
+        ],
+        "facts": [],
+        "left_out_why": null,
+        "provenance": "manual",
+        "decision": "included",
+        "decision_scope": "single"
+      }
+    ],
+    "removed": [],
+    "left_out": [],
+    "not_joined": [],
+    "gaps": []
+  }
+}

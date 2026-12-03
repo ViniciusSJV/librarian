@@ -24,7 +24,7 @@ fn run() -> Result<bool, Box<dyn std::error::Error>> {
             "context_sha256": hash(&context_bytes),
             "response_sha256": hash(input.as_bytes()),
             "report": report,
-            "limits": "Mechanical checks only. Evidence is supplied by the caller. Semantic review remains pending; accepted is always false."
+            "seals": [librarian_core::catalog::Seal::MechanicalCheckOnly.as_str()]
         });
         (serde_json::to_string_pretty(&output)?, passed)
     };

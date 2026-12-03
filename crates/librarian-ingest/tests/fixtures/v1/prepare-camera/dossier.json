@@ -1,23 +1,47 @@
 {
   "facts": [
     {
-      "authorship": "librarian-ingest/0.1.0;syn/3.0.5;rust-structural-v1: registro estrutural da edition verificada",
       "end_line": 23,
       "id": "E1",
       "line": 18,
-      "source_id": "S1",
-      "statement": "method `impl Camera::ray_from_pixel` declarado em src/camera.rs, linhas 18–23."
+      "source_id": "S1"
     },
     {
-      "authorship": "librarian-ingest/0.1.0;syn/3.0.5;rust-structural-v1: registro estrutural da edition verificada",
       "end_line": 6,
       "id": "E2",
       "line": 3,
-      "source_id": "S1",
-      "statement": "struct `Ray` declarado em src/camera.rs, linhas 3–6."
+      "source_id": "S1"
     }
   ],
   "id": "search:1a5f809c8bf9a090a097e64f6a74a75fdda7e2aae34da6e291bbae2e5e776399",
+  "notices": [
+    {
+      "details": {
+        "code": "rust_parse_error",
+        "message": "cannot parse string into token stream",
+        "path": "src/broken.rs"
+      },
+      "id": "FILE_NOT_READ",
+      "kind": "gap",
+      "message": "A file could not be read; its declarations are missing."
+    },
+    {
+      "details": {
+        "code": "invalid_utf8",
+        "message": "invalid utf-8 sequence of 1 bytes from index 18",
+        "path": "src/invalid.rs"
+      },
+      "id": "FILE_NOT_READ",
+      "kind": "gap",
+      "message": "A file could not be read; its declarations are missing."
+    }
+  ],
+  "search_limits": [
+    "Lexical candidates, not a semantic answer. Minimum coverage: 60% of query term groups; scores are not probabilities.",
+    "Name candidates are not resolved types/calls. No macros, cfg evaluation, compiler or runtime proof.",
+    "Graph expands only the first hit. Source nodes are leaves. Depth bounded to 0..3, 48 nodes, 96 edges.",
+    "Excerpts limited to 4000 UTF-8 bytes each and 16000 total. Truncation is explicit; hashes/lines refer to full chunks."
+  ],
   "sources": [
     {
       "content": "code",
@@ -63,12 +87,5 @@
       "sha256": "c6c1ff5629f0d43d0391629df8501b0bfe8c5b208a602560ab83fa9e72199882"
     }
   ],
-  "unknowns": [
-    "Lexical candidates, not a semantic answer. Minimum coverage: 60% of query term groups; scores are not probabilities.",
-    "Name candidates are not resolved types/calls. No macros, cfg evaluation, compiler or runtime proof.",
-    "Graph expands only the first hit. Source nodes are leaves. Depth bounded to 0..3, 48 nodes, 96 edges.",
-    "Excerpts limited to 4000 UTF-8 bytes each and 16000 total. Truncation is explicit; hashes/lines refer to full chunks.",
-    "Fichas descrevem onde estão declarações; não respondem à pergunta nem afirmam comportamento.",
-    "Edition com 2 diagnósticos: extração incompleta em algumas fontes."
-  ]
+  "unknowns": []
 }

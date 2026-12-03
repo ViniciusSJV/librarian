@@ -70,12 +70,18 @@ pub struct SourceRef {
 pub struct LibrarianFact {
     pub authorship: Option<String>,
     pub id: String,
-    pub statement: String,
+    /// The client's or the acervo's text of the fact. A server ficha has none: where a declaration is
+    /// is in its source and lines (RD-38).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub statement: Option<String>,
     pub source_id: String,
     pub line: usize,
     /// Inclusive last line when the fact covers a range, such as a whole declaration.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub end_line: Option<usize>,
+    /// Seals of the fact itself (`FACTS_APPROVED_BY_AGENT`), by their contract names.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seals: Vec<String>,
 }
 
 impl LibrarianFact {
@@ -83,10 +89,11 @@ impl LibrarianFact {
         Self {
             authorship: None,
             id: id.to_owned(),
-            statement: statement.to_owned(),
+            statement: Some(statement.to_owned()),
             source_id: source_id.to_owned(),
             line,
             end_line: None,
+            seals: vec![],
         }
     }
 
@@ -99,7 +106,7 @@ impl LibrarianFact {
         if self.id.trim().is_empty() {
             return ValidationOutcome::fail("fact.id must not be empty");
         }
-        if self.statement.trim().is_empty() {
+        if self.statement.as_deref().is_some_and(|s| s.trim().is_empty()) {
             return ValidationOutcome::fail("fact.statement must not be empty");
         }
         if self.source_id.trim().is_empty() {
@@ -266,7 +273,17 @@ pub struct Source<Execution = (), Capture = ()> {
 /// Shared multi-source dossier; engines may specialize source metadata.
 #[derive(Debug, Deserialize, Serialize, Clone)]
 pub struct Evidence<S = Source> {
+    /// What the client declares about the evidence, as text it wrote. Never the server's.
     pub unknowns: Option<Vec<String>>,
+    /// The server's gaps and cuts of the whole evidence, as catalog entries (RD-54, RD-60).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub notices: Vec<serde_json::Value>,
+    /// Seals of the whole evidence, by their contract names (RD-58).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seals: Vec<String>,
+    /// The limits the search wrote, as it wrote them (the search is frozen, RD-27, RD-92).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub search_limits: Vec<String>,
     pub id: Option<String>,
     pub sources: Vec<S>,
     pub facts: Vec<LibrarianFact>,

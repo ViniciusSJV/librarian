@@ -1,5 +1,5 @@
-//! Pacote de exportação: origem dos bytes lidos, não autenticação ou snapshot de fontes.
-use librarian_core::catalog::{Id, Notice};
+//! Export bundle: where the bytes read came from; not an authentication or a snapshot of the sources.
+use librarian_core::catalog::{Id, Notice, Seal};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use std::{
@@ -64,12 +64,13 @@ pub fn write(dir: &Path, query: &[u8], origin: &Origin<'_>) -> Result<Value, Not
             "sha256": hash(query),
             "bytes": query.len()
         },
-        "validation_scope": "Conferência anterior à exportação pelo Graph Engine e pelo callback de fontes do consumidor. Não é conferência no momento de um envio posterior.",
-        "limits": [
-            "Não autentica execução nem comprova bytes compilados.",
-            "Não é snapshot atômico das fontes.",
-            "Não valida semanticamente fichas ou respostas.",
-            "Nenhum envio HTTP realizado; rubrica e avaliação ainda não vinculadas."
+        // What the record does not do, as seals of the contract (RD-58, RD-63). The transport left
+        // in step 1, and its line with it.
+        "seals": [
+            Seal::SourceDescribesCodeNotExecution.as_str(),
+            Seal::NotAtomicSnapshot.as_str(),
+            Seal::MechanicalCheckOnly.as_str(),
+            Seal::NotSigned.as_str()
         ]
     });
     save(

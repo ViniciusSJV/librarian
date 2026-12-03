@@ -17,7 +17,7 @@ use crate::{
 };
 use librarian_ingest::{
     envelope,
-    evidence::{self, EvidencePackage, PackageFormat, Representation, RetryRule, SelectionInput, SelectionRecord, ServerAddition, Sha256Hex, SnapshotInput, SuffixInput},
+    evidence::{self, EvidencePackage, PackageFormat, RetryRule, SelectionInput, SelectionRecord, ServerAddition, Sha256Hex, SnapshotInput, SuffixInput},
     hash,
     prepare::{self, Request},
     Catalog, Result,
@@ -41,7 +41,7 @@ pub struct TurnFiles<'a> {
     pub prepared: Prepared<'a>,
     /// The bundle's `origin.json`: names the edition the bundle was prepared over.
     pub bundle_origin: std::result::Result<&'a [u8], &'a str>,
-    /// Read whatever the question's format: a prose question has none.
+    /// The claims context and query: the only form a package has since step 5a.
     pub claims: ClaimsFiles<'a>,
     pub criteria: Criteria<'a>,
     pub selection: SelectionFile<'a>,
@@ -105,7 +105,8 @@ pub fn check_package(keeper: &dyn Keeper, catalog: std::result::Result<&Catalog,
         return Err(Notice::new(Id::PackageMissing).with("code", code.clone()).into());
     }
     let fields = mark.as_object().ok_or_else(|| refuse(Level::Integrity, "mark_unreadable"))?;
-    // Format 1 or 2: the mark names the format, and the package has to be in that same format.
+    // Format 3: the mark names the format, and the package has to be in that same format. A mark of
+    // format 1 or 2 (the measure and the prose, before step 5a) is one this code does not know.
     let format = mark["format_version"].as_u64().and_then(|v| u32::try_from(v).ok()).and_then(|v| PackageFormat::try_from(v).ok());
     let Some(format) = format.filter(|_| fields.len() == 2) else {
         return Err(refuse(Level::Integrity, "mark_format_unknown").into());
@@ -131,7 +132,6 @@ pub fn check_package(keeper: &dyn Keeper, catalog: std::result::Result<&Catalog,
     }
     // The artifacts of this question are the ones bound, and only those.
     let of = |bytes: Option<&[u8]>| bytes.map(hash);
-    let claims = package.representation == Representation::Claims;
     let bound = &package.bound;
     let claims_context = of(files.claims.context);
     let criteria = of(files.criteria.bytes());
@@ -140,12 +140,11 @@ pub fn check_package(keeper: &dyn Keeper, catalog: std::result::Result<&Catalog,
         ("search", Some(bound.search_sha256.as_str().to_owned()) == of(files.prepared.search)),
         ("dossier", Some(bound.dossier_sha256.as_str().to_owned()) == of(files.prepared.dossier)),
         ("bundle_query", Some(bound.bundle_query_sha256.as_str().to_owned()) == of(files.prepared.bundle_query)),
-        // A claims question has its context, a prose one has none: a null is no stand-in for it.
-        ("claims_context", claims == bound.claims_context_sha256.is_some()
-            && bound.claims_context_sha256.as_ref().map(|h| h.as_str().to_owned()) == if claims { claims_context } else { None }),
+        // The context is always there: a null is no stand-in for it.
+        ("claims_context", bound.claims_context_sha256.is_some() && bound.claims_context_sha256.as_ref().map(|h| h.as_str().to_owned()) == claims_context),
         ("criteria", bound.criteria_sha256.as_ref().map(|h| h.as_str().to_owned()) == criteria && question.criteria_sha256.map(str::to_owned) == criteria),
-        ("query", Some(package.query.sha256.as_str().to_owned()) == of(if claims { files.claims.query } else { files.prepared.bundle_query })),
-        ("representation", claims == question.claims),
+        ("query", Some(package.query.sha256.as_str().to_owned()) == of(files.claims.query)),
+        ("representation", question.claims),
     ];
     if let Some((name, _)) = checks.iter().find(|(_, same)| !same) {
         return Err(if *name == "query" { Notice::new(Id::QueryMismatch).with("level", Level::Integrity.as_str()).with("part", *name) }
@@ -170,7 +169,7 @@ pub fn check_package(keeper: &dyn Keeper, catalog: std::result::Result<&Catalog,
         Some(reference) => {
             let SelectionFile::Bytes(bytes) = files.selection else { return Err(refuse(Level::Integrity, "selection_record_missing").into()) };
             let record = SelectionRecord::from_bytes(bytes, reference.record_sha256.as_str()).map_err(|e| refuse(Level::Integrity, "selection_record_unreadable").with("cause", e.to_string()))?;
-            if record.suggestions() != reference.suggestions || record.selection_basis() != package.measure.selection_basis {
+            if record.suggestions() != reference.suggestions {
                 return Err(refuse(Level::Integrity, "selection_record_differs").into());
             }
             if question.sent_selection.as_ref() != Some(&record.received) || record.edition_origin != package.edition.origin {
@@ -210,21 +209,18 @@ pub struct Remake<'a> {
     pub files: &'a TurnFiles<'a>,
     pub question: &'a QuestionRecord<'a>,
     pub origin: &'a Origin,
-    /// The instructions the query was written with, as the claims context records them.
-    pub recorded_instructions: Option<&'a [String]>,
     /// Each reviewed fact's line in the acervo, in its exact bytes; Err when it cannot be read.
     pub fact_lines: std::result::Result<&'a [(String, Vec<u8>)], ()>,
 }
 
 /// H3: the package this code makes from what was prepared and recorded is the stored one, except
-/// for the code that built it and the measure read when the question was made.
+/// for the code that built it.
 pub fn rederive(keeper: &dyn Keeper, input: &Remake, stored: &EvidencePackage, stored_bytes: &[u8]) -> Result<()> {
     let refuse = |check: &str| refuse(Level::Rebuild, check);
     let request: Request = serde_json::from_slice(input.files.prepared.request.ok_or(refuse("prepared_request_unreadable"))?)?;
     let composition = prepare::prepare(input.catalog, &request).map_err(|e| refuse("prepare_not_made_again").caused_by(e.as_ref()))?.composition;
     let (original, suffixes) = input.question.asked.clone()?;
     let suffixes: Vec<SuffixInput> = suffixes.iter().map(|s| SuffixInput { text: &s.text, rule: s.rule, attempt: s.attempt }).collect();
-    let claims = stored.representation == Representation::Claims;
     // The selection's record made again by this code, from what the client sent, the suggestion
     // records of the run and the edition: checked as at the entry, against the client's nodes.
     let selection = match &stored.selection {
@@ -246,13 +242,10 @@ pub fn rederive(keeper: &dyn Keeper, input: &Remake, stored: &EvidencePackage, s
         asked: Asked { original: &original, suffixes: &suffixes },
         origin: input.origin,
         prepared: input.files.prepared,
-        claims: claims.then_some(input.files.claims),
+        claims: input.files.claims,
         criteria: input.files.criteria,
-        project_instructions: input.recorded_instructions,
         fact_lines: input.fact_lines,
-        at_question: Ok(stored.measure.at_question.clone()),
         selection: selection.as_ref().map(|s| (s.sha256(), s.record())),
-        format: stored.format_version,
     })
     .map_err(|code| refuse("package_not_made_again").with("code", code))?;
     // The builder is the one field allowed to differ: what it built is compared byte for byte.
@@ -264,14 +257,13 @@ pub fn rederive(keeper: &dyn Keeper, input: &Remake, stored: &EvidencePackage, s
         return Ok(());
     }
     // Different bytes: the first part that differs names the refusal.
-    let parts: [(&str, bool); 10] = [
+    let parts: [(&str, bool); 9] = [
         ("versions", again.versions == stored.versions),
         ("edition", again.edition == stored.edition),
         ("route", (again.route, again.origin_kind, again.representation) == (stored.route, stored.origin_kind, stored.representation)),
         ("fichas", again.fichas == stored.fichas),
         ("units", again.units == stored.units),
         ("query", again.query == stored.query),
-        ("measure", again.measure == stored.measure),
         ("selection", again.selection == stored.selection),
         ("server_additions", again.server_additions == stored.server_additions),
         ("bound", again.bound == stored.bound),

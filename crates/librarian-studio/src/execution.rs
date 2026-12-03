@@ -29,6 +29,8 @@ const MAX_REPEAT: usize = 20;
 const MAX_TIMEOUT_S: u64 = 3600;
 /// An execution as it was read: its record, with `id`, and the hash of the bytes that record came
 /// from. What used the record can name those bytes, and no others.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 pub(crate) struct ReadExecution {
     pub record: Value,
     pub sha256: String,

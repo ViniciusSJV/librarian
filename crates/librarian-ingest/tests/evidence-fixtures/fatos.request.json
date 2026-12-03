@@ -3,9 +3,6 @@
   "depth": 0,
   "gathered": true,
   "hits": 1,
-  "instructions": [
-    "Instrução do projeto."
-  ],
   "notes": [
     "Uma nota.",
     "Uma nota."
@@ -16,7 +13,6 @@
   "radius": 0,
   "reviewed_facts": [
     {
-      "authorship": "revisão humana no Librarian Studio",
       "citations": [
         {
           "end_line": 6,
@@ -29,6 +25,9 @@
       "id": "F1",
       "line": 6,
       "path": "src/d.rs",
+      "seals": [
+        "FACTS_APPROVED_BY_AGENT"
+      ],
       "statement": "ler devolve o campo x."
     }
   ],

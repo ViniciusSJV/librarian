@@ -13,7 +13,7 @@ use crate::{
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
-pub const VERSION: &str = "operation-inventory-v1";
+pub const VERSION: &str = "operation-inventory-v2";
 /// How many calls a chain from a loop follows to reach an operation.
 pub const MAX_CHAIN: usize = 6;
 
@@ -62,30 +62,30 @@ pub enum Matcher {
 /// Generic rules by language: what a name says in any project. Database rules depend on the
 /// project's libraries and come from its own rules.
 const BUILTIN: &str = r#"{ "rules": [
-  { "id": "math.call", "operation": "math", "description": "Função matemática da biblioteca padrão",
+  { "id": "math.call", "operation": "math", "description": "Math function of the standard library",
     "match": "call", "names": ["sqrt", "sin", "cos", "tan", "asin", "acos", "atan", "atan2", "radians", "degrees", "hypot", "exp", "log", "pow"],
     "receivers": ["", "math", "np", "numpy"], "language": "python" },
-  { "id": "math.method", "operation": "math", "description": "Método matemático de número",
+  { "id": "math.method", "operation": "math", "description": "Math method of a number",
     "match": "call", "names": ["sqrt", "powi", "powf", "sin", "cos", "tan", "asin", "acos", "atan2", "hypot", "exp", "ln", "abs"], "language": "rust" },
-  { "id": "file.open", "operation": "file", "description": "Abre ou lê arquivo",
+  { "id": "file.open", "operation": "file", "description": "Opens or reads a file",
     "match": "call", "names": ["open", "read_text", "write_text", "read_bytes", "write_bytes"], "language": "python" },
-  { "id": "file.fs", "operation": "file", "description": "Abre ou lê arquivo",
+  { "id": "file.fs", "operation": "file", "description": "Opens or reads a file",
     "match": "call", "names": ["open", "create", "read_to_string", "read", "write"], "receivers": ["File", "fs"], "language": "rust" },
-  { "id": "network.http", "operation": "network", "description": "Requisição HTTP",
+  { "id": "network.http", "operation": "network", "description": "HTTP request",
     "match": "call", "names": ["get", "post", "put", "patch", "delete", "request"], "receivers": ["requests", "httpx", "client"], "language": "python" },
-  { "id": "network.urlopen", "operation": "network", "description": "Abre uma URL",
+  { "id": "network.urlopen", "operation": "network", "description": "Opens a URL",
     "match": "call", "names": ["urlopen"], "language": "python" },
-  { "id": "process.sleep", "operation": "sleep", "description": "Espera parada",
+  { "id": "process.sleep", "operation": "sleep", "description": "Waits idle",
     "match": "call", "names": ["sleep"], "receivers": ["time", "asyncio", "thread", ""] },
-  { "id": "process.subprocess", "operation": "process", "description": "Processo externo",
+  { "id": "process.subprocess", "operation": "process", "description": "External process",
     "match": "call", "names": ["run", "Popen", "check_output", "check_call", "call"], "receivers": ["subprocess"], "language": "python" },
-  { "id": "lock.python", "operation": "lock", "description": "Cria ou toma uma trava",
+  { "id": "lock.python", "operation": "lock", "description": "Creates or takes a lock",
     "match": "call", "names": ["Lock", "RLock", "Semaphore", "BoundedSemaphore", "acquire"], "language": "python" },
-  { "id": "lock.rust", "operation": "lock", "description": "Toma uma trava",
+  { "id": "lock.rust", "operation": "lock", "description": "Takes a lock",
     "match": "call", "names": ["lock"], "language": "rust" },
-  { "id": "state.module_write", "operation": "state", "description": "Escreve um nome do módulo",
+  { "id": "state.module_write", "operation": "state", "description": "Writes a module name",
     "match": "module_write" },
-  { "id": "collection.list_membership", "operation": "list_scan", "description": "Procura com in numa lista: percorre a lista",
+  { "id": "collection.list_membership", "operation": "list_scan", "description": "Looks up with in on a list: walks the list",
     "match": "list_membership", "language": "python" }
 ] }"#;
 

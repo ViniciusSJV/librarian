@@ -5,8 +5,6 @@
 use super::{Claim, Context};
 use std::collections::HashSet;
 
-pub(super) const INSTRUCTION: &str = "Com strict_text=true, o text só pode afirmar o que as citações do próprio claim mostram: todo número de linha escrito no text (\"linha 88\", \"linhas 84–86\", \"arquivo.rs:88\") precisa estar dentro de uma citação do claim, uma frase que nomeia código e uma linha precisa nomear código que está naquela linha, e todo trecho entre crases precisa aparecer literalmente nas linhas citadas (\"...\" pode abreviar o meio de um trecho). Para afirmar algo sobre outra linha, cite-a ou crie outro claim.";
-
 /// Ranges longer than this are not expanded; they count as uncited.
 const MAX_RANGE: usize = 10_000;
 

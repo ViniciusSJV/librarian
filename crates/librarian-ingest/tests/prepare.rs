@@ -1,5 +1,7 @@
 //! Bridge from verified search to a validated query bundle (G4).
 //! prepare-camera/ was generated once in G4 from prepare-request.json; never regenerate to pass.
+//! Re-recorded once in step 5a, with the formats: no instructions, the scope texts as seals and
+//! catalog entries, each file the parser did not read as FILE_NOT_READ (the search is frozen).
 use librarian_ingest::{
     prepare::{self, Request},
     Catalog,
@@ -64,10 +66,9 @@ fn facts_are_structural_ranges_backed_by_snapshots() {
     let dossier: Value = serde_json::from_str(&prepared.dossier).unwrap();
     let e1 = &dossier["facts"][0];
     assert_eq!(e1["id"], "E1");
-    assert_eq!(
-        e1["statement"],
-        "method `impl Camera::ray_from_pixel` declarado em src/camera.rs, linhas 18–23."
-    );
+    // A ficha says where the declaration is, as data: no sentence about it (RD-38).
+    assert!(e1.get("statement").is_none() && e1.get("authorship").is_none());
+    assert_eq!((e1["line"].as_u64(), e1["end_line"].as_u64()), (Some(18), Some(23)));
     let source = &dossier["sources"][0];
     assert_eq!(source["content"], "code");
     assert_eq!(source["kind"], "rust");
@@ -97,7 +98,7 @@ fn facts_are_structural_ranges_backed_by_snapshots() {
         .map(|l| l.as_str().unwrap())
         .collect();
     assert!(lines.join("\n").contains(excerpt));
-    assert_eq!(query["instructions"][0], "Responda citando E1 e E2.");
+    assert!(query.get("instructions").is_none());
 }
 
 #[test]
@@ -105,8 +106,8 @@ fn written_bundle_verifies_and_detects_tampering() {
     let catalog = load();
     for (tampered, edit) in [
         ("search.json", "\"candidates\""),
-        ("bundle/query.json", "Responda citando"),
-        ("bundle/dossier.json", "declarado em"),
+        ("bundle/query.json", "NO_RELEVANCE_SELECTION"),
+        ("bundle/dossier.json", "FILE_NOT_READ"),
         ("request.json", "câmera"),
     ] {
         let scratch = Scratch::new();
@@ -124,10 +125,18 @@ fn written_bundle_verifies_and_detects_tampering() {
 #[test]
 fn refuses_incomplete_editions_missing_candidates_and_bad_requests() {
     let catalog = load();
-    let mut strict = request();
-    strict.accept_diagnostics = false;
-    let error = prepare::prepare(&catalog, &strict).err().unwrap().to_string();
-    assert!(error.contains("diagnostics"), "{error}");
+    // An edition with files the parser did not read is prepared all the same (step 5a, D1): each
+    // file comes as FILE_NOT_READ, with its path, code and message, and nothing stops the question.
+    let prepared = prepare::prepare(&catalog, &request()).unwrap();
+    let dossier: Value = serde_json::from_str(&prepared.dossier).unwrap();
+    let not_read: Vec<&Value> = dossier["notices"].as_array().unwrap().iter().filter(|n| n["id"] == "FILE_NOT_READ").collect();
+    assert_eq!(not_read.len(), catalog.diagnostics().len());
+    assert_eq!(not_read.len(), 2);
+    for (notice, diagnostic) in not_read.iter().zip(catalog.diagnostics()) {
+        assert_eq!(notice["kind"], "gap");
+        assert_eq!(notice["details"]["path"], catalog.sources()[&diagnostic.source_id].path.as_str());
+        assert_eq!((&notice["details"]["code"], &notice["details"]["message"]), (&Value::from(diagnostic.code.as_str()), &Value::from(diagnostic.message.as_str())));
+    }
 
     let mut abstain = request();
     abstain.question = "quantum database".into();
@@ -137,9 +146,12 @@ fn refuses_incomplete_editions_missing_candidates_and_bad_requests() {
     too_many.hits = too_many.top + 1;
     assert!(prepare::prepare(&catalog, &too_many).is_err());
 
-    let mut empty_policy = request();
-    empty_policy.instructions = Some(vec![]);
-    assert!(prepare::prepare(&catalog, &empty_policy).is_err());
+    // A request written before step 5a, with the project's instructions or the diagnostics switch, is
+    // not one this code reads.
+    for old in ["\"instructions\": [],\n  \"top\"", "\"accept_diagnostics\": true,\n  \"top\""] {
+        let bytes = String::from_utf8(request_bytes()).unwrap().replacen("\"top\"", old, 1);
+        assert!(serde_json::from_str::<Request>(&bytes).is_err(), "{old}");
+    }
 
     let unknown = String::from_utf8(request_bytes())
         .unwrap()
@@ -203,25 +215,24 @@ fn numbered_bundle_refuses_shifted_line_numbers() {
 }
 
 #[test]
-fn defaults_keep_graph_engine_instructions() {
-    let mut defaults = request();
-    defaults.instructions = None;
-    let prepared = prepare::prepare(&load(), &defaults).unwrap();
+fn the_query_carries_no_instructions_and_names_its_whole_evidence_by_seals() {
+    let prepared = prepare::prepare(&load(), &request()).unwrap();
     let query: Value = serde_json::from_str(prepared.query.query_json().unwrap()).unwrap();
-    assert_eq!(
-        query["instructions"],
-        serde_json::json!(librarian_graph_engine::DEFAULT_INSTRUCTIONS)
-    );
+    assert!(query.get("instructions").is_none());
+    for selection in query["evidence"]["selections"].as_array().unwrap() {
+        assert_eq!(selection["evidence_seals"], serde_json::json!(["NO_RELEVANCE_SELECTION"]));
+        assert!(selection.get("unknowns_scope").is_none() && selection.get("scope").is_none() && selection.get("metadata_scope").is_none());
+    }
 }
 
 /// A chain step: the target replaces the search, and a reviewed fact rides along as F1.
 fn chain_request() -> Value {
     serde_json::json!({
         "question": "Como reduzir alocações em ray_from_pixel?",
-        "top": 5, "depth": 1, "hits": 1, "radius": 0, "numbered_lines": true, "accept_diagnostics": true,
+        "top": 5, "depth": 1, "hits": 1, "radius": 0, "numbered_lines": true,
         "targets": [{"path": "src/camera.rs", "symbol_name": "ray_from_pixel", "declaration_line": 18}],
         "reviewed_facts": [{"id": "F1", "statement": "ray_from_pixel calcula direction na linha 21.",
-            "authorship": "revisão humana no Librarian Studio", "path": "src/camera.rs", "line": 21, "end_line": 21,
+            "seals": ["FACTS_APPROVED_BY_AGENT"], "path": "src/camera.rs", "line": 21, "end_line": 21,
             "citations": [{"path": "src/camera.rs", "start_line": 21, "end_line": 21,
                 "quote": "        let direction = normalize(subtract(pixel, &origin));"}]}]
     })
@@ -240,7 +251,9 @@ fn chain_steps_take_targets_instead_of_search_and_recheck_reviewed_facts() {
     assert!(dossier["id"].as_str().unwrap().starts_with("chain:"));
     let ids: Vec<&str> = dossier["facts"].as_array().unwrap().iter().map(|f| f["id"].as_str().unwrap()).collect();
     assert_eq!(ids, ["E1", "F1"]);
-    assert_eq!(dossier["facts"][1]["authorship"], "revisão humana no Librarian Studio");
+    // The fact's seal is the acervo's (RD-65); no text says who reviewed it.
+    assert_eq!(dossier["facts"][1]["seals"], serde_json::json!(["FACTS_APPROVED_BY_AGENT"]));
+    assert!(dossier["facts"][1].get("authorship").is_none());
     assert_eq!(prepared.query.selected_fact_ids(), ["E1", "F1"]);
     // The F1 window lies inside E1's, so the export keeps one context block.
     let query: Value = serde_json::from_str(prepared.query.query_json().unwrap()).unwrap();
@@ -263,6 +276,9 @@ fn chain_steps_take_targets_instead_of_search_and_recheck_reviewed_facts() {
     assert!(refused(&|r| r["targets"][0]["declaration_line"] = 5.into()).contains("no_declaration_at_line"));
     assert!(refused(&|r| { let t = r["targets"][0].clone(); r["targets"].as_array_mut().unwrap().push(t); }).contains("chain_targets_not_distinct"));
     assert!(refused(&|r| { r.as_object_mut().unwrap().remove("targets"); }).contains("facts_or_owner_outside_chain"));
+    // A seal the contract does not have is refused, never written.
+    let unknown = refused(&|r| r["reviewed_facts"][0]["seals"] = serde_json::json!(["REVIEWED_BY_SOMEONE"]));
+    assert!(unknown.contains("reviewed_fact"), "{unknown}");
     // A source edited after the question makes the recorded chain step fail verification.
     let edited = std::fs::read_to_string(dir.join("request.json")).unwrap().replace("pixel, &origin", "pixel, origin");
     fs::write(dir.join("request.json"), edited).unwrap();

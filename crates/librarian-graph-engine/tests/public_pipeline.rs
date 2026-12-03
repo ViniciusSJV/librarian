@@ -35,6 +35,9 @@ impl Fixture {
             evidence: Evidence {
                 id: Some("MAINTENANCE".into()),
                 unknowns: Some(vec!["Synthetic data".into()]),
+                notices: vec![],
+                seals: vec![],
+                search_limits: vec![],
                 sources: vec![source],
                 facts: vec![
                     LibrarianFact::new("F1", "Inspecao mensal", "S1", 2),

@@ -320,6 +320,10 @@ macro_rules! closed {
             pub fn as_str(self) -> &'static str {
                 match self { $($name::$variant => $text),* }
             }
+
+            pub fn parse(text: &str) -> Option<$name> {
+                Self::ALL.iter().copied().find(|v| v.as_str() == text)
+            }
         }
 
         impl Serialize for $name {

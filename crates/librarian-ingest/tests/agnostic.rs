@@ -55,7 +55,7 @@ fn text(digit: char) -> String {
 fn package() -> EvidencePackage {
     EvidencePackage {
         kind: PackageKind::EvidencePackage,
-        format_version: PackageFormat::V1,
+        format_version: PackageFormat::V3,
         versions: Versions {
             normalization: Normalization::LinesV1,
             rules: RulesVersion("regras-1".into()),
@@ -99,7 +99,7 @@ fn package() -> EvidencePackage {
             prepared_question_sha256: hash('a'),
             limits: vec![
                 LimitEntry { index: 0, text_sha256: hash('b'), producer: LimitProducer::StepKind, input: LimitInput::Route, rule_version: Some("chain-step-v1".into()), basis: None, class: LimitClass::SystemText, provenance: LimitProvenance::SystemGenerated },
-                LimitEntry { index: 1, text_sha256: hash('c'), producer: LimitProducer::Diagnostics, input: LimitInput::Edition, rule_version: None,
+                LimitEntry { index: 1, text_sha256: hash('c'), producer: LimitProducer::ProfileSearch, input: LimitInput::EditionProfile, rule_version: None,
                     basis: Some(LimitBasis::Execution { execution: "01-x".into(), execution_sha256: hash('d') }), class: LimitClass::SystemText, provenance: LimitProvenance::SystemGenerated },
                 LimitEntry { index: 2, text_sha256: hash('e'), producer: LimitProducer::RequestNotes, input: LimitInput::Client, rule_version: None,
                     basis: Some(LimitBasis::Source { source_id: "src:a".into(), source_sha256: hash('3') }), class: LimitClass::ClientText, provenance: LimitProvenance::UnverifiedClientText },
@@ -110,18 +110,11 @@ fn package() -> EvidencePackage {
                 provenance: ReviewedFactProvenance::AcervoQuotesChecked,
             }],
             fixed_contract_sha256: hash('2'),
-            project_instructions_sha256: Some(hash('3')),
             fields: vec![FieldGroup {
                 path: "$.evidence.items[].excerpt".into(), class: QueryFieldClass::Code, origin: FieldOrigin::Edition, producer: FieldProducer::ClaimsContext, rule_version: Some("lines-v1".into()),
                 provenance: FieldProvenance::EditionVerified,
                 places: vec![FieldPlace(Some(FichaRef("E1".into())), Some(UnitId("CTX_1".into())), Some(hash('4'))), FieldPlace(None, None, None)],
             }],
-        },
-        measure: MeasureReferences {
-            at_question: MeasureAtQuestion::Ok { execution: "02-x".into(), execution_sha256: hash('4') },
-            selection_basis: MeasureSelectionBasis::Ok { suggestion: hash('5'), execution: "01-x".into(), execution_sha256: hash('6') },
-            measure_diverges: Some(true),
-            measure_divergence: None,
         },
         selection: Some(SelectionReference { record_format: SelectionRecordFormat, record_sha256: hash('7'), suggestions: vec![hash('5')], declared_by: ServerDeclared::Server }),
         server_additions: vec![ServerAddition {
@@ -182,7 +175,7 @@ fn keys(value: &Value, out: &mut Vec<String>) {
 fn the_package_serializes_to_the_names_and_values_of_the_contract() {
     let value = serde_json::to_value(package()).unwrap();
     assert_eq!(value["kind"], "evidence_package");
-    assert_eq!(value["format_version"], 1);
+    assert_eq!(value["format_version"], 3);
     assert_eq!(value["versions"], json!({ "normalization": "lines-v1", "rules": "regras-1", "builder": { "status": "recorded", "git_commit": "c0", "git_dirty": false } }));
     assert_eq!(value["edition"], json!({ "origin": format!("edition:{}", text('1')), "catalog_sha256": text('2'), "extractor": "perfil", "git_head": "h0", "git_dirty": false }));
     assert_eq!((&value["route"], &value["origin_kind"], &value["representation"]), (&json!("gathered"), &json!("selection"), &json!("claims")));
@@ -202,12 +195,9 @@ fn the_package_serializes_to_the_names_and_values_of_the_contract() {
     assert_eq!(value["query"]["limits"][1]["basis"], json!({ "kind": "execution", "execution": "01-x", "execution_sha256": text('d') }));
     assert_eq!(value["query"]["reviewed_facts"][0]["citations"][0], json!({ "path": "src/a", "start_line": 5, "end_line": 5, "quote_sha256": text('1'), "checked_against": "edition" }));
     assert_eq!(value["query"]["reviewed_facts"][0]["provenance"], "acervo_quotes_checked");
-    assert_eq!(value["measure"], json!({
-        "at_question": { "read_status": "ok", "execution": "02-x", "execution_sha256": text('4') },
-        "selection_basis": { "read_status": "ok", "suggestion": text('5'), "execution": "01-x", "execution_sha256": text('6') },
-        "measure_diverges": true,
-    }));
-    assert_eq!(value["selection"], json!({ "record_format": 2, "record_sha256": text('7'), "suggestions": [text('5')], "declared_by": "server" }));
+    // No measure since step 5a (RD-88): the package has no field of it.
+    assert!(value.get("measure").is_none());
+    assert_eq!(value["selection"], json!({ "record_format": 3, "record_sha256": text('7'), "suggestions": [text('5')], "declared_by": "server" }));
     assert_eq!(value["server_additions"][0], json!({
         "declared_by": "server_gap", "round": 1, "from_turn": "12", "from_send": "01-provedor", "symbol_id": "sym:b", "for_name": "b",
         "reason": "gap_name", "decided_by_rule": "gap_cycle::resolve",
@@ -230,7 +220,6 @@ fn a_package_comes_back_the_same_from_json() {
     small.selection = None;
     small.server_additions = vec![];
     small.query.server_suffixes = vec![];
-    small.query.project_instructions_sha256 = None;
     small.bound.claims_context_sha256 = None;
     small.bound.criteria_sha256 = None;
     small.units[0].excerpt_sha256 = None;
@@ -245,7 +234,8 @@ fn every_object_of_the_contract_refuses_a_field_it_does_not_know() {
     let value = serde_json::to_value(package()).unwrap();
     let mut paths = vec![];
     object_paths(&value, &mut vec![], &mut paths);
-    assert!(paths.len() > 25, "{}", paths.len());
+    // 26 objects until step 5a; the measure's left with it.
+    assert!(paths.len() >= 20, "{}", paths.len());
     for path in paths {
         let mut changed = value.clone();
         at(&mut changed, &path).as_object_mut().unwrap().insert("campo_novo".into(), json!(1));
@@ -277,14 +267,17 @@ fn the_versions_of_the_package_and_of_the_selection_record_are_not_interchangeab
         *at(&mut changed, &path) = new;
         parse(changed)
     };
-    assert!(with(&["format_version"], json!(3)).is_err());
-    assert!(with(&["format_version"], json!(0)).is_err());
+    // Formats 1 and 2 had the measure (and 1 the prose): this code does not read them.
+    for old in [0, 1, 2, 4] {
+        assert!(with(&["format_version"], json!(old)).is_err(), "{old}");
+    }
     assert!(with(&["kind"], json!("selection_record")).is_err());
     assert!(with(&["selection", "record_format"], json!(1)).is_err());
+    assert!(with(&["selection", "record_format"], json!(2)).is_err());
     assert!(with(&["versions", "normalization"], json!("lines-v2")).is_err());
-    assert_eq!(PACKAGE_FORMAT_VERSION, 2);
+    assert_eq!(PACKAGE_FORMAT_VERSION, 3);
     assert_eq!(u32::from(PackageFormat::WRITTEN), PACKAGE_FORMAT_VERSION);
-    assert_eq!(SELECTION_RECORD_FORMAT, 2);
+    assert_eq!(SELECTION_RECORD_FORMAT, 3);
 }
 
 #[test]
@@ -297,38 +290,6 @@ fn a_hash_is_well_formed_or_it_is_refused() {
     let mut value = serde_json::to_value(package()).unwrap();
     value["query"]["sha256"] = json!("nao-e-um-hash");
     assert!(parse(value).is_err());
-}
-
-#[test]
-fn the_states_of_a_measure_are_told_apart_and_the_three_concepts_do_not_mix() {
-    let reading = |value: Value| serde_json::from_value::<MeasureAtQuestion>(value);
-    let basis = |value: Value| serde_json::from_value::<MeasureSelectionBasis>(value);
-    let sha = text('a');
-    // At the question: ok, none or unreadable; never "not applicable".
-    assert_eq!(reading(json!({ "read_status": "none" })).unwrap(), MeasureAtQuestion::NoMeasure {});
-    assert_eq!(reading(json!({ "read_status": "unreadable" })).unwrap(), MeasureAtQuestion::Unreadable {});
-    assert!(reading(json!({ "read_status": "ok", "execution": "01", "execution_sha256": sha })).is_ok());
-    assert!(reading(json!({ "read_status": "not_applicable" })).is_err());
-    assert!(reading(json!({ "read_status": "ok" })).is_err(), "ok needs the execution");
-    assert!(reading(json!({ "read_status": "none", "execution": "01", "execution_sha256": sha })).is_err(), "none has no execution");
-    assert!(reading(json!({ "read_status": "unreadable", "execution": "01", "execution_sha256": sha })).is_err());
-    assert_ne!(serde_json::to_value(MeasureAtQuestion::NoMeasure {}).unwrap(), serde_json::to_value(MeasureAtQuestion::Unreadable {}).unwrap());
-    // The basis of a selection: its suggestion comes with it, and "not applicable" is its own state.
-    assert_eq!(basis(json!({ "read_status": "not_applicable" })).unwrap(), MeasureSelectionBasis::NotApplicable {});
-    assert!(basis(json!({ "read_status": "none", "suggestion": sha })).is_ok());
-    assert!(basis(json!({ "read_status": "unreadable", "suggestion": sha })).is_ok());
-    assert!(basis(json!({ "read_status": "none" })).is_err(), "none of a selection names its suggestion");
-    assert!(basis(json!({ "read_status": "not_applicable", "suggestion": sha })).is_err());
-    assert!(basis(json!({ "read_status": "ok", "suggestion": sha })).is_err());
-    // A selection whose suggestion is not tied to it yet: its own state, with nothing to name.
-    assert_eq!(basis(json!({ "read_status": "not_recorded" })).unwrap(), MeasureSelectionBasis::NotRecorded {});
-    assert!(basis(json!({ "read_status": "not_recorded", "suggestion": sha })).is_err());
-    assert_ne!(serde_json::to_value(MeasureSelectionBasis::NotRecorded {}).unwrap(), serde_json::to_value(MeasureSelectionBasis::NotApplicable {}).unwrap());
-    // The latest measure of an edition is not a field: it changes, and is worked out when asked for.
-    let mut names = vec![];
-    keys(&serde_json::to_value(package()).unwrap()["measure"], &mut names);
-    assert!(!names.iter().any(|n| n.contains("latest") || n.contains("recent")), "{names:?}");
-    assert!(names.contains(&"at_question".to_owned()) && names.contains(&"selection_basis".to_owned()));
 }
 
 #[test]
@@ -423,7 +384,7 @@ fn pinned<T: Serialize + DeserializeOwned + PartialEq + Debug>(value: T, literal
 fn package_literal() -> Value {
     json!({
         "kind": "evidence_package",
-        "format_version": 1,
+        "format_version": 3,
         "versions": { "normalization": "lines-v1", "rules": "regras-1", "builder": { "status": "recorded", "git_commit": "c0", "git_dirty": false } },
         "edition": { "origin": format!("edition:{}", text('1')), "catalog_sha256": text('2'), "extractor": "perfil", "git_head": "h0", "git_dirty": false },
         "route": "gathered",
@@ -449,21 +410,15 @@ fn package_literal() -> Value {
             "prepared_question_sha256": text('a'),
             "limits": [
                 { "index": 0, "text_sha256": text('b'), "producer": "step_kind", "input": "route", "rule_version": "chain-step-v1", "basis": null, "class": "system_text", "provenance": "system_generated" },
-                { "index": 1, "text_sha256": text('c'), "producer": "diagnostics", "input": "edition", "rule_version": null, "basis": { "kind": "execution", "execution": "01-x", "execution_sha256": text('d') }, "class": "system_text", "provenance": "system_generated" },
+                { "index": 1, "text_sha256": text('c'), "producer": "profile_search", "input": "edition_profile", "rule_version": null, "basis": { "kind": "execution", "execution": "01-x", "execution_sha256": text('d') }, "class": "system_text", "provenance": "system_generated" },
                 { "index": 2, "text_sha256": text('e'), "producer": "request_notes", "input": "client", "rule_version": null, "basis": { "kind": "source", "source_id": "src:a", "source_sha256": text('3') }, "class": "client_text", "provenance": "unverified_client_text" },
             ],
             "reviewed_facts": [{ "fact_id": "F1", "record_sha256": text('f'), "statement_sha256": text('0'), "ficha": "F1", "unit": "CTX_1",
                 "citations": [{ "path": "src/a", "start_line": 5, "end_line": 5, "quote_sha256": text('1'), "checked_against": "edition" }], "provenance": "acervo_quotes_checked" }],
             "fixed_contract_sha256": text('2'),
-            "project_instructions_sha256": text('3'),
             "fields": [{ "path": "$.evidence.items[].excerpt", "class": "code", "origin": "edition", "producer": "claims_context", "rule_version": "lines-v1", "provenance": "edition_verified", "places": [["E1", "CTX_1", text('4')], [null, null, null]] }],
         },
-        "measure": {
-            "at_question": { "read_status": "ok", "execution": "02-x", "execution_sha256": text('4') },
-            "selection_basis": { "read_status": "ok", "suggestion": text('5'), "execution": "01-x", "execution_sha256": text('6') },
-            "measure_diverges": true,
-        },
-        "selection": { "record_format": 2, "record_sha256": text('7'), "suggestions": [text('5')], "declared_by": "server" },
+        "selection": { "record_format": 3, "record_sha256": text('7'), "suggestions": [text('5')], "declared_by": "server" },
         "server_additions": [{ "declared_by": "server_gap", "round": 1, "from_turn": "12", "from_send": "01-provedor", "symbol_id": "sym:b", "for_name": "b", "reason": "gap_name", "decided_by_rule": "gap_cycle::resolve" }],
         "bound": { "request_sha256": text('8'), "search_sha256": text('9'), "dossier_sha256": text('a'), "bundle_query_sha256": text('b'), "claims_context_sha256": text('c'), "criteria_sha256": text('d') },
     })
@@ -477,14 +432,6 @@ fn every_field_name_of_the_contract_is_exactly_the_written_one() {
     pinned(BuilderIdentity::Unknown {}, json!({ "status": "unknown" }));
     pinned(LimitBasis::Execution { execution: "01-x".into(), execution_sha256: hash('a') }, json!({ "kind": "execution", "execution": "01-x", "execution_sha256": text('a') }));
     pinned(LimitBasis::Source { source_id: "src:a".into(), source_sha256: hash('a') }, json!({ "kind": "source", "source_id": "src:a", "source_sha256": text('a') }));
-    pinned(MeasureAtQuestion::Ok { execution: "01-x".into(), execution_sha256: hash('a') }, json!({ "read_status": "ok", "execution": "01-x", "execution_sha256": text('a') }));
-    pinned(MeasureAtQuestion::NoMeasure {}, json!({ "read_status": "none" }));
-    pinned(MeasureAtQuestion::Unreadable {}, json!({ "read_status": "unreadable" }));
-    pinned(MeasureSelectionBasis::Ok { suggestion: hash('a'), execution: "01-x".into(), execution_sha256: hash('b') }, json!({ "read_status": "ok", "suggestion": text('a'), "execution": "01-x", "execution_sha256": text('b') }));
-    pinned(MeasureSelectionBasis::NoMeasure { suggestion: hash('a') }, json!({ "read_status": "none", "suggestion": text('a') }));
-    pinned(MeasureSelectionBasis::Unreadable { suggestion: hash('a') }, json!({ "read_status": "unreadable", "suggestion": text('a') }));
-    pinned(MeasureSelectionBasis::NotApplicable {}, json!({ "read_status": "not_applicable" }));
-    pinned(MeasureSelectionBasis::NotRecorded {}, json!({ "read_status": "not_recorded" }));
 }
 
 #[test]
@@ -498,7 +445,7 @@ fn every_value_of_every_enum_is_exactly_the_written_one() {
     each(vec![(Normalization::LinesV1, "lines-v1")]);
     each(vec![(Route::Search, "search"), (Route::Gathered, "gathered"), (Route::Chain, "chain"), (Route::Path, "path")]);
     each(vec![(OriginKind::Selection, "selection"), (OriginKind::Ladder, "ladder"), (OriginKind::Hot, "hot"), (OriginKind::Loop, "loop"), (OriginKind::Operation, "operation")]);
-    each(vec![(Representation::Claims, "claims"), (Representation::Prose, "prose")]);
+    each(vec![(Representation::Claims, "claims")]);
     each(vec![(DeclaredBy::Client, "client"), (DeclaredBy::Server, "server"), (DeclaredBy::ServerGap, "server_gap")]);
     each(vec![(ClientDeclared::Client, "client")]);
     each(vec![(ServerRetryDeclared::ServerRetry, "server_retry")]);
@@ -514,15 +461,13 @@ fn every_value_of_every_enum_is_exactly_the_written_one() {
     each(vec![(CodeProvenance::EditionVerified, "edition_verified")]);
     each(vec![(ClientTextProvenance::UnverifiedClientText, "unverified_client_text")]);
     each(vec![(RetryRule::GateRefused, "gate_refused"), (RetryRule::MechanicalRefused, "mechanical_refused")]);
+    // The limits left are the search's and the client's (step 5a): what the preparation knew became
+    // catalog entries and seals.
     each(vec![
-        (LimitProducer::StepKind, "step_kind"), (LimitProducer::OwnerStep, "owner_step"), (LimitProducer::ProfileSearch, "profile_search"), (LimitProducer::FichaNature, "ficha_nature"),
-        (LimitProducer::OwnerContext, "owner_context"), (LimitProducer::Callees, "callees"), (LimitProducer::ReviewedNote, "reviewed_note"), (LimitProducer::HeaderNote, "header_note"),
-        (LimitProducer::Diagnostics, "diagnostics"), (LimitProducer::RequestNotes, "request_notes"), (LimitProducer::ExcludeTests, "exclude_tests"),
+        (LimitProducer::StepKind, "step_kind"), (LimitProducer::OwnerStep, "owner_step"), (LimitProducer::ProfileSearch, "profile_search"),
+        (LimitProducer::Callees, "callees"), (LimitProducer::RequestNotes, "request_notes"), (LimitProducer::ExcludeTests, "exclude_tests"),
     ]);
-    each(vec![
-        (LimitInput::None, "none"), (LimitInput::Route, "route"), (LimitInput::Request, "request"), (LimitInput::EditionProfile, "edition_profile"),
-        (LimitInput::Edition, "edition"), (LimitInput::SearchReport, "search_report"), (LimitInput::Client, "client"),
-    ]);
+    each(vec![(LimitInput::Route, "route"), (LimitInput::Request, "request"), (LimitInput::EditionProfile, "edition_profile"), (LimitInput::Client, "client")]);
     each(vec![(LimitClass::SystemText, "system_text"), (LimitClass::ClientText, "client_text")]);
     each(vec![(LimitProvenance::SystemFixed, "system_fixed"), (LimitProvenance::SystemGenerated, "system_generated"), (LimitProvenance::UnverifiedClientText, "unverified_client_text"), (LimitProvenance::NotAvailable, "not_available")]);
     each(vec![(QuoteCheckedAgainst::Edition, "edition")]);
@@ -530,9 +475,8 @@ fn every_value_of_every_enum_is_exactly_the_written_one() {
     each(vec![(AdditionReason::GapName, "gap_name")]);
     each(vec![(AdditionRule::GapCycleResolve, "gap_cycle::resolve")]);
     // The versions are numbers, not names, and each artifact has its own.
-    pinned(PackageFormat::V1, json!(1));
-    pinned(PackageFormat::V2, json!(2));
-    pinned(SelectionRecordFormat, json!(2));
+    pinned(PackageFormat::V3, json!(3));
+    pinned(SelectionRecordFormat, json!(3));
 }
 
 /// One optional field: absent is refused, null and a good value are accepted and come back as they
@@ -554,7 +498,7 @@ fn optional_field<T: Serialize + DeserializeOwned>(object: &Value, name: &str, g
 }
 
 #[test]
-fn each_of_the_fifteen_optional_fields_tells_absent_from_null_and_refuses_another_type() {
+fn each_of_the_fourteen_optional_fields_tells_absent_from_null_and_refuses_another_type() {
     let whole = package_literal();
     let edition = &whole["edition"];
     optional_field::<EditionIdentity>(edition, "git_head", json!("h1"), json!(7));
@@ -567,7 +511,6 @@ fn each_of_the_fifteen_optional_fields_tells_absent_from_null_and_refuses_anothe
     let limit = &whole["query"]["limits"][0];
     optional_field::<LimitEntry>(limit, "rule_version", json!("v2"), json!(1));
     optional_field::<LimitEntry>(limit, "basis", json!({ "kind": "execution", "execution": "01-x", "execution_sha256": text('a') }), json!({ "kind": "outro" }));
-    optional_field::<QueryProvenance>(&whole["query"], "project_instructions_sha256", json!(text('c')), json!("X"));
     optional_field::<ReviewedFactRef>(&whole["query"]["reviewed_facts"][0], "record_sha256", json!(text('c')), json!("curto"));
     let field = &whole["query"]["fields"][0];
     optional_field::<FieldGroup>(field, "rule_version", json!("v2"), json!(1));
@@ -582,7 +525,7 @@ fn each_of_the_fifteen_optional_fields_tells_absent_from_null_and_refuses_anothe
     optional_field::<BoundArtifacts>(bound, "claims_context_sha256", json!(text('c')), json!(1));
     optional_field::<BoundArtifacts>(bound, "criteria_sha256", json!(text('c')), json!([]));
     optional_field::<EvidencePackage>(&whole, "origin_kind", json!("hot"), json!("inventario"));
-    optional_field::<EvidencePackage>(&whole, "selection", json!({ "record_format": 2, "record_sha256": text('a'), "suggestions": [], "declared_by": "server" }), json!({ "record_format": 1 }));
+    optional_field::<EvidencePackage>(&whole, "selection", json!({ "record_format": 3, "record_sha256": text('a'), "suggestions": [], "declared_by": "server" }), json!({ "record_format": 2 }));
 }
 
 
@@ -600,54 +543,50 @@ struct Vector {
     /// None when the bytes are not UTF-8: there are no lines to speak of.
     lines: Option<&'static [&'static str]>,
     source_sha256: &'static str,
-    window: Option<(usize, usize, Representation)>,
+    window: Option<(usize, usize)>,
     expected: Expected,
 }
 
 const VECTORS: &[Vector] = &[
     Vector { name: "arquivo_vazio", bytes: b"", lines: Some(&[]), source_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", window: None, expected: Expected::OnlyLines },
-    Vector { name: "lf", bytes: b"a\nb\n", lines: Some(&["a", "b"]), source_sha256: "911169ddaaf146aff539f58c26c489af3b892dff0fe283c1c264c65ae5aa59a2", window: Some((1, 2, Representation::Claims)), expected: Expected::Window { end_line: 2, excerpt: Some("a\nb"), excerpt_sha256: Some("7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78"), line_map: &[(1, "a"), (2, "b")], text_sha256: "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78" } },
-    Vector { name: "crlf", bytes: b"a\r\nb\r\n", lines: Some(&["a", "b"]), source_sha256: "58055bdcc73787eb88c78d36f0b4939e9c5dc1c3ad17e25cc85a6833cf1a0cab", window: Some((1, 2, Representation::Claims)), expected: Expected::Window { end_line: 2, excerpt: Some("a\nb"), excerpt_sha256: Some("7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78"), line_map: &[(1, "a"), (2, "b")], text_sha256: "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78" } },
-    Vector { name: "sem_quebra_final", bytes: b"a\nb", lines: Some(&["a", "b"]), source_sha256: "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78", window: Some((1, 2, Representation::Claims)), expected: Expected::Window { end_line: 2, excerpt: Some("a\nb"), excerpt_sha256: Some("7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78"), line_map: &[(1, "a"), (2, "b")], text_sha256: "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78" } },
-    Vector { name: "ultima_termina_em_cr", bytes: b"a\nb\r", lines: Some(&["a", "b\r"]), source_sha256: "26cb9af06e7a20999b9b050ffbf2cf5d7d5744497167089bf2319fd60872b902", window: Some((1, 2, Representation::Claims)), expected: Expected::Window { end_line: 2, excerpt: Some("a\nb\r"), excerpt_sha256: Some("26cb9af06e7a20999b9b050ffbf2cf5d7d5744497167089bf2319fd60872b902"), line_map: &[(1, "a"), (2, "b\r")], text_sha256: "26cb9af06e7a20999b9b050ffbf2cf5d7d5744497167089bf2319fd60872b902" } },
-    Vector { name: "so_cr_final", bytes: b"a\r", lines: Some(&["a\r"]), source_sha256: "961a57df036f6c4f44ca8a054271c45e823f469bcc439f0255c40974c3e3d131", window: Some((1, 1, Representation::Claims)), expected: Expected::Window { end_line: 1, excerpt: Some("a\r"), excerpt_sha256: Some("961a57df036f6c4f44ca8a054271c45e823f469bcc439f0255c40974c3e3d131"), line_map: &[(1, "a\r")], text_sha256: "961a57df036f6c4f44ca8a054271c45e823f469bcc439f0255c40974c3e3d131" } },
-    Vector { name: "cr_solto", bytes: b"a\rb\nc\n", lines: Some(&["a\rb", "c"]), source_sha256: "0252f0b9ed9f1a78a16cc53f77522edcc06346c533d15afabc22afd913c8c7ae", window: Some((1, 2, Representation::Claims)), expected: Expected::Window { end_line: 2, excerpt: Some("a\rb\nc"), excerpt_sha256: Some("82525e553e1563543b84f4f22b8885b51f55908af1b60364e2fcd9147b21ead1"), line_map: &[(1, "a\rb"), (2, "c")], text_sha256: "82525e553e1563543b84f4f22b8885b51f55908af1b60364e2fcd9147b21ead1" } },
-    Vector { name: "cr_solto_sem_lf", bytes: b"a\rb", lines: Some(&["a\rb"]), source_sha256: "af9081672dd5ef3247a30c2db5b0dafcc9bcf981a26aefb3c55d210d43fcc14e", window: Some((1, 1, Representation::Claims)), expected: Expected::Window { end_line: 1, excerpt: Some("a\rb"), excerpt_sha256: Some("af9081672dd5ef3247a30c2db5b0dafcc9bcf981a26aefb3c55d210d43fcc14e"), line_map: &[(1, "a\rb")], text_sha256: "af9081672dd5ef3247a30c2db5b0dafcc9bcf981a26aefb3c55d210d43fcc14e" } },
-    Vector { name: "cr_cr_lf", bytes: b"x\r\r\ny\n", lines: Some(&["x\r", "y"]), source_sha256: "58db6fe73bfdd39e0835278f99c43bc51e91d2a23129080fb2f2ba5609348c51", window: Some((1, 2, Representation::Claims)), expected: Expected::Window { end_line: 2, excerpt: Some("x\r\ny"), excerpt_sha256: Some("b81d54de3d39c210c9579f8b7f4c0cf68d4394a068c150ae6d2556371675b32d"), line_map: &[(1, "x"), (2, "y")], text_sha256: "9ab9de25768ac172235e119b76362ecddad33878fe9a7792cdddbe47236f9a87" } },
-    Vector { name: "cr_cr_lf_ultima", bytes: b"a\r\r\n", lines: Some(&["a\r"]), source_sha256: "9b03de62b82ec74f8a4266c87c17fd01910ad11179392bdf2d2bd9806771ef78", window: Some((1, 1, Representation::Claims)), expected: Expected::Window { end_line: 1, excerpt: Some("a\r"), excerpt_sha256: Some("961a57df036f6c4f44ca8a054271c45e823f469bcc439f0255c40974c3e3d131"), line_map: &[(1, "a\r")], text_sha256: "961a57df036f6c4f44ca8a054271c45e823f469bcc439f0255c40974c3e3d131" } },
-    Vector { name: "bom", bytes: b"\xef\xbb\xbfa\nb\n", lines: Some(&["\u{feff}a", "b"]), source_sha256: "1220caf912196af70b1b0625cd99989bbb360bf911a109927854227ddbe76e86", window: Some((1, 2, Representation::Claims)), expected: Expected::Window { end_line: 2, excerpt: Some("\u{feff}a\nb"), excerpt_sha256: Some("312eaf073847a5f4d40be348b83d1eab0da5c9bebbf796905c24ce4eee59a219"), line_map: &[(1, "\u{feff}a"), (2, "b")], text_sha256: "312eaf073847a5f4d40be348b83d1eab0da5c9bebbf796905c24ce4eee59a219" } },
-    Vector { name: "fffd_literal", bytes: b"a\xef\xbf\xbdb\n", lines: Some(&["a\u{fffd}b"]), source_sha256: "fbd11afb8989888bd4d2a4eb5021ade171ab8b1e0e0033da75ca967b1b0ec3fc", window: Some((1, 1, Representation::Claims)), expected: Expected::Window { end_line: 1, excerpt: Some("a\u{fffd}b"), excerpt_sha256: Some("05087813392efc16fe8ff448920c6328e53af865df39419436659d9ffda90f7b"), line_map: &[(1, "a\u{fffd}b")], text_sha256: "05087813392efc16fe8ff448920c6328e53af865df39419436659d9ffda90f7b" } },
-    Vector { name: "multibyte", bytes: b"a\xc3\xa7\xc3\xa3o\n\xe6\x97\xa5\xe6\x9c\xac\xe8\xaa\x9e\n\xf0\x9f\x98\x80 fim\n", lines: Some(&["a\u{e7}\u{e3}o", "\u{65e5}\u{672c}\u{8a9e}", "\u{1f600} fim"]), source_sha256: "54248853d67bade98e591df1027ea7ac1831318358dc9d2098299ef059236fbb", window: Some((1, 3, Representation::Claims)), expected: Expected::Window { end_line: 3, excerpt: Some("a\u{e7}\u{e3}o\n\u{65e5}\u{672c}\u{8a9e}\n\u{1f600} fim"), excerpt_sha256: Some("8ff03874954408c4b73389cf6a7d751e01a5b75eceedb43bd878082123b970e3"), line_map: &[(1, "a\u{e7}\u{e3}o"), (2, "\u{65e5}\u{672c}\u{8a9e}"), (3, "\u{1f600} fim")], text_sha256: "8ff03874954408c4b73389cf6a7d751e01a5b75eceedb43bd878082123b970e3" } },
-    Vector { name: "utf8_invalido", bytes: b"a\xff\nb\n", lines: None, source_sha256: "b2cd65a872238fd5c8789a10cb20d92a111a1b867eef7ec15f5b319a11e9cebf", window: Some((1, 2, Representation::Claims)), expected: Expected::Refused("InvalidUtf8") },
-    Vector { name: "vazias_finais_claims", bytes: b"a\n\n\n", lines: Some(&["a", "", ""]), source_sha256: "ca8b171a24094e738954a2c932d1f8fd04a5a4261ab9caef6a63e7f6f7a4ae9f", window: Some((1, 3, Representation::Claims)), expected: Expected::Window { end_line: 1, excerpt: Some("a"), excerpt_sha256: Some("ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"), line_map: &[(1, "a")], text_sha256: "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb" } },
-    Vector { name: "vazias_finais_prosa", bytes: b"a\n\n\n", lines: Some(&["a", "", ""]), source_sha256: "ca8b171a24094e738954a2c932d1f8fd04a5a4261ab9caef6a63e7f6f7a4ae9f", window: Some((1, 3, Representation::Prose)), expected: Expected::Window { end_line: 3, excerpt: None, excerpt_sha256: None, line_map: &[(1, "a"), (2, ""), (3, "")], text_sha256: "a7da489976d0047490617adb4f7a1f27f7af8b52a5176fd002ffe471863520ab" } },
-    Vector { name: "so_espacos", bytes: b"a\n   \n\n", lines: Some(&["a", "   ", ""]), source_sha256: "b3462e6375dad033f74eec14cc8c6c7d674f8b32e6f26c231fde21866a1dd89a", window: Some((1, 3, Representation::Claims)), expected: Expected::Window { end_line: 2, excerpt: Some("a\n   "), excerpt_sha256: Some("5c34dae8fa5414b843390f127ecb86cf5635d78ce3765e658720edf28b13f937"), line_map: &[(1, "a"), (2, "   ")], text_sha256: "5c34dae8fa5414b843390f127ecb86cf5635d78ce3765e658720edf28b13f937" } },
-    Vector { name: "so_tabs", bytes: b"a\n\t\t\n\n", lines: Some(&["a", "\t\t", ""]), source_sha256: "e8056ba501a7ad569844314a270d94c4a016635c19be308121d8831b7df0eff0", window: Some((1, 3, Representation::Claims)), expected: Expected::Window { end_line: 2, excerpt: Some("a\n\t\t"), excerpt_sha256: Some("0a9e301742b45354fc453a2429f22327e013745bc80628f334d081958abee608"), line_map: &[(1, "a"), (2, "\t\t")], text_sha256: "0a9e301742b45354fc453a2429f22327e013745bc80628f334d081958abee608" } },
-    Vector { name: "vazias_internas", bytes: b"a\n\nb\n\n", lines: Some(&["a", "", "b", ""]), source_sha256: "6b628ed55871130e689633f4dd5980dde47e308e5c352784162796e56b73863c", window: Some((1, 4, Representation::Claims)), expected: Expected::Window { end_line: 3, excerpt: Some("a\n\nb"), excerpt_sha256: Some("38022fd2b8dbc5cb3d2cee74e083edbf59e3d4e13d067ebcb5db633d4cff4d8c"), line_map: &[(1, "a"), (2, ""), (3, "b")], text_sha256: "38022fd2b8dbc5cb3d2cee74e083edbf59e3d4e13d067ebcb5db633d4cff4d8c" } },
-    Vector { name: "janela_parcial", bytes: b"l1\nl2\nl3\nl4\nl5\n", lines: Some(&["l1", "l2", "l3", "l4", "l5"]), source_sha256: "7b4d7795f2964691768ffa4bf908374a8c4d01a04196703ce99669740a96c019", window: Some((2, 4, Representation::Claims)), expected: Expected::Window { end_line: 4, excerpt: Some("l2\nl3\nl4"), excerpt_sha256: Some("eb179cccc000cf0b2f032cda9ffd74baa45ba3e3abe1f7ef241c4d9bf37571e7"), line_map: &[(2, "l2"), (3, "l3"), (4, "l4")], text_sha256: "eb179cccc000cf0b2f032cda9ffd74baa45ba3e3abe1f7ef241c4d9bf37571e7" } },
-    Vector { name: "numeros_originais", bytes: b"1\r\n2\r\n3\r\n4\r\n5\r\n6\r\n7\r\n8\r\n9\r\n10\r\n", lines: Some(&["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]), source_sha256: "c6011831661eaa30565bf87a2793de08bec53ff0e8f29c4404869c049925066b", window: Some((7, 9, Representation::Claims)), expected: Expected::Window { end_line: 9, excerpt: Some("7\n8\n9"), excerpt_sha256: Some("7bc59c70c09c6c9ab081e038b2eadfcbae09e8926df1bcc2eefc9e7cb13f70a3"), line_map: &[(7, "7"), (8, "8"), (9, "9")], text_sha256: "7bc59c70c09c6c9ab081e038b2eadfcbae09e8926df1bcc2eefc9e7cb13f70a3" } },
-    Vector { name: "cr_cr_lf_prosa", bytes: b"x\r\r\ny\n", lines: Some(&["x\r", "y"]), source_sha256: "58db6fe73bfdd39e0835278f99c43bc51e91d2a23129080fb2f2ba5609348c51", window: Some((1, 2, Representation::Prose)), expected: Expected::Window { end_line: 2, excerpt: None, excerpt_sha256: None, line_map: &[(1, "x\r"), (2, "y")], text_sha256: "b81d54de3d39c210c9579f8b7f4c0cf68d4394a068c150ae6d2556371675b32d" } },
-    Vector { name: "crlf_prosa", bytes: b"a\r\nb\r\n", lines: Some(&["a", "b"]), source_sha256: "58055bdcc73787eb88c78d36f0b4939e9c5dc1c3ad17e25cc85a6833cf1a0cab", window: Some((1, 2, Representation::Prose)), expected: Expected::Window { end_line: 2, excerpt: None, excerpt_sha256: None, line_map: &[(1, "a"), (2, "b")], text_sha256: "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78" } },
-    Vector { name: "parcial_prosa", bytes: b"l1\nl2\n\nl4\n", lines: Some(&["l1", "l2", "", "l4"]), source_sha256: "2a16a5010b222d06e564ad14eaa2049181170e8f615c172d11a22b334ff1af10", window: Some((2, 3, Representation::Prose)), expected: Expected::Window { end_line: 3, excerpt: None, excerpt_sha256: None, line_map: &[(2, "l2"), (3, "")], text_sha256: "59ad463057c640a69660aeeac8e49bafb8dabf9fda264129265a0a831eba1548" } },
-    Vector { name: "so_vazias_prosa", bytes: b"\n\n", lines: Some(&["", ""]), source_sha256: "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070", window: Some((1, 2, Representation::Prose)), expected: Expected::Window { end_line: 2, excerpt: None, excerpt_sha256: None, line_map: &[(1, ""), (2, "")], text_sha256: "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b" } },
-    Vector { name: "so_vazias_claims", bytes: b"\n\n", lines: Some(&["", ""]), source_sha256: "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070", window: Some((1, 2, Representation::Claims)), expected: Expected::Refused("EmptyAfterTrim") },
-    Vector { name: "fora_do_fim", bytes: b"a\n", lines: Some(&["a"]), source_sha256: "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7", window: Some((1, 2, Representation::Claims)), expected: Expected::Refused("WindowOutOfRange") },
-    Vector { name: "linha_zero", bytes: b"a\n", lines: Some(&["a"]), source_sha256: "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7", window: Some((0, 1, Representation::Claims)), expected: Expected::Refused("WindowOutOfRange") },
-    Vector { name: "fim_antes", bytes: b"a\nb\n", lines: Some(&["a", "b"]), source_sha256: "911169ddaaf146aff539f58c26c489af3b892dff0fe283c1c264c65ae5aa59a2", window: Some((2, 1, Representation::Claims)), expected: Expected::Refused("WindowOutOfRange") },
-    Vector { name: "janela_em_vazio", bytes: b"", lines: Some(&[]), source_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", window: Some((1, 1, Representation::Claims)), expected: Expected::Refused("WindowOutOfRange") },
+    Vector { name: "lf", bytes: b"a\nb\n", lines: Some(&["a", "b"]), source_sha256: "911169ddaaf146aff539f58c26c489af3b892dff0fe283c1c264c65ae5aa59a2", window: Some((1, 2)), expected: Expected::Window { end_line: 2, excerpt: Some("a\nb"), excerpt_sha256: Some("7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78"), line_map: &[(1, "a"), (2, "b")], text_sha256: "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78" } },
+    Vector { name: "crlf", bytes: b"a\r\nb\r\n", lines: Some(&["a", "b"]), source_sha256: "58055bdcc73787eb88c78d36f0b4939e9c5dc1c3ad17e25cc85a6833cf1a0cab", window: Some((1, 2)), expected: Expected::Window { end_line: 2, excerpt: Some("a\nb"), excerpt_sha256: Some("7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78"), line_map: &[(1, "a"), (2, "b")], text_sha256: "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78" } },
+    Vector { name: "sem_quebra_final", bytes: b"a\nb", lines: Some(&["a", "b"]), source_sha256: "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78", window: Some((1, 2)), expected: Expected::Window { end_line: 2, excerpt: Some("a\nb"), excerpt_sha256: Some("7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78"), line_map: &[(1, "a"), (2, "b")], text_sha256: "7e18f737311b2dc3b2f269dd78396b0351f14fb66efa879f768cb23181883c78" } },
+    Vector { name: "ultima_termina_em_cr", bytes: b"a\nb\r", lines: Some(&["a", "b\r"]), source_sha256: "26cb9af06e7a20999b9b050ffbf2cf5d7d5744497167089bf2319fd60872b902", window: Some((1, 2)), expected: Expected::Window { end_line: 2, excerpt: Some("a\nb\r"), excerpt_sha256: Some("26cb9af06e7a20999b9b050ffbf2cf5d7d5744497167089bf2319fd60872b902"), line_map: &[(1, "a"), (2, "b\r")], text_sha256: "26cb9af06e7a20999b9b050ffbf2cf5d7d5744497167089bf2319fd60872b902" } },
+    Vector { name: "so_cr_final", bytes: b"a\r", lines: Some(&["a\r"]), source_sha256: "961a57df036f6c4f44ca8a054271c45e823f469bcc439f0255c40974c3e3d131", window: Some((1, 1)), expected: Expected::Window { end_line: 1, excerpt: Some("a\r"), excerpt_sha256: Some("961a57df036f6c4f44ca8a054271c45e823f469bcc439f0255c40974c3e3d131"), line_map: &[(1, "a\r")], text_sha256: "961a57df036f6c4f44ca8a054271c45e823f469bcc439f0255c40974c3e3d131" } },
+    Vector { name: "cr_solto", bytes: b"a\rb\nc\n", lines: Some(&["a\rb", "c"]), source_sha256: "0252f0b9ed9f1a78a16cc53f77522edcc06346c533d15afabc22afd913c8c7ae", window: Some((1, 2)), expected: Expected::Window { end_line: 2, excerpt: Some("a\rb\nc"), excerpt_sha256: Some("82525e553e1563543b84f4f22b8885b51f55908af1b60364e2fcd9147b21ead1"), line_map: &[(1, "a\rb"), (2, "c")], text_sha256: "82525e553e1563543b84f4f22b8885b51f55908af1b60364e2fcd9147b21ead1" } },
+    Vector { name: "cr_solto_sem_lf", bytes: b"a\rb", lines: Some(&["a\rb"]), source_sha256: "af9081672dd5ef3247a30c2db5b0dafcc9bcf981a26aefb3c55d210d43fcc14e", window: Some((1, 1)), expected: Expected::Window { end_line: 1, excerpt: Some("a\rb"), excerpt_sha256: Some("af9081672dd5ef3247a30c2db5b0dafcc9bcf981a26aefb3c55d210d43fcc14e"), line_map: &[(1, "a\rb")], text_sha256: "af9081672dd5ef3247a30c2db5b0dafcc9bcf981a26aefb3c55d210d43fcc14e" } },
+    Vector { name: "cr_cr_lf", bytes: b"x\r\r\ny\n", lines: Some(&["x\r", "y"]), source_sha256: "58db6fe73bfdd39e0835278f99c43bc51e91d2a23129080fb2f2ba5609348c51", window: Some((1, 2)), expected: Expected::Window { end_line: 2, excerpt: Some("x\r\ny"), excerpt_sha256: Some("b81d54de3d39c210c9579f8b7f4c0cf68d4394a068c150ae6d2556371675b32d"), line_map: &[(1, "x"), (2, "y")], text_sha256: "9ab9de25768ac172235e119b76362ecddad33878fe9a7792cdddbe47236f9a87" } },
+    Vector { name: "cr_cr_lf_ultima", bytes: b"a\r\r\n", lines: Some(&["a\r"]), source_sha256: "9b03de62b82ec74f8a4266c87c17fd01910ad11179392bdf2d2bd9806771ef78", window: Some((1, 1)), expected: Expected::Window { end_line: 1, excerpt: Some("a\r"), excerpt_sha256: Some("961a57df036f6c4f44ca8a054271c45e823f469bcc439f0255c40974c3e3d131"), line_map: &[(1, "a\r")], text_sha256: "961a57df036f6c4f44ca8a054271c45e823f469bcc439f0255c40974c3e3d131" } },
+    Vector { name: "bom", bytes: b"\xef\xbb\xbfa\nb\n", lines: Some(&["\u{feff}a", "b"]), source_sha256: "1220caf912196af70b1b0625cd99989bbb360bf911a109927854227ddbe76e86", window: Some((1, 2)), expected: Expected::Window { end_line: 2, excerpt: Some("\u{feff}a\nb"), excerpt_sha256: Some("312eaf073847a5f4d40be348b83d1eab0da5c9bebbf796905c24ce4eee59a219"), line_map: &[(1, "\u{feff}a"), (2, "b")], text_sha256: "312eaf073847a5f4d40be348b83d1eab0da5c9bebbf796905c24ce4eee59a219" } },
+    Vector { name: "fffd_literal", bytes: b"a\xef\xbf\xbdb\n", lines: Some(&["a\u{fffd}b"]), source_sha256: "fbd11afb8989888bd4d2a4eb5021ade171ab8b1e0e0033da75ca967b1b0ec3fc", window: Some((1, 1)), expected: Expected::Window { end_line: 1, excerpt: Some("a\u{fffd}b"), excerpt_sha256: Some("05087813392efc16fe8ff448920c6328e53af865df39419436659d9ffda90f7b"), line_map: &[(1, "a\u{fffd}b")], text_sha256: "05087813392efc16fe8ff448920c6328e53af865df39419436659d9ffda90f7b" } },
+    Vector { name: "multibyte", bytes: b"a\xc3\xa7\xc3\xa3o\n\xe6\x97\xa5\xe6\x9c\xac\xe8\xaa\x9e\n\xf0\x9f\x98\x80 fim\n", lines: Some(&["a\u{e7}\u{e3}o", "\u{65e5}\u{672c}\u{8a9e}", "\u{1f600} fim"]), source_sha256: "54248853d67bade98e591df1027ea7ac1831318358dc9d2098299ef059236fbb", window: Some((1, 3)), expected: Expected::Window { end_line: 3, excerpt: Some("a\u{e7}\u{e3}o\n\u{65e5}\u{672c}\u{8a9e}\n\u{1f600} fim"), excerpt_sha256: Some("8ff03874954408c4b73389cf6a7d751e01a5b75eceedb43bd878082123b970e3"), line_map: &[(1, "a\u{e7}\u{e3}o"), (2, "\u{65e5}\u{672c}\u{8a9e}"), (3, "\u{1f600} fim")], text_sha256: "8ff03874954408c4b73389cf6a7d751e01a5b75eceedb43bd878082123b970e3" } },
+    Vector { name: "utf8_invalido", bytes: b"a\xff\nb\n", lines: None, source_sha256: "b2cd65a872238fd5c8789a10cb20d92a111a1b867eef7ec15f5b319a11e9cebf", window: Some((1, 2)), expected: Expected::Refused("InvalidUtf8") },
+    Vector { name: "vazias_finais_claims", bytes: b"a\n\n\n", lines: Some(&["a", "", ""]), source_sha256: "ca8b171a24094e738954a2c932d1f8fd04a5a4261ab9caef6a63e7f6f7a4ae9f", window: Some((1, 3)), expected: Expected::Window { end_line: 1, excerpt: Some("a"), excerpt_sha256: Some("ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"), line_map: &[(1, "a")], text_sha256: "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb" } },
+    Vector { name: "so_espacos", bytes: b"a\n   \n\n", lines: Some(&["a", "   ", ""]), source_sha256: "b3462e6375dad033f74eec14cc8c6c7d674f8b32e6f26c231fde21866a1dd89a", window: Some((1, 3)), expected: Expected::Window { end_line: 2, excerpt: Some("a\n   "), excerpt_sha256: Some("5c34dae8fa5414b843390f127ecb86cf5635d78ce3765e658720edf28b13f937"), line_map: &[(1, "a"), (2, "   ")], text_sha256: "5c34dae8fa5414b843390f127ecb86cf5635d78ce3765e658720edf28b13f937" } },
+    Vector { name: "so_tabs", bytes: b"a\n\t\t\n\n", lines: Some(&["a", "\t\t", ""]), source_sha256: "e8056ba501a7ad569844314a270d94c4a016635c19be308121d8831b7df0eff0", window: Some((1, 3)), expected: Expected::Window { end_line: 2, excerpt: Some("a\n\t\t"), excerpt_sha256: Some("0a9e301742b45354fc453a2429f22327e013745bc80628f334d081958abee608"), line_map: &[(1, "a"), (2, "\t\t")], text_sha256: "0a9e301742b45354fc453a2429f22327e013745bc80628f334d081958abee608" } },
+    Vector { name: "vazias_internas", bytes: b"a\n\nb\n\n", lines: Some(&["a", "", "b", ""]), source_sha256: "6b628ed55871130e689633f4dd5980dde47e308e5c352784162796e56b73863c", window: Some((1, 4)), expected: Expected::Window { end_line: 3, excerpt: Some("a\n\nb"), excerpt_sha256: Some("38022fd2b8dbc5cb3d2cee74e083edbf59e3d4e13d067ebcb5db633d4cff4d8c"), line_map: &[(1, "a"), (2, ""), (3, "b")], text_sha256: "38022fd2b8dbc5cb3d2cee74e083edbf59e3d4e13d067ebcb5db633d4cff4d8c" } },
+    Vector { name: "janela_parcial", bytes: b"l1\nl2\nl3\nl4\nl5\n", lines: Some(&["l1", "l2", "l3", "l4", "l5"]), source_sha256: "7b4d7795f2964691768ffa4bf908374a8c4d01a04196703ce99669740a96c019", window: Some((2, 4)), expected: Expected::Window { end_line: 4, excerpt: Some("l2\nl3\nl4"), excerpt_sha256: Some("eb179cccc000cf0b2f032cda9ffd74baa45ba3e3abe1f7ef241c4d9bf37571e7"), line_map: &[(2, "l2"), (3, "l3"), (4, "l4")], text_sha256: "eb179cccc000cf0b2f032cda9ffd74baa45ba3e3abe1f7ef241c4d9bf37571e7" } },
+    Vector { name: "numeros_originais", bytes: b"1\r\n2\r\n3\r\n4\r\n5\r\n6\r\n7\r\n8\r\n9\r\n10\r\n", lines: Some(&["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]), source_sha256: "c6011831661eaa30565bf87a2793de08bec53ff0e8f29c4404869c049925066b", window: Some((7, 9)), expected: Expected::Window { end_line: 9, excerpt: Some("7\n8\n9"), excerpt_sha256: Some("7bc59c70c09c6c9ab081e038b2eadfcbae09e8926df1bcc2eefc9e7cb13f70a3"), line_map: &[(7, "7"), (8, "8"), (9, "9")], text_sha256: "7bc59c70c09c6c9ab081e038b2eadfcbae09e8926df1bcc2eefc9e7cb13f70a3" } },
+    Vector { name: "so_vazias_claims", bytes: b"\n\n", lines: Some(&["", ""]), source_sha256: "75a11da44c802486bc6f65640aa48a730f0f684c5c07a42ba3cd1735eb3fb070", window: Some((1, 2)), expected: Expected::Refused("EmptyAfterTrim") },
+    Vector { name: "fora_do_fim", bytes: b"a\n", lines: Some(&["a"]), source_sha256: "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7", window: Some((1, 2)), expected: Expected::Refused("WindowOutOfRange") },
+    Vector { name: "linha_zero", bytes: b"a\n", lines: Some(&["a"]), source_sha256: "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7", window: Some((0, 1)), expected: Expected::Refused("WindowOutOfRange") },
+    Vector { name: "fim_antes", bytes: b"a\nb\n", lines: Some(&["a", "b"]), source_sha256: "911169ddaaf146aff539f58c26c489af3b892dff0fe283c1c264c65ae5aa59a2", window: Some((2, 1)), expected: Expected::Refused("WindowOutOfRange") },
+    Vector { name: "janela_em_vazio", bytes: b"", lines: Some(&[]), source_sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", window: Some((1, 1)), expected: Expected::Refused("WindowOutOfRange") },
 ];
 
 #[test]
 fn the_vectors_of_lines_v1_are_reproduced_to_the_last_character_and_hash() {
-    assert_eq!(VECTORS.len(), 30);
+    // 30 until step 5a; the 5 of the prose form left with it.
+    assert_eq!(VECTORS.len(), 25);
     for v in VECTORS {
         assert_eq!(source_sha256(v.bytes).as_str(), v.source_sha256, "{}: source", v.name);
         match v.lines {
             Some(lines) => assert_eq!(snapshot_lines(v.bytes).unwrap(), lines, "{}: lines", v.name),
             None => assert!(snapshot_lines(v.bytes).is_err(), "{}: lines", v.name),
         }
-        let Some((start, end, representation)) = v.window else { continue };
-        let result = normalize_window(v.bytes, start, end, representation);
+        let Some((start, end)) = v.window else { continue };
+        let result = normalize_window(v.bytes, start, end);
         match &v.expected {
             Expected::OnlyLines => unreachable!("{}", v.name),
             Expected::Refused(kind) => {
@@ -674,82 +613,16 @@ fn the_vectors_of_lines_v1_are_reproduced_to_the_last_character_and_hash() {
 #[test]
 fn invalid_bytes_are_refused_and_say_where_never_replaced() {
     assert_eq!(snapshot_lines(b"a\xFF\nb\n"), Err(NormalizationError::InvalidUtf8 { valid_up_to: 1 }));
-    assert_eq!(normalize_window(b"ok\n\xC3\x28\n", 1, 1, Representation::Claims), Err(NormalizationError::InvalidUtf8 { valid_up_to: 3 }));
-    assert_eq!(normalize_window(b"ok\n\xC3\x28\n", 1, 1, Representation::Prose), Err(NormalizationError::InvalidUtf8 { valid_up_to: 3 }));
+    assert_eq!(normalize_window(b"ok\n\xC3\x28\n", 1, 1), Err(NormalizationError::InvalidUtf8 { valid_up_to: 3 }));
     assert!(NormalizationError::InvalidUtf8 { valid_up_to: 1 }.to_string().contains("not UTF-8"));
 }
 
 #[test]
 fn a_window_is_never_clamped_to_fit() {
-    assert_eq!(normalize_window(b"a\n", 1, 2, Representation::Prose), Err(NormalizationError::WindowOutOfRange { start_line: 1, end_line: 2, lines: 1 }));
-    assert_eq!(normalize_window(b"a\n", 0, 1, Representation::Prose), Err(NormalizationError::WindowOutOfRange { start_line: 0, end_line: 1, lines: 1 }));
-    assert_eq!(normalize_window(b"a\nb\n", 2, 1, Representation::Claims), Err(NormalizationError::WindowOutOfRange { start_line: 2, end_line: 1, lines: 2 }));
-    assert_eq!(normalize_window(b"", 1, 1, Representation::Claims), Err(NormalizationError::WindowOutOfRange { start_line: 1, end_line: 1, lines: 0 }));
-    // Only empty lines: claims has nothing left and says so, with no made-up range; prose keeps them.
-    assert_eq!(normalize_window(b"\n\n", 1, 2, Representation::Claims), Err(NormalizationError::EmptyAfterTrim { start_line: 1, end_line: 2 }));
-    assert_eq!(normalize_window(b"\n\n", 1, 2, Representation::Prose).unwrap().line_map.len(), 2);
-}
-
-// The real path of the prose form: what `prepare` writes into the query, over the same bytes.
-const REAL_SOURCES: [(&str, &[u8]); 5] = [
-    ("src/crlf.rs", b"// topo\r\npub fn a() -> u32 {\r\n    1   \r\n}\r\npub fn b() -> u32 {\r\n\t2\r\n}\r\n\r\npub fn c() -> u32 { 3 }\r\n"),
-    ("src/mistura.rs", b"pub fn d() -> u32 {\n    // cr solto\rno meio\n    // dois cr no fim\r\r\n    4\r\n}\n"),
-    ("src/semfim.rs", b"pub fn e() -> u32 {\n    5\n}"),
-    ("src/bom.rs", b"\xEF\xBB\xBFpub fn g() -> u32 { 7 }\n"),
-    ("src/vazias.rs", b"pub fn h() -> u32 { 8 }\n\n\n   \n\n"),
-];
-
-#[test]
-fn prose_windows_are_the_lines_prepare_writes_into_the_query() {
-    let dir = std::env::temp_dir().join(format!("librarian-lines-v1-{}", std::process::id()));
-    let _ = std::fs::remove_dir_all(&dir);
-    std::fs::create_dir_all(dir.join("src")).unwrap();
-    for (path, bytes) in REAL_SOURCES {
-        std::fs::write(dir.join(path), bytes).unwrap();
-    }
-    let edition = dir.join("edition");
-    librarian_ingest::generate(&dir, &librarian_ingest::Config { project: "lines".into(), inputs: vec!["src".into()] }, &edition).unwrap();
-    let catalog = librarian_ingest::Catalog::load(&edition).unwrap();
-    let target = |path: &str, name: &str, line: usize| json!({ "path": path, "symbol_name": name, "declaration_line": line });
-    let cases = [
-        vec![target("src/crlf.rs", "a", 2), target("src/crlf.rs", "b", 5)],
-        vec![target("src/crlf.rs", "a", 2), target("src/crlf.rs", "c", 9)],
-        vec![target("src/mistura.rs", "d", 1)],
-        vec![target("src/semfim.rs", "e", 1)],
-        vec![target("src/bom.rs", "g", 1)],
-        vec![target("src/vazias.rs", "h", 1)],
-        vec![target("src/mistura.rs", "d", 1), target("src/vazias.rs", "h", 1), target("src/bom.rs", "g", 1)],
-    ];
-    let mut windows = 0;
-    for targets in &cases {
-        for radius in [0, 2] {
-            let request: librarian_ingest::prepare::Request = serde_json::from_value(json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "radius": radius, "numbered_lines": true, "targets": targets, "gathered": true })).unwrap();
-            let prepared = librarian_ingest::prepare::prepare(&catalog, &request).unwrap();
-            let query: Value = serde_json::from_str(prepared.query.query_json().unwrap()).unwrap();
-            let evidence = &query["evidence"];
-            // One ficha keeps its lines inline; several share blocks.
-            let blocks: Vec<(Value, Value)> = match evidence["contexts"].as_array() {
-                Some(blocks) => blocks.iter().map(|b| {
-                    let source = evidence["selections"].as_array().unwrap().iter().map(|s| &s["source"]).find(|s| s["id"] == b["source_id"]).unwrap();
-                    (source.clone(), b.clone())
-                }).collect(),
-                None => vec![(evidence["source"].clone(), evidence["source"]["context"].clone())],
-            };
-            for (source, block) in blocks {
-                let path = source["path"].as_str().unwrap();
-                let bytes = REAL_SOURCES.iter().find(|(p, _)| *p == path).unwrap().1;
-                assert_eq!(source["sha256"].as_str().unwrap(), source_sha256(bytes).as_str(), "{path}");
-                let (start, end) = (block["start_line"].as_u64().unwrap() as usize, block["end_line"].as_u64().unwrap() as usize);
-                let window = normalize_window(bytes, start, end, Representation::Prose).unwrap();
-                let lines: Vec<(u64, String)> = block["lines"].as_array().unwrap().iter().map(|l| (l["number"].as_u64().unwrap(), l["text"].as_str().unwrap().to_owned())).collect();
-                let ours: Vec<(u64, String)> = window.line_map.iter().map(|l| (l.number as u64, l.text.clone())).collect();
-                assert_eq!(ours, lines, "{path}:{start}-{end}, radius {radius}");
-                windows += 1;
-            }
-        }
-    }
-    let _ = std::fs::remove_dir_all(&dir);
-    assert!(windows >= 16, "{windows}");
+    assert_eq!(normalize_window(b"a\nb\n", 2, 1), Err(NormalizationError::WindowOutOfRange { start_line: 2, end_line: 1, lines: 2 }));
+    assert_eq!(normalize_window(b"", 1, 1), Err(NormalizationError::WindowOutOfRange { start_line: 1, end_line: 1, lines: 0 }));
+    // Only empty lines: nothing is left, and it says so, with no made-up range.
+    assert_eq!(normalize_window(b"\n\n", 1, 2), Err(NormalizationError::EmptyAfterTrim { start_line: 1, end_line: 2 }));
 }
 
 // Fichas and units, from real preparations of a small project wherever the case can happen, and from
@@ -835,7 +708,8 @@ impl Case {
     /// The claims form's items, by the rule its context follows: the query's windows, with their last
     /// empty lines gone, and a window with nothing left is not an item.
     fn claims(&self) -> Vec<(String, String, usize, usize, String)> {
-        let query = self.query_value();
+        // A query that is not JSON has no items; the composition says what is wrong with it.
+        let Ok(query) = serde_json::from_str::<Value>(&self.query) else { return vec![] };
         let evidence = &query["evidence"];
         let windows: Vec<(String, String, Value)> = match evidence["contexts"].as_array() {
             Some(blocks) => blocks
@@ -867,11 +741,6 @@ fn claims_view(items: &[(String, String, usize, usize, String)]) -> Vec<ClaimsEv
     items.iter().map(|(id, path, start_line, end_line, excerpt)| ClaimsEvidence { id, path, start_line: *start_line, end_line: *end_line, excerpt }).collect()
 }
 
-fn prose(case: &Case) -> Result<ComposedEvidence, CompositionError> {
-    let snapshots = case.inputs();
-    compose(&CompositionInput { query_json: &case.query, seeds: &case.composition.fichas, radius: case.composition.radius, form: Form::Prose, snapshots: &snapshots })
-}
-
 fn claims(case: &Case) -> Result<ComposedEvidence, CompositionError> {
     let snapshots = case.inputs();
     let items = case.claims();
@@ -879,9 +748,12 @@ fn claims(case: &Case) -> Result<ComposedEvidence, CompositionError> {
     compose(&CompositionInput { query_json: &case.query, seeds: &case.composition.fichas, radius: case.composition.radius, form: Form::Claims(&view), snapshots: &snapshots })
 }
 
-fn check_prose(case: &Case, composed: &ComposedEvidence) -> Result<(), CompositionError> {
+/// The check of a composition in the claims form (the only one since step 5a), over the case's items.
+fn check_claims(case: &Case, composed: &ComposedEvidence) -> Result<(), CompositionError> {
     let snapshots = case.inputs();
-    check(composed, &CompositionInput { query_json: &case.query, seeds: &case.composition.fichas, radius: case.composition.radius, form: Form::Prose, snapshots: &snapshots })
+    let items = case.claims();
+    let view = claims_view(&items);
+    check(composed, &CompositionInput { query_json: &case.query, seeds: &case.composition.fichas, radius: case.composition.radius, form: Form::Claims(&view), snapshots: &snapshots })
 }
 
 fn with_query(case: &mut Case, change: impl FnOnce(&mut Value)) {
@@ -920,7 +792,7 @@ fn sha(bytes: &[u8]) -> String {
 fn a_single_ficha_is_its_own_unit_named_after_it() {
     let catalog = edition(&PROJECT);
     let case = Case::of(&catalog, vec![target("src/a.rs", "um", 1)], 0);
-    let composed = prose(&case).unwrap();
+    let composed = claims(&case).unwrap();
     assert_eq!(windows(&composed), [("E1", "src/a.rs", 1, 3)]);
     assert_eq!(links(&composed), [("E1", "E1")]);
     let (ficha, unit) = (&composed.fichas[0], &composed.units[0]);
@@ -934,9 +806,9 @@ fn a_single_ficha_is_its_own_unit_named_after_it() {
 #[test]
 fn several_fichas_go_into_one_unit_when_the_query_put_them_there() {
     let catalog = edition(&PROJECT);
-    let reviewed = json!({ "id": "F1", "statement": "s", "authorship": "a", "path": "src/a.rs", "line": 5, "end_line": 5, "citations": [{ "path": "src/a.rs", "start_line": 5, "end_line": 5, "quote": "    2;" }] });
+    let reviewed = json!({ "id": "F1", "statement": "s", "seals": ["FACTS_APPROVED_BY_AGENT"], "path": "src/a.rs", "line": 5, "end_line": 5, "citations": [{ "path": "src/a.rs", "start_line": 5, "end_line": 5, "quote": "    2;" }] });
     let case = Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "targets": [target("src/a.rs", "dois", 4)], "reviewed_facts": [reviewed] }));
-    let composed = prose(&case).unwrap();
+    let composed = claims(&case).unwrap();
     assert_eq!(windows(&composed), [("CTX_1", "src/a.rs", 4, 6)]);
     assert_eq!(links(&composed), [("E1", "CTX_1"), ("F1", "CTX_1")]);
     let f = &composed.fichas[1];
@@ -947,7 +819,7 @@ fn several_fichas_go_into_one_unit_when_the_query_put_them_there() {
 fn different_sources_are_different_units() {
     let catalog = edition(&PROJECT);
     let case = Case::of(&catalog, vec![target("src/a.rs", "um", 1), target("src/b.rs", "outra", 1)], 0);
-    let composed = prose(&case).unwrap();
+    let composed = claims(&case).unwrap();
     assert_eq!(windows(&composed), [("CTX_1", "src/a.rs", 1, 3), ("CTX_2", "src/b.rs", 1, 1)]);
     assert_eq!(links(&composed), [("E1", "CTX_1"), ("E2", "CTX_2")]);
     assert_eq!(composed.units[0].source_sha256.as_str(), sha(A_RS));
@@ -965,7 +837,7 @@ fn a_ficha_the_query_ties_to_no_unit_is_refused() {
     with_query(&mut case, |q| {
         q["evidence"]["selections"][0]["source"]["context"].as_object_mut().unwrap().remove("context_id");
     });
-    assert_eq!(violation(prose(&case)), Violation::FichaWithoutUnit { ficha: "E1".into() });
+    assert_eq!(violation(claims(&case)), Violation::FichaWithoutUnit { ficha: "E1".into() });
 }
 
 #[test]
@@ -976,7 +848,7 @@ fn a_unit_no_ficha_points_to_is_refused() {
         extra["id"] = json!("CTX_9");
         q["evidence"]["contexts"].as_array_mut().unwrap().push(extra);
     });
-    assert_eq!(violation(prose(&case)), Violation::UnitWithoutFicha { unit: "CTX_9".into() });
+    assert_eq!(violation(claims(&case)), Violation::UnitWithoutFicha { unit: "CTX_9".into() });
 }
 
 #[test]
@@ -985,64 +857,64 @@ fn a_ficha_naming_a_unit_that_does_not_exist_is_refused() {
     with_query(&mut case, |q| {
         q["evidence"]["selections"][1]["source"]["context"]["context_id"] = json!("CTX_9");
     });
-    assert_eq!(violation(prose(&case)), Violation::FichaUnitUnknown { ficha: "E2".into(), unit: "CTX_9".into() });
+    assert_eq!(violation(claims(&case)), Violation::FichaUnitUnknown { ficha: "E2".into(), unit: "CTX_9".into() });
 }
 
 #[test]
 fn a_ficha_and_its_unit_in_different_sources_are_refused() {
     let catalog = edition(&PROJECT);
     let mut case = Case::of(&catalog, vec![target("src/a.rs", "um", 1), target("src/b.rs", "outra", 1)], 0);
-    let composed = prose(&case).unwrap();
+    let composed = claims(&case).unwrap();
     let expected = Violation::FichaOtherSource { ficha: "E1".into(), unit: "CTX_1".into() };
     let mut moved = composed.clone();
     moved.fichas[0].path = "src/b.rs".into();
-    assert_eq!(violation_of(check_prose(&case, &moved)), expected);
+    assert_eq!(violation_of(check_claims(&case, &moved)), expected);
     // The link says the other source, and only the link: nothing about the lines is wrong.
     let mut linked = composed.clone();
     linked.fichas[0].unit = UnitId("CTX_2".into());
     linked.fichas[0].start_line = 1;
     linked.fichas[0].end_line = 1;
-    assert_eq!(violation_of(check_prose(&case, &linked)), Violation::FichaOtherSource { ficha: "E1".into(), unit: "CTX_2".into() });
+    assert_eq!(violation_of(check_claims(&case, &linked)), Violation::FichaOtherSource { ficha: "E1".into(), unit: "CTX_2".into() });
     // What the preparation knows says another path, and the result does not.
     let original = case.composition.fichas[0].path.clone();
     case.composition.fichas[0].path = "src/b.rs".into();
-    assert_eq!(violation_of(check_prose(&case, &composed)), expected);
+    assert_eq!(violation_of(check_claims(&case, &composed)), expected);
     case.composition.fichas[0].path = original;
     // Same path, another source id or another edition's hash for it.
     case.composition.fichas[0].source_id = "src:outra".into();
-    assert_eq!(violation_of(check_prose(&case, &composed)), expected);
+    assert_eq!(violation_of(check_claims(&case, &composed)), expected);
     case.composition.fichas[0].source_id = composed.units[0].source_id.clone();
     case.composition.fichas[0].source_sha256 = text('e');
-    assert_eq!(violation_of(check_prose(&case, &composed)), expected);
+    assert_eq!(violation_of(check_claims(&case, &composed)), expected);
 }
 
 #[test]
 fn a_ficha_outside_its_window_is_refused_on_either_side() {
     let catalog = edition(&PROJECT);
     let case = Case::of(&catalog, vec![target("src/a.rs", "tres", 8), target("src/a.rs", "um", 1)], 0);
-    let composed = prose(&case).unwrap();
+    let composed = claims(&case).unwrap();
     assert_eq!(windows(&composed), [("CTX_1", "src/a.rs", 1, 3), ("CTX_2", "src/a.rs", 8, 10)]);
     let expected = Violation::FichaOutsideWindow { ficha: "E1".into(), unit: "CTX_2".into() };
     let mut past = composed.clone();
     past.fichas[0].end_line = 11;
-    assert_eq!(violation_of(check_prose(&case, &past)), expected);
+    assert_eq!(violation_of(check_claims(&case, &past)), expected);
     let mut before = composed.clone();
     before.fichas[0].start_line = 7;
-    assert_eq!(violation_of(check_prose(&case, &before)), expected);
+    assert_eq!(violation_of(check_claims(&case, &before)), expected);
     let mut upside_down = composed.clone();
     upside_down.fichas[0].end_line = 7;
     upside_down.fichas[0].start_line = 8;
-    assert_eq!(violation_of(check_prose(&case, &upside_down)), expected);
+    assert_eq!(violation_of(check_claims(&case, &upside_down)), expected);
 }
 
 #[test]
 fn contiguous_windows_are_one_unit_and_separate_ones_are_not() {
     let catalog = edition(&PROJECT);
-    let touching = prose(&Case::of(&catalog, vec![target("src/a.rs", "um", 1), target("src/a.rs", "dois", 4)], 0)).unwrap();
+    let touching = claims(&Case::of(&catalog, vec![target("src/a.rs", "um", 1), target("src/a.rs", "dois", 4)], 0)).unwrap();
     assert_eq!(windows(&touching), [("CTX_1", "src/a.rs", 1, 6)]);
     assert_eq!(links(&touching), [("E1", "CTX_1"), ("E2", "CTX_1")]);
     // One empty line between them is enough to keep them apart.
-    let apart = prose(&Case::of(&catalog, vec![target("src/a.rs", "dois", 4), target("src/a.rs", "tres", 8)], 0)).unwrap();
+    let apart = claims(&Case::of(&catalog, vec![target("src/a.rs", "dois", 4), target("src/a.rs", "tres", 8)], 0)).unwrap();
     assert_eq!(windows(&apart), [("CTX_1", "src/a.rs", 4, 6), ("CTX_2", "src/a.rs", 8, 10)]);
     assert_eq!(links(&apart), [("E1", "CTX_1"), ("E2", "CTX_2")]);
 }
@@ -1050,7 +922,7 @@ fn contiguous_windows_are_one_unit_and_separate_ones_are_not() {
 #[test]
 fn overlapping_windows_are_one_unit() {
     let catalog = edition(&PROJECT);
-    let composed = prose(&Case::of(&catalog, vec![target("src/a.rs", "dois", 4), target("src/a.rs", "tres", 8)], 1)).unwrap();
+    let composed = claims(&Case::of(&catalog, vec![target("src/a.rs", "dois", 4), target("src/a.rs", "tres", 8)], 1)).unwrap();
     assert_eq!(windows(&composed), [("CTX_1", "src/a.rs", 3, 11)]);
     assert_eq!(links(&composed), [("E1", "CTX_1"), ("E2", "CTX_1")]);
 }
@@ -1058,7 +930,7 @@ fn overlapping_windows_are_one_unit() {
 #[test]
 fn a_method_inside_its_class_shares_the_unit_of_the_class() {
     let catalog = edition(&PROJECT);
-    let composed = prose(&Case::of(&catalog, vec![target("src/c.py", "C", 1), target("src/c.py", "m", 2)], 0)).unwrap();
+    let composed = claims(&Case::of(&catalog, vec![target("src/c.py", "C", 1), target("src/c.py", "m", 2)], 0)).unwrap();
     assert_eq!(windows(&composed), [("CTX_1", "src/c.py", 1, 6)]);
     assert_eq!(links(&composed), [("E1", "CTX_1"), ("E2", "CTX_1")]);
     assert_eq!((composed.fichas[0].start_line, composed.fichas[0].end_line), (1, 6));
@@ -1069,7 +941,7 @@ fn a_method_inside_its_class_shares_the_unit_of_the_class() {
 fn radius_zero_is_the_ficha_and_nothing_else() {
     let case = Case::of(&edition(&PROJECT), vec![target("src/a.rs", "dois", 4)], 0);
     assert_eq!(case.composition.radius, 0);
-    let composed = prose(&case).unwrap();
+    let composed = claims(&case).unwrap();
     assert_eq!(windows(&composed), [("E1", "src/a.rs", 4, 6)]);
     assert_eq!(composed.units[0].text_sha256.as_str(), sha(b"fn dois() {\n    2;\n}"));
 }
@@ -1079,15 +951,17 @@ fn a_radius_widens_up_to_the_ends_of_the_source_and_must_be_the_one_the_query_us
     let catalog = edition(&PROJECT);
     let case = Case::of(&catalog, vec![target("src/a.rs", "dois", 4)], 1);
     assert_eq!(case.composition.radius, 1);
-    assert_eq!(windows(&prose(&case).unwrap()), [("E1", "src/a.rs", 3, 7)]);
+    assert_eq!(windows(&claims(&case).unwrap()), [("E1", "src/a.rs", 3, 7)]);
     assert_eq!(case.query_value()["evidence"]["source"]["context"]["requested_radius"], 1);
     // Stops at the first line and at the last.
-    assert_eq!(windows(&prose(&Case::of(&catalog, vec![target("src/a.rs", "um", 1)], 2)).unwrap()), [("E1", "src/a.rs", 1, 5)]);
-    assert_eq!(windows(&prose(&Case::of(&catalog, vec![target("src/a.rs", "tres", 8)], 50)).unwrap()), [("E1", "src/a.rs", 1, 12)]);
+    assert_eq!(windows(&claims(&Case::of(&catalog, vec![target("src/a.rs", "um", 1)], 2)).unwrap()), [("E1", "src/a.rs", 1, 5)]);
+    assert_eq!(windows(&claims(&Case::of(&catalog, vec![target("src/a.rs", "tres", 8)], 50)).unwrap()), [("E1", "src/a.rs", 1, 12)]);
     // Saying another radius is not believed, and not ignored, in either direction.
     for wrong in [0, 2] {
         let snapshots = case.inputs();
-        let result = compose(&CompositionInput { query_json: &case.query, seeds: &case.composition.fichas, radius: wrong, form: Form::Prose, snapshots: &snapshots });
+        let items = case.claims();
+        let view = claims_view(&items);
+        let result = compose(&CompositionInput { query_json: &case.query, seeds: &case.composition.fichas, radius: wrong, form: Form::Claims(&view), snapshots: &snapshots });
         assert_eq!(violation(result), Violation::RadiusDiffers { ficha: "E1".into() });
     }
 }
@@ -1098,7 +972,7 @@ fn a_query_with_no_radius_recorded_is_refused_not_taken_as_zero() {
     with_query(&mut case, |q| {
         q["evidence"]["source"]["context"].as_object_mut().unwrap().remove("requested_radius");
     });
-    assert_eq!(violation(prose(&case)), Violation::RadiusDiffers { ficha: "E1".into() });
+    assert_eq!(violation(claims(&case)), Violation::RadiusDiffers { ficha: "E1".into() });
 }
 
 fn block_lines(start: usize, end: usize) -> Value {
@@ -1116,7 +990,7 @@ fn a_window_must_be_the_union_of_its_fichas_widened_with_no_line_more_or_less() 
         q["evidence"]["contexts"][0]["end_line"] = json!(4);
         q["evidence"]["contexts"][0]["lines"] = block_lines(1, 4);
     });
-    assert_eq!(violation(prose(&more)), Violation::CoverageDiffers { unit: "CTX_1".into(), expected: (1, 4), found: vec![(1, 3)] });
+    assert_eq!(violation(claims(&more)), Violation::CoverageDiffers { unit: "CTX_1".into(), expected: (1, 4), found: vec![(1, 3)] });
     // Lines in the middle that no ficha reaches.
     let mut gap = two_units(&catalog);
     with_query(&mut gap, |q| {
@@ -1125,7 +999,7 @@ fn a_window_must_be_the_union_of_its_fichas_widened_with_no_line_more_or_less() 
         q["evidence"]["contexts"].as_array_mut().unwrap().truncate(1);
         q["evidence"]["selections"][1]["source"]["context"]["context_id"] = json!("CTX_1");
     });
-    assert_eq!(violation(prose(&gap)), Violation::CoverageDiffers { unit: "CTX_1".into(), expected: (1, 10), found: vec![(1, 3), (8, 10)] });
+    assert_eq!(violation(claims(&gap)), Violation::CoverageDiffers { unit: "CTX_1".into(), expected: (1, 10), found: vec![(1, 3), (8, 10)] });
     // A single line that no ficha reaches is already a gap.
     let mut one_line = Case::of(&catalog, vec![target("src/a.rs", "dois", 4), target("src/a.rs", "tres", 8)], 0);
     with_query(&mut one_line, |q| {
@@ -1134,20 +1008,20 @@ fn a_window_must_be_the_union_of_its_fichas_widened_with_no_line_more_or_less() 
         q["evidence"]["contexts"].as_array_mut().unwrap().truncate(1);
         q["evidence"]["selections"][1]["source"]["context"]["context_id"] = json!("CTX_1");
     });
-    assert_eq!(violation(prose(&one_line)), Violation::CoverageDiffers { unit: "CTX_1".into(), expected: (4, 10), found: vec![(4, 6), (8, 10)] });
+    assert_eq!(violation(claims(&one_line)), Violation::CoverageDiffers { unit: "CTX_1".into(), expected: (4, 10), found: vec![(4, 6), (8, 10)] });
     // One line less: the ficha's own window in the query says so, and the block cannot hide it.
     let mut less = two_units(&catalog);
     with_query(&mut less, |q| {
         q["evidence"]["contexts"][0]["end_line"] = json!(2);
         q["evidence"]["contexts"][0]["lines"] = block_lines(1, 2);
     });
-    assert_eq!(violation(prose(&less)), Violation::FichaOutsideWindow { ficha: "E1".into(), unit: "CTX_1".into() });
+    assert_eq!(violation(claims(&less)), Violation::FichaOutsideWindow { ficha: "E1".into(), unit: "CTX_1".into() });
     // The individual window a selection records has to be what the radius gives.
     let mut individual = two_units(&catalog);
     with_query(&mut individual, |q| {
         q["evidence"]["selections"][0]["source"]["context"]["end_line"] = json!(4);
     });
-    assert_eq!(violation(prose(&individual)), Violation::RadiusDiffers { ficha: "E1".into() });
+    assert_eq!(violation(claims(&individual)), Violation::RadiusDiffers { ficha: "E1".into() });
 }
 
 #[test]
@@ -1168,24 +1042,6 @@ fn claims_trim_last_empty_lines_and_keep_the_window_and_the_ficha_inside_it() {
     assert!(unit.end_line < unit.window_end_line);
 }
 
-#[test]
-fn prose_keeps_the_lines_of_the_bundle_with_no_trim_and_no_excerpt() {
-    let catalog = edition(&PROJECT);
-    let composed = prose(&Case::of(&catalog, vec![target("src/b.rs", "outra", 1)], 2)).unwrap();
-    let unit = &composed.units[0];
-    assert_eq!((unit.window_start_line, unit.window_end_line, unit.start_line, unit.end_line), (1, 3, 1, 3));
-    assert_eq!(unit.excerpt_sha256, None);
-    assert_eq!(unit.text_sha256.as_str(), sha(b"fn outra() {}\n\n"));
-    assert_eq!(composed.representation, Representation::Prose);
-    // The two forms of one window keep their hashes apart: a CR that stays is cut again in claims.
-    let case = Case::of(&catalog, vec![target("src/r.rs", "com_cr", 1)], 0);
-    let prosa = prose(&case).unwrap();
-    let afirmacoes = claims(&case).unwrap();
-    assert_eq!(prosa.units[0].text_sha256.as_str(), sha(b"fn com_cr() {\r\n    1;\n}"));
-    assert_eq!(afirmacoes.units[0].excerpt_sha256.as_ref().unwrap().as_str(), sha(b"fn com_cr() {\r\n    1;\n}"));
-    assert_eq!(afirmacoes.units[0].text_sha256.as_str(), sha(b"fn com_cr() {\n    1;\n}"));
-}
-
 /// A query the preparation cannot make today, since a declaration has text: only empty lines inside
 /// a window. The source has them, and what is under test is what a construction does with them.
 fn empty_window_query(numbered: bool) -> (String, FichaSeed, FichaSeed, Vec<u8>) {
@@ -1202,7 +1058,7 @@ fn empty_window_query(numbered: bool) -> (String, FichaSeed, FichaSeed, Vec<u8>)
     } });
     let seed = |id: &str, start: usize, end: usize| FichaSeed {
         reference: FichaRef(id.into()), kind: FichaKind::Symbol, symbol_id: None, chunk_id: None, source_id: "src:v".into(), source_sha256: sha256.clone(), source_kind: "texto".into(), git_commit: None,
-        path: "src/v.rs".into(), start_line: start, end_line: end, statement: "s".into(), authorship: "a".into(), reasons: vec![], reason_status: ReasonStatus::NotRecorded, declared_by: DeclaredBy::Server,
+        path: "src/v.rs".into(), start_line: start, end_line: end, reasons: vec![], reason_status: ReasonStatus::NotRecorded, declared_by: DeclaredBy::Server,
     };
     (query.to_string(), seed("E1", 1, 1), seed("E2", 2, 3), bytes)
 }
@@ -1217,11 +1073,6 @@ fn a_claims_window_empty_after_the_trim_fails_the_whole_construction() {
     let items = [ClaimsEvidence { id: "CTX_1", path: "src/v.rs", start_line: 1, end_line: 1, excerpt: "a" }];
     let input = CompositionInput { query_json: &query, seeds: &seeds, radius: 0, form: Form::Claims(&items), snapshots: &snapshots };
     assert_eq!(compose(&input), Err(CompositionError::Normalization { unit: "CTX_2".into(), path: "src/v.rs".into(), error: NormalizationError::EmptyAfterTrim { start_line: 2, end_line: 3 } }));
-    // Prose has no trim: the same window is a unit there, with no change in what it is.
-    let input = CompositionInput { form: Form::Prose, ..input };
-    let composed = compose(&input).unwrap();
-    assert_eq!(windows(&composed), [("CTX_1", "src/v.rs", 1, 1), ("CTX_2", "src/v.rs", 2, 3)]);
-    assert_eq!(composed.units[1].text_sha256.as_str(), sha(b"\n"));
 }
 
 #[test]
@@ -1231,12 +1082,15 @@ fn lines_without_numbers_give_the_same_units() {
     let sha256 = sha(&bytes);
     let snapshots = [SnapshotInput { source_id: "src:v", path: "src/v.rs", sha256: &sha256, bytes: &bytes }];
     let seeds = [one, two];
-    let of = |query_json| compose(&CompositionInput { query_json, seeds: &seeds, radius: 0, form: Form::Prose, snapshots: &snapshots }).unwrap();
+    // The window with only empty lines fails in both, at the same unit, for the same reason.
+    let items = [ClaimsEvidence { id: "CTX_1", path: "src/v.rs", start_line: 1, end_line: 1, excerpt: "a" }];
+    let of = |query_json| compose(&CompositionInput { query_json, seeds: &seeds, radius: 0, form: Form::Claims(&items), snapshots: &snapshots });
     assert_eq!(of(&numbered), of(&plain));
+    assert!(of(&numbered).is_err());
     // And a plain real query, with the same lines as a numbered one.
     let catalog = edition(&PROJECT);
     let request = |numbered: bool| json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "radius": 1, "numbered_lines": numbered, "gathered": true, "targets": [target("src/a.rs", "um", 1), target("src/a.rs", "tres", 8)] });
-    assert_eq!(prose(&Case::prepare(&catalog, request(false))).unwrap(), prose(&Case::prepare(&catalog, request(true))).unwrap());
+    assert_eq!(claims(&Case::prepare(&catalog, request(false))).unwrap(), claims(&Case::prepare(&catalog, request(true))).unwrap());
 }
 
 #[test]
@@ -1245,40 +1099,32 @@ fn a_snapshot_whose_bytes_are_not_the_recorded_ones_is_refused_even_when_the_win
     let bytes = &mut case.snapshots[0].3;
     assert_eq!(bytes[bytes.len() - 2], b'\n');
     bytes.insert(bytes.len() - 1, b' ');
-    assert_eq!(violation(prose(&case)), Violation::SourceHashDiffers { unit: "E1".into() });
+    assert_eq!(violation(claims(&case)), Violation::SourceHashDiffers { unit: "E1".into() });
     // The edition's record alone being different is enough, and so is the query's.
     let mut case = Case::of(&edition(&PROJECT), vec![target("src/a.rs", "um", 1)], 0);
     case.snapshots[0].2 = text('e');
-    assert_eq!(violation(prose(&case)), Violation::SourceHashDiffers { unit: "E1".into() });
+    assert_eq!(violation(claims(&case)), Violation::SourceHashDiffers { unit: "E1".into() });
     let mut case = Case::of(&edition(&PROJECT), vec![target("src/a.rs", "um", 1)], 0);
     with_query(&mut case, |q| q["evidence"]["source"]["sha256"] = json!(text('e')));
-    assert_eq!(violation(prose(&case)), Violation::SourceHashDiffers { unit: "E1".into() });
+    assert_eq!(violation(claims(&case)), Violation::SourceHashDiffers { unit: "E1".into() });
     // A snapshot that is not there is told apart.
     let mut case = Case::of(&edition(&PROJECT), vec![target("src/a.rs", "um", 1)], 0);
     case.snapshots.clear();
-    assert_eq!(prose(&case), Err(CompositionError::MissingSnapshot { path: "src/a.rs".into() }));
+    assert_eq!(claims(&case), Err(CompositionError::MissingSnapshot { path: "src/a.rs".into() }));
     // Bytes that are not text are refused, and say so.
     let mut case = Case::of(&edition(&PROJECT), vec![target("src/a.rs", "um", 1)], 0);
     case.snapshots[0].3 = vec![0xff, b'\n'];
-    assert_eq!(prose(&case), Err(CompositionError::Normalization { unit: "E1".into(), path: "src/a.rs".into(), error: NormalizationError::InvalidUtf8 { valid_up_to: 0 } }));
+    assert_eq!(claims(&case), Err(CompositionError::Normalization { unit: "E1".into(), path: "src/a.rs".into(), error: NormalizationError::InvalidUtf8 { valid_up_to: 0 } }));
 }
 
 #[test]
 fn text_that_cannot_be_rebuilt_from_the_snapshot_is_refused() {
     let catalog = edition(&PROJECT);
     let case = Case::of(&catalog, vec![target("src/b.rs", "outra", 1)], 2);
-    let composed = prose(&case).unwrap();
+    let composed = claims(&case).unwrap();
     let mut changed = composed.clone();
     changed.units[0].text_sha256 = hash('e');
-    assert_eq!(violation_of(check_prose(&case, &changed)), Violation::TextDiffers { unit: "E1".into() });
-    // The query's own line differs from the snapshot, with the same number of lines.
-    let mut query_changed = Case::of(&catalog, vec![target("src/a.rs", "um", 1)], 0);
-    with_query(&mut query_changed, |q| q["evidence"]["source"]["context"]["lines"][1]["text"] = json!("    9;"));
-    assert_eq!(violation(prose(&query_changed)), Violation::UnitDiffersFromForm { unit: "E1".into() });
-    // The same text under another number is not the same line.
-    let mut renumbered = Case::of(&catalog, vec![target("src/a.rs", "um", 1)], 0);
-    with_query(&mut renumbered, |q| q["evidence"]["source"]["context"]["lines"][1]["number"] = json!(9));
-    assert_eq!(violation(prose(&renumbered)), Violation::UnitDiffersFromForm { unit: "E1".into() });
+    assert_eq!(violation_of(check_claims(&case, &changed)), Violation::TextDiffers { unit: "E1".into() });
     // Claims: the excerpt in the context is the one that has to agree, and so does the unit's hash.
     let case = Case::of(&catalog, vec![target("src/b.rs", "outra", 1)], 2);
     let snapshots = case.inputs();
@@ -1316,37 +1162,37 @@ fn text_that_cannot_be_rebuilt_from_the_snapshot_is_refused() {
 fn units_and_form_correspond_in_both_directions() {
     let catalog = edition(&PROJECT);
     let case = two_units(&catalog);
-    let composed = prose(&case).unwrap();
+    let composed = claims(&case).unwrap();
     let mut missing = composed.clone();
     missing.units.pop();
-    assert_eq!(violation_of(check_prose(&case, &missing)), Violation::FormItemWithoutUnit { item: "CTX_2".into() });
+    assert_eq!(violation_of(check_claims(&case, &missing)), Violation::FormItemWithoutUnit { item: "CTX_2".into() });
     let mut extra = composed.clone();
     let mut unit = extra.units[0].clone();
     unit.evidence_id = UnitId("CTX_9".into());
     extra.units.push(unit);
-    assert_eq!(violation_of(check_prose(&case, &extra)), Violation::UnitNotInForm { unit: "CTX_9".into() });
+    assert_eq!(violation_of(check_claims(&case, &extra)), Violation::UnitNotInForm { unit: "CTX_9".into() });
     let mut twice = composed.clone();
     let unit = twice.units[0].clone();
     twice.units.push(unit);
-    assert_eq!(violation_of(check_prose(&case, &twice)), Violation::DuplicateUnit { unit: "CTX_1".into() });
+    assert_eq!(violation_of(check_claims(&case, &twice)), Violation::DuplicateUnit { unit: "CTX_1".into() });
     let mut moved = composed.clone();
     moved.units[0].start_line = 2;
     moved.units[0].window_start_line = 2;
-    assert_eq!(violation_of(check_prose(&case, &moved)), Violation::UnitDiffersFromForm { unit: "CTX_1".into() });
+    assert_eq!(violation_of(check_claims(&case, &moved)), Violation::UnitDiffersFromForm { unit: "CTX_1".into() });
     // Each number of the range on its own, with the lines the query has still in place.
     let mut start_only = composed.clone();
     start_only.units[0].start_line = 2;
-    assert_eq!(violation_of(check_prose(&case, &start_only)), Violation::UnitDiffersFromForm { unit: "CTX_1".into() });
+    assert_eq!(violation_of(check_claims(&case, &start_only)), Violation::UnitDiffersFromForm { unit: "CTX_1".into() });
     let mut end_only = composed.clone();
     end_only.units[0].end_line = 2;
-    assert_eq!(violation_of(check_prose(&case, &end_only)), Violation::UnitDiffersFromForm { unit: "CTX_1".into() });
+    assert_eq!(violation_of(check_claims(&case, &end_only)), Violation::UnitDiffersFromForm { unit: "CTX_1".into() });
     // Another path holding the very same bytes: the text alone cannot tell them apart.
     let mut twin = two_units(&catalog);
     let (id, _, sha256, bytes) = twin.snapshots[0].clone();
     twin.snapshots.push((id, "src/gemeo.rs".into(), sha256, bytes));
     let mut other_path = composed.clone();
     other_path.units[0].path = "src/gemeo.rs".into();
-    assert_eq!(violation_of(check_prose(&twin, &other_path)), Violation::UnitDiffersFromForm { unit: "CTX_1".into() });
+    assert_eq!(violation_of(check_claims(&twin, &other_path)), Violation::UnitDiffersFromForm { unit: "CTX_1".into() });
 
     let snapshots = case.inputs();
     let items = case.claims();
@@ -1367,16 +1213,18 @@ fn units_and_form_correspond_in_both_directions() {
 fn hashes_and_line_numbers_have_to_be_possible_in_their_form() {
     let catalog = edition(&PROJECT);
     let case = Case::of(&catalog, vec![target("src/b.rs", "outra", 1)], 2);
-    let composed = prose(&case).unwrap();
-    let mut with_excerpt = composed.clone();
-    with_excerpt.units[0].excerpt_sha256 = Some(hash('e'));
-    assert_eq!(violation_of(check_prose(&case, &with_excerpt)), Violation::ExcerptHashForm { unit: "E1".into() });
+    let composed = claims(&case).unwrap();
+    // In the only form there is since step 5a every unit has its excerpt's hash, and U1 compares it
+    // with the context's before U2 can ask whether the form has one.
+    let mut without_excerpt = composed.clone();
+    without_excerpt.units[0].excerpt_sha256 = None;
+    assert_eq!(violation_of(check_claims(&case, &without_excerpt)), Violation::UnitDiffersFromForm { unit: "E1".into() });
     let mut other_hash = composed.clone();
     other_hash.units[0].source_sha256 = hash('e');
-    assert_eq!(violation_of(check_prose(&case, &other_hash)), Violation::SourceHashDiffers { unit: "E1".into() });
+    assert_eq!(violation_of(check_claims(&case, &other_hash)), Violation::SourceHashDiffers { unit: "E1".into() });
     let mut other_id = composed.clone();
     other_id.units[0].source_id = "src:outra".into();
-    assert_eq!(violation_of(check_prose(&case, &other_id)), Violation::SourceHashDiffers { unit: "E1".into() });
+    assert_eq!(violation_of(check_claims(&case, &other_id)), Violation::SourceHashDiffers { unit: "E1".into() });
     // In claims the trim can only shorten the end. The context agrees here, so only the numbers say it.
     let snapshots = case.inputs();
     let composed = claims(&case).unwrap();
@@ -1402,28 +1250,28 @@ fn what_the_preparation_knows_has_to_be_what_the_query_says() {
         let mut case = two_units(&catalog);
         change(&mut case.composition.fichas[1]);
         let expected = case.composition.fichas[1].reference.0.clone();
-        assert_eq!(violation(prose(&case)), Violation::SeedDiffersFromQuery { ficha: expected });
+        assert_eq!(violation(claims(&case)), Violation::SeedDiffersFromQuery { ficha: expected });
     }
     let mut fewer = two_units(&catalog);
     fewer.composition.fichas.pop();
-    assert!(matches!(prose(&fewer), Err(CompositionError::MalformedQuery(_))));
+    assert!(matches!(claims(&fewer), Err(CompositionError::MalformedQuery(_))));
     let mut broken = two_units(&catalog);
     broken.query = "{".into();
-    assert!(matches!(prose(&broken), Err(CompositionError::MalformedQuery(_))));
+    assert!(matches!(claims(&broken), Err(CompositionError::MalformedQuery(_))));
     // Two fichas with one reference, in a result: the query has them apart.
-    let mut twice = prose(&good).unwrap();
+    let mut twice = claims(&good).unwrap();
     twice.fichas[1].reference = FichaRef("E1".into());
-    assert_eq!(violation_of(check_prose(&good, &twice)), Violation::DuplicateFicha { ficha: "E1".into() });
+    assert_eq!(violation_of(check_claims(&good, &twice)), Violation::DuplicateFicha { ficha: "E1".into() });
     // A ficha alone in its unit, gone from the result.
-    let mut orphan = prose(&good).unwrap();
+    let mut orphan = claims(&good).unwrap();
     orphan.fichas.pop();
-    assert_eq!(violation_of(check_prose(&good, &orphan)), Violation::UnitWithoutFicha { unit: "CTX_2".into() });
+    assert_eq!(violation_of(check_claims(&good, &orphan)), Violation::UnitWithoutFicha { unit: "CTX_2".into() });
 }
 
 #[test]
 fn ids_and_order_are_the_querys_whatever_order_the_fichas_came_in() {
     let catalog = edition(&PROJECT);
-    let composed = prose(&Case::of(&catalog, vec![target("src/a.rs", "tres", 8), target("src/b.rs", "outra", 1), target("src/a.rs", "um", 1)], 0)).unwrap();
+    let composed = claims(&Case::of(&catalog, vec![target("src/a.rs", "tres", 8), target("src/b.rs", "outra", 1), target("src/a.rs", "um", 1)], 0)).unwrap();
     assert_eq!(windows(&composed), [("CTX_1", "src/a.rs", 1, 3), ("CTX_2", "src/a.rs", 8, 10), ("CTX_3", "src/b.rs", 1, 1)]);
     assert_eq!(links(&composed), [("E1", "CTX_2"), ("E2", "CTX_3"), ("E3", "CTX_1")]);
     assert_eq!(composed.fichas.iter().map(|f| f.start_line).collect::<Vec<_>>(), [8, 1, 1]);
@@ -1435,14 +1283,12 @@ fn the_same_inputs_give_the_same_bytes() {
     let make = || {
         let catalog = edition(&PROJECT);
         let case = Case::prepare(&catalog, request.clone());
-        let (a, b) = (prose(&case).unwrap(), claims(&case).unwrap());
         let bytes = |c: &ComposedEvidence| (serde_json::to_vec(&c.fichas).unwrap(), serde_json::to_vec(&c.units).unwrap());
-        (case.query.clone(), bytes(&a), bytes(&b), bytes(&prose(&case).unwrap()))
+        (case.query.clone(), bytes(&claims(&case).unwrap()), bytes(&claims(&case).unwrap()))
     };
-    let (query, one, two, again) = make();
+    let (query, one, again) = make();
     assert_eq!(one, again);
-    assert_ne!(one.1, two.1);
-    assert_eq!(make(), (query, one, two, again));
+    assert_eq!(make(), (query, one, again));
 }
 
 #[test]
@@ -1473,7 +1319,7 @@ fn what_the_owner_context_recorded_comes_through_and_a_gathered_target_is_the_cl
     let writer = case.composition.fichas.iter().find(|s| s.reasons.iter().any(|r| r.code == ReasonCode::FieldWriter)).unwrap();
     assert_eq!(writer.reasons[0].lines, [9]);
     // What the seeds say is what the fichas say.
-    let composed = prose(&case).unwrap();
+    let composed = claims(&case).unwrap();
     for (ficha, seed) in composed.fichas.iter().zip(&case.composition.fichas) {
         assert_eq!((&ficha.reasons, ficha.reason_status, ficha.declared_by), (&seed.reasons, seed.reason_status, seed.declared_by));
     }
@@ -1492,7 +1338,7 @@ fn what_the_owner_context_recorded_comes_through_and_a_gathered_target_is_the_cl
 fn a_file_head_is_a_ficha_of_its_kind_with_no_symbol() {
     let catalog = edition(&PROJECT);
     let case = Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "gathered": true, "targets": [target("src/h.rs", "depois", 3)], "headers": ["src/h.rs"] }));
-    let composed = prose(&case).unwrap();
+    let composed = claims(&case).unwrap();
     assert_eq!(windows(&composed), [("CTX_1", "src/h.rs", 1, 1), ("CTX_2", "src/h.rs", 3, 3)]);
     assert_eq!(links(&composed), [("E1", "CTX_2"), ("E2", "CTX_1")]);
     let head = &composed.fichas[1];
@@ -1502,9 +1348,14 @@ fn a_file_head_is_a_ficha_of_its_kind_with_no_symbol() {
 fn tags(case: &Case) -> Vec<(LimitProducer, LimitInput)> {
     let query = case.query_value();
     let evidence = &query["evidence"];
-    let written = evidence["evidence_unknowns"].as_array().or(evidence["selections"][0]["evidence_unknowns"].as_array()).unwrap();
+    // The search's lines, then the client's notes, in the single form or in the first selection.
+    let place = if evidence.get("selections").is_some() { &evidence["selections"][0] } else { evidence };
+    let mut written: Vec<&str> = vec![];
+    for name in ["evidence_search_limits", "evidence_unknowns"] {
+        written.extend(place[name].as_array().into_iter().flatten().map(|l| l.as_str().unwrap()));
+    }
     let flat: Vec<&str> = case.composition.limits.iter().map(|l| l.text.as_str()).collect();
-    assert_eq!(flat, written.iter().map(|l| l.as_str().unwrap()).collect::<Vec<_>>(), "the limits, flattened, are the query's");
+    assert_eq!(flat, written, "the limits, flattened, are the query's");
     case.composition.limits.iter().map(|l| (l.producer, l.input)).collect()
 }
 
@@ -1514,28 +1365,26 @@ fn limits_keep_their_order_and_text_and_say_what_wrote_them() {
     use LimitProducer as P;
     let catalog = edition(&PROJECT);
     let search = Case::prepare(&catalog, json!({ "question": "gravar ponto", "top": 3, "depth": 0, "hits": 1 }));
-    let found = tags(&search);
-    let (last, profile) = found.split_last().unwrap();
+    let profile = tags(&search);
     assert!(profile.len() >= 2);
     assert!(profile.iter().all(|t| *t == (P::ProfileSearch, I::EditionProfile)), "{profile:?}");
-    assert_eq!(*last, (P::FichaNature, I::None));
 
     // The line of exclude_tests has a producer of its own.
     let without_tests = Case::prepare(&catalog, json!({ "question": "gravar ponto", "top": 3, "depth": 0, "hits": 1, "exclude_tests": true }));
     let found = tags(&without_tests);
-    assert_eq!(found.len(), profile.len() + 2);
+    assert_eq!(found.len(), profile.len() + 1);
     assert_eq!(found[profile.len()], (P::ExcludeTests, I::Request));
     assert!(without_tests.composition.limits[profile.len()].text.starts_with("Test symbols"));
-    assert_eq!(found[profile.len() + 1], (P::FichaNature, I::None));
 
     let chain = Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "targets": [target("src/a.rs", "um", 1)] }));
     let found = tags(&chain);
     assert_eq!(found[0], (P::StepKind, I::Route));
     assert!(chain.composition.limits[0].text.starts_with("Chain step"));
-    assert!(found[1..found.len() - 1].iter().all(|t| *t == (P::ProfileSearch, I::EditionProfile)), "{found:?}");
-    assert_eq!(found[found.len() - 1], (P::FichaNature, I::None));
+    assert!(found[1..].iter().all(|t| *t == (P::ProfileSearch, I::EditionProfile)), "{found:?}");
 
-    let reviewed = json!({ "id": "F1", "statement": "s", "authorship": "a", "path": "src/d.rs", "line": 6, "end_line": 6, "citations": [] });
+    // Since step 5a only the search's lines and the client's notes are limits: the owner context,
+    // the heads, the reviewed facts and what the fichas are go out as catalog entries and seals.
+    let reviewed = json!({ "id": "F1", "statement": "s", "path": "src/d.rs", "line": 6, "end_line": 6, "citations": [] });
     let full = Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "gathered": true, "owner_context": true, "callees": true, "targets": [target("src/d.rs", "ler", 5), target("src/h.rs", "depois", 3)], "headers": ["src/h.rs"], "reviewed_facts": [reviewed], "notes": ["uma nota", "outra nota"] }));
     let found = tags(&full);
     assert_eq!(found[..2], [(P::StepKind, I::Route), (P::OwnerStep, I::Request)]);
@@ -1544,23 +1393,23 @@ fn limits_keep_their_order_and_text_and_say_what_wrote_them() {
     let callees = found.iter().position(|t| *t == (P::Callees, I::Request)).unwrap();
     assert!(full.composition.limits[callees].text.starts_with("Called declarations"));
     assert!(found[2..callees].iter().all(|t| *t == (P::ProfileSearch, I::EditionProfile)), "{found:?}");
-    assert_eq!(found[callees + 1], (P::FichaNature, I::None));
-    assert_eq!(found[callees + 2], (P::OwnerContext, I::SearchReport));
-    let end = found.len();
-    assert_eq!(found[end - 4..], [(P::ReviewedNote, I::Request), (P::HeaderNote, I::Request), (P::RequestNotes, I::Client), (P::RequestNotes, I::Client)]);
-    assert_eq!(full.composition.limits[end - 1].text, "outra nota");
-    assert_eq!(full.composition.limits[end - 2].text, "uma nota");
-    assert!(found[callees + 2..end - 4].iter().all(|t| *t == (P::OwnerContext, I::SearchReport)), "{found:?}");
+    assert_eq!(found[callees + 1..], [(P::RequestNotes, I::Client), (P::RequestNotes, I::Client)]);
+    assert_eq!(full.composition.limits[callees + 2].text, "outra nota");
+    assert_eq!(full.composition.limits[callees + 1].text, "uma nota");
+    assert_eq!(full.composition.seals, ["NO_RELEVANCE_SELECTION", "WRITTEN_NAMES_ONLY"]);
 }
 
 #[test]
-fn an_edition_with_diagnostics_says_so_in_a_limit_of_its_own() {
+fn an_edition_with_diagnostics_says_so_by_a_catalog_entry_and_no_limit() {
     let catalog = edition(&[("src/a.rs", A_RS), ("src/q.rs", b"fn quebrado( {\n")]);
     assert!(!catalog.diagnostics().is_empty(), "the source above has to give a diagnostic");
-    let case = Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "accept_diagnostics": true, "targets": [target("src/a.rs", "um", 1)] }));
+    let case = Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "targets": [target("src/a.rs", "um", 1)] }));
     let found = tags(&case);
-    assert_eq!(*found.last().unwrap(), (LimitProducer::Diagnostics, LimitInput::Edition));
-    assert_eq!(found[found.len() - 2], (LimitProducer::FichaNature, LimitInput::None));
+    assert_eq!(found[0], (LimitProducer::StepKind, LimitInput::Route));
+    assert!(found[1..].iter().all(|t| *t == (LimitProducer::ProfileSearch, LimitInput::EditionProfile)), "{found:?}");
+    let not_read: Vec<&Value> = case.composition.notices.iter().filter(|n| n["id"] == "FILE_NOT_READ").collect();
+    assert_eq!(not_read.len(), catalog.diagnostics().len());
+    assert_eq!((not_read[0]["kind"].as_str(), not_read[0]["details"]["path"].as_str()), (Some("gap"), Some("src/q.rs")));
 }
 
 // Provenance and U6, over what the preparation really gives. The claims queries are fixtures written
@@ -1601,24 +1450,19 @@ impl Fixture {
         change(&mut query);
         self.query = serde_json::to_string_pretty(&query).unwrap();
     }
-    fn provenance(&self, records: &[FactRecord], declared: Option<&[String]>) -> Result<QueryProvenance, CompositionError> {
+    /// The question the query carries, as it carries it.
+    fn question(&self) -> String {
+        serde_json::from_str::<Value>(&self.query).unwrap()["question"].as_str().unwrap().to_owned()
+    }
+    fn provenance_with(&self, records: &[FactRecord], question: QuestionInput) -> Result<QueryProvenance, CompositionError> {
         let snapshots = self.case.inputs();
         let composed = self.composed();
-        let question: Value = serde_json::from_str(&self.query).unwrap();
-        let question = question["question"].as_str().unwrap().to_owned();
-        build_provenance(&ProvenanceInput { query_json: &self.query, question: QuestionInput { original: &question, suffixes: &[] }, search: &self.case.search, composition: &self.case.composition, composed: &composed, snapshots: &snapshots, fact_records: records, project_instructions: declared })
+        build_provenance(&ProvenanceInput { query_json: &self.query, question, search: &self.case.search, composition: &self.case.composition, composed: &composed, snapshots: &snapshots, fact_records: records })
     }
-}
-
-fn prose_provenance_with(case: &Case, records: &[FactRecord], question: QuestionInput) -> Result<QueryProvenance, CompositionError> {
-    let snapshots = case.inputs();
-    let composed = prose(case).unwrap();
-    build_provenance(&ProvenanceInput { query_json: &case.query, question, search: &case.search, composition: &case.composition, composed: &composed, snapshots: &snapshots, fact_records: records, project_instructions: None })
-}
-
-fn prose_provenance(case: &Case, records: &[FactRecord]) -> Result<QueryProvenance, CompositionError> {
-    let question = case.query_value()["question"].as_str().unwrap().to_owned();
-    prose_provenance_with(case, records, QuestionInput { original: &question, suffixes: &[] })
+    fn provenance(&self, records: &[FactRecord]) -> Result<QueryProvenance, CompositionError> {
+        let question = self.question();
+        self.provenance_with(records, QuestionInput { original: &question, suffixes: &[] })
+    }
 }
 
 fn provenance_violation(result: Result<QueryProvenance, CompositionError>) -> Violation {
@@ -1629,24 +1473,33 @@ fn provenance_violation(result: Result<QueryProvenance, CompositionError>) -> Vi
 }
 
 fn reviewed_fact() -> Value {
-    json!({ "id": "F1", "statement": "ler devolve o campo x.", "authorship": "revisão humana no Librarian Studio", "path": "src/d.rs", "line": 6, "end_line": 6, "citations": [{ "path": "src/d.rs", "start_line": 6, "end_line": 6, "quote": "        self.x" }] })
+    json!({ "id": "F1", "statement": "ler devolve o campo x.", "seals": ["FACTS_APPROVED_BY_AGENT"], "path": "src/d.rs", "line": 6, "end_line": 6, "citations": [{ "path": "src/d.rs", "start_line": 6, "end_line": 6, "quote": "        self.x" }] })
 }
 
-fn with_fact(catalog: &librarian_ingest::Catalog) -> Case {
-    Case::prepare(catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "gathered": true, "targets": [target("src/d.rs", "ler", 5)], "reviewed_facts": [reviewed_fact()] }))
-}
-
-/// The lines of the owner context for one method of a project made for it.
-fn owner_lines(files: &[(&str, &[u8])], method: Value) -> Vec<TaggedLimit> {
+/// The catalog entries of the owner context for one method of a project made for it (step 5a: no
+/// line of text any more).
+fn owner_notices(files: &[(&str, &[u8])], method: Value) -> Vec<Value> {
     let catalog = edition(files);
     let case = Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "gathered": true, "owner_context": true, "targets": [method] }));
-    prose_provenance(&case, &[]).unwrap();
-    case.composition.limits.into_iter().filter(|l| l.producer == LimitProducer::OwnerContext).collect()
+    assert_eq!(case.composition.seals, ["NO_RELEVANCE_SELECTION", "WRITTEN_NAMES_ONLY"]);
+    case.composition.notices
 }
 
-fn entries(case: &Case) -> Vec<LimitEntry> {
-    prose_provenance(case, &[]).unwrap().limits
+/// What wrote each line of a preparation's limits, as the preparation tags it.
+fn rows(case: &Case) -> Vec<(LimitProducer, LimitInput, Option<String>, LimitProvenance)> {
+    case.composition.limits.iter().map(|l| (l.producer, l.input, l.rule_version.clone(), l.provenance)).collect()
 }
+
+/// A type whose field is written outside it, through a receiver of unknown type.
+const OWNER_OTHER: &str = "struct Ponto { x: u8 }
+impl Ponto {
+    fn ler(&self) -> u8 { self.x }
+}
+fn fora() {
+    let mut c = novo();
+    c.x = 2;
+}
+";
 
 #[test]
 fn every_producer_of_limits_has_its_input_rule_class_and_provenance() {
@@ -1655,49 +1508,49 @@ fn every_producer_of_limits_has_its_input_rule_class_and_provenance() {
     use LimitProvenance as V;
     let catalog = edition(&PROJECT);
     let profile = catalog.manifest().extractor.clone();
-    let row = |e: &LimitEntry| (e.producer, e.input, e.rule_version.clone(), e.class, e.provenance, e.basis.clone());
-    let system = LimitClass::SystemText;
-    let search = entries(&Case::prepare(&catalog, json!({ "question": "gravar ponto", "top": 3, "depth": 0, "hits": 1, "numbered_lines": true })));
-    let of_profile = search.len() - 1;
-    assert!(of_profile >= 2);
-    for e in &search[..of_profile] {
-        assert_eq!(row(e), (P::ProfileSearch, I::EditionProfile, Some(profile.clone()), system, V::SystemFixed, None));
+    let search = rows(&Case::prepare(&catalog, json!({ "question": "gravar ponto", "top": 3, "depth": 0, "hits": 1, "numbered_lines": true })));
+    assert!(search.len() >= 2);
+    for row in &search {
+        assert_eq!(*row, (P::ProfileSearch, I::EditionProfile, Some(profile.clone()), V::SystemFixed));
     }
-    assert_eq!(row(&search[of_profile]), (P::FichaNature, I::None, None, system, V::SystemFixed, None));
-    assert_eq!(search.iter().map(|e| e.index).collect::<Vec<_>>(), (0..search.len()).collect::<Vec<_>>());
-
-    let chain = entries(&Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "targets": [target("src/a.rs", "um", 1)] })));
-    assert_eq!(row(&chain[0]), (P::StepKind, I::Route, Some("chain-step-v1".to_owned()), system, V::SystemFixed, None));
-
+    let chain = rows(&Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "targets": [target("src/a.rs", "um", 1)] })));
+    assert_eq!(chain[0], (P::StepKind, I::Route, Some("chain-step-v1".to_owned()), V::SystemFixed));
     let full = Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "gathered": true, "owner_context": true, "callees": true, "targets": [target("src/d.rs", "ler", 5), target("src/h.rs", "depois", 3)], "headers": ["src/h.rs"], "reviewed_facts": [reviewed_fact()], "notes": ["uma nota"] }));
-    let found = entries(&full);
-    let of = |producer: P| found.iter().filter(move |e| e.producer == producer).map(row);
-    assert_eq!(of(P::OwnerStep).next().unwrap(), (P::OwnerStep, I::Request, Some("chain-step-v1".to_owned()), system, V::SystemGenerated, None));
-    assert_eq!(of(P::Callees).next().unwrap(), (P::Callees, I::Request, None, system, V::SystemFixed, None));
-    assert_eq!(of(P::OwnerContext).next().unwrap(), (P::OwnerContext, I::SearchReport, None, system, V::SystemFixed, None));
-    assert_eq!(of(P::ReviewedNote).next().unwrap(), (P::ReviewedNote, I::Request, None, system, V::SystemFixed, None));
-    assert_eq!(of(P::HeaderNote).next().unwrap(), (P::HeaderNote, I::Request, None, system, V::SystemFixed, None));
-    assert_eq!(of(P::RequestNotes).next().unwrap(), (P::RequestNotes, I::Client, None, LimitClass::ClientText, V::UnverifiedClientText, None));
+    let found = rows(&full);
+    let of = |producer: P| found.iter().find(|row| row.0 == producer).cloned().unwrap();
+    assert_eq!(of(P::OwnerStep), (P::OwnerStep, I::Request, Some("chain-step-v1".to_owned()), V::SystemGenerated));
+    assert_eq!(of(P::Callees), (P::Callees, I::Request, None, V::SystemFixed));
+    assert_eq!(of(P::RequestNotes), (P::RequestNotes, I::Client, None, V::UnverifiedClientText));
+    // The owner context, the heads, the reviewed facts and what the fichas are have no line since step 5a.
+    assert_eq!(found.iter().filter(|row| row.0 == P::RequestNotes).count(), 1);
+    // In the query each line has its class besides: the client's notes are the client's text.
+    let fatos = fixture(&catalog, "fatos").provenance(&[]).unwrap();
+    for entry in &fatos.limits {
+        let client = entry.producer == P::RequestNotes;
+        let class = if client { LimitClass::ClientText } else { LimitClass::SystemText };
+        assert_eq!((entry.class, entry.provenance == V::UnverifiedClientText, entry.basis.clone()), (class, client, None));
+    }
+    assert_eq!(fatos.limits.iter().map(|e| e.index).collect::<Vec<_>>(), (0..fatos.limits.len()).collect::<Vec<_>>());
 
-    let broken = edition(&[("src/a.rs", A_RS), ("src/q.rs", b"fn quebrado( {\n")]);
-    let diagnosed = entries(&Case::prepare(&broken, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "accept_diagnostics": true, "targets": [target("src/a.rs", "um", 1)] })));
-    assert_eq!(row(diagnosed.last().unwrap()), (P::Diagnostics, I::Edition, None, system, V::SystemGenerated, None));
-
-    // Lines of the owner context whose text carries a value are generated, not fixed.
-    let said = |lines: &[TaggedLimit], part: &str| lines.iter().find(|l| l.text.contains(part)).map(|l| (l.provenance, l.input));
+    // What the owner context could not do is a catalog entry with its values, never a sentence.
+    let nl = char::from(10).to_string();
     let mut writers = String::new();
     for n in 0..10 {
-        writers.push_str(&format!("    fn g{n}(&mut self) {{\n        self.x = {n};\n    }}\n"));
+        writers.push_str(&format!("    fn g{n}(&mut self) {{ self.x = {n}; }}{nl}"));
     }
-    let many = format!("struct Ponto {{\n    x: u8,\n}}\nimpl Ponto {{\n    fn ler(&self) -> u8 {{\n        self.x\n    }}\n{writers}}}\n");
-    let lines = owner_lines(&[("src/m.rs", many.as_bytes())], target("src/m.rs", "ler", 5));
-    assert_eq!(said(&lines, "Contexto do dono: o tipo"), Some((V::SystemFixed, I::SearchReport)), "{lines:?}");
-    assert_eq!(said(&lines, "truncado"), Some((V::SystemGenerated, I::SearchReport)), "{lines:?}");
-    let other: &[u8] = b"struct Ponto {\n    x: u8,\n}\nimpl Ponto {\n    fn ler(&self) -> u8 {\n        self.x\n    }\n}\nfn fora() {\n    let mut c = novo();\n    c.x = 2;\n}\n";
-    let lines = owner_lines(&[("src/o.rs", other)], target("src/o.rs", "ler", 5));
-    assert_eq!(said(&lines, "não foram seguidas"), Some((V::SystemGenerated, I::SearchReport)), "{lines:?}");
-    let lines = owner_lines(&[("src/u.rs", b"impl Dup {\n    fn ve(&self) -> u8 {\n        self.y\n    }\n}\n"), ("src/v.rs", b"struct Dup {\n    y: u8,\n}\n"), ("src/w.rs", b"struct Dup {\n    y: u8,\n}\n")], target("src/u.rs", "ve", 2));
-    assert_eq!(said(&lines, "declarações com esse nome"), Some((V::SystemGenerated, I::SearchReport)), "{lines:?}");
+    let many = format!("struct Ponto {{ x: u8 }}{nl}impl Ponto {{{nl}    fn ler(&self) -> u8 {{ self.x }}{nl}{writers}}}{nl}");
+    let ids = |notices: &[Value]| notices.iter().map(|n| n["id"].as_str().unwrap().to_owned()).collect::<Vec<_>>();
+    let notices = owner_notices(&[("src/m.rs", many.as_bytes())], target("src/m.rs", "ler", 3));
+    assert_eq!(ids(&notices), ["OWNER_CONTEXT_LIMIT"], "{notices:?}");
+    assert_eq!((notices[0]["kind"].as_str(), notices[0]["details"]["limit"].as_u64()), (Some("cut"), Some(8)));
+    let notices = owner_notices(&[("src/o.rs", OWNER_OTHER.as_bytes())], target("src/o.rs", "ler", 3));
+    assert_eq!(ids(&notices), ["FIELD_WRITE_RECEIVER_UNKNOWN"], "{notices:?}");
+    assert_eq!(notices[0]["details"]["count"], 1);
+    let lines = |text: &str| text.replace('|', &nl);
+    let (u, v) = (lines("impl Dup {|    fn ve(&self) -> u8 {|        self.y|    }|}|"), lines("struct Dup {|    y: u8,|}|"));
+    let notices = owner_notices(&[("src/u.rs", u.as_bytes()), ("src/v.rs", v.as_bytes()), ("src/w.rs", v.as_bytes())], target("src/u.rs", "ve", 2));
+    assert_eq!(ids(&notices), ["ABOVE_CANDIDATE_LIMIT"], "{notices:?}");
+    assert_eq!((notices[0]["details"]["what"].as_str(), notices[0]["details"]["written_type"].as_str(), notices[0]["details"]["count"].as_u64()), (Some("owner_type"), Some("Dup"), Some(2)));
 }
 
 #[test]
@@ -1706,86 +1559,71 @@ fn exclude_tests_has_a_producer_of_its_own_and_the_line_keeps_its_text_and_place
     pinned(LimitProducer::ExcludeTests, json!("exclude_tests"));
     let without = Case::prepare(&catalog, json!({ "question": "gravar ponto", "top": 3, "depth": 0, "hits": 1, "numbered_lines": true, "exclude_tests": true }));
     let with = Case::prepare(&catalog, json!({ "question": "gravar ponto", "top": 3, "depth": 0, "hits": 1, "numbered_lines": true }));
-    let found = entries(&without);
-    let line: Vec<&LimitEntry> = found.iter().filter(|e| e.producer == LimitProducer::ExcludeTests).collect();
-    assert_eq!(line.len(), 1);
-    let line = line[0];
-    assert_eq!(line.input, LimitInput::Request);
-    assert_eq!(line.rule_version.as_deref(), Some("lexical-search-v1"));
-    assert_eq!((line.class, line.provenance, line.basis.clone()), (LimitClass::SystemText, LimitProvenance::SystemFixed, None));
+    let found = &without.composition.limits;
+    let at: Vec<usize> = found.iter().enumerate().filter(|(_, l)| l.producer == LimitProducer::ExcludeTests).map(|(n, _)| n).collect();
+    assert_eq!(at.len(), 1);
+    let line = &found[at[0]];
+    assert_eq!((line.input, line.rule_version.as_deref(), line.provenance), (LimitInput::Request, Some("lexical-search-v1"), LimitProvenance::SystemFixed));
     let text = "Test symbols marked by the extractor, and declarations inside them, were left out; helpers outside test functions remain.";
-    assert_eq!(line.text_sha256.as_str(), sha(text.as_bytes()));
-    // After the profile's lines, before the rest, and only when the search left tests out.
-    assert_eq!(line.index, found.len() - 2);
-    assert_eq!(without.composition.limits[line.index].text, text);
-    assert!(!entries(&with).iter().any(|e| e.producer == LimitProducer::ExcludeTests));
+    assert_eq!(line.text, text);
+    // After the profile's lines, the last of the search's, and only when the search left tests out.
+    assert_eq!(at[0], found.len() - 1);
+    assert!(!with.composition.limits.iter().any(|l| l.producer == LimitProducer::ExcludeTests));
 }
 
 #[test]
 fn a_limit_changed_with_the_hash_of_the_query_redone_has_no_origin() {
     let catalog = edition(&PROJECT);
-    let mut case = two_units(&catalog);
-    let good = prose_provenance(&case, &[]).unwrap();
-    with_query(&mut case, |q| {
-        for selection in q["evidence"]["selections"].as_array_mut().unwrap() {
-            selection["evidence_unknowns"][0] = json!("Nada aqui tem limite.");
-        }
-    });
+    let good = fixture(&catalog, "fatos");
+    let found = good.provenance(&[]).unwrap();
+    let searched = serde_json::from_str::<Value>(&good.query).unwrap()["evidence"]["search_limits"].as_array().unwrap().len();
+    let mut changed = fixture(&catalog, "fatos");
+    changed.with_query(|q| q["evidence"]["search_limits"][0] = json!("Nada aqui tem limite."));
     // The new query's own hash is good: this is about where the line came from.
-    assert_ne!(sha(case.query.as_bytes()), good.sha256.as_str());
-    assert_eq!(provenance_violation(prose_provenance(&case, &[])), Violation::LimitTextDiffers { index: 0 });
+    assert_ne!(sha(changed.query.as_bytes()), found.sha256.as_str());
+    assert_eq!(provenance_violation(changed.provenance(&[])), Violation::LimitTextDiffers { index: 0 });
     // The two lines swapped: each text exists, in the wrong place.
-    let mut swapped = two_units(&catalog);
-    with_query(&mut swapped, |q| {
-        for selection in q["evidence"]["selections"].as_array_mut().unwrap() {
-            selection["evidence_unknowns"].as_array_mut().unwrap().swap(0, 1);
-        }
-    });
-    assert_eq!(provenance_violation(prose_provenance(&swapped, &[])), Violation::LimitTextDiffers { index: 0 });
-    // One line gone from the end.
-    let mut fewer = two_units(&catalog);
-    with_query(&mut fewer, |q| {
-        for selection in q["evidence"]["selections"].as_array_mut().unwrap() {
-            selection["evidence_unknowns"].as_array_mut().unwrap().pop();
-        }
-    });
-    let lines = fewer.composition.limits.len();
-    assert_eq!(provenance_violation(prose_provenance(&fewer, &[])), Violation::LimitTextDiffers { index: lines - 1 });
-    // Two selections saying different things have no one list of limits.
-    let mut apart = two_units(&catalog);
-    with_query(&mut apart, |q| q["evidence"]["selections"][1]["evidence_unknowns"][0] = json!("Outro."));
-    assert_eq!(provenance_violation(prose_provenance(&apart, &[])), Violation::FieldDiffers { item: "E2".into(), field: "evidence_unknowns".into() });
+    let mut swapped = fixture(&catalog, "fatos");
+    swapped.with_query(|q| q["evidence"]["search_limits"].as_array_mut().unwrap().swap(0, 1));
+    assert_eq!(provenance_violation(swapped.provenance(&[])), Violation::LimitTextDiffers { index: 0 });
+    // One line gone from the search's: the client's note comes where the last one was.
+    let mut fewer = fixture(&catalog, "fatos");
+    fewer.with_query(|q| drop(q["evidence"]["search_limits"].as_array_mut().unwrap().pop()));
+    assert_eq!(provenance_violation(fewer.provenance(&[])), Violation::LimitTextDiffers { index: searched - 1 });
+    // The client's note gone: fewer lines than the preparation tagged.
+    let mut no_note = fixture(&catalog, "fatos");
+    no_note.with_query(|q| drop(q["evidence"]["unknowns"].as_array_mut().unwrap().pop()));
+    assert_eq!(provenance_violation(no_note.provenance(&[])), Violation::LimitTextDiffers { index: searched });
 }
 
 #[test]
 fn a_limit_without_a_producer_or_with_an_unknown_one_is_refused() {
     let catalog = edition(&PROJECT);
-    let mut extra = two_units(&catalog);
-    with_query(&mut extra, |q| {
-        for selection in q["evidence"]["selections"].as_array_mut().unwrap() {
-            selection["evidence_unknowns"].as_array_mut().unwrap().push(json!("Linha sem produtor."));
-        }
-    });
-    let lines = extra.composition.limits.len();
-    assert_eq!(provenance_violation(prose_provenance(&extra, &[])), Violation::LimitWithoutOrigin { index: lines });
+    let mut extra = fixture(&catalog, "fatos");
+    extra.with_query(|q| q["evidence"]["unknowns"].as_array_mut().unwrap().push(json!("Linha sem produtor.")));
+    let lines = fixture(&catalog, "fatos").provenance(&[]).unwrap().limits.len();
+    assert_eq!(provenance_violation(extra.provenance(&[])), Violation::LimitWithoutOrigin { index: lines });
     let good = json!({ "index": 0, "text_sha256": text('b'), "producer": "exclude_tests", "input": "request", "rule_version": "lexical-search-v1", "basis": null, "class": "system_text", "provenance": "system_fixed" });
     assert!(serde_json::from_value::<LimitEntry>(good.clone()).is_ok());
     let mut none = good.clone();
     none.as_object_mut().unwrap().remove("producer");
     assert!(serde_json::from_value::<LimitEntry>(none).is_err());
-    let mut unknown = good.clone();
-    unknown["producer"] = json!("alguem");
-    assert!(serde_json::from_value::<LimitEntry>(unknown).is_err());
+    // The producers and inputs that left in step 5a are not read back either.
+    for (field, value) in [("producer", "alguem"), ("producer", "ficha_nature"), ("producer", "owner_context"), ("producer", "diagnostics"), ("input", "search_report"), ("input", "none")] {
+        let mut unknown = good.clone();
+        unknown[field] = json!(value);
+        assert!(serde_json::from_value::<LimitEntry>(unknown).is_err(), "{value}");
+    }
 }
 
 #[test]
 fn a_recorded_provenance_differing_in_any_part_of_a_limit_is_refused() {
     let catalog = edition(&PROJECT);
-    let case = Case::prepare(&catalog, json!({ "question": "gravar ponto", "top": 3, "depth": 0, "hits": 1, "numbered_lines": true, "exclude_tests": true }));
-    let snapshots = case.inputs();
-    let composed = prose(&case).unwrap();
-    let question = case.query_value()["question"].as_str().unwrap().to_owned();
-    let input = ProvenanceInput { query_json: &case.query, question: QuestionInput { original: &question, suffixes: &[] }, search: &case.search, composition: &case.composition, composed: &composed, snapshots: &snapshots, fact_records: &[], project_instructions: None };
+    let fatos = fixture(&catalog, "fatos");
+    let snapshots = fatos.case.inputs();
+    let composed = fatos.composed();
+    let question = fatos.question();
+    let input = ProvenanceInput { query_json: &fatos.query, question: QuestionInput { original: &question, suffixes: &[] }, search: &fatos.case.search, composition: &fatos.case.composition, composed: &composed, snapshots: &snapshots, fact_records: &[] };
     let good = build_provenance(&input).unwrap();
     assert_eq!(check_provenance(&good, &input), Ok(()));
     let refused = |change: &dyn Fn(&mut QueryProvenance), part: &str| {
@@ -1793,7 +1631,7 @@ fn a_recorded_provenance_differing_in_any_part_of_a_limit_is_refused() {
         change(&mut changed);
         assert_eq!(check_provenance(&changed, &input), Err(CompositionError::Violation(Violation::ProvenanceDiffers { part: part.into() })));
     };
-    refused(&|p| p.limits[0].producer = LimitProducer::Diagnostics, "limits");
+    refused(&|p| p.limits[0].producer = LimitProducer::Callees, "limits");
     refused(&|p| p.limits[0].input = LimitInput::Client, "limits");
     refused(&|p| p.limits[0].rule_version = Some("outra".into()), "limits");
     refused(&|p| p.limits[0].text_sha256 = hash('e'), "limits");
@@ -1806,7 +1644,6 @@ fn a_recorded_provenance_differing_in_any_part_of_a_limit_is_refused() {
     refused(&|p| p.fields.pop().map(|_| ()).unwrap(), "fields");
     refused(&|p| p.sha256 = hash('e'), "sha256");
     refused(&|p| p.fixed_contract_sha256 = hash('e'), "fixed_contract_sha256");
-    refused(&|p| p.project_instructions_sha256 = Some(hash('e')), "project_instructions_sha256");
     refused(&|p| p.prepared_question_sha256 = hash('e'), "prepared_question_sha256");
     refused(&|p| p.person_text.sha256 = hash('e'), "person_text");
     refused(&|p| p.code.units.clear(), "code");
@@ -1815,32 +1652,33 @@ fn a_recorded_provenance_differing_in_any_part_of_a_limit_is_refused() {
 #[test]
 fn a_reviewed_fact_with_its_record_is_tied_to_it_and_to_its_ficha_unit_and_quotes() {
     let catalog = edition(&PROJECT);
-    let case = with_fact(&catalog);
+    let fatos = fixture(&catalog, "fatos");
     let records = [FactRecord { fact_id: "F1", bytes: FACT_RECORD.as_bytes() }];
-    let found = prose_provenance(&case, &records).unwrap();
+    let found = fatos.provenance(&records).unwrap();
     assert_eq!(found.reviewed_facts, vec![ReviewedFactRef {
         fact_id: "F1".into(),
         record_sha256: Some(Sha256Hex::try_from(sha(FACT_RECORD.as_bytes())).unwrap()),
         statement_sha256: Sha256Hex::try_from(sha("ler devolve o campo x.".as_bytes())).unwrap(),
         ficha: FichaRef("F1".into()),
-        unit: UnitId("CTX_1".into()),
+        unit: UnitId("CTX_2".into()),
         citations: vec![CitationCheck { path: "src/d.rs".into(), start_line: 6, end_line: 6, quote_sha256: Sha256Hex::try_from(sha(b"        self.x")).unwrap(), checked_against: QuoteCheckedAgainst::Edition }],
         provenance: ReviewedFactProvenance::AcervoQuotesChecked,
     }]);
-    let of_fact: Vec<ClassifiedField> = found.classified().into_iter().filter(|f| f.ficha.as_ref().is_some_and(|r| r.0 == "F1") && f.path.ends_with(".statement")).collect();
-    assert_eq!(of_fact.len(), 1);
-    assert_eq!((of_fact[0].class, of_fact[0].origin, of_fact[0].provenance), (QueryFieldClass::ReviewedFact, FieldOrigin::Acervo, FieldProvenance::AcervoQuotesChecked));
-    assert_eq!(of_fact[0].unit, Some(UnitId("CTX_1".into())));
-    // A symbol's statement beside it stays the server's text.
-    let of_symbol = found.classified().into_iter().find(|f| f.ficha.as_ref().is_some_and(|r| r.0 == "E1") && f.path.ends_with(".statement")).unwrap();
-    assert_eq!((of_symbol.class, of_symbol.origin, of_symbol.provenance), (QueryFieldClass::FichaDescription, FieldOrigin::Server, FieldProvenance::SystemGenerated));
+    let of_fact = |name: &str| found.classified().into_iter().filter(|f| f.ficha.as_ref().is_some_and(|r| r.0 == "F1") && f.path == format!("$.evidence.reviewed_facts[].{name}")).collect::<Vec<ClassifiedField>>();
+    let statement = of_fact("statement");
+    assert_eq!(statement.len(), 1);
+    assert_eq!((statement[0].class, statement[0].origin, statement[0].provenance), (QueryFieldClass::ReviewedFact, FieldOrigin::Acervo, FieldProvenance::AcervoQuotesChecked));
+    // Its seal is the acervo's as well (RD-65): no text says who reviewed it.
+    let seal = of_fact("seals[]");
+    assert_eq!((seal.len(), seal[0].class, seal[0].origin), (1, QueryFieldClass::ReviewedFact, FieldOrigin::Acervo));
+    assert!(of_fact("authorship").is_empty());
 }
 
 #[test]
 fn a_reviewed_fact_with_no_record_among_the_inputs_says_so_and_no_hash_is_made_up() {
     let catalog = edition(&PROJECT);
-    let case = with_fact(&catalog);
-    let found = prose_provenance(&case, &[]).unwrap();
+    let fatos = fixture(&catalog, "fatos");
+    let found = fatos.provenance(&[]).unwrap();
     let fact = &found.reviewed_facts[0];
     assert_eq!((fact.record_sha256.clone(), fact.provenance), (None, ReviewedFactProvenance::RecordNotAvailable));
     // The quotes can still be checked: they are in the request and in the snapshot.
@@ -1849,214 +1687,100 @@ fn a_reviewed_fact_with_no_record_among_the_inputs_says_so_and_no_hash_is_made_u
     assert_eq!(statement.provenance, FieldProvenance::RecordNotAvailable);
     // Another fact's record does not stand for this one.
     let other = [FactRecord { fact_id: "F2", bytes: FACT_RECORD.as_bytes() }];
-    assert_eq!(prose_provenance(&case, &other).unwrap().reviewed_facts[0].record_sha256, None);
+    assert_eq!(fatos.provenance(&other).unwrap().reviewed_facts[0].record_sha256, None);
 }
 
 #[test]
 fn a_quote_changed_or_its_hash_changed_is_refused() {
     let catalog = edition(&PROJECT);
-    let mut case = with_fact(&catalog);
-    let snapshots = case.inputs();
-    let composed = prose(&case).unwrap();
-    let question = case.query_value()["question"].as_str().unwrap().to_owned();
-    let input = ProvenanceInput { query_json: &case.query, question: QuestionInput { original: &question, suffixes: &[] }, search: &case.search, composition: &case.composition, composed: &composed, snapshots: &snapshots, fact_records: &[], project_instructions: None };
+    let fatos = fixture(&catalog, "fatos");
+    let snapshots = fatos.case.inputs();
+    let composed = fatos.composed();
+    let question = fatos.question();
+    let input = ProvenanceInput { query_json: &fatos.query, question: QuestionInput { original: &question, suffixes: &[] }, search: &fatos.case.search, composition: &fatos.case.composition, composed: &composed, snapshots: &snapshots, fact_records: &[] };
     let mut changed_hash = build_provenance(&input).unwrap();
     changed_hash.reviewed_facts[0].citations[0].quote_sha256 = hash('e');
     assert_eq!(check_provenance(&changed_hash, &input), Err(CompositionError::Violation(Violation::ProvenanceDiffers { part: "reviewed_facts".into() })));
-    drop(snapshots);
-    case.composition.reviewed[0].citations[0].quote = "        self.y".into();
-    assert_eq!(provenance_violation(prose_provenance(&case, &[])), Violation::QuoteDiffers { fact: "F1".into(), path: "src/d.rs".into() });
+    let quote_refused = |change: &dyn Fn(&mut librarian_ingest::prepare::Quote)| {
+        let mut changed = fixture(&catalog, "fatos");
+        change(&mut changed.case.composition.reviewed[0].citations[0]);
+        assert_eq!(provenance_violation(changed.provenance(&[])), Violation::QuoteDiffers { fact: "F1".into(), path: "src/d.rs".into() });
+    };
+    quote_refused(&|q| q.quote = "        self.y".into());
     // A shifted line is a different quote, and a range past the end has no lines to compare.
-    let mut shifted = with_fact(&catalog);
-    shifted.composition.reviewed[0].citations[0].start_line = 7;
-    shifted.composition.reviewed[0].citations[0].end_line = 7;
-    assert_eq!(provenance_violation(prose_provenance(&shifted, &[])), Violation::QuoteDiffers { fact: "F1".into(), path: "src/d.rs".into() });
-    let mut past = with_fact(&catalog);
-    past.composition.reviewed[0].citations[0].end_line = 999;
-    assert_eq!(provenance_violation(prose_provenance(&past, &[])), Violation::QuoteDiffers { fact: "F1".into(), path: "src/d.rs".into() });
+    quote_refused(&|q| { q.start_line = 7; q.end_line = 7; });
+    quote_refused(&|q| q.end_line = 999);
 }
 
 #[test]
 fn a_statement_or_anything_else_changed_in_the_fact_is_refused_by_its_record_and_by_the_query() {
     let catalog = edition(&PROJECT);
-    let case = with_fact(&catalog);
-    for (field, value) in [("event", json!("revoked")), ("id", json!("F9")), ("statement", json!("ler devolve outra coisa.")), ("authorship", json!("outra")), ("path", json!("src/a.rs")), ("line", json!(7)), ("end_line", json!(7)), ("citations", json!([]))] {
+    let fatos = fixture(&catalog, "fatos");
+    for (field, value) in [("event", json!("revoked")), ("id", json!("F9")), ("statement", json!("ler devolve outra coisa.")), ("path", json!("src/a.rs")), ("line", json!(7)), ("end_line", json!(7)), ("citations", json!([]))] {
         let mut record: Value = serde_json::from_str(FACT_RECORD).unwrap();
         record[field] = value;
         let bytes = record.to_string();
         let records = [FactRecord { fact_id: "F1", bytes: bytes.as_bytes() }];
-        assert_eq!(provenance_violation(prose_provenance(&case, &records)), Violation::FactRecordDiffers { fact: "F1".into(), field: field.into() });
+        assert_eq!(provenance_violation(fatos.provenance(&records)), Violation::FactRecordDiffers { fact: "F1".into(), field: field.into() });
     }
+    // Who the line says reviewed it is not compared (step 5a): an acervo line written before, with its
+    // authorship, and one written after, without it, stand for the same fact.
+    let mut record: Value = serde_json::from_str(FACT_RECORD).unwrap();
+    record.as_object_mut().unwrap().remove("authorship");
+    let bytes = record.to_string();
+    assert!(fatos.provenance(&[FactRecord { fact_id: "F1", bytes: bytes.as_bytes() }]).is_ok());
     let records = [FactRecord { fact_id: "F1", bytes: b"nao e json" }];
-    assert_eq!(provenance_violation(prose_provenance(&case, &records)), Violation::FactRecordDiffers { fact: "F1".into(), field: "record".into() });
+    assert_eq!(provenance_violation(fatos.provenance(&records)), Violation::FactRecordDiffers { fact: "F1".into(), field: "record".into() });
     // The query says another statement from the one the preparation carried.
-    let mut query_changed = with_fact(&catalog);
-    with_query(&mut query_changed, |q| q["evidence"]["selections"][1]["statement"] = json!("Outra afirmação."));
-    assert_eq!(provenance_violation(prose_provenance(&query_changed, &[])), Violation::FieldDiffers { item: "F1".into(), field: "statement".into() });
-}
-
-/// A field as a row of a table: where it is written, for what, and what is said of it.
-fn table(found: &QueryProvenance, ficha: &str) -> Vec<(String, QueryFieldClass, FieldOrigin, FieldProducer, FieldProvenance)> {
-    found.classified().into_iter().filter(|f| f.ficha.as_ref().is_some_and(|r| r.0 == ficha)).map(|f| (f.path.clone(), f.class, f.origin, f.producer, f.provenance)).collect()
+    let mut query_changed = fixture(&catalog, "fatos");
+    query_changed.with_query(|q| q["evidence"]["reviewed_facts"][0]["statement"] = json!("Outra afirmação."));
+    assert_eq!(provenance_violation(query_changed.provenance(&[])), Violation::FieldDiffers { item: "F1".into(), field: "statement".into() });
 }
 
 #[test]
-fn each_field_of_the_prose_form_has_its_class_and_origin_by_ficha() {
+fn the_catalog_entries_seals_and_limits_of_the_claims_form_have_their_class_and_origin() {
     use FieldOrigin as O;
     use FieldProducer as B;
     use FieldProvenance as V;
     use QueryFieldClass as C;
     let catalog = edition(&PROJECT);
-    let case = with_fact(&catalog);
-    let found = prose_provenance(&case, &[]).unwrap();
-    let p = "$.evidence.selections[]";
-    let row = |name: &str, c, o, b, v| (format!("{p}{name}"), c, o, b, v);
-    let mut expected_e1 = vec![
-        row(".evidence_id", C::QueryIdentity, O::Server, B::Preparation, V::SystemGenerated),
-        row(".evidence_unknowns[]", C::Limit, O::Server, B::LimitEntries, V::SystemGenerated),
-        row(".unknowns_scope", C::FixedContract, O::Contract, B::GraphEngine, V::SystemFixed),
-        row(".fact_id", C::Structure, O::Server, B::GraphEngine, V::SystemGenerated),
-        row(".statement", C::FichaDescription, O::Server, B::Preparation, V::SystemGenerated),
-        row(".authorship", C::FichaDescription, O::Server, B::Preparation, V::SystemGenerated),
-        row(".metadata_scope", C::FixedContract, O::Contract, B::GraphEngine, V::SystemFixed),
-        row(".scope", C::FixedContract, O::Contract, B::GraphEngine, V::SystemFixed),
-        row(".source.id", C::Structure, O::Server, B::GraphEngine, V::SystemGenerated),
-        row(".source.kind", C::SourceMetadata, O::Edition, B::Preparation, V::EditionVerified),
-        // A project with no commit recorded: nothing can be told.
-        row(".source.git_commit", C::SourceMetadata, O::Edition, B::Preparation, V::NotAvailable),
-        row(".source.path", C::SourceMetadata, O::Edition, B::Preparation, V::EditionVerified),
-        row(".source.sha256", C::SourceMetadata, O::Edition, B::Preparation, V::EditionVerified),
-        row(".source.line", C::SourceMetadata, O::Edition, B::Preparation, V::EditionVerified),
-        row(".source.end_line", C::SourceMetadata, O::Edition, B::Preparation, V::EditionVerified),
-        row(".source.excerpt", C::Code, O::Edition, B::GraphEngine, V::EditionVerified),
-        row(".source.content", C::FixedContract, O::Contract, B::Preparation, V::SystemFixed),
-        row(".source.execution_scope", C::FixedContract, O::Contract, B::GraphEngine, V::SystemFixed),
-        row(".source.context.requested_radius", C::RequestSetting, O::Request, B::GraphEngine, V::RequestRecorded),
-        row(".source.context.start_line", C::Code, O::Edition, B::GraphEngine, V::EditionVerified),
-        row(".source.context.end_line", C::Code, O::Edition, B::GraphEngine, V::EditionVerified),
-        row(".source.context.context_id", C::Structure, O::Server, B::GraphEngine, V::SystemGenerated),
-    ];
-    let sort = |rows: &mut Vec<(String, C, O, B, V)>| rows.sort_by(|a, b| a.0.cmp(&b.0));
-    sort(&mut expected_e1);
-    let mut got = table(&found, "E1");
-    sort(&mut got);
-    assert_eq!(got, expected_e1);
-    // A reviewed fact: same fields, and what is the acervo's says so.
-    let fact_row = |name: &str, c, o, b, v| (format!("{p}{name}"), c, o, b, v);
-    let mut got = table(&found, "F1");
-    sort(&mut got);
-    let in_fact = |name: &str| got.iter().find(|r| r.0 == format!("{p}{name}")).cloned().unwrap();
-    assert_eq!(in_fact(".statement"), fact_row(".statement", C::ReviewedFact, O::Acervo, B::Preparation, V::RecordNotAvailable));
-    assert_eq!(in_fact(".authorship"), fact_row(".authorship", C::ReviewedFact, O::Acervo, B::Preparation, V::RecordNotAvailable));
-    assert_eq!(in_fact(".source.line"), fact_row(".source.line", C::ReviewedFact, O::Acervo, B::Preparation, V::RecordNotAvailable));
-    assert_eq!(in_fact(".source.end_line"), fact_row(".source.end_line", C::ReviewedFact, O::Acervo, B::Preparation, V::RecordNotAvailable));
-    assert_eq!(got.len(), expected_e1.len());
-    // What belongs to a block is tied to its unit, and every field of a ficha to that ficha's unit.
-    let block: Vec<ClassifiedField> = found.classified().into_iter().filter(|f| f.path == "$.evidence.contexts[].lines[].text").collect();
-    assert_eq!(block.len(), 1);
-    assert_eq!((block[0].unit.as_ref().unwrap().0.as_str(), block[0].class, block[0].rule_version.as_deref(), block[0].provenance), ("CTX_1", C::Code, Some("lines-v1"), V::EditionVerified));
-    assert!(found.classified().into_iter().filter(|f| f.ficha.is_some()).all(|f| f.unit.as_ref().is_some_and(|u| u.0 == "CTX_1")));
-    // The single form: the same fields under the evidence, with the lines inline.
-    let single = prose_provenance(&Case::of(&catalog, vec![target("src/a.rs", "um", 1)], 0), &[]).unwrap();
-    let names = |c: QueryFieldClass| single.classified().into_iter().filter(move |f| f.class == c).map(|f| f.path).collect::<Vec<_>>();
-    assert!(names(C::Code).contains(&"$.evidence.source.context.lines[].text".to_owned()));
-    assert!(names(C::FixedContract).contains(&"$.evidence.source.context.numbering".to_owned()));
-    assert!(names(C::FichaDescription).contains(&"$.evidence.statement".to_owned()));
-    assert!(single.classified().into_iter().filter(|f| f.path.starts_with("$.evidence.")).all(|f| f.ficha.as_ref().is_some_and(|r| r.0 == "E1") && f.unit.as_ref().is_some_and(|u| u.0 == "E1")));
-    // A file head's description is the server's too.
-    let head = prose_provenance(&Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "gathered": true, "targets": [target("src/h.rs", "depois", 3)], "headers": ["src/h.rs"] })), &[]).unwrap();
-    let statement = head.classified().into_iter().find(|f| f.ficha.as_ref().is_some_and(|r| r.0 == "E2") && f.path.ends_with(".statement")).unwrap();
-    assert_eq!((statement.class, statement.origin), (C::FichaDescription, O::Server));
+    let found = fixture(&catalog, "fatos").provenance(&[]).unwrap();
+    let field = |path: &str| found.classified().into_iter().find(|f| f.path == path).map(|f| (f.class, f.origin, f.producer, f.provenance)).unwrap();
+    assert_eq!(field("$.evidence.seals[]"), (C::Seal, O::Contract, B::Preparation, V::SystemFixed));
+    assert_eq!(field("$.evidence.search_limits[]"), (C::Limit, O::Server, B::LimitEntries, V::SystemGenerated));
+    assert_eq!(field("$.evidence.unknowns[]"), (C::Limit, O::Client, B::LimitEntries, V::UnverifiedClientText));
+    assert_eq!(field("$.answer_permissions.edits"), (C::ProjectSettings, O::Project, B::ClaimsEngine, V::ProjectDeclared));
+    // The seals and the catalog entries are the preparation's, as it declared them: one more, one
+    // less or another is refused, whatever the hash of the query.
+    let refused = |change: fn(&mut Value), field: &str| {
+        let mut changed = fixture(&catalog, "fatos");
+        changed.with_query(change);
+        assert_eq!(provenance_violation(changed.provenance(&[])), Violation::FieldDiffers { item: "evidence".into(), field: field.into() }, "{field}");
+    };
+    refused(|q| q["evidence"]["seals"] = json!(["NO_RELEVANCE_SELECTION"]), "seals");
+    refused(|q| q["evidence"]["seals"].as_array_mut().unwrap().push(json!("MECHANICAL_CHECK_ONLY")), "seals");
+    refused(|q| q["evidence"]["notices"] = json!([{ "id": "FILE_NOT_READ", "kind": "gap", "message": "A file could not be read; its declarations are missing." }]), "notices");
 }
 
-#[test]
-fn a_field_of_the_prose_form_that_is_not_what_its_origin_says_is_refused() {
-    let catalog = edition(&PROJECT);
-    let cases: [(&str, Value, &str); 12] = [
-        ("fact_id", json!("E9"), "fact_id"),
-        ("evidence_id", json!("chain:outra"), "evidence_id"),
-        ("statement", json!("Outra."), "statement"),
-        ("authorship", json!("Outra."), "authorship"),
-        ("source/kind", json!("outra"), "source.kind"),
-        ("source/git_commit", json!("abc"), "source.git_commit"),
-        ("source/path", json!("src/b.rs"), "source.path"),
-        ("source/sha256", json!(text('e')), "source.sha256"),
-        ("source/line", json!(2), "source.line"),
-        ("source/end_line", json!(2), "source.end_line"),
-        ("source/excerpt", json!("outra linha"), "source.excerpt"),
-        ("source/context/requested_radius", json!(9), "source.context.requested_radius"),
-    ];
-    for (place, value, field) in cases {
-        let query = Query::Prose(two_units(&catalog));
-        let mut changed: Value = serde_json::from_str(&query.text()).unwrap();
-        let steps: Vec<String> = ["evidence", "selections", "0"].iter().map(|s| s.to_string()).chain(place.split('/').map(str::to_owned)).collect();
-        *at(&mut changed, &steps) = value;
-        assert_eq!(provenance_violation(classify_text(&query, changed.to_string())), Violation::FieldDiffers { item: "E1".into(), field: field.into() }, "{place}");
-    }
-    // The same in the form with one selection.
-    let query = Query::Prose(Case::of(&catalog, vec![target("src/a.rs", "um", 1)], 0));
-    let mut changed: Value = serde_json::from_str(&query.text()).unwrap();
-    changed["evidence"]["statement"] = json!("Outra.");
-    assert_eq!(provenance_violation(classify_text(&query, changed.to_string())), Violation::FieldDiffers { item: "E1".into(), field: "statement".into() });
-    // A hash of the search that is some other search's.
-    let mut other = two_units(&catalog);
-    other.search = b"outra busca".to_vec();
-    assert_eq!(provenance_violation(prose_provenance(&other, &[])), Violation::FieldDiffers { item: "E1".into(), field: "evidence_id".into() });
-}
-
-/// Every form this crate can read: prose in both shapes, with and without its options, and the three
-/// claims queries written by the other crate.
-enum Query {
-    Prose(Case),
-    Claims(Fixture),
-}
-
-impl Query {
-    fn text(&self) -> String {
-        match self {
-            Query::Prose(case) => case.query.clone(),
-            Query::Claims(fixture) => fixture.query.clone(),
-        }
-    }
-}
-
-fn all_queries(catalog: &librarian_ingest::Catalog) -> Vec<Query> {
-    vec![
-        Query::Prose(Case::of(catalog, vec![target("src/a.rs", "um", 1)], 0)),
-        Query::Prose(two_units(catalog)),
-        Query::Prose(with_fact(catalog)),
-        Query::Prose(Case::prepare(catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "instructions": ["Do projeto."], "targets": [target("src/a.rs", "um", 1)] }))),
-        Query::Prose(Case::prepare(catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "targets": [target("src/a.rs", "um", 1), target("src/a.rs", "tres", 8)] }))),
-        Query::Claims(fixture(catalog, "fatos")),
-        Query::Claims(fixture(catalog, "simples")),
-        Query::Claims(fixture(catalog, "compacta")),
-    ]
+/// Every query this crate reads: the three claims queries written by the other crate. The prose form
+/// left in step 5a (RD-88).
+fn all_queries(catalog: &librarian_ingest::Catalog) -> Vec<Fixture> {
+    vec![fixture(catalog, "fatos"), fixture(catalog, "simples"), fixture(catalog, "compacta")]
 }
 
 /// The classification of a query's text, which is the first thing the construction does with it.
-fn classify_text(query: &Query, text: String) -> Result<QueryProvenance, CompositionError> {
-    match query {
-        Query::Prose(case) => {
-            let snapshots = case.inputs();
-            let composed = prose(case).unwrap();
-            let question = case.query_value()["question"].as_str().unwrap().to_owned();
-            build_provenance(&ProvenanceInput { query_json: &text, question: QuestionInput { original: &question, suffixes: &[] }, search: &case.search, composition: &case.composition, composed: &composed, snapshots: &snapshots, fact_records: &[], project_instructions: None })
-        }
-        Query::Claims(fixture) => {
-            let snapshots = fixture.case.inputs();
-            let composed = fixture.composed();
-            let question: Value = serde_json::from_str(&fixture.query).unwrap();
-            let question = question["question"].as_str().unwrap().to_owned();
-            build_provenance(&ProvenanceInput { query_json: &text, question: QuestionInput { original: &question, suffixes: &[] }, search: &fixture.case.search, composition: &fixture.case.composition, composed: &composed, snapshots: &snapshots, fact_records: &[], project_instructions: None })
-        }
-    }
+fn classify_text(query: &Fixture, text: String) -> Result<QueryProvenance, CompositionError> {
+    let snapshots = query.case.inputs();
+    let composed = query.composed();
+    let question = query.question();
+    build_provenance(&ProvenanceInput { query_json: &text, question: QuestionInput { original: &question, suffixes: &[] }, search: &query.case.search, composition: &query.case.composition, composed: &composed, snapshots: &snapshots, fact_records: &[] })
 }
 
 #[test]
 fn every_field_of_every_real_query_is_classified_and_nothing_else_is() {
     let catalog = edition(&PROJECT);
     for query in all_queries(&catalog) {
-        let text = query.text();
+        let text = query.query.clone();
         let found = classify_text(&query, text.clone()).unwrap();
         let value: Value = serde_json::from_str(&text).unwrap();
         // The leaves of the real query, by path, against the ones in the classification.
@@ -2073,6 +1797,10 @@ fn every_field_of_every_real_query_is_classified_and_nothing_else_is() {
         assert_eq!(classified, real);
         // A value is hashed as written, except in the contract, which has one hash for all of it.
         assert!(found.classified().into_iter().all(|f| f.value_sha256.is_some() != (f.class == QueryFieldClass::FixedContract)));
+        // No query carries instructions any more, the project's or the contract's, nor the policy (step 5a).
+        for name in ["instructions", "project_instructions", "policy", "response_schema", "allow_edits", "limits"] {
+            assert!(value.get(name).is_none() && value["evidence"].get(name).is_none(), "{name}");
+        }
     }
 }
 
@@ -2080,7 +1808,7 @@ fn every_field_of_every_real_query_is_classified_and_nothing_else_is() {
 fn a_new_field_anywhere_in_a_real_query_is_refused_where_it_is() {
     let catalog = edition(&PROJECT);
     for query in all_queries(&catalog) {
-        let value: Value = serde_json::from_str(&query.text()).unwrap();
+        let value: Value = serde_json::from_str(&query.query).unwrap();
         let mut objects = vec![];
         object_paths(&value, &mut vec![], &mut objects);
         assert!(!objects.is_empty());
@@ -2092,18 +1820,24 @@ fn a_new_field_anywhere_in_a_real_query_is_refused_where_it_is() {
                 other => panic!("{path:?}: {other:?}"),
             }
         }
+        // What a query carried before step 5a is a field this contract does not have.
+        for name in ["instructions", "project_instructions", "policy", "response_schema"] {
+            let mut old = value.clone();
+            old[name] = json!([]);
+            assert_eq!(provenance_violation(classify_text(&query, old.to_string())), Violation::UnknownField { path: format!("$.{name}") });
+        }
     }
 }
 
 /// What the contract lets a query not have, written out: everything else is required.
-const MAY_BE_ABSENT: [&str; 12] = ["numbering", "excerpt", "ends_file", "symbols", "limits", "reviewed_facts", "allow_edits", "allow_patch", "precise_location", "strict_text", "project_instructions", "edits"];
+const MAY_BE_ABSENT: [&str; 11] = ["excerpt", "ends_file", "symbols", "notices", "seals", "search_limits", "unknowns", "reviewed_facts", "allow_patch", "precise_location", "strict_text"];
 
 #[test]
 fn a_field_removed_or_renamed_anywhere_in_a_real_query_is_refused() {
     let catalog = edition(&PROJECT);
     let mut checked = 0;
     for query in all_queries(&catalog) {
-        let value: Value = serde_json::from_str(&query.text()).unwrap();
+        let value: Value = serde_json::from_str(&query.query).unwrap();
         let mut objects = vec![];
         object_paths(&value, &mut vec![], &mut objects);
         for path in objects {
@@ -2118,12 +1852,9 @@ fn a_field_removed_or_renamed_anywhere_in_a_real_query_is_refused() {
                 let mut removed = value.clone();
                 at(&mut removed, &path).as_object_mut().unwrap().remove(&name);
                 let result = classify_text(&query, removed.to_string());
-                // In the second alternative of `location` the schema has only a type; those names are listed too.
-                let optional = MAY_BE_ABSENT.contains(&name.as_str()) || (path.iter().any(|s| s == "anyOf") && ["additionalProperties", "required", "properties"].contains(&name.as_str()));
-                if !optional {
+                if !MAY_BE_ABSENT.contains(&name.as_str()) {
                     match result {
-                        // Without its selections a query reads as the other shape, which then lacks its own fields.
-                        Err(CompositionError::Violation(Violation::MissingField { path: found })) => assert!(found.ends_with(&format!(".{name}")) || name == "selections", "{found} for {name}"),
+                        Err(CompositionError::Violation(Violation::MissingField { path: found })) => assert!(found.ends_with(&format!(".{name}")), "{found} for {name}"),
                         other => panic!("{path:?}: {name} removed: {other:?}"),
                     }
                     checked += 1;
@@ -2131,65 +1862,66 @@ fn a_field_removed_or_renamed_anywhere_in_a_real_query_is_refused() {
             }
         }
     }
-    assert!(checked > 500, "{checked}");
+    assert!(checked > 100, "{checked}");
 }
 
 #[test]
-fn a_query_of_neither_shape_is_refused() {
+fn a_query_without_its_evidence_is_refused() {
     let catalog = edition(&PROJECT);
-    let query = Query::Prose(two_units(&catalog));
-    let mut no_blocks: Value = serde_json::from_str(&query.text()).unwrap();
-    no_blocks["evidence"].as_object_mut().unwrap().remove("contexts");
-    assert_eq!(provenance_violation(classify_text(&query, no_blocks.to_string())), Violation::MissingField { path: "$.evidence.contexts".into() });
-    let query = Query::Prose(Case::of(&catalog, vec![target("src/a.rs", "um", 1)], 0));
-    let mut blocks_too: Value = serde_json::from_str(&query.text()).unwrap();
-    blocks_too["evidence"]["contexts"] = json!([]);
-    assert_eq!(provenance_violation(classify_text(&query, blocks_too.to_string())), Violation::UnknownField { path: "$.evidence.contexts".into() });
+    let query = fixture(&catalog, "simples");
+    for name in ["items", "line_map"] {
+        let mut without: Value = serde_json::from_str(&query.query).unwrap();
+        without["evidence"].as_object_mut().unwrap().remove(name);
+        assert_eq!(provenance_violation(classify_text(&query, without.to_string())), Violation::MissingField { path: format!("$.evidence.{name}") });
+    }
 }
 
 #[test]
 fn the_clients_text_and_what_the_server_added_are_kept_apart() {
     let catalog = edition(&PROJECT);
     let suffix = " Uma resposta anterior foi recusada na conferência mecânica: quote_mismatch.";
-    let prepared = format!("Qual a pergunta?{suffix}");
-    let case = Case::prepare(&catalog, json!({ "question": prepared, "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "targets": [target("src/a.rs", "um", 1)] }));
+    let mut query = fixture(&catalog, "simples");
+    let original = query.question();
+    let prepared = format!("{original}{suffix}");
+    query.with_query(|q| q["question"] = json!(prepared));
     let parts = [SuffixInput { text: suffix, rule: RetryRule::MechanicalRefused, attempt: 1 }];
-    let found = prose_provenance_with(&case, &[], QuestionInput { original: "Qual a pergunta?", suffixes: &parts }).unwrap();
-    assert_eq!(found.person_text, PersonText { sha256: Sha256Hex::try_from(sha("Qual a pergunta?".as_bytes())).unwrap(), declared_by: ClientDeclared::Client, provenance: ClientTextProvenance::UnverifiedClientText });
+    let found = query.provenance_with(&[], QuestionInput { original: &original, suffixes: &parts }).unwrap();
+    assert_eq!(found.person_text, PersonText { sha256: Sha256Hex::try_from(sha(original.as_bytes())).unwrap(), declared_by: ClientDeclared::Client, provenance: ClientTextProvenance::UnverifiedClientText });
     assert_eq!(found.server_suffixes, vec![ServerSuffix { order: 1, sha256: Sha256Hex::try_from(sha(suffix.as_bytes())).unwrap(), declared_by: ServerRetryDeclared::ServerRetry, rule: RetryRule::MechanicalRefused, attempt: 1 }]);
     assert_eq!(found.prepared_question_sha256.as_str(), sha(prepared.as_bytes()));
     assert_ne!(found.person_text.sha256, found.prepared_question_sha256);
     let field = found.classified().into_iter().find(|f| f.path == "$.question").unwrap();
     assert_eq!((field.class, field.origin, field.provenance), (QueryFieldClass::ClientTextWithServerSuffixes, FieldOrigin::Client, FieldProvenance::UnverifiedClientText));
     // The whole text said to be the client's: a question with no suffix, and only that.
-    let whole = prose_provenance_with(&case, &[], QuestionInput { original: &prepared, suffixes: &[] }).unwrap();
+    let whole = query.provenance_with(&[], QuestionInput { original: &prepared, suffixes: &[] }).unwrap();
     assert_eq!(whole.classified().into_iter().find(|f| f.path == "$.question").unwrap().class, QueryFieldClass::ClientText);
     assert_eq!(whole.prepared_question_sha256, found.prepared_question_sha256);
     assert_ne!(whole.person_text, found.person_text);
     // Client's text and server's swapped does not make the prepared question.
-    let swapped = [SuffixInput { text: "Qual a pergunta?", rule: RetryRule::MechanicalRefused, attempt: 1 }];
-    assert_eq!(provenance_violation(prose_provenance_with(&case, &[], QuestionInput { original: suffix, suffixes: &swapped })), Violation::QuestionDiffers);
+    let swapped = [SuffixInput { text: &original, rule: RetryRule::MechanicalRefused, attempt: 1 }];
+    assert_eq!(provenance_violation(query.provenance_with(&[], QuestionInput { original: suffix, suffixes: &swapped })), Violation::QuestionDiffers);
     // A suffix that is not in the question, or one counted twice.
     let twice = [parts[0], parts[0]];
-    assert_eq!(provenance_violation(prose_provenance_with(&case, &[], QuestionInput { original: "Qual a pergunta?", suffixes: &twice })), Violation::QuestionDiffers);
-    assert_eq!(provenance_violation(prose_provenance_with(&case, &[], QuestionInput { original: "Qual a pergunta?", suffixes: &[] })), Violation::QuestionDiffers);
+    assert_eq!(provenance_violation(query.provenance_with(&[], QuestionInput { original: &original, suffixes: &twice })), Violation::QuestionDiffers);
+    assert_eq!(provenance_violation(query.provenance_with(&[], QuestionInput { original: &original, suffixes: &[] })), Violation::QuestionDiffers);
 }
 
 #[test]
 fn several_suffixes_keep_their_order_rule_and_attempt() {
     let catalog = edition(&PROJECT);
     let (one, two) = (" Primeira recusa.", " Segunda recusa.");
-    let prepared = format!("Pergunta.{one}{two}");
-    let case = Case::prepare(&catalog, json!({ "question": prepared, "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "targets": [target("src/a.rs", "um", 1)] }));
+    let mut query = fixture(&catalog, "simples");
+    let original = query.question();
+    query.with_query(|q| q["question"] = json!(format!("{original}{one}{two}")));
     let parts = [SuffixInput { text: one, rule: RetryRule::GateRefused, attempt: 1 }, SuffixInput { text: two, rule: RetryRule::MechanicalRefused, attempt: 2 }];
-    let found = prose_provenance_with(&case, &[], QuestionInput { original: "Pergunta.", suffixes: &parts }).unwrap();
+    let found = query.provenance_with(&[], QuestionInput { original: &original, suffixes: &parts }).unwrap();
     assert_eq!(found.server_suffixes.iter().map(|s| (s.order, s.sha256.as_str().to_owned(), s.rule, s.attempt)).collect::<Vec<_>>(), [(1, sha(one.as_bytes()), RetryRule::GateRefused, 1), (2, sha(two.as_bytes()), RetryRule::MechanicalRefused, 2)]);
     let swapped = [parts[1], parts[0]];
-    assert_eq!(provenance_violation(prose_provenance_with(&case, &[], QuestionInput { original: "Pergunta.", suffixes: &swapped })), Violation::QuestionDiffers);
+    assert_eq!(provenance_violation(query.provenance_with(&[], QuestionInput { original: &original, suffixes: &swapped })), Violation::QuestionDiffers);
     // A record that has them in another order, or with another rule, is not this question's.
-    let snapshots = case.inputs();
-    let composed = prose(&case).unwrap();
-    let input = ProvenanceInput { query_json: &case.query, question: QuestionInput { original: "Pergunta.", suffixes: &parts }, search: &case.search, composition: &case.composition, composed: &composed, snapshots: &snapshots, fact_records: &[], project_instructions: None };
+    let snapshots = query.case.inputs();
+    let composed = query.composed();
+    let input = ProvenanceInput { query_json: &query.query, question: QuestionInput { original: &original, suffixes: &parts }, search: &query.case.search, composition: &query.case.composition, composed: &composed, snapshots: &snapshots, fact_records: &[] };
     assert_eq!(check_provenance(&found, &input), Ok(()));
     let mut changed = found.clone();
     changed.server_suffixes.swap(0, 1);
@@ -2199,99 +1931,32 @@ fn several_suffixes_keep_their_order_rule_and_attempt() {
 #[test]
 fn the_prepared_question_has_to_be_the_one_in_the_query() {
     let catalog = edition(&PROJECT);
-    let mut case = two_units(&catalog);
-    let good = prose_provenance(&case, &[]).unwrap();
-    assert_eq!(good.prepared_question_sha256.as_str(), sha(b"q"));
-    with_query(&mut case, |q| q["question"] = json!("outra"));
-    assert_eq!(provenance_violation(prose_provenance_with(&case, &[], QuestionInput { original: "q", suffixes: &[] })), Violation::QuestionDiffers);
+    let mut query = fixture(&catalog, "simples");
+    let original = query.question();
+    let good = query.provenance(&[]).unwrap();
+    assert_eq!(good.prepared_question_sha256.as_str(), sha(original.as_bytes()));
+    query.with_query(|q| q["question"] = json!("outra"));
+    assert_eq!(provenance_violation(query.provenance_with(&[], QuestionInput { original: &original, suffixes: &[] })), Violation::QuestionDiffers);
 }
 
 #[test]
-fn the_fixed_contract_and_the_projects_instructions_are_two_things() {
+fn the_fixed_contract_and_the_projects_permissions_are_two_things() {
     let catalog = edition(&PROJECT);
-    let of = |instructions: Value| {
-        let mut request = json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "numbered_lines": true, "targets": [target("src/a.rs", "um", 1)] });
-        if !instructions.is_null() {
-            request["instructions"] = instructions;
-        }
-        Case::prepare(&catalog, request)
-    };
-    let (a, b) = (json!(["Do projeto, primeira."]), json!(["Do projeto, outra."]));
-    let (with_a, with_b, none) = (prose_provenance(&of(a.clone()), &[]).unwrap(), prose_provenance(&of(b), &[]).unwrap(), prose_provenance(&of(Value::Null), &[]).unwrap());
-    assert_eq!(with_a.project_instructions_sha256.as_ref().unwrap().as_str(), sha(a.to_string().as_bytes()));
-    assert_ne!(with_a.project_instructions_sha256, with_b.project_instructions_sha256);
-    assert_eq!(with_a.fixed_contract_sha256, with_b.fixed_contract_sha256);
-    let instruction = |p: &QueryProvenance| { let f = p.classified().into_iter().find(|f| f.path == "$.instructions[]").unwrap(); (f.class, f.origin, f.provenance) };
-    assert_eq!(instruction(&with_a), (QueryFieldClass::ProjectInstructions, FieldOrigin::Project, FieldProvenance::ProjectDeclared));
-    // Without them the query carries the contract's own, and the hash of the contract says so.
-    assert_eq!(none.project_instructions_sha256, None);
-    assert_eq!(instruction(&none), (QueryFieldClass::FixedContract, FieldOrigin::Contract, FieldProvenance::SystemFixed));
-    assert_ne!(none.fixed_contract_sha256, with_a.fixed_contract_sha256);
-
-    // Claims: the project's instructions in their own field, next to the contract's.
-    let fatos = fixture(&catalog, "fatos");
-    let declared = vec!["Instrução do projeto.".to_owned()];
-    let found = fatos.provenance(&[], Some(&declared)).unwrap();
-    assert_eq!(found.project_instructions_sha256.as_ref().unwrap().as_str(), sha(json!(declared).to_string().as_bytes()));
-    let field = |path: &str| { let f = found.classified().into_iter().find(|f| f.path == path).unwrap(); (f.class, f.provenance) };
-    assert_eq!(field("$.project_instructions[]"), (QueryFieldClass::ProjectInstructions, FieldProvenance::ProjectDeclared));
-    assert_eq!(field("$.instructions[]"), (QueryFieldClass::FixedContract, FieldProvenance::SystemFixed));
-    assert_eq!(field("$.policy.allow_hypothesis"), (QueryFieldClass::ProjectSettings, FieldProvenance::ProjectDeclared));
-    let other = vec!["Outra.".to_owned()];
-    assert_eq!(provenance_violation(fatos.provenance(&[], Some(&other))), Violation::ProjectInstructionsDiffer);
-    // Declared, and not in the query; and in the query, with nothing to compare it to: told as declared.
-    let simples = fixture(&catalog, "simples");
-    assert_eq!(simples.provenance(&[], None).unwrap().project_instructions_sha256, None);
-    assert_eq!(provenance_violation(simples.provenance(&[], Some(&other))), Violation::ProjectInstructionsDiffer);
-    assert_eq!(fatos.provenance(&[], None).unwrap().project_instructions_sha256, found.project_instructions_sha256);
-    // Changing the project's text in the query moves one hash and not the other.
-    let mut changed = fixture(&catalog, "fatos");
-    changed.with_query(|q| q["project_instructions"][0] = json!("Alterada."));
-    let moved = changed.provenance(&[], None).unwrap();
-    assert_ne!(moved.project_instructions_sha256, found.project_instructions_sha256);
-    assert_eq!(moved.fixed_contract_sha256, found.fixed_contract_sha256);
-    // And the contract's text moves the other.
-    let mut changed = fixture(&catalog, "fatos");
-    changed.with_query(|q| q["instructions"][0] = json!("Alterada."));
-    let moved = changed.provenance(&[], None).unwrap();
-    assert_ne!(moved.fixed_contract_sha256, found.fixed_contract_sha256);
-    assert_eq!(moved.project_instructions_sha256, found.project_instructions_sha256);
-}
-
-#[test]
-fn what_varies_by_ficha_is_outside_the_hash_of_the_contract() {
-    let catalog = edition(&PROJECT);
-    let of = |targets: Vec<Value>| prose_provenance(&Case::of(&catalog, targets, 0), &[]).unwrap();
-    let one = of(vec![target("src/a.rs", "um", 1), target("src/a.rs", "tres", 8)]);
-    let other = of(vec![target("src/b.rs", "outra", 1), target("src/d.rs", "ler", 5), target("src/h.rs", "depois", 3)]);
-    assert_eq!(one.fixed_contract_sha256, other.fixed_contract_sha256);
-    assert_ne!(one.fields, other.fields);
-    for name in [".statement", ".authorship", ".source.excerpt", ".source.git_commit", ".source.path", ".source.sha256", ".source.line", ".fact_id", ".evidence_id", ".source.context.requested_radius"] {
-        assert!(one.classified().into_iter().filter(|f| f.path.ends_with(name)).all(|f| f.class != QueryFieldClass::FixedContract), "{name}");
-        assert!(one.classified().into_iter().any(|f| f.path.ends_with(name)), "{name}");
-    }
-    // A radius or a statement is not in it; a text of the contract is.
-    let radius = prose_provenance(&Case::of(&catalog, vec![target("src/a.rs", "um", 1), target("src/a.rs", "tres", 8)], 1), &[]).unwrap();
-    assert_eq!(radius.fixed_contract_sha256, one.fixed_contract_sha256);
-    let mut case = two_units(&catalog);
-    with_query(&mut case, |q| {
-        for selection in q["evidence"]["selections"].as_array_mut().unwrap() {
-            selection["scope"] = json!("Outro escopo.");
-        }
-    });
-    assert_ne!(prose_provenance(&case, &[]).unwrap().fixed_contract_sha256, one.fixed_contract_sha256);
-    // A "fixed" text that differs between fichas was never fixed.
-    for field in ["scope", "metadata_scope", "unknowns_scope"] {
-        let mut varying = two_units(&catalog);
-        with_query(&mut varying, |q| q["evidence"]["selections"][1][field] = json!("Só nesta ficha."));
-        assert_eq!(provenance_violation(prose_provenance(&varying, &[])), Violation::FixedFieldVaries { path: format!("$.evidence.selections[].{field}") });
-    }
-    let mut varying = two_units(&catalog);
-    with_query(&mut varying, |q| q["evidence"]["selections"][1]["source"]["execution_scope"] = json!("Só nesta ficha."));
-    assert_eq!(provenance_violation(prose_provenance(&varying, &[])), Violation::FixedFieldVaries { path: "$.evidence.selections[].source.execution_scope".into() });
-    let mut varying = two_units(&catalog);
-    with_query(&mut varying, |q| q["evidence"]["contexts"][1]["numbering"] = json!("Só neste bloco."));
-    assert_eq!(provenance_violation(prose_provenance(&varying, &[])), Violation::FixedFieldVaries { path: "$.evidence.contexts[].numbering".into() });
+    let simples = fixture(&catalog, "simples").provenance(&[]).unwrap();
+    let compacta = fixture(&catalog, "compacta").provenance(&[]).unwrap();
+    // Two queries with other evidence and the same contract.
+    assert_eq!(simples.fixed_contract_sha256, compacta.fixed_contract_sha256);
+    assert_ne!(simples.fields, compacta.fields);
+    let field = |found: &QueryProvenance, path: &str| { let f = found.classified().into_iter().find(|f| f.path == path).unwrap(); (f.class, f.origin, f.provenance) };
+    assert_eq!(field(&simples, "$.answer_permissions.hypothesis"), (QueryFieldClass::ProjectSettings, FieldOrigin::Project, FieldProvenance::ProjectDeclared));
+    assert_eq!(field(&simples, "$.answer_schema"), (QueryFieldClass::FixedContract, FieldOrigin::Contract, FieldProvenance::SystemFixed));
+    // A permission changed moves no hash of the contract; the contract's own name does.
+    let mut permission = fixture(&catalog, "simples");
+    permission.with_query(|q| q["answer_permissions"]["inference"] = json!(true));
+    assert_eq!(permission.provenance(&[]).unwrap().fixed_contract_sha256, simples.fixed_contract_sha256);
+    let mut contract = fixture(&catalog, "simples");
+    contract.with_query(|q| q["answer_schema"] = json!("librarian/answer/v9"));
+    assert_ne!(contract.provenance(&[]).unwrap().fixed_contract_sha256, simples.fixed_contract_sha256);
 }
 
 #[test]
@@ -2301,19 +1966,19 @@ fn the_claims_form_is_classified_and_what_it_carries_of_each_unit_is_the_unit() 
     let catalog = edition(&PROJECT);
     let fatos = fixture(&catalog, "fatos");
     let records = [FactRecord { fact_id: "F1", bytes: FACT_RECORD.as_bytes() }];
-    let found = fatos.provenance(&records, None).unwrap();
+    let found = fatos.provenance(&records).unwrap();
     let field = |path: &str, unit: Option<&str>| found.classified().into_iter().find(|f| f.path == path && (unit.is_none() || f.unit.as_ref().map(|u| u.0.as_str()) == unit)).map(|f| (f.class, f.origin, f.provenance, f.rule_version.clone())).unwrap();
     let lines = Some("lines-v1".to_owned());
     assert_eq!(field("$.evidence.items[].excerpt", Some("CTX_2")), (C::Code, FieldOrigin::Edition, V::EditionVerified, lines.clone()));
     assert_eq!(field("$.evidence.line_map[].lines[].text", Some("CTX_1")), (C::Code, FieldOrigin::Edition, V::EditionVerified, lines));
     assert_eq!(field("$.evidence.items[].symbols[].name", Some("CTX_2")), (C::DerivedFromEdition, FieldOrigin::Edition, V::SystemGenerated, None));
     assert_eq!(field("$.evidence.reviewed_facts[].statement", None), (C::ReviewedFact, FieldOrigin::Acervo, V::AcervoQuotesChecked, None));
-    assert_eq!(field("$.response_schema.type", None), (C::FixedContract, FieldOrigin::Contract, V::SystemFixed, None));
+    assert_eq!(field("$.answer_schema", None), (C::FixedContract, FieldOrigin::Contract, V::SystemFixed, None));
     // The notes came twice, and the form keeps one; so does its record, with the client's class.
     let last = found.limits.last().unwrap();
     assert_eq!((last.producer, last.class, last.provenance, last.text_sha256.as_str()), (LimitProducer::RequestNotes, LimitClass::ClientText, LimitProvenance::UnverifiedClientText, sha("Uma nota.".as_bytes()).as_str()));
     assert_eq!(found.limits.iter().filter(|l| l.producer == LimitProducer::RequestNotes).count(), 1);
-    assert_eq!(field("$.evidence.limits[]", None), (C::Limit, FieldOrigin::Client, V::UnverifiedClientText, None));
+    assert_eq!(field("$.evidence.unknowns[]", None), (C::Limit, FieldOrigin::Client, V::UnverifiedClientText, None));
     assert_eq!(fatos.case.composition.limits.iter().filter(|l| l.producer == LimitProducer::RequestNotes).count(), 2);
     assert_eq!(found.reviewed_facts[0].unit, UnitId("CTX_2".into()));
     assert_eq!(found.sha256.as_str(), sha(fatos.query.as_bytes()));
@@ -2321,12 +1986,12 @@ fn the_claims_form_is_classified_and_what_it_carries_of_each_unit_is_the_unit() 
     // Each field of a fact belongs to that fact, and says how far it could be told.
     let statement = found.classified().into_iter().find(|f| f.path == "$.evidence.reviewed_facts[].statement").unwrap();
     assert_eq!(statement.ficha, Some(FichaRef("F1".into())));
-    let without = fatos.provenance(&[], None).unwrap();
+    let without = fatos.provenance(&[]).unwrap();
     let statement = without.classified().into_iter().find(|f| f.path == "$.evidence.reviewed_facts[].statement").unwrap();
     assert_eq!((statement.provenance, without.reviewed_facts[0].provenance), (V::RecordNotAvailable, ReviewedFactProvenance::RecordNotAvailable));
-    // Compact: no excerpt in the query, and the rest still holds. English: the same fields.
+    // Compact: no excerpt in the query, and the rest still holds.
     let compact = fixture(&catalog, "compacta");
-    let classified = compact.provenance(&[], None).unwrap();
+    let classified = compact.provenance(&[]).unwrap();
     assert!(!classified.classified().into_iter().any(|f| f.path == "$.evidence.items[].excerpt"));
     // Each thing the form says of a unit, changed in the query.
     type Change = fn(&mut Value);
@@ -2343,48 +2008,46 @@ fn the_claims_form_is_classified_and_what_it_carries_of_each_unit_is_the_unit() 
     for (name, change, item, field) in refused {
         let mut changed = fixture(&catalog, "fatos");
         changed.with_query(change);
-        assert_eq!(provenance_violation(changed.provenance(&[], None)), Violation::FieldDiffers { item: item.into(), field: field.into() }, "{name}");
+        assert_eq!(provenance_violation(changed.provenance(&[])), Violation::FieldDiffers { item: item.into(), field: field.into() }, "{name}");
     }
-    for (field, value) in [("id", json!("F9")), ("statement", json!("Outra.")), ("authorship", json!("Outra.")), ("path", json!("src/a.rs")), ("start_line", json!(9)), ("end_line", json!(9))] {
+    for (field, value) in [("id", json!("F9")), ("statement", json!("Outra.")), ("seals", json!(["MECHANICAL_CHECK_ONLY"])), ("path", json!("src/a.rs")), ("start_line", json!(9)), ("end_line", json!(9))] {
         let mut changed = fixture(&catalog, "fatos");
         changed.with_query(|q| q["evidence"]["reviewed_facts"][0][field] = value);
-        assert_eq!(provenance_violation(changed.provenance(&[], None)), Violation::FieldDiffers { item: "F1".into(), field: field.into() });
+        assert_eq!(provenance_violation(changed.provenance(&[])), Violation::FieldDiffers { item: "F1".into(), field: field.into() });
     }
     let mut no_fact = fixture(&catalog, "fatos");
     no_fact.with_query(|q| { q["evidence"].as_object_mut().unwrap().remove("reviewed_facts"); });
-    assert_eq!(provenance_violation(no_fact.provenance(&[], None)), Violation::FieldDiffers { item: "reviewed_facts".into(), field: "length".into() });
+    assert_eq!(provenance_violation(no_fact.provenance(&[])), Violation::FieldDiffers { item: "reviewed_facts".into(), field: "length".into() });
     let mut limit = fixture(&catalog, "fatos");
-    limit.with_query(|q| q["evidence"]["limits"][0] = json!("Outro."));
-    assert_eq!(provenance_violation(limit.provenance(&[], None)), Violation::LimitTextDiffers { index: 0 });
+    limit.with_query(|q| q["evidence"]["search_limits"][0] = json!("Outro."));
+    assert_eq!(provenance_violation(limit.provenance(&[])), Violation::LimitTextDiffers { index: 0 });
     let mut extra = fixture(&catalog, "fatos");
-    extra.with_query(|q| q["evidence"]["limits"].as_array_mut().unwrap().push(json!("Sem origem.")));
-    let lines_there = fatos.provenance(&[], None).unwrap().limits.len();
-    assert_eq!(provenance_violation(extra.provenance(&[], None)), Violation::LimitWithoutOrigin { index: lines_there });
+    extra.with_query(|q| q["evidence"]["unknowns"].as_array_mut().unwrap().push(json!("Sem origem.")));
+    let lines_there = fatos.provenance(&[]).unwrap().limits.len();
+    assert_eq!(provenance_violation(extra.provenance(&[])), Violation::LimitWithoutOrigin { index: lines_there });
 }
 
 #[test]
 fn the_same_inputs_give_the_same_provenance() {
     let make = || {
         let catalog = edition(&PROJECT);
-        let case = with_fact(&catalog);
         let records = [FactRecord { fact_id: "F1", bytes: FACT_RECORD.as_bytes() }];
-        let found = prose_provenance(&case, &records).unwrap();
-        let again = prose_provenance(&case, &records).unwrap();
-        let fatos = fixture(&catalog, "fatos").provenance(&records, None).unwrap();
-        (serde_json::to_vec(&found).unwrap(), serde_json::to_vec(&again).unwrap(), serde_json::to_vec(&fatos).unwrap())
+        let fatos = fixture(&catalog, "fatos");
+        let found = fatos.provenance(&records).unwrap();
+        let again = fatos.provenance(&records).unwrap();
+        (serde_json::to_vec(&found).unwrap(), serde_json::to_vec(&again).unwrap())
     };
-    let (one, two, claims) = make();
+    let (one, two) = make();
     assert_eq!(one, two);
-    assert_eq!(make(), (one, two, claims));
+    assert_eq!(make(), (one, two));
 }
 
 #[test]
 fn a_real_provenance_has_no_word_of_truth_sufficiency_quality_or_human_action() {
     let catalog = edition(&PROJECT);
     let records = [FactRecord { fact_id: "F1", bytes: FACT_RECORD.as_bytes() }];
-    let fatos = fixture(&catalog, "fatos").provenance(&records, None).unwrap();
-    let prosa = prose_provenance(&with_fact(&catalog), &records).unwrap();
-    for found in [fatos, prosa] {
+    for query in all_queries(&catalog) {
+        let found = query.provenance(&records).unwrap();
         let value = serde_json::to_value(&found).unwrap();
         let mut names = vec![];
         keys(&value, &mut names);
@@ -2406,12 +2069,17 @@ fn a_real_provenance_has_no_word_of_truth_sufficiency_quality_or_human_action() 
 #[test]
 fn the_closed_lists_of_the_query_have_exactly_the_written_values() {
     for (value, name) in [
-        (QueryFieldClass::Structure, "structure"), (QueryFieldClass::Code, "code"), (QueryFieldClass::SourceMetadata, "source_metadata"), (QueryFieldClass::FichaDescription, "ficha_description"),
-        (QueryFieldClass::ReviewedFact, "reviewed_fact"), (QueryFieldClass::Limit, "limit"), (QueryFieldClass::ClientText, "client_text"), (QueryFieldClass::ClientTextWithServerSuffixes, "client_text_with_server_suffixes"),
-        (QueryFieldClass::FixedContract, "fixed_contract"), (QueryFieldClass::ProjectInstructions, "project_instructions"), (QueryFieldClass::ProjectSettings, "project_settings"), (QueryFieldClass::RequestSetting, "request_setting"),
+        (QueryFieldClass::Structure, "structure"), (QueryFieldClass::Code, "code"), (QueryFieldClass::SourceMetadata, "source_metadata"),
+        (QueryFieldClass::ReviewedFact, "reviewed_fact"), (QueryFieldClass::Limit, "limit"), (QueryFieldClass::CatalogEntry, "catalog_entry"), (QueryFieldClass::Seal, "seal"),
+        (QueryFieldClass::ClientText, "client_text"), (QueryFieldClass::ClientTextWithServerSuffixes, "client_text_with_server_suffixes"),
+        (QueryFieldClass::FixedContract, "fixed_contract"), (QueryFieldClass::ProjectSettings, "project_settings"), (QueryFieldClass::RequestSetting, "request_setting"),
         (QueryFieldClass::DerivedFromEdition, "derived_from_edition"), (QueryFieldClass::QueryIdentity, "query_identity"),
     ] {
         pinned(value, json!(name));
+    }
+    // The two classes that left in step 5a (RD-38, RD-88) are not read back.
+    for gone in ["ficha_description", "project_instructions"] {
+        assert!(serde_json::from_value::<QueryFieldClass>(json!(gone)).is_err(), "{gone}");
     }
     for (value, name) in [(FieldOrigin::Edition, "edition"), (FieldOrigin::Acervo, "acervo"), (FieldOrigin::Server, "server"), (FieldOrigin::Project, "project"), (FieldOrigin::Request, "request"), (FieldOrigin::Client, "client"), (FieldOrigin::Contract, "contract")] {
         pinned(value, json!(name));
@@ -2433,7 +2101,8 @@ fn the_closed_lists_of_the_query_have_exactly_the_written_values() {
 // here, and is a new `envelope::RULES_VERSION`.
 
 const SUGGESTION_GOLDEN: &str = include_str!("evidence-fixtures/suggestion-record.golden.json");
-const SUGGESTION_GOLDEN_SHA256: &str = "7eb721517ba77e27fec96e4264810c2d75da2e28d7f589e8acf128c002fc41a5";
+// Re-recorded once in step 5a: format 2, rules envelope-2 (the catalog's codes, no measure).
+const SUGGESTION_GOLDEN_SHA256: &str = "a4d921e4824432e9b748dd550b7279500664d0ad090ddc91c1d39f5f7f9ba601";
 
 /// A record of a real selection, through the same steps the route takes up to its answer.
 fn suggestion_record() -> SuggestionRecord {
@@ -2450,7 +2119,6 @@ fn suggestion_record() -> SuggestionRecord {
         envelope::RULES_VERSION,
         SuggestionInput { nodes, budget_bytes: envelope::BUDGET_BYTES, max_items: 16 },
         SuggestionInventoryRules::new(inventory::VERSION, rules).unwrap(),
-        SuggestionMeasure::NoMeasure {},
         &answer,
     )
     .unwrap()
@@ -2462,7 +2130,7 @@ fn the_golden_of_a_suggestion_record_is_reproduced_to_the_byte() {
     // A checkout may write this file with other line ends; the record has none but LF.
     assert_eq!(String::from_utf8(bytes.clone()).unwrap(), SUGGESTION_GOLDEN.replace("\r\n", "\n"));
     assert_eq!(librarian_ingest::hash(&bytes), SUGGESTION_GOLDEN_SHA256);
-    assert_eq!(librarian_ingest::envelope::RULES_VERSION, "envelope-1");
+    assert_eq!(librarian_ingest::envelope::RULES_VERSION, "envelope-2");
     // Twice, from a new edition each time, the same bytes.
     assert_eq!(suggestion_record().to_bytes().unwrap(), bytes);
     assert!(!String::from_utf8_lossy(&bytes).contains(SUGGESTION_GOLDEN_SHA256));
@@ -2472,20 +2140,16 @@ fn the_golden_of_a_suggestion_record_is_reproduced_to_the_byte() {
 fn a_suggestion_record_has_exactly_the_written_names() {
     let record = serde_json::json!({
         "kind": "suggestion_record",
-        "format_version": 1,
+        "format_version": 2,
         "edition_origin": "edition:x",
-        "rules_version": "envelope-1",
+        "rules_version": "envelope-2",
         "input": { "nodes": ["a"], "budget_bytes": 6144, "max_items": 16 },
         "inventory_rules": { "version": "v", "sha256": text('a'), "rules": [{ "origin": "builtin", "rule": { "id": "r" } }, { "origin": "project", "rule": {} }] },
-        "measure": { "read_status": "ok", "execution": "01-x", "execution_sha256": text('b') },
-        "output": { "items": [{ "id": "a" }], "left_out": [{ "id": "b" }], "gaps": [{ "code": "c" }], "behavior": [{ "kind": "k" }], "measured": true, "used_bytes": 7, "coverage": { "total": 1 }, "limits": ["l"] },
+        "output": { "items": [{ "id": "a" }], "left_out": [{ "id": "b" }], "gaps": [{ "code": "c" }], "behavior": [{ "kind": "k" }], "used_bytes": 7, "notices": [{ "id": "BEHAVIOR_NOT_EXTRACTED" }], "seals": ["WRITTEN_NAMES_ONLY"] },
     });
     pinned(serde_json::from_value::<SuggestionRecord>(record.clone()).unwrap(), record);
-    pinned(SuggestionMeasure::NoMeasure {}, json!({ "read_status": "none" }));
-    pinned(SuggestionMeasure::Unreadable {}, json!({ "read_status": "unreadable" }));
-    pinned(SuggestionMeasure::Ok { execution: "01-x".into(), execution_sha256: hash('a') }, json!({ "read_status": "ok", "execution": "01-x", "execution_sha256": text('a') }));
     pinned(SuggestionRecordKind::SuggestionRecord, json!("suggestion_record"));
-    pinned(SuggestionRecordVersion, json!(1));
+    pinned(SuggestionRecordVersion, json!(2));
     pinned(InventoryRuleOrigin::Builtin, json!("builtin"));
     pinned(InventoryRuleOrigin::Project, json!("project"));
 }
@@ -2513,13 +2177,12 @@ fn a_suggestion_record_refuses_what_it_does_not_know_and_requires_all_it_does() 
     wrong_kind["kind"] = json!("evidence_package");
     assert!(read(wrong_kind).is_err());
     let mut wrong_version = value.clone();
-    wrong_version["format_version"] = json!(2);
+    wrong_version["format_version"] = json!(1);
     assert!(read(wrong_version).is_err());
-    // The states of a measure do not mix: no execution where there is none, and none missing.
-    for (bad, name) in [(json!({ "read_status": "none", "execution": "01-x" }), "none"), (json!({ "read_status": "unreadable", "execution": "01-x", "execution_sha256": text('a') }), "unreadable"), (json!({ "read_status": "ok" }), "ok"), (json!({ "read_status": "ok", "execution": "01-x" }), "ok"), (json!({ "read_status": "outro" }), "outro"), (json!({}), "vazio")] {
-        assert!(serde_json::from_value::<SuggestionMeasure>(bad).is_err(), "{name}");
-    }
-    assert_ne!(serde_json::to_value(SuggestionMeasure::NoMeasure {}).unwrap(), serde_json::to_value(SuggestionMeasure::Unreadable {}).unwrap());
+    // A record of format 1, with its measure, is not read as one of this format (step 5a).
+    let mut with_measure = value.clone();
+    with_measure["measure"] = json!({ "read_status": "none" });
+    assert!(read(with_measure).is_err());
 }
 
 /// Every part of a record, changed. Each change is another record, with another address.
@@ -2532,7 +2195,7 @@ fn any_change_in_a_record_is_another_address() {
     type Change = Box<dyn Fn(&mut SuggestionRecord)>;
     let changes: Vec<(&str, Change)> = vec![
         ("edition", Box::new(|r| r.edition_origin = "edition:outra".into())),
-        ("rules_version", Box::new(|r| r.rules_version = RulesVersion("envelope-2".into()))),
+        ("rules_version", Box::new(|r| r.rules_version = RulesVersion("envelope-1".into()))),
         ("nodes", Box::new(|r| r.input.nodes.push("outro".into()))),
         ("budget", Box::new(|r| r.input.budget_bytes += 1)),
         ("max_items", Box::new(|r| r.input.max_items += 1)),
@@ -2540,18 +2203,15 @@ fn any_change_in_a_record_is_another_address() {
         ("rules", Box::new(|r| { r.inventory_rules.rules.pop(); })),
         ("rule order", Box::new(|r| r.inventory_rules.rules.swap(0, 1))),
         ("rules version", Box::new(|r| r.inventory_rules.version = "outra".into())),
-        ("measure none", Box::new(|r| r.measure = SuggestionMeasure::Unreadable {})),
-        ("measure ok", Box::new(|r| r.measure = SuggestionMeasure::Ok { execution: "01-x".into(), execution_sha256: hash('a') })),
         ("items", Box::new(|r| { r.output.items.pop(); })),
         ("item order", Box::new(|r| r.output.items.swap(0, 1))),
         ("item content", Box::new(|r| r.output.items[0]["role"] = json!("outro"))),
         ("left_out", Box::new(|r| r.output.left_out.push(json!({ "id": "x" })))),
         ("gaps", Box::new(|r| r.output.gaps.push(json!({ "code": "x" })))),
         ("behavior", Box::new(|r| r.output.behavior.push(json!({ "kind": "x" })))),
-        ("measured", Box::new(|r| r.output.measured = !r.output.measured)),
         ("used_bytes", Box::new(|r| r.output.used_bytes += 1)),
-        ("coverage", Box::new(|r| r.output.coverage = json!({ "total": 1 }))),
-        ("limits", Box::new(|r| r.output.limits.push("x".into()))),
+        ("notices", Box::new(|r| r.output.notices.push(json!({ "id": "x" })))),
+        ("seals", Box::new(|r| r.output.seals.push("x".into()))),
     ];
     let mut seen = std::collections::BTreeSet::new();
     seen.insert(of(&good));
@@ -2563,12 +2223,6 @@ fn any_change_in_a_record_is_another_address() {
         let bytes = record.to_bytes().unwrap();
         assert!(matches!(SuggestionRecord::from_bytes(&bytes, &of(&good)), Err(SuggestionRecordError::HashDiffers { .. })), "{name}");
     }
-    // Another execution's hash, in a measure that already had one.
-    let mut one = good.clone();
-    one.measure = SuggestionMeasure::Ok { execution: "01-x".into(), execution_sha256: hash('a') };
-    let mut two = one.clone();
-    two.measure = SuggestionMeasure::Ok { execution: "01-x".into(), execution_sha256: hash('b') };
-    assert_ne!(of(&one), of(&two));
 }
 
 #[test]
@@ -2597,8 +2251,8 @@ fn bytes_are_taken_for_a_record_only_if_they_are_the_ones_its_name_says() {
 fn a_record_is_only_made_from_an_answer_whose_fields_it_knows() {
     let rules = || SuggestionInventoryRules::new("v", vec![]).unwrap();
     let input = || SuggestionInput { nodes: vec![], budget_bytes: 10, max_items: 1 };
-    let answer = json!({ "items": [], "left_out": [], "gaps": [], "behavior": [], "notes": [{ "text": "para o modelo" }], "budget_bytes": 10, "used_bytes": 0, "measured": false, "limits": [], "coverage": null });
-    let make = |answer: &Value| SuggestionRecord::new("edition:x".into(), "r", input(), rules(), SuggestionMeasure::NoMeasure {}, answer);
+    let answer = json!({ "items": [], "left_out": [], "gaps": [], "behavior": [], "notes": [{ "text": "para o modelo" }], "budget_bytes": 10, "used_bytes": 0, "measured": false, "notices": [], "seals": [], "coverage": null });
+    let make = |answer: &Value| SuggestionRecord::new("edition:x".into(), "r", input(), rules(), answer);
     let made = make(&answer).unwrap();
     assert!(!String::from_utf8(made.to_bytes().unwrap()).unwrap().contains("para o modelo"));
     // A budget that is not the input's is not this suggestion.
@@ -2606,10 +2260,16 @@ fn a_record_is_only_made_from_an_answer_whose_fields_it_knows() {
     other_budget["budget_bytes"] = json!(11);
     assert!(make(&other_budget).is_err());
     // Each field it requires, and one it does not know.
-    for name in ["items", "left_out", "gaps", "behavior", "used_bytes", "measured", "limits", "coverage", "budget_bytes"] {
+    for name in ["items", "left_out", "gaps", "behavior", "used_bytes", "notices", "seals", "budget_bytes"] {
         let mut less = answer.clone();
         less.as_object_mut().unwrap().remove(name);
         assert!(make(&less).is_err(), "{name}");
+    }
+    // What is the page's only (the measure left the records, RD-88) is taken out, never kept.
+    for name in ["measured", "coverage"] {
+        let mut less = answer.clone();
+        less.as_object_mut().unwrap().remove(name);
+        assert_eq!(make(&less).unwrap(), made, "{name}");
     }
     let mut more = answer.clone();
     more["outro"] = json!(1);
@@ -2620,7 +2280,7 @@ fn a_record_is_only_made_from_an_answer_whose_fields_it_knows() {
 fn grouping_the_classification_keeps_every_field_and_place() {
     let catalog = edition(&PROJECT);
     for query in all_queries(&catalog) {
-        let found = classify_text(&query, query.text()).unwrap();
+        let found = classify_text(&query, query.query.clone()).unwrap();
         let expanded = found.classified();
         // Grouping again gives the same groups, and no two groups share a classification.
         assert_eq!(group_fields(expanded.clone()), found.fields);
@@ -2651,20 +2311,7 @@ fn grouping_the_classification_keeps_every_field_and_place() {
     assert_eq!(group_fields(vec![field("$.a", "E1", '1'), other]).len(), 2);
 }
 
-#[test]
-fn in_prose_the_requests_own_instructions_have_to_be_the_ones_the_query_carries() {
-    let catalog = edition(&PROJECT);
-    let mut case = Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "instructions": ["Do projeto."], "targets": [target("src/a.rs", "um", 1)] }));
-    assert!(prose_provenance(&case, &[]).is_ok());
-    // The request said other instructions than the query has: whoever calls, it is refused.
-    case.composition.instructions = Some(vec!["Outra.".into()]);
-    assert_eq!(provenance_violation(prose_provenance(&case, &[])), Violation::ProjectInstructionsDiffer);
-    let mut query_changed = Case::prepare(&catalog, json!({ "question": "q", "top": 1, "depth": 0, "hits": 1, "instructions": ["Do projeto."], "targets": [target("src/a.rs", "um", 1)] }));
-    with_query(&mut query_changed, |q| q["instructions"][0] = json!("Mudada."));
-    assert_eq!(provenance_violation(prose_provenance(&query_changed, &[])), Violation::ProjectInstructionsDiffer);
-}
-
-// The selection, format 2. The scenario below is what the page sends after these actions, written
+// The selection, format 3. The scenario below is what the page sends after these actions, written
 // out by hand from them and not by the code under test: `a` and `m` gathered by hand, `m` unmarked as
 // a target; a suggestion from `a` (S1); its items joined; `m` taken out again; `b` marked as a target;
 // a suggestion from `a` and `b` (S2); its new item joined.
@@ -2693,44 +2340,43 @@ fn served(id: &str, name: &str, path: &str, kind: &str, lines: (usize, usize), r
 }
 
 fn gap_one() -> Value {
-    json!({ "code": "homonym_call", "for_target": "A::run", "text": "x", "path": "src/a.rs", "line": 12, "candidates": ["X1", "X2"], "count": 2 })
+    json!({ "code": "SAME_NAME_CANDIDATES", "for_target": "A::run", "text": "x", "path": "src/a.rs", "line": 12, "candidates": ["X1", "X2"], "count": 2 })
 }
 
 fn gap_two() -> Value {
-    json!({ "code": "field_without_writer", "for_target": "B", "text": "f" })
+    json!({ "code": "FIELD_WRITER_NOT_FOUND", "for_target": "B", "text": "f" })
 }
 
-fn suggestion(nodes: &[&str], measure: Value, items: Vec<Value>, left_out: Vec<Value>, gaps: Vec<Value>, measured: bool, used: usize) -> SuggestionRecord {
+fn suggestion(nodes: &[&str], items: Vec<Value>, left_out: Vec<Value>, gaps: Vec<Value>, used: usize) -> SuggestionRecord {
     serde_json::from_value(json!({
-        "kind": "suggestion_record", "format_version": 1, "edition_origin": format!("edition:{}", text('1')), "rules_version": "envelope-1",
+        "kind": "suggestion_record", "format_version": 2, "edition_origin": format!("edition:{}", text('1')), "rules_version": "envelope-2",
         "input": { "nodes": nodes, "budget_bytes": 6144, "max_items": 16 },
         "inventory_rules": { "version": "inventory-1", "sha256": text('2'), "rules": [] },
-        "measure": measure,
-        "output": { "items": items, "left_out": left_out, "gaps": gaps, "behavior": [], "measured": measured, "used_bytes": used, "coverage": null, "limits": [] },
+        "output": { "items": items, "left_out": left_out, "gaps": gaps, "behavior": [], "used_bytes": used, "notices": [{ "id": "BEHAVIOR_NOT_EXTRACTED" }], "seals": ["WRITTEN_NAMES_ONLY"] },
     }))
     .unwrap()
 }
 
 fn s1() -> SuggestionRecord {
-    suggestion(&["a"], json!({ "read_status": "none" }), vec![
+    suggestion(&["a"], vec![
         served("a", "A::run", "src/a.rs", "method", (10, 20), "target", 100, vec![reason("chosen", "A::run", &[])], None, None, &[]),
         served("b", "B", "src/b.rs", "struct", (1, 5), "origin", 50, vec![json!({ "code": "owner_type", "for_target": "A::run", "fields": ["x"] })], None, None, &[]),
         served("header:src/a.rs", "src/a.rs", "src/a.rs", "header", (1, 3), "support", 40, vec![reason("header", "A::run", &[])], None, None, &[]),
     ], vec![
-        served("c", "c_fn", "src/c.rs", "function", (30, 40), "support", 70, vec![reason("called", "A::run", &[12])], None, Some("budget"), &[]),
-        served("d", "d_test", "tests/d.rs", "function", (1, 9), "constraint", 30, vec![reason("test_caller", "A::run", &[3])], None, Some("test"), &[]),
-        served("e", "e_fn", "src/e.rs", "function", (1, 3), "support", 20, vec![reason("caller", "A::run", &[5])], None, Some("max_items"), &[]),
-    ], vec![gap_one()], false, 190)
+        served("c", "c_fn", "src/c.rs", "function", (30, 40), "support", 70, vec![reason("called", "A::run", &[12])], None, Some("BYTE_BUDGET_LIMIT"), &[]),
+        served("d", "d_test", "tests/d.rs", "function", (1, 9), "constraint", 30, vec![reason("test_caller", "A::run", &[3])], None, Some("TEST_CODE_LEFT_OUT"), &[]),
+        served("e", "e_fn", "src/e.rs", "function", (1, 3), "support", 20, vec![reason("caller", "A::run", &[5])], None, Some("ITEM_LIMIT"), &[]),
+    ], vec![gap_one()], 190)
 }
 
 fn s2() -> SuggestionRecord {
-    suggestion(&["a", "b"], json!({ "read_status": "ok", "execution": "01-medir", "execution_sha256": text('e') }), vec![
+    suggestion(&["a", "b"], vec![
         served("a", "A::run", "src/a.rs", "method", (10, 20), "target", 100, vec![reason("chosen", "A::run", &[])], Some(5.0), None, &[]),
         served("b", "B", "src/b.rs", "struct", (1, 5), "target", 50, vec![reason("chosen", "B", &[])], Some(2.0), None, &["F1"]),
         served("c", "c_fn", "src/c.rs", "function", (30, 40), "cost", 70, vec![reason("called_measured", "A::run", &[14])], Some(9.0), None, &[]),
     ], vec![
-        served("d", "d_test", "tests/d.rs", "function", (1, 9), "constraint", 30, vec![reason("test_caller", "A::run", &[3])], None, Some("test"), &[]),
-    ], vec![gap_one(), gap_two()], true, 220)
+        served("d", "d_test", "tests/d.rs", "function", (1, 9), "constraint", 30, vec![reason("test_caller", "A::run", &[3])], None, Some("TEST_CODE_LEFT_OUT"), &[]),
+    ], vec![gap_one(), gap_two()], 220)
 }
 
 fn selection_edition() -> SelectionEdition {
@@ -2764,20 +2410,20 @@ fn s2_sha() -> String {
 
 /// The selection the page sends after the actions above, field by field.
 fn selection_sent() -> Value {
-    let mut d = entry("d", "d_test", Some("tests/d.rs"), "function", Some((1, 9)), Some("constraint"), Some(30), None, vec![reason("test_caller", "A::run", &[3])], &[], Some("test"), "left_out", None);
-    d["why"] = json!("test");
-    let mut e = entry("e", "e_fn", Some("src/e.rs"), "function", Some((1, 3)), Some("support"), Some(20), None, vec![reason("caller", "A::run", &[5])], &[], Some("max_items"), "left_out", None);
-    e["why"] = json!("max_items");
+    let mut d = entry("d", "d_test", Some("tests/d.rs"), "function", Some((1, 9)), Some("constraint"), Some(30), None, vec![reason("test_caller", "A::run", &[3])], &[], Some("TEST_CODE_LEFT_OUT"), "left_out", None);
+    d["why"] = json!("TEST_CODE_LEFT_OUT");
+    let mut e = entry("e", "e_fn", Some("src/e.rs"), "function", Some((1, 3)), Some("support"), Some(20), None, vec![reason("caller", "A::run", &[5])], &[], Some("ITEM_LIMIT"), "left_out", None);
+    e["why"] = json!("ITEM_LIMIT");
     json!({
-        "kind": "selection_record", "format_version": 2, "suggestions": [s1_sha(), s2_sha()], "seeds": ["a", "b"], "suggested_from": ["a", "b"],
-        "measured": true, "budget_bytes": 6144, "suggested_bytes": 220, "included_bytes": 260,
+        "kind": "selection_record", "format_version": 3, "suggestions": [s1_sha(), s2_sha()], "seeds": ["a", "b"], "suggested_from": ["a", "b"],
+        "budget_bytes": 6144, "suggested_bytes": 220, "included_bytes": 260,
         "included": [
             entry("a", "A::run", Some("src/a.rs"), "method", Some((10, 20)), Some("target"), Some(100), Some(5.0), vec![reason("chosen", "A::run", &[])], &[], None, "manual", Some(("included", "single"))),
             entry("b", "B", Some("src/b.rs"), "struct", Some((1, 5)), Some("target"), Some(50), Some(2.0),
                 vec![json!({ "code": "owner_type", "for_target": "A::run", "fields": ["x"] }), reason("chosen", "B", &[])], &["F1"], None, "suggested", Some(("included", "bulk"))),
             entry("header:src/a.rs", "src/a.rs", Some("src/a.rs"), "header", Some((1, 3)), Some("support"), Some(40), None, vec![reason("header", "A::run", &[])], &[], None, "suggested", Some(("included", "bulk"))),
             entry("c", "c_fn", Some("src/c.rs"), "function", Some((30, 40)), Some("cost"), Some(70), Some(9.0),
-                vec![reason("called", "A::run", &[12]), reason("called_measured", "A::run", &[14])], &[], Some("budget"), "left_out", Some(("included", "bulk"))),
+                vec![reason("called", "A::run", &[12]), reason("called_measured", "A::run", &[14])], &[], Some("BYTE_BUDGET_LIMIT"), "left_out", Some(("included", "bulk"))),
         ],
         "removed": [json!({ "id": "m", "name": "m_label", "path": null, "kind": "function", "start_line": null, "end_line": null, "role": null, "bytes": null, "calls": null,
             "reasons": [], "facts": [], "left_out_why": null, "provenance": "manual", "decision": "removed", "decision_scope": "single" })],
@@ -2826,20 +2472,20 @@ fn a_selection_has_exactly_the_written_names_and_codes() {
     let input = SelectionInput::from_value(&selection_sent()).unwrap();
     let value = serde_json::to_value(&input).unwrap();
     let names = |v: &Value| v.as_object().unwrap().keys().cloned().collect::<Vec<_>>();
-    assert_eq!(names(&value), ["budget_bytes", "format_version", "gaps", "included", "included_bytes", "kind", "left_out", "measured", "not_joined", "removed", "seeds",
+    assert_eq!(names(&value), ["budget_bytes", "format_version", "gaps", "included", "included_bytes", "kind", "left_out", "not_joined", "removed", "seeds",
         "suggested_bytes", "suggested_from", "suggestions"]);
     assert_eq!(names(&value["included"][0]), ["bytes", "calls", "decision", "decision_scope", "end_line", "facts", "id", "kind", "left_out_why", "name", "path",
         "provenance", "reasons", "role", "start_line"]);
     assert_eq!(names(&value["left_out"][0]).len(), 16, "and `why`, there only");
     assert!(value["left_out"][0].get("why").is_some() && value["included"][0].get("why").is_none());
-    assert_eq!((&value["kind"], &value["format_version"]), (&json!("selection_record"), &json!(2)));
+    assert_eq!((&value["kind"], &value["format_version"]), (&json!("selection_record"), &json!(3)));
     fn each<T: Serialize + DeserializeOwned + PartialEq + Debug>(values: Vec<(T, &str)>) {
         for (value, name) in values {
             pinned(value, json!(name));
         }
     }
     each(vec![(SelectionRecordKind::SelectionRecord, "selection_record")]);
-    each(vec![(LeftOutWhy::DidNotRun, "did_not_run"), (LeftOutWhy::Test, "test"), (LeftOutWhy::Budget, "budget"), (LeftOutWhy::MaxItems, "max_items")]);
+    each(vec![(LeftOutWhy::DidNotRun, "did_not_run"), (LeftOutWhy::TestCodeLeftOut, "TEST_CODE_LEFT_OUT"), (LeftOutWhy::ByteBudgetLimit, "BYTE_BUDGET_LIMIT"), (LeftOutWhy::ItemLimit, "ITEM_LIMIT")]);
     each(vec![(SourceProvenance::Manual, "manual"), (SourceProvenance::Suggested, "suggested"), (SourceProvenance::LeftOut, "left_out")]);
     each(vec![(Decision::Included, "included"), (Decision::Removed, "removed")]);
     each(vec![(DecisionScope::Single, "single"), (DecisionScope::Bulk, "bulk")]);
@@ -2851,6 +2497,10 @@ fn a_selection_has_exactly_the_written_names_and_codes() {
     pinned(ReasonCode::CalledMeasured, json!("called_measured"));
     refused_as(|v| v["included"][0]["reasons"][0]["code"] = json!("measured_call"), "shape");
     refused_as(|v| v["left_out"][0]["why"] = json!("cold"), "shape");
+    // The words written before step 5a are not the catalog's: refused, never read as them.
+    refused_as(|v| v["left_out"][0]["why"] = json!("test"), "shape");
+    refused_as(|v| v["left_out"][1]["why"] = json!("max_items"), "shape");
+    refused_as(|v| v["measured"] = json!(true), "shape");
     refused_as(|v| v["included"][0]["provenance"] = json!("human"), "shape");
     refused_as(|v| v["included"][0]["decision"] = json!("kept"), "shape");
     refused_as(|v| v["included"][0]["role"] = json!("owner"), "shape");
@@ -2859,8 +2509,8 @@ fn a_selection_has_exactly_the_written_names_and_codes() {
 #[test]
 fn a_selection_out_of_the_contract_is_refused() {
     // The version and the kind: a format 1, or none, is not read as this one.
-    refused_as(|v| v["format_version"] = json!(1), "shape: format_version is not 2");
-    refused_as(|v| { v.as_object_mut().unwrap().remove("format_version"); }, "shape: format_version is not 2");
+    refused_as(|v| v["format_version"] = json!(2), "shape: format_version is not 3");
+    refused_as(|v| { v.as_object_mut().unwrap().remove("format_version"); }, "shape: format_version is not 3");
     refused_as(|v| v["kind"] = json!("selection"), "shape: kind is not selection_record");
     refused_as(|v| { v.as_object_mut().unwrap().remove("kind"); }, "shape: kind is not selection_record");
     // Unknown fields, `notes` among them, at the top and in a source.
@@ -2870,7 +2520,7 @@ fn a_selection_out_of_the_contract_is_refused() {
     refused_as(|v| v["gaps"][0]["notes"] = json!(""), "shape: unknown field `notes`");
     refused_as(|v| v["included"][1]["reasons"][0]["notes"] = json!(""), "shape: unknown field `notes`");
     // A field missing, at the top and in a source; a null is not a missing field, and the reverse.
-    for field in ["suggestions", "seeds", "suggested_from", "measured", "budget_bytes", "suggested_bytes", "included_bytes", "included", "removed", "left_out", "not_joined", "gaps"] {
+    for field in ["suggestions", "seeds", "suggested_from", "budget_bytes", "suggested_bytes", "included_bytes", "included", "removed", "left_out", "not_joined", "gaps"] {
         refused_as(|v| { v.as_object_mut().unwrap().remove(field); }, "shape: missing field");
     }
     for field in ["id", "name", "path", "kind", "start_line", "end_line", "role", "bytes", "calls", "reasons", "facts", "left_out_why", "provenance", "decision", "decision_scope"] {
@@ -2878,13 +2528,13 @@ fn a_selection_out_of_the_contract_is_refused() {
     }
     refused_as(|v| v["included"][0]["reasons"] = Value::Null, "shape");
     // `why`: only in left_out, and never null there.
-    refused_as(|v| v["included"][0]["why"] = json!("budget"), "shape: why out of place in included");
+    refused_as(|v| v["included"][0]["why"] = json!("BYTE_BUDGET_LIMIT"), "shape: why out of place in included");
     refused_as(|v| v["removed"][0]["why"] = Value::Null, "shape: why out of place in removed");
     refused_as(|v| v["left_out"][0]["why"] = Value::Null, "shape: why out of place in left_out");
     refused_as(|v| { v["left_out"][1].as_object_mut().unwrap().remove("why"); }, "shape: why out of place in left_out");
     // Types.
     refused_as(|v| v["budget_bytes"] = json!("6144"), "shape: invalid type");
-    refused_as(|v| v["measured"] = json!(1), "shape: invalid type");
+    refused_as(|v| v["suggested_bytes"] = json!(true), "shape: invalid type");
     refused_as(|v| v["included"][0]["start_line"] = json!("10"), "shape: invalid type");
     refused_as(|v| v["included"][0]["bytes"] = json!(-1), "shape: invalid value");
     refused_as(|v| v["suggestions"][0] = json!("abc"), "shape: not a lowercase SHA-256");
@@ -2949,19 +2599,18 @@ fn what_each_source_says_is_what_the_cited_suggestions_give_in_the_order_given()
     // The reasons of every one, in the order learnt; why it was kept out first, and why now.
     refused_as(|v| { v["included"][3]["reasons"].as_array_mut().unwrap().pop(); }, "c: reasons differs");
     refused_as(|v| v["included"][1]["reasons"].as_array_mut().unwrap().swap(0, 1), "b: reasons differs");
-    refused_as(|v| v["included"][3]["left_out_why"] = json!("test"), "c: left_out_why differs");
+    refused_as(|v| v["included"][3]["left_out_why"] = json!("TEST_CODE_LEFT_OUT"), "c: left_out_why differs");
     refused_as(|v| v["included"][3]["left_out_why"] = Value::Null, "c: left_out_why differs");
-    refused_as(|v| v["left_out"][1]["why"] = json!("budget"), "partition: e is in left_out");
+    refused_as(|v| v["left_out"][1]["why"] = json!("BYTE_BUDGET_LIMIT"), "partition: e is in left_out");
     refused_as(|v| v["included"][1]["provenance"] = json!("left_out"), "b: provenance differs");
     refused_as(|v| v["included"][3]["provenance"] = json!("suggested"), "c: provenance differs");
     // The gaps of all, each once, in order.
     refused_as(|v| { v["gaps"].as_array_mut().unwrap().pop(); }, "gaps: the union of the gaps differs");
     refused_as(|v| v["gaps"].as_array_mut().unwrap().swap(0, 1), "gaps: the union of the gaps differs");
     refused_as(|v| { let g = v["gaps"][0].clone(); v["gaps"].as_array_mut().unwrap().push(g); }, "gaps: the union of the gaps differs");
-    // The last suggestion's budget, bytes, measure and start.
+    // The last suggestion's budget, bytes and start (its measure left in step 5a).
     refused_as(|v| v["budget_bytes"] = json!(6143), "last suggestion: budget_bytes differs");
     refused_as(|v| v["suggested_bytes"] = json!(190), "last suggestion: suggested_bytes differs");
-    refused_as(|v| v["measured"] = json!(false), "last suggestion: measured differs");
     refused_as(|v| v["suggested_from"] = json!(["a"]), "last suggestion: suggested_from differs");
     // The suggestions in another order give other sources: not what was sent.
     let mut swapped = selection_sent();
@@ -2969,11 +2618,11 @@ fn what_each_source_says_is_what_the_cited_suggestions_give_in_the_order_given()
     assert!(check_sent(&swapped, &SENT_NODES, &[s2(), s1()]).is_err());
     // Left out twice, for two reasons: why it was first kept out stays, why it is out now is the latest.
     let mut again = s2();
-    again.output.left_out.push(served("e", "e_fn", "src/e.rs", "function", (1, 3), "support", 20, vec![reason("caller", "A::run", &[5])], None, Some("budget"), &[]));
+    again.output.left_out.push(served("e", "e_fn", "src/e.rs", "function", (1, 3), "support", 20, vec![reason("caller", "A::run", &[5])], None, Some("BYTE_BUDGET_LIMIT"), &[]));
     let mut twice_out = selection_sent();
-    twice_out["left_out"][1]["why"] = json!("budget");
+    twice_out["left_out"][1]["why"] = json!("BYTE_BUDGET_LIMIT");
     assert!(check_sent(&twice_out, &SENT_NODES, &[s1(), again.clone()]).is_ok());
-    twice_out["left_out"][1]["left_out_why"] = json!("budget");
+    twice_out["left_out"][1]["left_out_why"] = json!("BYTE_BUDGET_LIMIT");
     assert_eq!(check_sent(&twice_out, &SENT_NODES, &[s1(), again]).unwrap_err().to_string(), "e: left_out_why differs from what the suggestions give");
     // A gap a suggestion gives twice is kept twice, as the page keeps it: it filters each suggestion's
     // gaps by those known before it, not by those of the same suggestion.
@@ -3061,11 +2710,11 @@ fn what_only_the_client_can_say_is_taken_when_nothing_contradicts_it() {
 fn the_record_keeps_what_was_sent_and_tells_what_was_checked_from_what_was_said() {
     let input = check_sent(&selection_sent(), &SENT_NODES, &[s1(), s2()]).unwrap();
     let (one, two) = (s1(), s2());
-    let record = SelectionRecord::new(format!("edition:{}", text('1')), "envelope-1", input.clone(), &[&one, &two]);
+    let record = SelectionRecord::new(format!("edition:{}", text('1')), "envelope-2", input.clone(), &[&one, &two]);
     let bytes = record.to_bytes().unwrap();
     let sha = librarian_ingest::hash(&bytes);
     // The same input, the same bytes; read back only by its own hash and in its own form.
-    assert_eq!(SelectionRecord::new(format!("edition:{}", text('1')), "envelope-1", input.clone(), &[&one, &two]).to_bytes().unwrap(), bytes);
+    assert_eq!(SelectionRecord::new(format!("edition:{}", text('1')), "envelope-2", input.clone(), &[&one, &two]).to_bytes().unwrap(), bytes);
     assert_eq!(SelectionRecord::from_bytes(&bytes, &sha).unwrap(), record);
     assert!(SelectionRecord::from_bytes(&bytes, &text('0')).unwrap_err().starts_with("record "));
     let mut spaced = bytes.clone();
@@ -3075,46 +2724,22 @@ fn the_record_keeps_what_was_sent_and_tells_what_was_checked_from_what_was_said(
     let value: Value = serde_json::from_slice(&bytes).unwrap();
     let names = |v: &Value| v.as_object().unwrap().keys().cloned().collect::<Vec<_>>();
     assert_eq!(names(&value), ["checked_by_server", "declared_by_client", "edition_origin", "format_version", "kind", "received", "rules_version"]);
-    assert_eq!((&value["kind"], &value["format_version"]), (&json!("selection_record"), &json!(2)));
+    assert_eq!((&value["kind"], &value["format_version"]), (&json!("selection_record"), &json!(3)));
     assert_eq!(value["received"], serde_json::to_value(&input).unwrap());
     assert_eq!(value["checked_by_server"], json!({ "declared_by": "server",
         "checks": ["shape", "included_is_nodes", "partition", "seeds_included", "edition", "suggestions", "absorption", "included_bytes"],
-        "suggestions": [{ "sha256": s1_sha(), "measure": { "read_status": "none" } }, { "sha256": s2_sha(), "measure": { "read_status": "ok", "execution": "01-medir", "execution_sha256": text('e') } }],
+        "suggestions": [{ "sha256": s1_sha() }, { "sha256": s2_sha() }],
         "included_bytes": 260 }));
     assert_eq!(value["declared_by_client"], json!({ "declared_by": "client", "suggestion_order": [s1_sha(), s2_sha()], "seeds": ["a", "b"],
         "decisions": [{ "id": "a", "decision": "included", "decision_scope": "single" }, { "id": "b", "decision": "included", "decision_scope": "bulk" },
             { "id": "header:src/a.rs", "decision": "included", "decision_scope": "bulk" }, { "id": "c", "decision": "included", "decision_scope": "bulk" },
             { "id": "m", "decision": "removed", "decision_scope": "single" }],
         "manual": ["a", "m"] }));
-    // The measure it rested on is its last suggestion's, by name.
-    assert_eq!(record.selection_basis(), MeasureSelectionBasis::Ok { suggestion: hash('4'), execution: "01-medir".into(), execution_sha256: hash('e') });
     assert_eq!(record.suggestions(), vec![hash('3'), hash('4')]);
     // Nothing in it says what a person saw, clicked or meant.
     for word in ["clicked", "viewed", "human", "person", "user"] {
         assert!(!String::from_utf8_lossy(&bytes).contains(word), "{word}");
     }
-}
-
-#[test]
-fn a_package_names_a_selection_with_the_measure_of_its_last_suggestion() {
-    let whole = package();
-    assert!(check_structure(&whole).is_ok());
-    let basis = |p: &mut EvidencePackage, b: MeasureSelectionBasis| p.measure.selection_basis = b;
-    let shape = Err(PackageCheck::Shape { what: "selection basis", id: String::new() });
-    let mut other = whole.clone();
-    basis(&mut other, MeasureSelectionBasis::NoMeasure { suggestion: hash('6') });
-    assert_eq!(check_structure(&other), shape);
-    basis(&mut other, MeasureSelectionBasis::NotApplicable {});
-    assert_eq!(check_structure(&other), shape);
-    other.selection = None;
-    assert_eq!(check_structure(&other), Ok(()));
-    basis(&mut other, MeasureSelectionBasis::NotRecorded {});
-    assert_eq!(check_structure(&other), Ok(()), "a package made before selections were checked");
-    basis(&mut other, MeasureSelectionBasis::Unreadable { suggestion: hash('5') });
-    assert_eq!(check_structure(&other), shape);
-    let mut empty = whole.clone();
-    empty.selection.as_mut().unwrap().suggestions.clear();
-    assert_eq!(check_structure(&empty), shape);
 }
 
 #[test]
@@ -3144,12 +2769,12 @@ fn what_a_lacuna_round_added_is_the_servers_once_and_has_its_ficha() {
         "symbol_id": "sym:b", "for_name": "b", "reason": "gap_name", "decided_by_rule": "gap_cycle::resolve" }));
 }
 
-/// A4: the same functions of the contract, U1 to U6, on neutral fixtures, with nothing that depends on
+/// A4: the same functions of the contract, U1 to U5, on neutral fixtures, with nothing that depends on
 /// a project: three kinds of declaration in one edition (a free function, a method of a class, a method
-/// in a block of methods), each source in every line form `lines-v1` names, radius 0 and 2, the prose
-/// form and the claims form.
+/// in a block of methods), each source in every line form `lines-v1` names, radius 0 and 2, in the
+/// claims form (the prose form left in step 5a; U6 is on the recorded claims fixtures).
 #[test]
-fn a4_every_fixture_passes_u1_to_u6_in_both_forms_and_radii() {
+fn a4_every_fixture_passes_u1_to_u5_in_every_line_form_and_radius() {
     let free = "fn alfa() {\n    1;\n}\n\nfn beta() {\n    2;\n}\n";
     let class = "class K:\n    def m(self):\n        return 1\n\n    def n(self):\n        return 2\n";
     let block = "struct P {\n    x: u8,\n}\n\nimpl P {\n    fn ler(&self) -> u8 {\n        self.x\n    }\n}\n";
@@ -3171,16 +2796,9 @@ fn a4_every_fixture_passes_u1_to_u6_in_both_forms_and_radii() {
         for radius in [0, 2] {
             let case = Case::of(&catalog, targets(), radius);
             let at = format!("{name}, radius {radius}");
-            // U1 to U5, in prose and in claims, and U6 in prose (claims U6 is on the recorded fixtures).
-            let composed = prose(&case).unwrap_or_else(|e| panic!("{at}: {e:?}"));
-            check_prose(&case, &composed).unwrap_or_else(|e| panic!("{at}: {e:?}"));
-            let items = case.claims();
-            let view = claims_view(&items);
-            let snapshots = case.inputs();
-            let input = CompositionInput { query_json: &case.query, seeds: &case.composition.fichas, radius: case.composition.radius, form: Form::Claims(&view), snapshots: &snapshots };
-            let in_claims = compose(&input).unwrap_or_else(|e| panic!("{at}: {e:?}"));
-            check(&in_claims, &input).unwrap_or_else(|e| panic!("{at}: {e:?}"));
-            prose_provenance(&case, &[]).unwrap_or_else(|e| panic!("{at}: {e:?}"));
+            // U1 to U5 in the claims form (U6 is on the recorded fixtures).
+            let composed = claims(&case).unwrap_or_else(|e| panic!("{at}: {e:?}"));
+            check_claims(&case, &composed).unwrap_or_else(|e| panic!("{at}: {e:?}"));
             // Every declaration asked for has its ficha, of every kind, each in a unit of its source.
             let fichas: Vec<(&str, &str)> = composed.fichas.iter().map(|f| (f.path.as_str(), f.unit.0.as_str())).collect();
             for path in ["src/x.rs", "src/y.py", "src/z.rs"] {
@@ -3197,6 +2815,7 @@ fn a4_every_fixture_passes_u1_to_u6_in_both_forms_and_radii() {
 /// byte, on every system; a change in what the preparation writes (a fixed instruction among it)
 /// fails here before it can be committed. That such a change makes H3 refuse a stored question while
 /// H1 and H2 pass is in the Studio's tests (`h3_the_current_code_makes_the_same_package_and_query_again`).
+/// Re-recorded once in step 5a: no statement, authorship or scope texts; the seals and the search's lines.
 #[test]
 fn b5_a_frozen_question_is_prepared_again_byte_for_byte() {
     let frozen = include_str!("evidence-fixtures/congelada.query.json").replace("\r\n", "\n");
@@ -3205,207 +2824,23 @@ fn b5_a_frozen_question_is_prepared_again_byte_for_byte() {
     let case = Case::of(&edition_with(&PROJECT, Some(librarian_ingest::EXTRACTOR_V8)), vec![target("src/d.rs", "ler", 5)], 1);
     assert_eq!(case.query, frozen);
     // And it is a query the contract takes as it is: its units come again from the snapshot.
-    let composed = prose(&case).unwrap();
-    check_prose(&case, &composed).unwrap();
-    prose_provenance(&case, &[]).unwrap();
+    let composed = claims(&case).unwrap();
+    check_claims(&case, &composed).unwrap();
 }
 
-/// B11: `envelope.rs` is inside the fence too, but for its named exceptions, which are where a
-/// language's syntax is still known: `trait_impls` (blocks of methods of a trait for a type) and the
-/// limit that says calls inside macros are not seen. A new one fails here.
+/// B11: `envelope.rs` is inside the fence too, but for its named exception, which is where a
+/// language's syntax is still known: `trait_impls` (blocks of methods of a trait for a type). The
+/// limit that said calls inside macros are not seen left in step 5a: what behavior is not extracted
+/// is the catalog's BEHAVIOR_NOT_EXTRACTED now. A new exception fails here.
 #[test]
 fn b11_the_envelope_is_fenced_but_for_its_named_exceptions() {
     let text = include_str!("../src/envelope.rs").replace("\r\n", "\n");
     let start = text.find(concat!("pub fn ", "trait_impls(")).unwrap();
     let end = start + text[start..].find("\n}\n").unwrap() + 3;
-    let limit = concat!("calls inside ", "macros are not seen");
     assert!(text[start..end].contains(concat!("\"im", "pl\"")), "the exception is still what it is named for");
-    assert!(text.contains(limit));
-    let rest = format!("{}{}", &text[..start], &text[end..]).replace(limit, "").to_lowercase();
+    assert!(text.contains("Id::BehaviorNotExtracted"));
+    let rest = format!("{}{}", &text[..start], &text[end..]).to_lowercase();
     for word in FORBIDDEN {
         assert!(!rest.contains(word), "envelope.rs mentions {word:?} outside its named exceptions");
     }
-}
-
-// P1: the two measures compared (format 2), every pair of readings.
-
-fn at_ok(execution: &str, sha: char) -> MeasureAtQuestion {
-    MeasureAtQuestion::Ok { execution: execution.into(), execution_sha256: hash(sha) }
-}
-
-fn basis_ok(suggestion: char, execution: &str, sha: char) -> MeasureSelectionBasis {
-    MeasureSelectionBasis::Ok { suggestion: hash(suggestion), execution: execution.into(), execution_sha256: hash(sha) }
-}
-
-fn cannot(reasons: &[(MeasureSide, Incomparable)]) -> MeasureDivergence {
-    MeasureDivergence::NotComparable { reasons: reasons.iter().map(|&(side, read_status)| NotComparable { side, read_status }).collect() }
-}
-
-#[test]
-fn the_two_measures_compared_give_one_of_four_answers_and_name_what_cannot_be_compared() {
-    use Incomparable::{NotRecorded, Unreadable};
-    use MeasureDivergence::{Diverges, NotApplicable, Same};
-    use MeasureSide::{AtQuestion, SelectionBasis};
-    let none = MeasureAtQuestion::NoMeasure {};
-    let at_unreadable = MeasureAtQuestion::Unreadable {};
-    let basis_none = MeasureSelectionBasis::NoMeasure { suggestion: hash('5') };
-    let basis_unreadable = MeasureSelectionBasis::Unreadable { suggestion: hash('5') };
-    let not_recorded = MeasureSelectionBasis::NotRecorded {};
-    let no_selection = MeasureSelectionBasis::NotApplicable {};
-    let cases: Vec<(&str, MeasureAtQuestion, MeasureSelectionBasis, MeasureDivergence)> = vec![
-        // ok and ok: the execution and its bytes; the suggestion that named it is not part of a measure.
-        ("ok, mesma execução e bytes", at_ok("01-x", 'a'), basis_ok('5', "01-x", 'a'), Same {}),
-        ("ok, outra sugestão, mesma medição", at_ok("01-x", 'a'), basis_ok('9', "01-x", 'a'), Same {}),
-        ("ok, outra execução", at_ok("02-x", 'a'), basis_ok('5', "01-x", 'a'), Diverges {}),
-        ("ok, mesma execução, outros bytes", at_ok("01-x", 'b'), basis_ok('5', "01-x", 'a'), Diverges {}),
-        ("ok, outra execução e outros bytes", at_ok("02-x", 'b'), basis_ok('5', "01-x", 'a'), Diverges {}),
-        // none: both none is the same; one none and one ok is not, either way.
-        ("none e none", none.clone(), basis_none.clone(), Same {}),
-        ("none na pergunta, ok na seleção", none.clone(), basis_ok('5', "01-x", 'a'), Diverges {}),
-        ("ok na pergunta, none na seleção", at_ok("01-x", 'a'), basis_none.clone(), Diverges {}),
-        // No selection: nothing to compare, whatever the question read.
-        ("sem seleção, ok", at_ok("01-x", 'a'), no_selection.clone(), NotApplicable {}),
-        ("sem seleção, none", none.clone(), no_selection.clone(), NotApplicable {}),
-        ("sem seleção, ilegível", at_unreadable.clone(), no_selection.clone(), NotApplicable {}),
-        // A side that cannot be compared is named, with why; the question's side first.
-        ("pergunta ilegível, seleção ok", at_unreadable.clone(), basis_ok('5', "01-x", 'a'), cannot(&[(AtQuestion, Unreadable)])),
-        ("pergunta ilegível, seleção none", at_unreadable.clone(), basis_none.clone(), cannot(&[(AtQuestion, Unreadable)])),
-        ("seleção ilegível, pergunta ok", at_ok("01-x", 'a'), basis_unreadable.clone(), cannot(&[(SelectionBasis, Unreadable)])),
-        ("seleção ilegível, pergunta none", none.clone(), basis_unreadable.clone(), cannot(&[(SelectionBasis, Unreadable)])),
-        ("seleção sem registro, pergunta ok", at_ok("01-x", 'a'), not_recorded.clone(), cannot(&[(SelectionBasis, NotRecorded)])),
-        ("seleção sem registro, pergunta none", none.clone(), not_recorded.clone(), cannot(&[(SelectionBasis, NotRecorded)])),
-        ("os dois ilegíveis", at_unreadable.clone(), basis_unreadable.clone(), cannot(&[(AtQuestion, Unreadable), (SelectionBasis, Unreadable)])),
-        ("pergunta ilegível, seleção sem registro", at_unreadable.clone(), not_recorded.clone(), cannot(&[(AtQuestion, Unreadable), (SelectionBasis, NotRecorded)])),
-    ];
-    for (name, at, basis, expected) in &cases {
-        assert_eq!(&measure_divergence(at, basis), expected, "{name}");
-        // The same readings, the same answer: nothing but the two is read.
-        assert_eq!(measure_divergence(at, basis), measure_divergence(&at.clone(), &basis.clone()), "{name}");
-    }
-    // Every reading of each side meets every reading of the other.
-    let ats = [at_ok("01-x", 'a'), none, at_unreadable];
-    let bases = [basis_ok('5', "01-x", 'a'), basis_none, basis_unreadable, not_recorded, no_selection];
-    for at in &ats {
-        for basis in &bases {
-            assert!(cases.iter().any(|(_, a, b, _)| a == at && b == basis), "{at:?} {basis:?} sem caso");
-        }
-    }
-}
-
-#[test]
-fn the_comparison_is_written_with_its_state_and_reasons_and_nothing_else_reads_as_it() {
-    use Incomparable::{NotRecorded, Unreadable};
-    use MeasureSide::{AtQuestion, SelectionBasis};
-    pinned(MeasureDivergence::Same {}, json!({ "status": "same" }));
-    pinned(MeasureDivergence::Diverges {}, json!({ "status": "diverges" }));
-    pinned(MeasureDivergence::NotApplicable {}, json!({ "status": "not_applicable" }));
-    pinned(cannot(&[(AtQuestion, Unreadable), (SelectionBasis, NotRecorded)]),
-        json!({ "status": "not_comparable", "reasons": [{ "side": "at_question", "read_status": "unreadable" }, { "side": "selection_basis", "read_status": "not_recorded" }] }));
-    let read = |value: Value| serde_json::from_value::<MeasureDivergence>(value);
-    assert!(read(json!({ "status": "talvez" })).is_err());
-    assert!(read(json!({ "status": "same", "reasons": [] })).is_err());
-    assert!(read(json!({ "status": "not_comparable" })).is_err());
-    assert!(read(json!({ "status": "not_comparable", "reasons": [{ "side": "outro", "read_status": "unreadable" }] })).is_err());
-    assert!(read(json!({ "status": "not_comparable", "reasons": [{ "side": "at_question", "read_status": "none" }] })).is_err());
-    assert!(read(json!(true)).is_err());
-    // `measure`: exactly one of the two fields, never null, never both, never neither.
-    let measure = |extra: Value| {
-        let mut value = json!({ "at_question": { "read_status": "none" }, "selection_basis": { "read_status": "not_applicable" } });
-        for (k, v) in extra.as_object().unwrap() {
-            value[k] = v.clone();
-        }
-        serde_json::from_value::<MeasureReferences>(value)
-    };
-    assert_eq!(measure(json!({ "measure_diverges": false })).unwrap().measure_diverges, Some(false));
-    assert_eq!(measure(json!({ "measure_divergence": { "status": "not_applicable" } })).unwrap().measure_divergence, Some(MeasureDivergence::NotApplicable {}));
-    assert!(measure(json!({})).is_err());
-    assert!(measure(json!({ "measure_diverges": false, "measure_divergence": { "status": "not_applicable" } })).is_err());
-    assert!(measure(json!({ "measure_diverges": null })).is_err());
-    assert!(measure(json!({ "measure_divergence": null })).is_err());
-    assert!(measure(json!({ "measure_diverges": false, "outro": 1 })).is_err());
-    // Written back as read: format 1 has only its field, format 2 only its own.
-    let v1 = measure(json!({ "measure_diverges": false })).unwrap();
-    assert_eq!(serde_json::to_value(&v1).unwrap(), json!({ "at_question": { "read_status": "none" }, "selection_basis": { "read_status": "not_applicable" }, "measure_diverges": false }));
-    let v2 = measure(json!({ "measure_divergence": { "status": "not_applicable" } })).unwrap();
-    assert_eq!(serde_json::to_value(&v2).unwrap(), json!({ "at_question": { "read_status": "none" }, "selection_basis": { "read_status": "not_applicable" }, "measure_divergence": { "status": "not_applicable" } }));
-}
-
-/// The test package in format 2, its comparison worked out.
-fn package_v2() -> EvidencePackage {
-    let mut package = package();
-    package.format_version = PackageFormat::V2;
-    package.measure.measure_diverges = None;
-    package.measure.measure_divergence = Some(measure_divergence(&package.measure.at_question, &package.measure.selection_basis));
-    package
-}
-
-#[test]
-fn h1_refuses_a_comparison_that_is_not_the_two_measures_compared_or_not_its_formats() {
-    use Incomparable::{NotRecorded, Unreadable};
-    use MeasureSide::{AtQuestion, SelectionBasis};
-    let shape = Err(PackageCheck::Shape { what: "measure divergence", id: String::new() });
-    let whole = package_v2();
-    assert_eq!(whole.measure.measure_divergence, Some(MeasureDivergence::Diverges {}));
-    assert_eq!(check_structure(&whole), Ok(()));
-    // Every other state, and every other set of reasons.
-    for wrong in [MeasureDivergence::Same {}, MeasureDivergence::NotApplicable {}, cannot(&[]), cannot(&[(AtQuestion, Unreadable)]),
-        cannot(&[(SelectionBasis, NotRecorded)]), cannot(&[(SelectionBasis, Unreadable), (AtQuestion, Unreadable)])] {
-        let mut changed = whole.clone();
-        changed.measure.measure_divergence = Some(wrong.clone());
-        assert_eq!(check_structure(&changed), shape, "{wrong:?}");
-    }
-    // A reason changed in a package that cannot be compared: the side, the cause, the order, one more.
-    let mut unreadable = whole.clone();
-    unreadable.measure.at_question = MeasureAtQuestion::Unreadable {};
-    unreadable.measure.selection_basis = MeasureSelectionBasis::Unreadable { suggestion: hash('5') };
-    unreadable.measure.measure_divergence = Some(cannot(&[(AtQuestion, Unreadable), (SelectionBasis, Unreadable)]));
-    assert_eq!(check_structure(&unreadable), Ok(()));
-    for wrong in [cannot(&[(SelectionBasis, Unreadable), (AtQuestion, Unreadable)]), cannot(&[(AtQuestion, Unreadable)]),
-        cannot(&[(AtQuestion, NotRecorded), (SelectionBasis, Unreadable)]), cannot(&[(AtQuestion, Unreadable), (SelectionBasis, NotRecorded)]),
-        cannot(&[(AtQuestion, Unreadable), (SelectionBasis, Unreadable), (SelectionBasis, Unreadable)])] {
-        let mut changed = unreadable.clone();
-        changed.measure.measure_divergence = Some(wrong.clone());
-        assert_eq!(check_structure(&changed), shape, "{wrong:?}");
-    }
-    // A reading changed without the state: the state no longer agrees.
-    let mut changed = whole.clone();
-    changed.measure.at_question = at_ok("01-x", '6');
-    assert_eq!(check_structure(&changed), shape);
-    // Each format with its own field only: a package made in memory can carry both, and is refused.
-    let mut changed = whole.clone();
-    changed.measure.measure_diverges = Some(false);
-    assert_eq!(check_structure(&changed), shape);
-    let mut changed = whole.clone();
-    changed.measure.measure_divergence = None;
-    changed.measure.measure_diverges = Some(true);
-    assert_eq!(check_structure(&changed), shape);
-    let mut changed = package();
-    changed.measure.measure_divergence = whole.measure.measure_divergence.clone();
-    changed.measure.measure_diverges = None;
-    assert_eq!(check_structure(&changed), shape);
-    // Format 1 as it was: its value is not worked out here (making it again, H3, gives what that
-    // format wrote); the structure is checked as before.
-    for value in [false, true] {
-        let mut v1 = package();
-        v1.measure.measure_diverges = Some(value);
-        assert_eq!(check_structure(&v1), Ok(()), "{value}");
-    }
-    // The rest of H1 is the same in format 2: the selection's basis still has to be its last suggestion's.
-    let mut changed = whole.clone();
-    changed.measure.selection_basis = basis_ok('6', "01-x", '6');
-    changed.measure.measure_divergence = Some(measure_divergence(&changed.measure.at_question, &changed.measure.selection_basis));
-    assert_eq!(check_structure(&changed), Err(PackageCheck::Shape { what: "selection basis", id: String::new() }));
-}
-
-#[test]
-fn a_package_of_format_2_is_written_with_its_number_and_its_field_and_read_back_as_it_was() {
-    let v2 = package_v2();
-    let value = serde_json::to_value(&v2).unwrap();
-    assert_eq!(value["format_version"], json!(2));
-    assert_eq!(value["measure"]["measure_divergence"], json!({ "status": "diverges" }));
-    assert!(value["measure"].get("measure_diverges").is_none());
-    assert_eq!(parse(value).unwrap(), v2);
-    let v1 = serde_json::to_value(package()).unwrap();
-    assert_eq!((&v1["format_version"], &v1["measure"]["measure_diverges"]), (&json!(1), &json!(true)));
-    assert!(v1["measure"].get("measure_divergence").is_none());
 }

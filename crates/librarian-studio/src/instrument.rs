@@ -50,12 +50,20 @@ pub struct Plan {
 /// words the coverage is written in.
 pub(crate) use librarian_evidence::suggestion::{missing_reason, MEASURED_KINDS as KINDS, NOT_CLASSIFIED, NOT_RECORDED};
 /// The one language whose function bodies this module knows how to open.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 const LANGUAGE: &str = "rust";
 /// A function that got the statement on a source line another one also got it, with passes counted
 /// on that line: they may be either's.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 const SHARED_LINE: &str = "shared_line";
 
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 const NO_COVERAGE_LIMIT: &str = "Sem cobertura quer dizer que esta medição não observou a função; não quer dizer que ela não rodou.";
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 const NO_PASSES_LIMIT: &str = "Contada e sem passagens quer dizer que esta medição não observou passagens positivas, não que ela não rodou: o programa pode zerar as contagens durante a execução, ou não imprimir uma linha.";
 
 
@@ -66,6 +74,8 @@ pub fn can_place(catalog: &Catalog) -> bool {
 
 /// Where a function's body opens, from the start of its declaration: the first `{` outside
 /// parentheses, brackets, comments, strings and character literals. A `;` first means no body.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 fn body_brace(text: &[u8]) -> Option<usize> {
     let (mut depth, mut i) = (0i32, 0usize);
     while i < text.len() {
@@ -194,6 +204,8 @@ pub fn plan(catalog: &Catalog, instrument: &Instrument) -> Result<Plan> {
 }
 
 /// The function that holds a counted line: the innermost one whose lines contain it.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 pub fn holder<'a>(catalog: &'a Catalog, path: &str, line: usize) -> Option<&'a librarian_ingest::Symbol> {
     catalog.symbols().values()
         .filter(|s| KINDS.contains(&s.kind.as_str()) && catalog.sources().get(&s.source_id).is_some_and(|src| src.path == path))
@@ -205,6 +217,8 @@ pub fn holder<'a>(catalog: &'a Catalog, path: &str, line: usize) -> Option<&'a l
 
 /// The order of a measure's lines: most calls first. Among equal counts, the most instrumented
 /// time and then the place, so that a tie always falls the same way. A missing number comes last.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 fn by_calls(a: &Value, b: &Value) -> Ordering {
     let number = |row: &Value, field: &str| row[field].as_f64().unwrap_or(f64::NEG_INFINITY);
     number(b, "calls").total_cmp(&number(a, "calls"))
@@ -217,6 +231,8 @@ fn by_calls(a: &Value, b: &Value) -> Ordering {
 /// that function alone is its calls. A line off the plan did not get the statement: the project's own
 /// counter, wherever it is in the function. Several functions on one line share one series, and a
 /// record with no usable plan cannot tell: neither says more than that a count was observed.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 fn count_kind(row: &Value, planned: Option<&BTreeMap<String, Vec<String>>>, lines: usize) -> &'static str {
     let (Some(symbol), Some(at)) = (row["symbol"].as_str(), row["at"].as_str()) else { return "unknown" };
     if lines > 1 {
@@ -232,6 +248,8 @@ fn count_kind(row: &Value, planned: Option<&BTreeMap<String, Vec<String>>>, line
 
 /// Each planned line with the functions that got the statement on it; none if the record has no plan
 /// it can be read from.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 fn planned_lines(execution: &Value) -> Option<BTreeMap<String, Vec<String>>> {
     let mut planned: BTreeMap<String, Vec<String>> = BTreeMap::new();
     for f in execution["instrumentation"]["functions"].as_array()? {
@@ -244,6 +262,8 @@ fn planned_lines(execution: &Value) -> Option<BTreeMap<String, Vec<String>>> {
 /// lines, and it says whether the function ran. It is not how many times the function was entered:
 /// a line counts the passes through it, and the record does not say where in the function it is.
 /// Adding them up would count one call once per line it went through.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 pub fn calls_by_symbol(rows: &[Value]) -> BTreeMap<String, f64> {
     let mut calls: BTreeMap<String, f64> = BTreeMap::new();
     for row in rows {
@@ -257,6 +277,8 @@ pub fn calls_by_symbol(rows: &[Value]) -> BTreeMap<String, f64> {
 /// "Onde pesa": every counted line of an instrumented run, with its function, calls and time,
 /// most calls first. The counts are exact; the time is inclusive and inflated by the counting
 /// itself, which can change the order between functions, so it does not decide the order.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 pub fn hotspots(catalog: &Catalog, execution: &Value) -> Value {
     let stats = &execution["summary"]["stats"];
     let mut rows: Vec<Value> = stats.as_object().into_iter().flatten()
@@ -342,6 +364,8 @@ pub fn hotspots(catalog: &Catalog, execution: &Value) -> Value {
 }
 
 #[derive(Default, Serialize)]
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 struct Tally {
     total: usize,
     counted: usize,
@@ -351,6 +375,8 @@ struct Tally {
 }
 
 impl Tally {
+    // No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+    #[allow(dead_code)]
     fn add(&mut self, state: &str) {
         self.total += 1;
         match state {
@@ -362,6 +388,8 @@ impl Tally {
 }
 
 /// What a zero says, by the origin of its line: `count_kind` of the function's first line.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 fn zero_of(rows: &[Value], id: &str) -> &'static str {
     match rows.iter().find(|r| r["symbol"] == id).and_then(|r| r["count_kind"].as_str()) {
         Some("entry_calls") => "entry_zero",
@@ -373,6 +401,8 @@ fn zero_of(rows: &[Value], id: &str) -> &'static str {
 
 /// The printed line a function that got the statement shares with another function on the same
 /// source line: one series, kept under one of them, and the record cannot split it.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 fn shared_series<'a>(planned: Option<&BTreeMap<String, Vec<String>>>, rows: &'a [Value], id: &str) -> Option<&'a Value> {
     planned?.iter().filter(|(_, functions)| functions.len() > 1 && functions.iter().any(|f| f == id))
         .find_map(|(at, _)| rows.iter().find(|r| r["at"] == at.as_str()))
@@ -385,6 +415,8 @@ fn shared_series<'a>(planned: Option<&BTreeMap<String, Vec<String>>>, rows: &'a 
 /// `instrumented` is what got the statement, the same as `functions` and the list `counted` in the
 /// answer around it. The number `counted` here is every function with a count: those, plus what
 /// printed one without getting the statement. So it can be larger, and they are not interchangeable.
+// No caller since step 5a: only the suggestion read the measure, and it reads none now. Kept compiled, not removed (RD-81).
+#[allow(dead_code)]
 fn coverage(catalog: &Catalog, execution: &Value, rows: &[Value]) -> Value {
     let instrumentation = &execution["instrumentation"];
     let received: BTreeSet<&str> = instrumentation["functions"].as_array().into_iter().flatten().filter_map(|f| f["symbol"].as_str()).collect();

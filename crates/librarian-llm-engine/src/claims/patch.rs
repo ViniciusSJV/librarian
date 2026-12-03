@@ -4,8 +4,6 @@
 //! It does not apply, compile or run anything; a diff that applies is not a faster program.
 use super::{Claim, Context, Kind};
 
-pub(super) const INSTRUCTION: &str = "Com allow_patch=true, uma HYPOTHESIS que propõe uma mudança pode trazer patch: um diff unificado (linhas --- a/<path> e +++ b/<path>, blocos @@ -início,quantidade +início,quantidade @@, linhas com espaço, - ou + no começo) sobre os paths de evidence.items. As linhas de contexto e as removidas precisam ser idênticas às de evidence.line_map nos mesmos números, e cada linha removida precisa estar citada no próprio claim. O ganho é sempre hipótese: verification_plan diz como medir antes e depois. Sem mudança proposta, use patch=null.";
-
 struct Hunk {
     path: String,
     old_start: usize,

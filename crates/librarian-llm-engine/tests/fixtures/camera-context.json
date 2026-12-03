@@ -1,8 +1,9 @@
 {
     "schema_version":  1,
-    "policy":  {
-                   "allow_inference":  false,
-                   "allow_hypothesis":  false
+    "answer_permissions":  {
+                   "inference":  false,
+                   "hypothesis":  false,
+                   "edits":  false
                },
     "evidence":  [
                      {

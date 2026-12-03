@@ -20,9 +20,6 @@ const LEGACY_KINDS: [(&str, Nature); 2] = [
     ("test_run", Nature::ExecutionRecord),
 ];
 
-const LEGACY_METADATA_SCOPE: &str = "Os metadados exportados são declarações do dossiê, não verificações de origem ou execução. O campo legado executed é omitido para rust_source.";
-const METADATA_SCOPE: &str = "Os metadados exportados são declarações do dossiê, não verificações de origem ou execução. O campo legado executed é omitido para fontes de código.";
-
 /// Unknown `content` values and contradictions with a legacy `kind` are refused.
 pub fn of(source: &Source) -> Result<Nature, Notice> {
     let legacy = LEGACY_KINDS
@@ -44,11 +41,3 @@ pub fn of(source: &Source) -> Result<Nature, Notice> {
     Ok(declared)
 }
 
-/// v0.1 exports keep their exact text; sources declaring `content` use neutral wording.
-pub fn metadata_scope(source: &Source) -> &'static str {
-    if source.content.is_some() {
-        METADATA_SCOPE
-    } else {
-        LEGACY_METADATA_SCOPE
-    }
-}

@@ -1,5 +1,6 @@
 //! Exports of v0.1 dossiers frozen before G3 (source nature declared by `content`).
-//! Legacy `kind` values must keep producing these bytes; never regenerate them to pass.
+//! Legacy `kind` values must keep producing these bytes; never regenerate them to pass. Re-recorded
+//! once in step 5a, with the formats (seals instead of scope texts, no instructions).
 use librarian_graph_engine::prepare_query;
 use serde_json::{json, Value};
 use std::{fs, path::Path};
@@ -46,8 +47,7 @@ fn legacy_code_sources_never_export_execution_claims() {
     let selection: Value = serde_json::from_str(&fixture("selection-code.json")).unwrap();
     let source = &selection["source"];
     assert!(source.get("executed").is_none());
-    assert!(source["execution_scope"]
-        .as_str()
-        .unwrap()
-        .contains("não informa se, quando ou com qual resultado"));
+    // Since step 5a, a seal of the contract says it, not a text (RD-58).
+    assert_eq!(source["seals"], json!(["SOURCE_DESCRIBES_CODE_NOT_EXECUTION"]));
+    assert!(source.get("execution_scope").is_none());
 }

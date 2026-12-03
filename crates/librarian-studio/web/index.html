@@ -498,13 +498,11 @@
             </div>
             <label class="check"><input id="numbered" type="checkbox"><span><span data-i18n="settings.numbered"></span><button type="button" class="help" data-help-key="help.numbered">?</button></span></label>
             <label class="check"><input id="excludeTests" type="checkbox"><span><span data-i18n="settings.excludeTests"></span><button type="button" class="help" data-help-key="help.excludeTests">?</button></span></label>
-            <label class="check"><input id="acceptDiag" type="checkbox"><span><span data-i18n="settings.acceptDiag"></span><button type="button" class="help" data-help-key="help.acceptDiag">?</button></span></label>
             <!-- D4: the consumption format and the language are the consumer's; the objective (Localizar or Melhorar) is the mode, in the composer. -->
             <label class="field"><span><span data-i18n="settings.language"></span><button type="button" class="help" data-help-key="help.language">?</button></span><select id="language"><option value="pt" data-i18n="language.pt"></option><option value="en" data-i18n="language.en"></option></select></label>
             <label class="check"><input id="allowInference" type="checkbox"><span><span data-i18n="settings.inference"></span><button type="button" class="help" data-help-key="help.inference">?</button></span></label>
             <!-- Hypothesis and patch are the policy of the mode, changed only by its own operation (spec 3.13). -->
             <p class="muted" data-i18n="settings.byMode"></p>
-            <label class="field"><span><span data-i18n="settings.instructions"></span><button type="button" class="help" data-help-key="help.instructions">?</button> <span data-i18n="settings.instructions.hint"></span></span><textarea id="instructions" rows="6"></textarea></label>
             <div class="row" style="margin-top: 8px">
               <button id="saveSettings" data-i18n="settings.save"></button>
               <button id="exportProfile" data-i18n="settings.export" data-i18n-title="settings.export.title"></button><button type="button" class="help" data-help-key="help.export">?</button>
@@ -912,9 +910,6 @@ const STRINGS = {
   'settings.excludeTests': ['Busca sem testes', 'Search without tests'],
   'help.excludeTests': ['Deixa de fora da busca as funções que o catálogo marca como teste (#[test] em Rust, test_ em Python) e o que está escrito dentro delas. Sem isso, testes que citam raio e pixel tomam o lugar das funções reais. Funções auxiliares fora de uma função de teste continuam. Vale para as perguntas comuns, não para a cadeia.',
     'Leaves out of the search the functions the catalog marks as tests (#[test] in Rust, test_ in Python) and what is written inside them. Without it, tests that mention ray and pixel take the place of the real functions. Helpers outside a test function remain. Applies to ordinary questions, not to the chain.'],
-  'settings.acceptDiag': ['Aceitar edition com diagnósticos', 'Accept edition with diagnostics'],
-  'help.acceptDiag': ['Alguns livros chegaram danificados e não puderam ser catalogados (por exemplo, sintaxe nova demais). Com o catálogo incompleto, o bibliotecário prefere não atender. Ligue para atender mesmo assim, sabendo que pode faltar livro na estante.',
-    'Some books arrived damaged and could not be cataloged (for example, syntax that is too new). With an incomplete catalog, the librarian prefers not to serve. Turn on to serve anyway, knowing a book may be missing from the shelf.'],
   'settings.format.title': ['Fixado em cada pergunta no momento em que ela é feita', 'Fixed in each question at the moment it is asked'],
   'settings.format': ['Formato da resposta', 'Answer format'],
   'help.format': ['Claims: quem responde entrega itens curtos, cada um com a página e o trecho copiado do livro, e o bibliotecário confere tudo na estante. Prosa: quem responde escreve um texto livre, como uma resenha, e a conferência fica toda com você. A escolha fica anotada em cada consulta.',
@@ -930,11 +925,6 @@ const STRINGS = {
   'settings.patch': ['Claims: permitir patch numa HYPOTHESIS (performance)', 'Claims: allow a patch in a HYPOTHESIS (performance)'],
   'help.patch': ['Deixa quem responde propor uma mudança no código, sempre dentro de uma hipótese com plano de medição. O leitor diz quais linhas trocar ou reescreve a declaração inteira; o bibliotecário confere que tudo está nas páginas entregues, que nenhuma chave ficou sem par, e monta a mudança (um arquivo .diff). Ele não aplica, não compila e não roda nada: encaixar não prova que compila nem que ficou mais rápido. Nada é escrito no seu projeto. Ligue só antes da etapa de melhoria: na pergunta de localização ela só atrapalha.',
     'Lets whoever answers propose a code change, always inside a hypothesis with a measurement plan. The reader says which lines to replace or rewrites the whole declaration; the librarian checks that everything is within the delivered pages and that no brace is left unpaired, and builds the change (a .diff file). The librarian does not apply, compile or run anything: fitting does not prove it compiles or got faster. Nothing is written to your project. Turn on only before the improvement step: in the location question it only gets in the way.'],
-  'settings.instructions': ['Instruções da query', 'Query instructions'],
-  'help.instructions': ['Um bilhete seu para quem vai responder, como seja breve ou cite o arquivo. No formato claims o bilhete complementa as regras da casa e nunca as afrouxa.',
-    'A note from you to whoever will answer, such as be brief or cite the file. In the claims format the note adds to the house rules and never loosens them.'],
-  'settings.instructions.hint': ['(uma por linha; vazio usa as padrão do Graph Engine; em claims vão à parte, como <code>project_instructions</code>)',
-    '(one per line; empty uses the Graph Engine defaults; in claims they go separately, as <code>project_instructions</code>)'],
   'settings.criteria': ['Critérios prévios do rascunho (cada pergunta grava o padrão do projeto antes de qualquer resposta)', 'Draft prior criteria (each question records the project default before any answer)'],
   'help.criteria': ['O seu gabarito, escrito antes da prova. O bibliotecário guarda esse texto com cada consulta, antes de existir resposta, para que ninguém ajuste a nota depois de ver o resultado. Este campo é o critério do rascunho: editado aqui, ele não muda o perfil; para valer numa pergunta, salve-o como padrão do projeto.',
     'Your answer key, written before the exam. The librarian keeps this text with each consultation, before any answer exists, so no one adjusts the grade after seeing the result. This field holds the criteria of the draft: edited here, it does not change the profile; to apply to a question, save it as the project default.'],
@@ -1108,9 +1098,9 @@ const STRINGS = {
   'envelope.role.constraint': ['restrição', 'constraint'],
   'envelope.out.did_not_run': ['sem passagens na medição', 'no passes in the measure'],
   'envelope.out.did_not_run_other': ['a seleção não encontrou contagem acima de zero', 'the selection found no count above zero'],
-  'envelope.out.test': ['teste: o portão já roda', 'test: the gate already runs it'],
-  'envelope.out.budget': ['não coube no orçamento', 'did not fit the budget'],
-  'envelope.out.max_items': ['passou de 16 declarações', 'past 16 declarations'],
+  'envelope.out.TEST_CODE_LEFT_OUT': ['teste: o portão já roda', 'test: the gate already runs it'],
+  'envelope.out.BYTE_BUDGET_LIMIT': ['não coube no orçamento', 'did not fit the budget'],
+  'envelope.out.ITEM_LIMIT': ['passou de 16 declarações', 'past 16 declarations'],
   'envelope.calls': ['{n} chamadas', '{n} calls'],
   'envelope.callsLines': ['maior contagem entre as linhas: {n}', 'largest count among its lines: {n}'],
   'envelope.callsOwn': ['{n} passagens pela linha contada', '{n} passes through the counted line'],
@@ -1120,11 +1110,13 @@ const STRINGS = {
   'envelope.coverage.no_coverage': ['sem cobertura', 'no coverage'],
   'envelope.coverageNote': ['Passagens observadas não dizem que a função pesa. Ausência de passagens observadas não prova que ela não executou, e ausência de cobertura não diz se ela executou.', 'Observed passes do not say the function is heavy. Absence of observed passes does not prove it did not execute, and absence of coverage does not say whether it executed.'],
   'envelope.gaps': ['O que o grafo não resolveu ({n})', 'What the graph did not settle ({n})'],
-  'envelope.gap.homonym_call': ['{t}: a chamada {text} pode ser {list}', '{t}: the call {text} may be {list}'],
-  'envelope.gap.homonym_type': ['{t}: o tipo {text} pode ser {list}', '{t}: the type {text} may be {list}'],
-  'envelope.gap.write_not_followed': ['{t} é escrito por receptores de tipo desconhecido ({n}): {text}', '{t} is written through receivers of unknown type ({n}): {text}'],
-  'envelope.gap.field_without_writer': ['{t} lê {text}, e ninguém foi achado escrevendo', '{t} reads {text}, and no writer was found'],
-  'envelope.gap.origin_left_out': ['{text} é origem de um valor de {t} e não coube', '{text} is the origin of a value of {t} and did not fit'],
+  'envelope.gap.SAME_NAME_CANDIDATES': ['{t}: a chamada {text} pode ser {list}', '{t}: the call {text} may be {list}'],
+  'envelope.gap.ABOVE_CANDIDATE_LIMIT': ['{t}: a chamada {text} pode ser {list}', '{t}: the call {text} may be {list}'],
+  'envelope.gap.TYPE_REFERENCE_AMBIGUOUS': ['{t}: o tipo {text} pode ser {list}', '{t}: the type {text} may be {list}'],
+  'envelope.gap.FIELD_WRITE_RECEIVER_UNKNOWN': ['{t} é escrito por receptores de tipo desconhecido ({n}): {text}', '{t} is written through receivers of unknown type ({n}): {text}'],
+  'envelope.gap.FIELD_WRITER_NOT_FOUND': ['{t} lê {text}, e ninguém foi achado escrevendo', '{t} reads {text}, and no writer was found'],
+  'envelope.gap.FIELD_WRITE_NOT_DISTINGUISHED': ['{t} lê {text}; o leitor de Python não separa escrita de leitura de campo, e quem escreve não foi procurado', '{t} reads {text}; the Python reader does not tell a field write from a read, so its writers were not looked for'],
+  'envelope.gap.origin': ['{text} é origem de um valor de {t} e não coube', '{text} is the origin of a value of {t} and did not fit'],
   'envelope.gap.many': ['{n} declarações', '{n} declarations'],
   'envelope.behavior': ['O que está escrito e precisa ser preservado ({n})', 'What is written and must be preserved ({n})'],
   'envelope.behavior.loop': ['laço', 'loop'],
@@ -1301,8 +1293,6 @@ const STRINGS = {
   'turn.termMiss': ['Não tocou nenhum resultado', 'Touched no result'],
   'turn.noTerms': ['nenhum termo após as stop words', 'no term left after the stop words'],
   'turn.noHits': ['Nenhum resultado: o léxico não alcançou símbolos do projeto.', 'No result: the lexicon reached no symbol of the project.'],
-  'turn.diagnostics': ['Query não preparada: a edition tem diagnósticos (arquivos que o parser não leu). Para perguntar mesmo assim, marque "Aceitar edition com diagnósticos" em Léxico, busca e instruções e pergunte de novo.',
-    'Query not prepared: the edition has diagnostics (files the parser did not read). To ask anyway, check "Accept edition with diagnostics" in Lexicon, search and instructions and ask again.'],
   'turn.prepareError': ['Query não preparada: {error}', 'Query not prepared: {error}'],
   'turn.claimsError': ['Query de claims não montada: {error}', 'Claims query not built: {error}'],
   'turn.sent': ['O que é enviado ao LLM ({file}, {bytes} bytes, ~{tokens} tokens)', 'What is sent to the LLM ({file}, {bytes} bytes, ~{tokens} tokens)'],
@@ -1347,6 +1337,11 @@ const STRINGS = {
   'check.notAssessed': [' · Sentido não avaliado{fence}', ' · Meaning not assessed{fence}'],
   'check.fence': [' · JSON extraído de uma cerca de Markdown', ' · JSON extracted from a Markdown fence'],
   'check.answer': ['Resposta', 'Answer'],
+  'turn.diagnostics': ['Query não preparada: a edition tinha diagnósticos (arquivos que o parser não leu), o que parava a pergunta antes do passo 5a. Hoje ela segue, e cada arquivo não lido vem como lacuna.',
+    'Query not prepared: the edition had diagnostics (files the parser did not read), which stopped the question before step 5a. Now it goes on, and each file not read comes as a gap.'],
+  'seal.MECHANICAL_CHECK_ONLY': ['Conferência mecânica: a resposta aponta para linhas reais no formato pedido; o sentido continua pendente.', 'Mechanical check: the answer points at real lines in the shape asked; its meaning stays pending.'],
+  'seal.FACTS_APPROVED_BY_AGENT': ['aprovado por agente', 'approved by an agent'],
+  'facts.noReviewSeal': ['Um fato sem selo de revisão não diz quem o aprovou: a rota de revisão não distingue pessoa de agente. "Atual" quer dizer que os trechos citados continuam iguais nas mesmas linhas, não que o sentido foi conferido de novo.', 'A fact with no review seal does not say who approved it: the review route does not tell a person from an agent. "Current" means the cited excerpts are still the same at the same lines, not that the meaning was checked again.'],
   'check.resolved': ['Completado pelo Librarian a partir da evidência (o modelo deu as posições; o texto vem da edition)',
     'Completed by the Librarian from the evidence (the model gave the positions; the text comes from the edition)'],
   'resolution.declaration_citation_added': ['citação da declaração, linha {lines}', 'declaration citation, line {lines}'],
@@ -1812,9 +1807,7 @@ const STRINGS = {
   'mode.notChanged': ['A política não foi alterada: {message}. O modo continua {mode}', 'The policy was not changed: {message}. The mode stays {mode}'],
   'field.inputs': ['Entradas', 'Inputs'],
   'field.lexicon': ['Léxico', 'Lexicon'],
-  'field.instructions': ['Instruções', 'Instructions'],
   'field.numbered_lines': ['Linhas numeradas', 'Numbered lines'],
-  'field.accept_diagnostics': ['Aceitar diagnósticos', 'Accept diagnostics'],
   'field.exclude_tests': ['Deixar os testes de fora', 'Leave tests out'],
   'field.answer_format': ['Formato da resposta', 'Answer format'],
   'field.allow_inference': ['Inferência permitida', 'Inference allowed'],
@@ -2013,19 +2006,7 @@ const STRINGS = {
   'evidence.addition': ['{symbol} · pedido como {name} · rodada {round} · de {turn}/{send}', '{symbol} · asked as {name} · round {round} · from {turn}/{send}'],
   'evidence.selection': ['Seleção: registro {sha} · {n} sugestões · vínculo declared_by {by}', 'Selection: record {sha} · {n} suggestions · link declared_by {by}'],
   'evidence.client': ['Declarado pela cliente (não verificado como ação humana): {decisions} decisões, {manual} fontes manuais', 'Declared by the client (not verified as a human action): {decisions} decisions, {manual} manual sources'],
-  'evidence.measure': ['Medição gravada: na pergunta {at}; da seleção {basis}; measure_diverges gravado: {diverges}', 'Recorded measure: at the question {at}; of the selection {basis}; measure_diverges recorded: {diverges}'],
-  'evidence.measure2': ['Medição gravada: na pergunta {at}; da seleção {basis}', 'Recorded measure: at the question {at}; of the selection {basis}'],
-  'evidence.divergence': ['Comparação das duas medições, gravada no formato 2: {state}', 'The two measures compared, recorded in format 2: {state}'],
-  'evidence.divergence.same': ['a mesma medição nos dois lados', 'the same measure on both sides'],
-  'evidence.divergence.diverges': ['medições diferentes: a seleção se apoiou numa medição que não é a registrada na pergunta (isso não bloqueia o envio)', 'different measures: the selection rested on a measure other than the one recorded with the question (this does not block sending)'],
-  'evidence.divergence.not_comparable': ['não dá para comparar: {reasons}', 'cannot be compared: {reasons}'],
-  'evidence.divergence.not_applicable': ['não se aplica: a pergunta não tem seleção', 'not applicable: the question has no selection'],
-  'evidence.side.at_question': ['a medição da pergunta', 'the measure of the question'],
-  'evidence.side.selection_basis': ['a medição em que a seleção se apoiou', 'the measure the selection rested on'],
-  'evidence.cause.unreadable': ['não pôde ser lida', 'could not be read'],
-  'evidence.cause.not_recorded': ['não foi registrada', 'was not recorded'],
   'evidence.latest': ['Medição mais recente da edition, lida agora e não gravada: {latest}', 'Latest measure of the edition, read now and not recorded: {latest}'],
-  'evidence.warning.measure_diverges_not_computed': ['Aviso: measure_diverges ainda não é calculado e é gravado sempre como false; esse false não prova que as medições sejam iguais.', 'Warning: measure_diverges is not computed yet and is always recorded false; that false does not prove the measures are the same.'],
   'evidence.limits': ['Os hashes provam consistência entre os arquivos, não autoria: apagar o pacote e a marca faz a pergunta parecer anterior às marcas. Nada aqui diz que uma resposta é verdadeira.', 'Hashes prove consistency between the files, not authorship: removing the package and its mark makes the question look older than marks. Nothing here says an answer is true.'],
   'turn.more': ['Mais ações', 'More actions'],
   'turn.expand': ['Abrir a pergunta', 'Open the question'],
@@ -2196,8 +2177,8 @@ const STRINGS = {
   'facts.originShown': ['Origem do fato {id}: pergunta #{turn}, envio {send}, item {claim}.', 'Origin of fact {id}: question #{turn}, send {send}, item {claim}.'],
   'facts.originSendGone': ['Origem do fato {id}: pergunta #{turn}; o envio {send} não está mais nela.', 'Origin of fact {id}: question #{turn}; send {send} is no longer in it.'],
   'builder.via.facts': ['Acervo', 'Collection'],
-  'settings.language': ["Idioma das perguntas aos modelos", "Language of the questions to models"],
-  'help.language': ["Um só lugar decide o idioma: o contrato de claims, o texto de cada tarefa e o pedido do léxico seguem esta escolha. Fixado em cada pergunta quando ela é preparada.", "One place decides the language: the claims contract, each task's text and the lexicon request follow this choice. Fixed in each question when it is prepared."],
+  'settings.language': ["Idioma do pedido do léxico", "Language of the lexicon request"],
+  'help.language': ["O idioma das palavras que o pedido do léxico propõe. A pergunta ao modelo não leva idioma nem instruções: elas são do agente.", "The language of the words the lexicon request proposes. The question to the model carries no language and no instructions: those are the agent's."],
   'language.pt': ["Português", "Portuguese"],
   'language.en': ["Inglês", "English"],
   'field.language': ["Idioma", "Language"],
@@ -2275,6 +2256,11 @@ function t(key, vars = {}) {
   const entry = STRINGS[key];
   if (!entry) { console.warn(`i18n: no text for ${key}`); return key; }
   return entry[LANGS.indexOf(LANG)].replace(/\{(\w+)\}/g, (all, name) => name in vars ? String(vars[name]) : all);
+}
+
+/// A seal of the contract (RD-58), by its identifier; one this page does not know shows as it came.
+function sealText(seal) {
+  return STRINGS[`seal.${seal}`] ? t(`seal.${seal}`) : seal;
 }
 
 function serverText(text) {
@@ -3150,11 +3136,10 @@ const SETTINGS_FIELDS = (() => {
     lexicon: text('#lexicon', 'lexicon', s => JSON.stringify(s.lexicon, null, 2), v => {
       try { const l = JSON.parse(v || '{}'); return { groups: l?.groups ?? [], stop_words: l?.stop_words ?? [] }; } catch (e) { return { invalid: e.message }; }
     }),
-    instructions: text('#instructions', 'settings', s => (s.instructions ?? []).join('\n'), v => { const l = v.split('\n').map(x => x.trim()).filter(Boolean); return l.length ? l : null; }),
     top: number('#top', 'top'), depth: number('#depth', 'depth'), hits: number('#hits', 'hits'), radius: number('#radius', 'radius'),
-    numbered_lines: check('#numbered', 'numbered_lines'), accept_diagnostics: check('#acceptDiag', 'accept_diagnostics'),
+    numbered_lines: check('#numbered', 'numbered_lines'),
     exclude_tests: check('#excludeTests', 'exclude_tests'),
-    // One place decides the language (D12): '' (Portuguese, as projects saved before it) or 'en'.
+    // The language of the lexicon request only (step 5a, D4): '' (Portuguese, as projects saved before it) or 'en'.
     language: text('#language', 'settings', s => (s.language === 'en' ? 'en' : 'pt'), v => (v === 'en' ? 'en' : '')),
     allow_inference: check('#allowInference', 'allow_inference'),
   };
@@ -4808,7 +4793,9 @@ function builderLists() {
   const removed = selection ? [...selection.sources.values()].filter(e => !gathered.includes(e.id) && selection.decisions.get(e.id)?.decision === 'removed') : [];
   return { onRecord: false, included: gathered.map(source), removed, left_out: [], not_joined: [], gaps: selection?.gaps ?? [] };
 }
-const gapText = g => t('envelope.gap.' + g.code, { t: g.for_target.replace(/^impl (.+ for )?/, ''), text: g.text, n: g.count ?? '?',
+// A cut of an origin says what it was left out of; every other gap is named by its catalog identifier.
+const gapKey = g => 'envelope.gap.' + (g.role === 'origin' ? 'origin' : g.code);
+const gapText = g => t(gapKey(g), { t: g.for_target.replace(/^impl (.+ for )?/, ''), text: g.text, n: g.count ?? '?',
   list: g.candidates?.length ? g.candidates.join(', ') : t('envelope.gap.many', { n: g.count ?? '?' }) }) + (g.line ? ` · ${g.path}:${g.line}` : '');
 /// One source in one of the four lists, with what is known of it and where that comes from (3.2, 7.1).
 function sourceRow(e, part, onRecord) {
@@ -4914,9 +4901,9 @@ function absorbSuggestion(s, nodes) {
   // the coverage the latest suggestion gave each source, when it had a measure to give it from.
   for (const e of [...s.items, ...s.left_out]) if (s.coverage && e.coverage_state) draft.coverage.set(e.id, e); else draft.coverage.delete(e.id);
   selection.gaps = [...selection.gaps, ...s.gaps.filter(g => !selection.gaps.some(o => same(o, g)))];
-  Object.assign(selection, { suggested_from: nodes, budget_bytes: s.budget_bytes, suggested_bytes: s.used_bytes, measured: s.measured });
+  Object.assign(selection, { suggested_from: nodes, budget_bytes: s.budget_bytes, suggested_bytes: s.used_bytes });
 }
-// origin.selection, format 2: the suggestions it came from, by the hash the route gave each, in the
+// origin.selection, format 3 (no measure since step 5a): the suggestions it came from, by the hash the route gave each, in the
 // order absorbed; then every source known, each in exactly one list. `included` is the
 // envelope as it is sent, in its order, the same ids as the question's nodes; `removed` the person
 // took out; `left_out` the selection kept out (`why`); `not_joined` were suggested and never
@@ -4933,7 +4920,7 @@ function selectionOnRecord() {
   const removed = e => selection.decisions.get(e.id)?.decision === 'removed';
   const others = [...selection.sources.values()].filter(e => !gathered.includes(e.id));
   const included = gathered.map(id => decided(selection.sources.get(id)));
-  return { kind: 'selection_record', format_version: 2, suggestions: selection.suggestions, seeds, suggested_from: selection.suggested_from, measured: selection.measured, budget_bytes: selection.budget_bytes, suggested_bytes: selection.suggested_bytes,
+  return { kind: 'selection_record', format_version: 3, suggestions: selection.suggestions, seeds, suggested_from: selection.suggested_from, budget_bytes: selection.budget_bytes, suggested_bytes: selection.suggested_bytes,
     included_bytes: included.reduce((sum, e) => sum + (e.bytes ?? 0), 0), included,
     removed: others.filter(removed).map(decided),
     left_out: others.filter(e => !removed(e) && e.kept_out).map(e => ({ ...decided(e), why: e.kept_out })),
@@ -4986,9 +4973,7 @@ function suggestionView() {
     [...suggestion.items, ...suggestion.left_out].some(hasState) ? el('div', { id: 'suggestionCoverageNote', className: 'muted', style: 'font-size: 12px', textContent: t('envelope.coverageNote') }) : null,
     ...rows,
     suggestion.left_out.length ? fold('left', t('envelope.leftOut', { n: suggestion.left_out.length }), suggestion.left_out.map(row)) : null,
-    suggestion.gaps.length ? fold('gaps', t('envelope.gaps', { n: suggestion.gaps.length }), suggestion.gaps.map(g => el('div', { className: 'why', textContent: t('envelope.gap.' + g.code, {
-        t: g.for_target.replace(/^impl (.+ for )?/, ''), text: g.text, n: g.count ?? '?',
-        list: g.candidates?.length ? g.candidates.join(', ') : t('envelope.gap.many', { n: g.count ?? '?' }) }) + (g.line ? ` · ${g.path}:${g.line}` : '') }))) : null,
+    suggestion.gaps.length ? fold('gaps', t('envelope.gaps', { n: suggestion.gaps.length }), suggestion.gaps.map(g => el('div', { className: 'why', textContent: gapText(g) }))) : null,
     suggestion.behavior.length ? fold('behavior', t('envelope.behavior', { n: suggestion.behavior.length }), suggestion.behavior.map(b => el('div', { className: 'why', textContent: `${t('envelope.behavior.' + b.kind)} · ${b.name.replace(/^impl (.+ for )?/, '')} · ${b.text.split(/\s+/).join(' ').slice(0, 90)} · ${b.path}:${b.line}` }))) : null);
 }
 function gatheredTurnView(g) {
@@ -5188,13 +5173,15 @@ function turnSummary(turn) {
 }
 
 /// The policy recorded with a question (4.7, 9.3.4): the claims query the server wrote when preparing
-/// carries it (`policy`, and `allow_edits` or the older `allow_patch`, written only when true), and every
-/// send delivers that same file. A prose question has no claims policy; a question whose claims query was
-/// not built has none recorded.
+/// carries it (`answer_permissions` since step 5a; before it, `policy`, and `allow_edits` or the older
+/// `allow_patch`, written only when true), and every send delivers that same file. A prose question has
+/// no claims policy; a question whose claims query was not built has none recorded.
 function usedPolicy(turn) {
   if (turn.answer_format !== 'claims') return { kind: 'prose' };
   let q = null;
   try { q = JSON.parse(turn.query ?? 'null'); } catch { /* not readable: none recorded */ }
+  const a = q?.answer_permissions;
+  if (a && typeof a === 'object') return { kind: 'claims', hypothesis: a.hypothesis === true, inference: a.inference === true, patch: a.edits === true };
   if (typeof q?.policy?.allow_hypothesis !== 'boolean') return { kind: 'none' };
   return { kind: 'claims', hypothesis: q.policy.allow_hypothesis, inference: Boolean(q.policy.allow_inference), patch: q.allow_edits === true || q.allow_patch === true };
 }
@@ -5398,15 +5385,6 @@ function evidencePackage(data) {
       out.push(el('div', { textContent: t('evidence.selection', { sha: short(p.selection.record_sha256), n: p.selection.suggestions.length, by: p.selection.declared_by }) }));
       const client = data.selection?.declared_by_client;
       if (client) out.push(el('div', { className: 'muted', textContent: t('evidence.client', { decisions: client.decisions.length, manual: client.manual.length }) + ` · declared_by ${client.declared_by}` }));
-    }
-    if (p.format_version === 1) {
-      // Format 1: the value as recorded, with the warning above that it proves nothing.
-      out.push(el('div', { textContent: t('evidence.measure', { at: reading(p.measure.at_question), basis: reading(p.measure.selection_basis), diverges: p.measure.measure_diverges }) }));
-    } else {
-      const d = p.measure.measure_divergence ?? {};
-      const reasons = (d.reasons ?? []).map(r => `${t('evidence.side.' + r.side)} ${t('evidence.cause.' + r.read_status)}`).join('; ');
-      out.push(el('div', { textContent: t('evidence.measure2', { at: reading(p.measure.at_question), basis: reading(p.measure.selection_basis) }) }));
-      out.push(el('div', { className: 'evidence-divergence', textContent: t('evidence.divergence', { state: t('evidence.divergence.' + d.status, { reasons }) }) }));
     }
   }
   out.push(el('div', { textContent: t('evidence.latest', { latest: reading(data.latest_measure) }) }));
@@ -5839,7 +5817,7 @@ function checkView(c, s, turn) {
         textContent: `${r.claim_id}: ${t(`resolution.${r.code}`, { lines: span(r.start_line, r.end_line),
           original: r.original ? span(...r.original) : '' })}` })))) : null,
     c.claims ? el('ol', { className: 'claims' }, ...c.claims.map(claim)) : null,
-    el('div', { className: 'muted', style: 'font-size: 11px', textContent: serverText(c.limits) }));
+    el('div', { className: 'muted', style: 'font-size: 11px', textContent: c.seals ? c.seals.map(sealText).join(' ') : serverText(c.limits) }));
 }
 
 // L4: your decision on one item. Approval promotes a FACT to the collection after the server
@@ -5921,7 +5899,7 @@ async function readFacts() {
     throw error;
   }
   if (!same()) return false;
-  Object.assign(studio, { facts: data.facts, factsError: null, factsLimits: data.limits });
+  Object.assign(studio, { facts: data.facts, factsError: null });
   renderTurnsIfChanged();
   renderFacts();
   renderSummary();
@@ -5962,7 +5940,8 @@ function renderFacts() {
     !facts.length ? el('p', { className: 'muted', textContent: t('facts.empty') })
       : !shown.length ? el('p', { className: 'muted', textContent: t('facts.filterEmpty') })
       : el('ol', { className: 'claims' }, ...shown.map(f => withData(el('li', {},
-        el('span', { className: 'tag', textContent: f.id }), ' ', el('span', { className: classes[f.status], textContent: t(`facts.${f.status}`) }), ' ', f.statement,
+        el('span', { className: 'tag', textContent: f.id }), ' ', el('span', { className: classes[f.status], textContent: t(`facts.${f.status}`) }), ' ',
+        ...(f.seals ?? []).map(seal => el('span', { className: 'tag', style: 'margin-right: 4px', textContent: sealText(seal) })), f.statement,
         f.kind === 'CHANGE' ? null : el('div', { className: 'muted mono', textContent: t('facts.where', { symbol: f.symbol_name, line: f.declaration_line,
           location: `${f.path}:${f.line}${f.end_line !== f.line ? `–${f.end_line}` : ''}` }) }),
         ...changeLines(f),
@@ -5970,7 +5949,7 @@ function renderFacts() {
         el('div', { className: 'muted', textContent: t('facts.note', { note: f.note }) }),
         el('div', { className: 'muted', style: 'font-size: 11px', textContent: t('facts.origin', { reviewed: f.reviewed, run: f.run, turn: f.turn, send: f.send, claim: f.claim_id }) }),
         actions(f)), { fact: f.id, status: f.status }))),
-    studio.factsLimits ? el('p', { className: 'muted', style: 'font-size: 11px', textContent: serverText(studio.factsLimits) }) : '');
+    el('p', { className: 'muted', style: 'font-size: 11px', textContent: t('facts.noReviewSeal') }));
 }
 $('#factsFilter').addEventListener('change', ev => { factsFilter = ev.target.value; renderFacts(); });
 
@@ -6291,13 +6270,6 @@ function onlyYouView(turn, data) {
       list('notJoined', (sel.not_joined ?? []).map(named)),
       list('removed', (sel.removed ?? []).map(named)),
       list('reasons', (sel.included ?? []).map(i => `${named(i)} · ${i.role ?? '—'} · ${i.kind ?? '—'} · ${(i.reasons ?? []).map(x => x.code ?? x).join(', ') || '—'}${i.why ? ` · ${i.why}` : ''}`)));
-  }
-  const p = data?.package;
-  if (p?.format_version === 1) out.push(el('p', { className: 'error', textContent: t('evidence.warning.measure_diverges_not_computed') }));
-  else if (p?.measure?.measure_divergence) {
-    const d = p.measure.measure_divergence;
-    const reasons = (d.reasons ?? []).map(x => `${t('evidence.side.' + x.side)} ${t('evidence.cause.' + x.read_status)}`).join('; ');
-    out.push(el('div', { textContent: t('evidence.divergence', { state: t('evidence.divergence.' + d.status, { reasons }) }) }));
   }
   return out.filter(Boolean);
 }

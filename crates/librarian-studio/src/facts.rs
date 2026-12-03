@@ -4,10 +4,14 @@
 //! project's collection (`facts.jsonl`, append-only), rechecked by text against any run's
 //! edition. Only chain steps read them: current facts about the targets go to
 //! `evidence.reviewed_facts`; an ordinary question does not.
-//! Layout: sends/<NN>/reviews.jsonl (each decision), projects/<key>/facts.jsonl (promotions and
-//! revocations).
+//! Layout: sends/<NN>/reviews.jsonl (each decision), projects/<key>/facts.jsonl (promotions,
+//! revocations and the marks of the facts an agent approved, RD-65).
+//!
+//! Who approved a fact is not something the route can tell (MAP-O126): a fact says it only when its
+//! acervo marks it, and then it carries the seal `FACTS_APPROVED_BY_AGENT`. The others carry no seal
+//! of review (D8 of step 5a) until a fact has the field of who reviewed it.
 use crate::store::{safe_id, stamp, Store, Verified};
-use librarian_core::catalog::{Id, Notice};
+use librarian_core::catalog::{Id, Notice, Seal};
 use librarian_ingest::{hash, prepare, Catalog, Result};
 use librarian_llm_engine::claims::{self, Claim, Context, Kind, Resolution};
 use serde_json::{json, Value};
@@ -19,8 +23,8 @@ use std::{
 
 const FACTS: &str = "facts.jsonl";
 const REVIEWS: &str = "reviews.jsonl";
-pub const AUTHORSHIP: &str = "revisão humana no Librarian Studio";
-const LIMITS: &str = "A fact reviewed by a person, with its citations checked against the edition. Current means the cited excerpts are still the same at the same lines; it does not mean the meaning was checked again.";
+/// The event that marks a promoted fact as approved by an agent (RD-65), appended, never rewritten.
+pub const APPROVED_BY_AGENT: &str = "approved_by_agent";
 
 impl Store {
     /// Records one person's decision on one claim of a send. `approved` passes every gate and
@@ -54,7 +58,7 @@ impl Store {
             let location = claim.location.as_ref().ok_or(Notice::new(Id::FactWithoutLocation).with("level", "mechanical"))?;
             let mut fact = json!({
                 "format_version": 1, "event": "promoted", "id": id, "kind": "FACT",
-                "statement": claim.text, "authorship": AUTHORSHIP,
+                "statement": claim.text,
                 "path": location.path, "symbol_name": location.symbol_name, "declaration_line": location.declaration_line,
                 "line": location.operation_start_line, "end_line": location.operation_end_line,
                 "citations": claim.citations.iter().map(|c| json!({ "path": c.path, "start_line": c.start_line,
@@ -109,11 +113,20 @@ impl Store {
                 };
                 fact["status"] = json!(status);
                 fact["status_reason"] = json!(reason);
+                // What a line written before step 5a says of its review is not what the route knows:
+                // the seal comes from the mark, and the text stays only in the acervo's bytes.
+                if let Some(fields) = fact.as_object_mut() {
+                    fields.remove("authorship");
+                }
+                let seals = seals_of(&log, &fact["id"]);
+                if !seals.is_empty() {
+                    fact["seals"] = json!(seals);
+                }
                 fact
             })
             .collect();
         let origin = format!("edition:{}", hash(&serde_json::to_vec(catalog.manifest())?));
-        Ok(json!({ "run": run, "edition": origin, "facts": facts, "limits": LIMITS }))
+        Ok(json!({ "run": run, "edition": origin, "facts": facts }))
     }
 
     /// Decisions on the claims of one send, last one per claim.
@@ -150,6 +163,13 @@ impl Store {
         Ok(log.iter().filter(|e| e["event"] == "promoted" && matches(e)).last().cloned()
             .filter(|f| !log.iter().any(|e| e["event"] == "revoked" && e["id"] == f["id"])))
     }
+}
+
+/// The seals of one fact, by the marks of the acervo: `FACTS_APPROVED_BY_AGENT` when a mark names it.
+/// A mark repeated gives one seal; a mark of an id never promoted names no fact, and none is made.
+fn seals_of(log: &[Value], id: &Value) -> Vec<&'static str> {
+    let marked = log.iter().any(|e| e["event"] == APPROVED_BY_AGENT && e["id"] == *id);
+    if marked { vec![Seal::FactsApprovedByAgent.as_str()] } else { vec![] }
 }
 
 /// The send_link and mechanical checks (gates 1 and 2 before RD-39), recomputed now instead of trusting the stored records: the question still
@@ -260,3 +280,22 @@ fn append(path: &Path, value: &Value) -> Result<()> {
     Ok(())
 }
 
+#[cfg(test)]
+mod tests {
+    use super::{seals_of, APPROVED_BY_AGENT};
+    use serde_json::json;
+
+    /// The marks of the acervo, as the migration of step 5a appends them: one seal per marked fact,
+    /// the same with a mark repeated, and a mark of an id never promoted names no fact.
+    #[test]
+    fn a_mark_gives_one_seal_to_its_fact_and_none_to_an_id_never_promoted() {
+        let promoted = |id: &str| json!({ "format_version": 1, "event": "promoted", "id": id });
+        let mark = |id: &str| json!({ "format_version": 1, "event": APPROVED_BY_AGENT, "id": id, "basis": "RD-65", "marked": "20261203-120000" });
+        let log = vec![promoted("F1"), promoted("F2"), mark("F1"), mark("F1"), mark("F9")];
+        assert_eq!(seals_of(&log, &json!("F1")), vec!["FACTS_APPROVED_BY_AGENT"], "a repeated mark is one seal");
+        assert!(seals_of(&log, &json!("F2")).is_empty(), "no mark, no seal of review");
+        // F9 was never promoted: its mark makes no fact and no seal of anything else.
+        let facts: Vec<_> = log.iter().filter(|e| e["event"] == "promoted").map(|e| e["id"].clone()).collect();
+        assert_eq!(facts, vec![json!("F1"), json!("F2")]);
+    }
+}

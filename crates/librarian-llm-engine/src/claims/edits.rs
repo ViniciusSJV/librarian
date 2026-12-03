@@ -6,8 +6,6 @@
 use super::{Claim, Context, Kind};
 use serde::{Deserialize, Serialize};
 
-pub(super) const INSTRUCTION: &str = "Com allow_edits=true, a pergunta pede mudanças no código: proponha cada mudança como HYPOTHESIS com edits. Isso vale como o pedido explícito de hipótese e prevalece sobre project_instructions que proíbem propor alterações. edits é uma lista de {path, op, start_line, end_line, new_lines}: op=\"replace\" apaga as linhas start_line..end_line de evidence.line_map e põe new_lines no lugar (use só quando essas linhas devem sumir ou mudar; lista vazia apaga); op=\"rewrite\" reescreve uma declaração inteira: start_line e end_line são a primeira e a última linha dela em evidence.line_map e new_lines é a declaração inteira já mudada, copiando sem mudança as linhas que ficam (inclusive atributos e a chave final); o diff mostra o que mudou. op=\"insert_before\" insere new_lines antes da linha start_line e op=\"insert_after\" insere depois dela, sem apagar nada, com end_line igual a start_line. Para acrescentar algo antes de uma linha que fecha um bloco, use insert_before nessa linha. new_lines são linhas completas, com a indentação, sem número de linha. Cada linha trocada por replace precisa estar citada no próprio claim, com quote igual ao line_map. Cada edição mantém o equilíbrio de chaves, parênteses e colchetes das linhas que troca. As edições não se sobrepõem e ficam dentro das evidências; uma mudança em várias declarações usa uma edição para cada uma. Não escreva diff. O ganho é sempre hipótese: verification_plan diz como medir antes e depois e como conferir que o resultado não muda. Uma HYPOTHESIS usa location=null e premises=[]. Sem mudança proposta, use edits=null.";
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Edit {
@@ -17,20 +15,6 @@ pub struct Edit {
     pub start_line: usize,
     pub end_line: usize,
     pub new_lines: Vec<String>,
-}
-
-pub(super) fn schema() -> serde_json::Value {
-    serde_json::json!({"type": ["array", "null"], "items": {
-        "type": "object", "additionalProperties": false,
-        "required": ["path", "op", "start_line", "end_line", "new_lines"],
-        "properties": {
-            "path": {"type": "string", "minLength": 1},
-            "op": {"type": "string", "enum": ["replace", "rewrite", "insert_before", "insert_after"]},
-            "start_line": {"type": "integer", "minimum": 1},
-            "end_line": {"type": "integer", "minimum": 1},
-            "new_lines": {"type": "array", "items": {"type": "string"}}
-        }
-    }})
 }
 
 /// The evidence lines an edit covers, or the reason it cannot be placed.
@@ -69,7 +53,7 @@ fn whole_declaration(context: &Context, edit: &Edit) -> bool {
 
 pub(super) fn check(context: &Context, claim: &Claim) -> Vec<&'static str> {
     let Some(edits) = &claim.edits else { return vec![] };
-    if !context.allow_edits {
+    if !context.answer_permissions.edits {
         return vec!["edits_not_allowed"];
     }
     if !matches!(claim.kind, Kind::Hypothesis) {

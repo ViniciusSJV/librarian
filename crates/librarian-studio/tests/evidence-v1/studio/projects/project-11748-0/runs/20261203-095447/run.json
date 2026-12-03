@@ -1,0 +1,20 @@
+{
+  "diagnostics": 0,
+  "edges": 59,
+  "elapsed_ms": 78,
+  "git": {
+    "dirty": false,
+    "head": "0fa675d6d692f8abd9817569cd26992ebdb37eab"
+  },
+  "graph_sha256": "6cfa5508ab33d861b09d3da409d9d8ea5d8bc6276dc5a63eeea56ca186c5be54",
+  "id": "20261203-095447",
+  "inputs": [
+    "src",
+    "Cargo.toml"
+  ],
+  "nodes": 57,
+  "root": "C:\\Users\\beatl\\AppData\\Local\\Temp\\librarian-studio-11748-0\\project",
+  "sources": 4,
+  "symbols": 24,
+  "verified": "edition reloaded from disk and graph v2 checked against the snapshots"
+}

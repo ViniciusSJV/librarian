@@ -1,8 +1,8 @@
 {
   "kind": "suggestion_record",
-  "format_version": 1,
+  "format_version": 2,
   "edition_origin": "edition:1111111111111111111111111111111111111111111111111111111111111111",
-  "rules_version": "envelope-1",
+  "rules_version": "envelope-2",
   "input": {
     "nodes": [
       "src:0ecd084850407f55d52753bbbfb92880fa2e4a83ce0b4622ee023874e7f9f568:c172f7777f2709145f86a7edf29d143f61535f77486014505d8a353f83cb81c1:method:45:87"
@@ -11,13 +11,13 @@
     "max_items": 16
   },
   "inventory_rules": {
-    "version": "operation-inventory-v1",
-    "sha256": "6caf792c94464c30f4ba54538102e6d8a34481d7ecb061f81a384545a97cf0ff",
+    "version": "operation-inventory-v2",
+    "sha256": "25912c34fd756a56932cf22f0cbfc7396fef0e2f84e5e4a217eed18bcdefac95",
     "rules": [
       {
         "origin": "builtin",
         "rule": {
-          "description": "Função matemática da biblioteca padrão",
+          "description": "Math function of the standard library",
           "id": "math.call",
           "language": "python",
           "match": "call",
@@ -49,7 +49,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Método matemático de número",
+          "description": "Math method of a number",
           "id": "math.method",
           "language": "rust",
           "match": "call",
@@ -75,7 +75,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Abre ou lê arquivo",
+          "description": "Opens or reads a file",
           "id": "file.open",
           "language": "python",
           "match": "call",
@@ -93,7 +93,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Abre ou lê arquivo",
+          "description": "Opens or reads a file",
           "id": "file.fs",
           "language": "rust",
           "match": "call",
@@ -114,7 +114,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Requisição HTTP",
+          "description": "HTTP request",
           "id": "network.http",
           "language": "python",
           "match": "call",
@@ -137,7 +137,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Abre uma URL",
+          "description": "Opens a URL",
           "id": "network.urlopen",
           "language": "python",
           "match": "call",
@@ -151,7 +151,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Espera parada",
+          "description": "Waits idle",
           "id": "process.sleep",
           "match": "call",
           "names": [
@@ -169,7 +169,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Processo externo",
+          "description": "External process",
           "id": "process.subprocess",
           "language": "python",
           "match": "call",
@@ -189,7 +189,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Cria ou toma uma trava",
+          "description": "Creates or takes a lock",
           "id": "lock.python",
           "language": "python",
           "match": "call",
@@ -207,7 +207,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Toma uma trava",
+          "description": "Takes a lock",
           "id": "lock.rust",
           "language": "rust",
           "match": "call",
@@ -221,7 +221,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Escreve um nome do módulo",
+          "description": "Writes a module name",
           "id": "state.module_write",
           "match": "module_write",
           "operation": "state"
@@ -230,7 +230,7 @@
       {
         "origin": "builtin",
         "rule": {
-          "description": "Procura com in numa lista: percorre a lista",
+          "description": "Looks up with in on a list: walks the list",
           "id": "collection.list_membership",
           "language": "python",
           "match": "list_membership",
@@ -238,9 +238,6 @@
         }
       }
     ]
-  },
-  "measure": {
-    "read_status": "none"
   },
   "output": {
     "items": [
@@ -308,14 +305,16 @@
     "left_out": [],
     "gaps": [],
     "behavior": [],
-    "measured": false,
     "used_bytes": 117,
-    "coverage": null,
-    "limits": [
-      "Suggested envelope: written names only (owner, field writes, calls, callers, type names, file heads); nothing was resolved by a compiler, and what is not written by name is not found.",
-      "Callers and types are added only when the written name matches one declaration; homonyms are left out.",
-      "Behavior covers loops, inventory operations, field writes and tests the graph sees; conditions, alternative paths and invariants are not extracted, and calls inside macros are not seen.",
-      "No measure of this edition: the order comes from the structure alone, and what did not run cannot be told apart."
+    "notices": [
+      {
+        "id": "BEHAVIOR_NOT_EXTRACTED",
+        "kind": "gap",
+        "message": "Conditions, alternative paths and invariants are not extracted."
+      }
+    ],
+    "seals": [
+      "WRITTEN_NAMES_ONLY"
     ]
   }
 }

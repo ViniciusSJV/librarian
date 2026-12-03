@@ -24,8 +24,6 @@ pub struct Location {
     pub operation_end_line: usize,
 }
 
-pub(super) const PRECISE_INSTRUCTION: &str = "Com precise_location=true, operation_start_line e operation_end_line apontam as linhas do corpo onde a operação acontece, depois da declaração. Uma operação que começa na linha da declaração, ou que cobre todo o corpo até a última linha (a função inteira), é recusada, exceto quando a função ou o seu corpo têm uma linha só. Aponte só as linhas da operação perguntada.";
-
 pub(super) fn validate_symbols(e: &Evidence) -> Result<(), librarian_core::catalog::Notice> {
     let mut identities = HashSet::new();
     for s in &e.symbols {
@@ -54,33 +52,6 @@ pub(super) fn validate_symbols(e: &Evidence) -> Result<(), librarian_core::catal
         }
     }
     Ok(())
-}
-
-pub(super) fn schema(context: &Context) -> serde_json::Value {
-    use serde_json::json;
-    let mut schema = super::response_schema(&context.policy);
-    if context.require_location {
-        let claim = &mut schema["properties"]["claims"]["items"];
-        claim["required"]
-            .as_array_mut()
-            .unwrap()
-            .push(json!("location"));
-        claim["properties"]["location"] = json!({
-            "anyOf":[{"type":"null"},{
-                "type":"object","additionalProperties":false,
-                "required":["evidence_id","path","symbol_name","declaration_line","operation_start_line","operation_end_line"],
-                "properties":{
-                    "evidence_id":{"type":"string","minLength":1},
-                    "path":{"type":"string","minLength":1},
-                    "symbol_name":{"type":"string","minLength":1},
-                    "declaration_line":{"type":"integer","minimum":1},
-                    "operation_start_line":{"type":"integer","minimum":1},
-                    "operation_end_line":{"type":"integer","minimum":1}
-                }
-            }]
-        });
-    }
-    schema
 }
 
 pub(super) fn check(context: &Context, claim: &Claim) -> Vec<&'static str> {

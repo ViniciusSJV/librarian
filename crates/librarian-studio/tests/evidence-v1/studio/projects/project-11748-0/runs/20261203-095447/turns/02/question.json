@@ -1,0 +1,23 @@
+{
+  "answer_format": "claims",
+  "asked": {
+    "original": "Por que roda?",
+    "suffixes": []
+  },
+  "claims_error": null,
+  "created": "20261203-095448",
+  "criteria_sha256": null,
+  "evidence": {
+    "format_version": 3,
+    "sha256": "bebc0b795e69b458529d1197ac70908bc211afd7cb9306f89870985cdd0b28d6"
+  },
+  "gathered": {
+    "nodes": [
+      "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30"
+    ],
+    "reviewed_facts": [],
+    "with_facts": false
+  },
+  "prepare_error": null,
+  "question": "Por que roda?"
+}

@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "answer_permissions": {
+    "inference": false,
+    "hypothesis": false,
+    "edits": false
+  },
+  "evidence": [
+    {
+      "id": "E1",
+      "path": "src/lib.rs",
+      "start_line": 1,
+      "end_line": 3,
+      "excerpt": "pub fn roda() -> u32 {\n    1\n}",
+      "symbols": [
+        {
+          "name": "roda",
+          "declaration_line": 1,
+          "name_column": 8,
+          "end_line": 3
+        }
+      ]
+    }
+  ],
+  "require_location": true,
+  "seals": [
+    "NO_RELEVANCE_SELECTION"
+  ],
+  "search_limits": [
+    "Gathered step: declarations the person gathered one by one; nothing was searched.",
+    "Name candidates are not resolved types/calls/fields/imports. No macros, cfg or decorator evaluation, compiler or runtime proof.",
+    "Graph expands only the first hit. Source nodes are leaves. Depth bounded to 0..3, 48 nodes, 96 edges.",
+    "Excerpts limited to 4000 UTF-8 bytes each and 16000 total. Truncation is explicit; hashes/lines refer to full chunks."
+  ],
+  "strict_text": true,
+  "precise_location": true,
+  "compact_items": true
+}

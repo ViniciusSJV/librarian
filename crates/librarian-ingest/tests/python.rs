@@ -172,8 +172,6 @@ fn python_methods_are_searched_and_prepared_like_rust() {
         hits: 1,
         radius: 0,
         numbered_lines: true,
-        instructions: None,
-        accept_diagnostics: true,
         targets: None,
         reviewed_facts: vec![],
         owner_context: false,
@@ -188,10 +186,18 @@ fn python_methods_are_searched_and_prepared_like_rust() {
     let dossier: serde_json::Value = serde_json::from_str(&prepared.dossier).unwrap();
     assert_eq!(dossier["sources"][0]["kind"], "python");
     assert_eq!(dossier["sources"][0]["content"], "code");
-    assert_eq!(
-        dossier["facts"][0]["statement"],
-        "method `Camera.ray_from_pixel` declarado em pkg/camera.py, linhas 10–14."
-    );
+    // The ficha is where the declaration is, as data (RD-38).
+    assert!(dossier["facts"][0].get("statement").is_none());
+    assert_eq!((dossier["facts"][0]["line"].as_u64(), dossier["facts"][0]["end_line"].as_u64()), (Some(10), Some(14)));
+    // pkg/broken.py has a syntax error: the question goes on (step 5a, D1), and the file comes as
+    // FILE_NOT_READ with its path and the parser's message, never as a stop or a sentence.
+    let not_read: Vec<&serde_json::Value> = dossier["notices"].as_array().unwrap().iter().filter(|n| n["id"] == "FILE_NOT_READ").collect();
+    assert_eq!(not_read.len(), 1, "{:#}", dossier["notices"]);
+    assert_eq!(not_read[0]["kind"], "gap");
+    assert_eq!(not_read[0]["details"]["path"], "pkg/broken.py");
+    let diagnostic = &catalog.diagnostics()[0];
+    assert_eq!((&not_read[0]["details"]["code"], &not_read[0]["details"]["message"]), (&serde_json::json!(diagnostic.code), &serde_json::json!(diagnostic.message)));
+    assert!(!diagnostic.message.is_empty());
     let query: serde_json::Value = serde_json::from_str(prepared.query.query_json().unwrap()).unwrap();
     let lines = &query["evidence"]["source"]["context"]["lines"];
     assert_eq!(lines[0]["number"], 10);
@@ -210,4 +216,36 @@ fn vocabulary_lists_name_tokens_by_frequency() {
     // Short and numeric tokens are left out; the order is by frequency, then alphabetical.
     assert!(vocabulary.iter().all(|(w, _)| w.chars().count() >= 3));
     assert!(vocabulary.windows(2).all(|p| p[0].1 > p[1].1 || (p[0].1 == p[1].1 && p[0].0 < p[1].0)));
+}
+
+/// D1 of step 5a (criterion 2): the Python reader does not tell a field write from a read, so each
+/// field a method reads is a gap of its own, `FIELD_WRITE_NOT_DISTINGUISHED`, and never "no writer
+/// found". The shape of `Check.ping` in the Healthchecks: on a copy of its edition (18/11) the real
+/// method gives this gap for `status` and 9 other fields, and nothing else of the kind.
+#[test]
+fn every_field_a_python_method_reads_is_a_gap_its_reader_cannot_settle() {
+    let project = Project::new();
+    fs::write(project.0.join("pkg/check.py"), "class Check(models.Model):\n    \
+        code = models.UUIDField()\n    \
+        status = models.CharField()\n    \
+        n_pings = models.IntegerField()\n    \
+        last_start = models.DateTimeField()\n    \
+        manual_resume = models.BooleanField()\n\n    \
+        def ping(self, action):\n        \
+            if action == \"start\":\n            \
+                self.last_start = now()\n        \
+            elif self.status == \"paused\" and self.manual_resume:\n            \
+                return\n        \
+            self.n_pings = self.n_pings + 1\n        \
+            self.status = \"up\"\n        \
+            return self.code\n").unwrap();
+    let config = Config { project: "mixed".into(), inputs: vec!["src".into(), "pkg".into()] };
+    let edition = project.0.join("edition-current");
+    librarian_ingest::generate(&project.0, &config, &edition).unwrap();
+    let catalog = Catalog::load(&edition).unwrap();
+    let ping = symbol(&catalog, "Check.ping");
+    let candidates = librarian_ingest::envelope::candidates(&catalog, std::slice::from_ref(&ping.id), None).unwrap();
+    let fields: Vec<&str> = candidates.gaps.iter().filter(|g| g.code == "FIELD_WRITE_NOT_DISTINGUISHED").map(|g| g.text.as_str()).collect();
+    assert_eq!(fields, ["code", "last_start", "manual_resume", "n_pings", "status"], "{:#?}", candidates.gaps);
+    assert!(!candidates.gaps.iter().any(|g| g.code == "FIELD_WRITER_NOT_FOUND"), "{:#?}", candidates.gaps);
 }

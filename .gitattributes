@@ -8,3 +8,5 @@ experiments/claims-camera-20260928-05/** -text
 crates/librarian-ingest/tests/fixtures/** -text
 crates/librarian-graph-engine/tests/fixtures/** -text
 modelfiles/** -text
+crates/librarian-ingest/tests/evidence-fixtures/** -text
+crates/librarian-studio/tests/evidence-v1/** -text

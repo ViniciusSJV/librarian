@@ -145,7 +145,7 @@ fn operations_are_found_by_declared_rules_with_their_evidence() {
     let project = Project::new();
     let catalog = project.edition();
     let found = inventory::inventory(&catalog, &rules()).unwrap();
-    assert_eq!(found.version, "operation-inventory-v1");
+    assert_eq!(found.version, "operation-inventory-v2");
     assert_eq!(operations(&found), [
         "list_for_day 7 db.session session.exec(day)",
         "address_of 11 db.relationship delivery.address",

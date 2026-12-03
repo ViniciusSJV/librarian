@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-144)
+# Decisões da reestruturação (RD-1 a RD-161)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -1738,6 +1738,183 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - Entra no PLANO como mais uma pergunta "decidir antes do passo 7", junto da opção C (RD-123), do limite do receptor, da RD-139 e da RD-142.
 
 **Onde entra no repositório:** `docs/plano/PLANO.md`; `tests/tipo_escrito_4b.rs`.
+
+## RD-145
+
+**Ideia registrada, sem data: o fato do acervo vence também quando muda algo de que ele depende (usuário, 02/12/2026: "add isso como ideias junto com as outras"; leitura e proposta do Claude no chat):**
+
+- **O problema:** pelo plano (RD-25), o fato só vence quando muda o trecho que ele cita. Ex.: o fato "esta função grava o CPF limpo", citando a própria função; se alguém muda a função de limpeza que ela chama, em outro arquivo, o fato continua `current`, embora o significado possa ter mudado; hoje isso fica com quem lê.
+- **A solução proposta:** o fato guarda também a impressão digital das ligações de que depende (quem ele chama, pelo id de identidade e pelo hash do trecho de cada uma) e vence, com o motivo, quando uma delas mudar.
+- **Nota junto (leitura do Claude no chat):** a prova do fato deve ser o hash do trecho citado (`excerpt_sha256`, `graph.rs:24-33`), não o id de prova inteiro, que contém o hash do arquivo inteiro e venceria todos os fatos do arquivo com qualquer mudança nele.
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`, "Depois do passo 8", na fase do acervo, junto da RD-25.
+
+## RD-146
+
+**Ideia registrada, sem data: o fato aprovado vira um teste executável que vigia o acervo (usuário, 02/12/2026: "add isso como ideias junto com as outras"; a ideia veio de um comentário de terceiro sobre o Librarian; a forma com agente foi proposta no chat):**
+
+- Quando um fato entra no acervo, um agente propõe um teste a partir dele; a pessoa valida (DEC-22); o teste passa a rodar, e se alguém mudar o código e quebrar a afirmação, o fato vence com o motivo.
+- Fecha o buraco da RD-145 pelo lado da execução (a RD-145 pega a mudança pelo código; a RD-146, pelo comportamento).
+- Os dublês de teste continuam como estão nas ligações (RD-122); aqui o teste é do acervo, não das ligações.
+- O núcleo não gera o teste nem texto (RD-38): é papel de agente, perto do agente de experimentos (RD-19).
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`, "Depois do passo 8", na fase do acervo e dos agentes, junto da RD-145 e da RD-25.
+
+## RD-147
+
+**O passo 5 se divide em três passos, 5a, 5b e 5c, cada um com sessão, commit, push e CI próprios (usuário, 02/12/2026: opção C, recomendada pelo Claude no chat):**
+
+- **Por quê:** a spec-05 cresceu; num passo só, a Parada 2 mexeria em quase todos os crates e seria difícil de validar; a divisão é pelo que está gravado, para as fixtures congeladas serem regravadas uma vez só (RD-57).
+- **A divisão:** 5a, os formatos gravados (itens 8, 9 e 10 da spec-05; os selos que tomam o lugar de textos gravados; a marca dos 26 fatos e o `FACTS_APPROVED_BY_AGENT`, RD-65); 5b, as declarações novas (A1 a A5 e os selos de nó e de ligação); 5c, o lado da resposta (C1 a C7, o `answer-v0.schema.json` e a palavra `LACUNA`).
+- **Ordem** 5a → 5b → 5c.
+- Ajustada pela RD-148 e pela RD-149.
+- **Recusadas:** não dividir (A); mais paradas na mesma sessão (B).
+
+**Onde entra no repositório:** `docs/plano/PLANO.md`; `docs/plano/spec-05-lacunas-e-selos.md` (seção "Divisão"); `docs/plano/00-estado.md`.
+
+## RD-148
+
+**O 5a leva a parte do 5b que escreve em formato gravado (usuário, 03/12/2026: passo 5a, Parada 1, decisão D1, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- O A1 inteiro (o `prepare` não recusa mais a edition com diagnóstico; cada arquivo não lido vira `FILE_NOT_READ` com o caminho e a mensagem; o `accept_diagnostics` sai) e, do A2 e do A5, o que entra na sugestão e no bundle.
+- **Regra do 5b:** não muda formato gravado; o que ele declara sai nas rotas e, no passo 7, na entrega.
+- **Junto (pedido do Claude, aceito):** os dois critérios de pronto passam para o 5a (`FILE_NOT_READ` na cópia com erro de sintaxe; `Check.ping` com `FIELD_WRITE_NOT_DISTINGUISHED`).
+- **Motivo:** sem isso, 10 arquivos e o `evidence-v1` seriam regravados duas vezes.
+- **Recusadas:** B (regravar de novo no 5b); C (o 5b antes do 5a).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/prepare.rs`, `envelope.rs` e `owner.rs`; `docs/reports/passo-05a/parada-1.md` e `parada-2.md`.
+
+## RD-149
+
+**A consulta de claims cita o schema da resposta pelo identificador (usuário, 03/12/2026: passo 5a, decisão D2, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- `answer_schema` `"librarian/answer/v0"`, sem embutir o `response_schema`; a consulta deixa de ter a palavra `LACUNA`.
+- **Junto (correção do Claude, aceita):** a `policy` ganha a forma e o nome do `answer_permissions` do contrato v0, para o 5c não regravar as consultas.
+- **Recusadas:** B (manter embutido); C (escrever o answer-v0 já no 5a).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/evidence.rs`; `crates/librarian-llm-engine/src/claims.rs`.
+
+## RD-150
+
+**As instruções do projeto saem junto com as fixas (usuário, 03/12/2026: passo 5a, decisão D3, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- A consulta não leva texto para o modelo (RD-38); o dado fica no `project.json`, deixa de ser lido e sai das configurações da página.
+- O ray tracer tinha 10, todas regras de resposta para o modelo.
+- **Recusada:** B (ficar até o passo 8 como texto do cliente).
+
+**Onde entra no repositório:** `crates/librarian-studio/src/store.rs`; `crates/librarian-studio/web/index.html`.
+
+## RD-151
+
+**O `language` sai da consulta e fica na configuração só para o pedido do léxico, até o passo 8 (usuário, 03/12/2026: passo 5a, decisão D4, opção C, recomendada pelo Claude; a sessão recomendava A):**
+
+- **Motivo:** o léxico está congelado (RD-27); a RD-82 só pede que o `language` saia da consulta.
+- **Recusadas:** A (o pedido do léxico recebe a língua no pedido: muda a interface do congelado); B (o pedido do léxico só em inglês).
+
+**Onde entra no repositório:** `crates/librarian-llm-engine/src/claims.rs`; `crates/librarian-studio/src/lexicon.rs` (sem mudança).
+
+## RD-152
+
+**O `evidence-v1` é refeito inteiro com o código do 5a (usuário, 03/12/2026: passo 5a, decisão D5, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- Pacote formato 3, sugestão formato 2, seleção formato 3, sem medida nem execuções; os formatos 1 e 2 são recusados com o identificador do catálogo; hashes novos fixados.
+- **Junto (pedido do Claude, aceito):** cópia do antigo em `C:\Users\beatl\librarian-gabaritos\passo-05a\evidence-v1-antigo\`.
+- **Recusadas:** B (refazer só os 4 arquivos de consulta); C (apagar a loja e os testes).
+
+**Onde entra no repositório:** `crates/librarian-studio/tests/evidence-v1/`; `crates/librarian-studio/src/store.rs`; `crates/librarian-evidence/tests/independence.rs`.
+
+## RD-153
+
+**O que fica como texto (usuário, 03/12/2026: passo 5a, decisão D6, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- Os limites da busca congelada vão para `search_limits`.
+- O `execution_scope` do `test_run` (captura congelada, RD-64) fica.
+- "Não valida semanticamente fichas ou respostas" vira o selo `MECHANICAL_CHECK_ONLY`.
+- **Recusadas:** B (os três como estão); C (o "não valida semanticamente" sai sem selo).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/prepare.rs`; `crates/librarian-ingest/src/evidence.rs` (o `search_limits`); `crates/librarian-graph-engine/src/graph_engine.rs`; `crates/librarian-graph-engine/src/graph_engine/bundle.rs` (o selo `MECHANICAL_CHECK_ONLY`).
+
+## RD-154
+
+**A marca dos 26 fatos por migração (usuário, 03/12/2026: passo 5a, decisão D7, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- Uma linha `approved_by_agent` por fato, acrescentada ao fim do `facts.jsonl` do Healthchecks, por script; na Parada 2 só em cópias; na original só no fechamento, com backup e registro em `.studio/migracoes/`.
+- **Junto (condições do Claude, aceitas):** sem marca repetida; hashes antes e depois registrados, e o novo vira a referência; os 4 backups anotados "antes da migração"; teste da marca inexistente e repetida.
+- **Junto, na Parada 2 (pedido do Claude, aceito):** carimbo fixo em UTC (`--carimbo 2026-12-03T12:00:00Z`), ids por extenso (`--ids`), recusa se o número acrescentado diferir do pedido; hashes previstos `facts.jsonl` `57a5546d7f89…` e projeto `healthchecks` `cbf718d99cc6…`, que a original tem de repetir.
+- **Recusadas:** B (marcar já na Parada 2, na original); C (reconhecer os 26 por uma lista no código, contra a RD-65).
+- **Aplicada na original em 03/12/2026:** os dois hashes previstos bateram (`facts.jsonl` `57a5546d…`, `healthchecks` `cbf718d99cc6…`); backup em `C:\Users\beatl\librarian-backups\2026-12-03\studio-antes-marcas\`.
+
+**Onde entra no repositório:** `docs/reports/passo-05a/dados/marcar-fatos.js` e `testar-marcar-fatos.js`; `crates/librarian-studio/src/facts.rs`; `.studio/migracoes/` (fora do Git).
+
+## RD-155
+
+**No 5a, só o `FACTS_APPROVED_BY_AGENT`; os outros fatos saem sem selo de revisão até existir o campo de quem revisou (usuário, 03/12/2026: passo 5a, decisão D8; recomendação do Claude; a sessão recomendava A):**
+
+- Nenhum fato sai com `REVIEWED_BY_PERSON` até o campo de revisor (depois do passo 8, RD-65); o `REVIEWED_BY_PERSON` fica para o visto (passo 6).
+- **Motivo:** a rota `/api/review` não distingue quem aprovou (os 26 têm a nota "Revisão do agente Claude" e a autoria fixa de pessoa; MAP-O126).
+- **Recusadas:** A (o selo de pessoa nos fatos aprovados pela rota); B (só adiar o selo para o 5b).
+
+**Onde entra no repositório:** `crates/librarian-studio/src/facts.rs`; `crates/librarian-core/src/catalog.rs`.
+
+## RD-156
+
+**Um passo próprio para "endurecer a certeza", entre o 5c e o 6 (usuário, 03/12/2026: "Vamos fazer a sua proposta"; proposta do Claude no chat):**
+
+- Responde às cinco perguntas que eram "decidir antes do passo 7": (1) a opção C, 3.052 + 24 chamadas (RD-123); (2) o receptor importado de fora decidido pelo primeiro nome (`resolve.rs:760`; RD-123); (3) a linha cheia apoiada numa tracejada (RD-139); (4) o `receiver_types` só pelo nome (RD-142); (5) o limite do P1 (RD-144).
+- **Por que antes do 6:** o passo 6 guarda as decisões da regra como imutáveis (RD-52); decidir antes evita recalcular o que foi guardado.
+- **A fechar na spec:** o nome (proposta "5d", sem renumerar), o critério de pronto e a medição de cada pergunta; o portão de precisão decide (DEC-34).
+- **Recusada:** decidir só antes do 7, depois do 6.
+
+**Onde entra no repositório:** `docs/plano/PLANO.md` (passo novo entre o 5c e o 6; o 6 passa a depender dele); spec nova; `docs/plano/00-estado.md`.
+
+## RD-157
+
+**As fixtures com bytes fixados ficam sempre em LF (usuário, 03/12/2026: passo 5a, Parada 2, decisão D9; recomendação do Claude):**
+
+- Pela regra que já existia (`-text` por pasta, `.gitattributes:2`, `:8`, `:9`), entram `evidence-fixtures` e `evidence-v1` (`:11`, `:12`).
+- **Motivo:** o CI roda também em Windows (RD-120).
+- Conferido num checkout limpo com `core.autocrlf=true`: 532 / 0 / 1.
+
+**Onde entra no repositório:** `.gitattributes`.
+
+## RD-158
+
+**Os 17 itens de leitura da medida sem chamador ficam (usuário, 03/12/2026: passo 5a, decisão D10; recomendação do Claude):**
+
+- Os de `instrument.rs` e `execution.rs`, cada um com `#[allow(dead_code)]` e um comentário citando a RD-81; nada apagado.
+- **Motivo:** o Medir fica compilado; soltos, os avisos subiam de 79 para 96 e um aviso novo sumiria no meio. Os avisos voltaram a 79.
+- **Recusadas:** apagar; deixar os avisos.
+
+**Onde entra no repositório:** `crates/librarian-studio/src/instrument.rs`, `execution.rs`.
+
+## RD-159
+
+**`inventory::VERSION` passa a `operation-inventory-v2`, porque as descrições das regras mudaram (usuário, 03/12/2026: passo 5a, decisão D11; recomendação do Claude):**
+
+- Mudaram junto, no mesmo passo: o golden do registro da sugestão e o `evidence-v1`, refeito de novo (o H4 compara a versão do inventário, `suggestion.rs:82`).
+- **Recusada:** manter a v1.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/inventory.rs`; `crates/librarian-ingest/tests/evidence-fixtures/suggestion-record.golden.json`; `crates/librarian-studio/tests/evidence-v1/`.
+
+## RD-160
+
+**O `basis` da `execution_validation` do export legado vai para o inglês (usuário, 03/12/2026: passo 5a, decisão D12; recomendação do Claude):**
+
+- `graph_engine.rs:482`, com as 2 fixtures legadas que o contêm.
+- **Motivo:** a RD-61 manda traduzir também o congelado; o passo 2 deixou essa linha passar.
+
+**Onde entra no repositório:** `crates/librarian-graph-engine/src/graph_engine.rs`; `crates/librarian-graph-engine/tests/fixtures/legacy-v0.1/query-all.json` e `selection-all.json`.
+
+## RD-161
+
+**Os prefixos do cabeçalho do relatório de execução ficam em português, como exceção justificada (usuário, 03/12/2026: opção A, recomendada pelo Claude):**
+
+- Os prefixos: `Comando:`, `Início UTC:`, `Fim UTC:`, `Código de término:` (`graph_engine.rs:371-374`).
+- São o formato de entrada da captura congelada (RD-64); a única instância é a fixture de entrada `legacy-v0.1/dossier.json`, que não muda.
+- Vão para o inglês quando a captura voltar a ser usada, na fase dos agentes (RD-43).
+- **Recusadas:** B (traduzir agora, com a fixture de entrada); C (um passo à parte).
+
+**Onde entra no repositório:** `crates/librarian-graph-engine/src/graph_engine.rs` (sem mudança); `docs/reports/passo-05a/parada-2.md` (o registro do `grep` de português).
 
 ---
 

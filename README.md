@@ -118,7 +118,10 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 3 | Stable identity for every symbol | A permanent call number | done |
 | 4 | "Only one with that name" stops counting as certainty | Stop guessing by the title | done |
 | 4b | A type written in the code becomes a full line | Read the label on the spine | done |
-| 5 | Question and answer by contract; agent-approved facts marked | Honest labels on every delivery | planned |
+| 5a | Recorded formats with no text for the model; unread files declared; agent-approved facts marked | Honest labels on every delivery | done |
+| 5b | What it does not see, declared on the routes | Say what was left off the shelf | planned |
+| 5c | The answer by contract | Check the form that comes back | planned |
+| 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
 | 8 | A simple page to search and give reviews | The reference desk | planned |
@@ -159,7 +162,7 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 - **Control dependence** ("B only runs if a condition in A allows it") is not computed.
 - **Python above roughly 3.12** becomes a diagnostic, until the new reader.
 - **Absence in a view does not prove nobody uses it.** Librarian says what it saw and what it could not see.
-- **The 26 facts from the Healthchecks pilot** were approved by an agent's review, not by a person. Until step 5, they still show up as if they came from a person.
+- **The 26 facts from the Healthchecks pilot** were approved by an agent's review, not by a person. Since step 5a they carry the seal `FACTS_APPROVED_BY_AGENT`; no fact shows as reviewed by a person until there is a field for who reviewed it.
 - **Platform.** Real use is recorded only on Windows. CI runs `cargo test` on Ubuntu and Windows; the page's screen batteries stay out of it and depend on local data.
 ## Technologies
  

@@ -1,0 +1,58 @@
+{
+  "answer_permissions": {
+    "edits": false,
+    "hypothesis": false,
+    "inference": false
+  },
+  "answer_schema": "librarian/answer/v0",
+  "evidence": {
+    "items": [
+      {
+        "end_line": 3,
+        "id": "E1",
+        "path": "src/lib.rs",
+        "start_line": 1,
+        "symbols": [
+          {
+            "declaration_line": 1,
+            "end_line": 3,
+            "name": "roda",
+            "name_column": 8
+          }
+        ]
+      }
+    ],
+    "line_map": [
+      {
+        "evidence_id": "E1",
+        "lines": [
+          {
+            "number": 1,
+            "text": "pub fn roda() -> u32 {"
+          },
+          {
+            "number": 2,
+            "text": "    1"
+          },
+          {
+            "number": 3,
+            "text": "}"
+          }
+        ]
+      }
+    ],
+    "seals": [
+      "NO_RELEVANCE_SELECTION"
+    ],
+    "search_limits": [
+      "Gathered step: declarations the person gathered one by one; nothing was searched.",
+      "Name candidates are not resolved types/calls/fields/imports. No macros, cfg or decorator evaluation, compiler or runtime proof.",
+      "Graph expands only the first hit. Source nodes are leaves. Depth bounded to 0..3, 48 nodes, 96 edges.",
+      "Excerpts limited to 4000 UTF-8 bytes each and 16000 total. Truncation is explicit; hashes/lines refer to full chunks."
+    ]
+  },
+  "precise_location": true,
+  "question": "Por que roda?",
+  "require_location": true,
+  "strict_text": true
+}

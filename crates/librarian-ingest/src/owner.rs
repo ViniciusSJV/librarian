@@ -26,8 +26,20 @@ pub struct OwnerContext {
     pub not_followed_total: usize,
     /// True when a declaration was left out because of `MAX_ADDED`.
     pub truncated: bool,
-    /// Targets whose owner could not be told by name (homonym types, none declared).
-    pub notes: Vec<String>,
+    /// Targets whose owner could not be told by name (homonym types): `ABOVE_CANDIDATE_LIMIT`.
+    pub notes: Vec<OwnerNote>,
+}
+
+/// A target whose container writes a type name that several declarations have; none was added.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct OwnerNote {
+    /// Qualified name of the target.
+    pub target: String,
+    /// The type name its container writes.
+    pub written_type: String,
+    /// How many declarations have that name.
+    pub count: usize,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -283,7 +295,7 @@ fn add(context: &mut OwnerContext, seen: &mut BTreeSet<String>, catalog: &Catalo
 }
 
 /// Owner of a method, with a note when its container names a type that cannot be told apart.
-fn owner_of(catalog: &Catalog, index: &Index, syntax: &OwnerSyntax, method: &str, notes: &mut Vec<String>) -> Option<Owner> {
+fn owner_of(catalog: &Catalog, index: &Index, syntax: &OwnerSyntax, method: &str, notes: &mut Vec<OwnerNote>) -> Option<Owner> {
     if let Some(owner) = owner_by_container(catalog, index, syntax, method) {
         return Some(owner);
     }
@@ -294,10 +306,7 @@ fn owner_of(catalog: &Catalog, index: &Index, syntax: &OwnerSyntax, method: &str
     }
     let written = index.owned(parent).find(|o| o.kind == naming)?;
     let count = named_types(catalog, syntax, parent, written.label).1;
-    notes.push(format!(
-        "{}: o bloco que o contém escreve o tipo `{}`, com {count} declarações com esse nome; nenhuma acrescentada.",
-        catalog.symbols[method].qualified_name, written.label
-    ));
+    notes.push(OwnerNote { target: catalog.symbols[method].qualified_name.clone(), written_type: written.label.to_owned(), count });
     None
 }
 

@@ -1,12 +1,12 @@
 {
-  "authorship": null,
   "evidence_id": "LEGACY-KINDS",
+  "evidence_seals": [
+    "NO_RELEVANCE_SELECTION"
+  ],
   "evidence_unknowns": [
     "Dados sinteticos para congelar a exportacao anterior ao G3."
   ],
   "fact_id": "F-CODE",
-  "metadata_scope": "Os metadados exportados são declarações do dossiê, não verificações de origem ou execução. O campo legado executed é omitido para rust_source.",
-  "scope": "Uma ficha, sua linha de referência e linhas vizinhas conforme requested_radius. Janela textual que pode cortar funções; significado da afirmação não validado.",
   "source": {
     "capture_validation": {
       "basis": "synthetic",
@@ -28,6 +28,5 @@
     "path": "src/sample.rs",
     "sha256": null
   },
-  "statement": "add soma a e b",
-  "unknowns_scope": "Declarações do dossiê inteiro, preservadas sem seleção por relevância. Ausência ou lista vazia não demonstram ausência de lacunas."
+  "statement": "add soma a e b"
 }

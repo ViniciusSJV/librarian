@@ -2,18 +2,17 @@
 //! edition, its query, and the mechanical check of each answer. A passed check means the answer
 //! points at real lines in the requested shape; its meaning stays pending.
 //! Layout inside a turn: claims/{context.json, query.json}; each send gets a check.json.
-use librarian_core::catalog::{Id, Notice};
+use librarian_core::catalog::{Id, Notice, Seal};
 use librarian_ingest::{hash, Catalog, Result};
-use librarian_llm_engine::claims::{self, Context, Evidence, Policy, ReviewedFact, Symbol};
+use librarian_llm_engine::claims::{self, AnswerPermissions, Context, Evidence, ReviewedFact, Symbol};
 use serde_json::{json, Value};
 use std::{fs, path::Path};
 
 pub const DIR: &str = "claims";
-const LIMITS: &str = "Conferência mecânica: a resposta aponta para linhas reais da edition no formato pedido. O sentido continua pendente; accepted é sempre false.";
 
-/// Evidence blocks are the bundle's context windows, as the prose query shows them; symbols are
+/// Evidence blocks are the bundle's context windows, as the graph's query shows them; symbols are
 /// the edition's declarations whose chunk fits inside a window.
-pub fn context(catalog: &Catalog, query: &Value, policy: Policy, project_instructions: Vec<String>) -> Result<Context> {
+pub fn context(catalog: &Catalog, query: &Value, answer_permissions: AnswerPermissions) -> Result<Context> {
     let evidence = &query["evidence"];
     // One selection keeps its window inline; several share numbered blocks in `contexts`.
     let (windows, selections) = match evidence["contexts"].as_array() {
@@ -32,7 +31,7 @@ pub fn context(catalog: &Catalog, query: &Value, policy: Policy, project_instruc
             }
             (windows, selections)
         }
-        // A single window is named after its fact (E1), as the project instructions call it.
+        // A single window is named after its fact (E1).
         None => {
             let (id, path) = (text(&evidence["fact_id"])?, text(&evidence["source"]["path"])?);
             (vec![(id, path, &evidence["source"]["context"])], vec![evidence])
@@ -62,13 +61,26 @@ pub fn context(catalog: &Catalog, query: &Value, policy: Policy, project_instruc
         let ends_file = catalog.source_bytes(&path).is_some_and(|b| !b.is_empty() && !b.ends_with(b"\n") && b.split(|c| *c == b'\n').count() == end);
         items.push(Evidence { id, path, start_line: start, end_line: end, excerpt: lines.join("\n"), symbols, ends_file });
     }
-    let mut limits: Vec<String> = vec![];
-    for unknown in selections.iter().flat_map(|s| s["evidence_unknowns"].as_array().into_iter().flatten()) {
-        let unknown = text(unknown)?;
-        if !limits.contains(&unknown) {
-            limits.push(unknown);
+    // What each selection says of the whole evidence, once: the catalog's entries and seals, the
+    // search's limits as it wrote them, and the client's text.
+    let whole = |field: &str| selections.iter().flat_map(|s| s[field].as_array().into_iter().flatten()).cloned().collect::<Vec<Value>>();
+    let mut notices: Vec<Value> = vec![];
+    for notice in whole("evidence_notices") {
+        if !notices.contains(&notice) {
+            notices.push(notice);
         }
     }
+    let texts = |field: &str| -> Result<Vec<String>> {
+        let mut found: Vec<String> = vec![];
+        for value in whole(field) {
+            let value = text(&value)?;
+            if !found.contains(&value) {
+                found.push(value);
+            }
+        }
+        Ok(found)
+    };
+    let (seals, search_limits, unknowns) = (texts("evidence_seals")?, texts("evidence_search_limits")?, texts("evidence_unknowns")?);
     // Chain steps carry reviewed facts as F facts (prepare allows that prefix only for them).
     let mut reviewed_facts = vec![];
     for selection in selections.iter().filter(|s| s["fact_id"].as_str().is_some_and(|id| id.starts_with('F'))) {
@@ -77,7 +89,7 @@ pub fn context(catalog: &Catalog, query: &Value, policy: Policy, project_instruc
         reviewed_facts.push(ReviewedFact {
             id: text(&selection["fact_id"])?,
             statement: text(&selection["statement"])?,
-            authorship: text(&selection["authorship"])?,
+            seals: selection["seals"].as_array().into_iter().flatten().map(text).collect::<Result<_>>()?,
             path: text(&source["path"])?,
             start_line: line,
             end_line: source["end_line"].as_u64().map_or(line, |e| e as usize),
@@ -86,17 +98,16 @@ pub fn context(catalog: &Catalog, query: &Value, policy: Policy, project_instruc
     let context = Context {
         schema_version: 1,
         require_location: items.iter().any(|e| !e.symbols.is_empty()),
-        policy,
+        answer_permissions,
         evidence: items,
-        limits,
-        project_instructions,
+        notices,
+        seals,
+        search_limits,
+        unknowns,
         strict_text: true,
         precise_location: true,
         reviewed_facts,
         allow_patch: false,
-        allow_edits: false,
-        name_gaps: false,
-        language: String::new(),
         compact_items: false,
     };
     context.validate()?;
@@ -190,29 +201,18 @@ struct Rules {
     precise_location: bool,
     /// Recorded questions only: the unified diff of the first patch questions.
     allow_patch: bool,
-    /// Chosen per project ("permitir patch"), like the policy, and recorded with each question:
-    /// new questions get line edits, which small models get right more often than a diff.
-    allow_edits: bool,
-    /// Recorded with each question: new questions ask a LACUNA to name what is missing.
-    name_gaps: bool,
-    /// The contract's language, chosen per project and recorded with each question.
-    language: String,
     /// Recorded with each question: the query carries each excerpt once.
     compact_items: bool,
 }
 
-
-fn derive(catalog: &Catalog, turn: &Path, policy: Policy, project_instructions: Vec<String>, rules: Rules) -> Result<(Vec<u8>, Vec<u8>)> {
+fn derive(catalog: &Catalog, turn: &Path, answer_permissions: AnswerPermissions, rules: Rules) -> Result<(Vec<u8>, Vec<u8>)> {
     let bundle = turn.join("prepared/bundle");
     let query: Value = serde_json::from_slice(&fs::read(bundle.join("query.json"))?)?;
     let question = fs::read_to_string(bundle.join("question.txt"))?;
-    let mut context = context(catalog, &query, policy, project_instructions)?;
+    let mut context = context(catalog, &query, answer_permissions)?;
     context.strict_text = rules.strict_text;
     context.precise_location = rules.precise_location;
     context.allow_patch = rules.allow_patch;
-    context.allow_edits = rules.allow_edits;
-    context.name_gaps = rules.name_gaps;
-    context.language = rules.language;
     context.compact_items = rules.compact_items;
     let mut claims_query = claims::query(&context, &question)?.into_bytes();
     claims_query.push(b'\n');
@@ -220,10 +220,10 @@ fn derive(catalog: &Catalog, turn: &Path, policy: Policy, project_instructions: 
 }
 
 /// Writes claims/context.json and claims/query.json from a bundle already prepared and verified.
-pub fn write(catalog: &Catalog, turn: &Path, policy: Policy, project_instructions: Vec<String>, allow_changes: bool, language: &str, compact_items: bool) -> Result<()> {
-    let language = if language == "en" { "en".to_owned() } else { String::new() };
-    let rules = Rules { strict_text: true, precise_location: true, allow_patch: false, allow_edits: allow_changes, name_gaps: true, language, compact_items };
-    let (context, query) = derive(catalog, turn, policy, project_instructions, rules)?;
+/// What the answer may carry (`answer_permissions`) is the project's, recorded with each question.
+pub fn write(catalog: &Catalog, turn: &Path, answer_permissions: AnswerPermissions, compact_items: bool) -> Result<()> {
+    let rules = Rules { strict_text: true, precise_location: true, allow_patch: false, compact_items };
+    let (context, query) = derive(catalog, turn, answer_permissions, rules)?;
     let dir = turn.join(DIR);
     fs::create_dir(&dir)?;
     fs::write(dir.join("context.json"), context)?;
@@ -231,13 +231,12 @@ pub fn write(catalog: &Catalog, turn: &Path, policy: Policy, project_instruction
     Ok(())
 }
 
-/// Re-derives both files with the recorded policy and instructions; any differing byte is refused.
+/// Re-derives both files with the recorded permissions and rules; any differing byte is refused.
 /// Call after `prepare::verify`, which vouches for the bundle this derives from.
 pub fn verify(catalog: &Catalog, turn: &Path) -> Result<Context> {
     let dir = turn.join(DIR);
     let recorded: Context = serde_json::from_slice(&fs::read(dir.join("context.json"))?)?;
-    let policy = Policy { allow_inference: recorded.policy.allow_inference, allow_hypothesis: recorded.policy.allow_hypothesis };
-    let (context, query) = derive(catalog, turn, policy, recorded.project_instructions.clone(), Rules { strict_text: recorded.strict_text, precise_location: recorded.precise_location, allow_patch: recorded.allow_patch, allow_edits: recorded.allow_edits, name_gaps: recorded.name_gaps, language: recorded.language.clone() , compact_items: recorded.compact_items })?;
+    let (context, query) = derive(catalog, turn, recorded.answer_permissions, Rules { strict_text: recorded.strict_text, precise_location: recorded.precise_location, allow_patch: recorded.allow_patch, compact_items: recorded.compact_items })?;
     if fs::read(dir.join("context.json"))? != context || fs::read(dir.join("query.json"))? != query {
         return Err(Notice::new(Id::QueryMismatch).with("part", "claims_context_or_query").into());
     }
@@ -270,7 +269,8 @@ pub fn check(context: &Context, send: &Path, answer: &str) -> Result<Value> {
         "extracted_from_fence": fenced,
         "report": report,
         "claims": parsed.map(|r| r.claims),
-        "limits": LIMITS,
+        // A passed check says the answer points at real lines in the shape asked; its meaning stays pending.
+        "seals": [Seal::MechanicalCheckOnly.as_str()],
     });
     if !resolutions.is_empty() {
         value["resolutions"] = json!(resolutions);

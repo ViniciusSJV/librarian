@@ -25,6 +25,9 @@ fn run(source_path: &Path, destination: &Path) -> Result<(), String> {
         unknowns: Some(vec![
             "Exemplo fictício; não comprova manutenção executada.".into()
         ]),
+        notices: vec![],
+        seals: vec![],
+        search_limits: vec![],
         sources: vec![source],
         facts: vec![
             LibrarianFact::new(

@@ -1,0 +1,277 @@
+{
+  "kind": "suggestion_record",
+  "format_version": 2,
+  "edition_origin": "edition:ada31f71d900469634d730d48a791a20af3788148f0d99e61a71dc1261d5e33a",
+  "rules_version": "envelope-2",
+  "input": {
+    "nodes": [
+      "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30"
+    ],
+    "budget_bytes": 6144,
+    "max_items": 16
+  },
+  "inventory_rules": {
+    "version": "operation-inventory-v2",
+    "sha256": "25912c34fd756a56932cf22f0cbfc7396fef0e2f84e5e4a217eed18bcdefac95",
+    "rules": [
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "Math function of the standard library",
+          "id": "math.call",
+          "language": "python",
+          "match": "call",
+          "names": [
+            "sqrt",
+            "sin",
+            "cos",
+            "tan",
+            "asin",
+            "acos",
+            "atan",
+            "atan2",
+            "radians",
+            "degrees",
+            "hypot",
+            "exp",
+            "log",
+            "pow"
+          ],
+          "operation": "math",
+          "receivers": [
+            "",
+            "math",
+            "np",
+            "numpy"
+          ]
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "Math method of a number",
+          "id": "math.method",
+          "language": "rust",
+          "match": "call",
+          "names": [
+            "sqrt",
+            "powi",
+            "powf",
+            "sin",
+            "cos",
+            "tan",
+            "asin",
+            "acos",
+            "atan2",
+            "hypot",
+            "exp",
+            "ln",
+            "abs"
+          ],
+          "operation": "math",
+          "receivers": []
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "Opens or reads a file",
+          "id": "file.open",
+          "language": "python",
+          "match": "call",
+          "names": [
+            "open",
+            "read_text",
+            "write_text",
+            "read_bytes",
+            "write_bytes"
+          ],
+          "operation": "file",
+          "receivers": []
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "Opens or reads a file",
+          "id": "file.fs",
+          "language": "rust",
+          "match": "call",
+          "names": [
+            "open",
+            "create",
+            "read_to_string",
+            "read",
+            "write"
+          ],
+          "operation": "file",
+          "receivers": [
+            "File",
+            "fs"
+          ]
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "HTTP request",
+          "id": "network.http",
+          "language": "python",
+          "match": "call",
+          "names": [
+            "get",
+            "post",
+            "put",
+            "patch",
+            "delete",
+            "request"
+          ],
+          "operation": "network",
+          "receivers": [
+            "requests",
+            "httpx",
+            "client"
+          ]
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "Opens a URL",
+          "id": "network.urlopen",
+          "language": "python",
+          "match": "call",
+          "names": [
+            "urlopen"
+          ],
+          "operation": "network",
+          "receivers": []
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "Waits idle",
+          "id": "process.sleep",
+          "match": "call",
+          "names": [
+            "sleep"
+          ],
+          "operation": "sleep",
+          "receivers": [
+            "time",
+            "asyncio",
+            "thread",
+            ""
+          ]
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "External process",
+          "id": "process.subprocess",
+          "language": "python",
+          "match": "call",
+          "names": [
+            "run",
+            "Popen",
+            "check_output",
+            "check_call",
+            "call"
+          ],
+          "operation": "process",
+          "receivers": [
+            "subprocess"
+          ]
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "Creates or takes a lock",
+          "id": "lock.python",
+          "language": "python",
+          "match": "call",
+          "names": [
+            "Lock",
+            "RLock",
+            "Semaphore",
+            "BoundedSemaphore",
+            "acquire"
+          ],
+          "operation": "lock",
+          "receivers": []
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "Takes a lock",
+          "id": "lock.rust",
+          "language": "rust",
+          "match": "call",
+          "names": [
+            "lock"
+          ],
+          "operation": "lock",
+          "receivers": []
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "Writes a module name",
+          "id": "state.module_write",
+          "match": "module_write",
+          "operation": "state"
+        }
+      },
+      {
+        "origin": "builtin",
+        "rule": {
+          "description": "Looks up with in on a list: walks the list",
+          "id": "collection.list_membership",
+          "language": "python",
+          "match": "list_membership",
+          "operation": "list_scan"
+        }
+      }
+    ]
+  },
+  "output": {
+    "items": [
+      {
+        "bytes": 30,
+        "end_line": 3,
+        "facts": [],
+        "id": "src:b1a35a68f14e696205874893c07fd24fdb88882b47c23cc0e0c80a30c7d53759:ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9:function:0:30",
+        "kind": "function",
+        "name": "roda",
+        "path": "src/lib.rs",
+        "reasons": [
+          {
+            "code": "chosen",
+            "for_target": "roda"
+          }
+        ],
+        "role": "target",
+        "start_line": 1
+      }
+    ],
+    "left_out": [],
+    "gaps": [],
+    "behavior": [],
+    "used_bytes": 30,
+    "notices": [
+      {
+        "id": "BEHAVIOR_NOT_EXTRACTED",
+        "kind": "gap",
+        "message": "Conditions, alternative paths and invariants are not extracted."
+      }
+    ],
+    "seals": [
+      "WRITTEN_NAMES_ONLY"
+    ]
+  }
+}

@@ -10,16 +10,15 @@
 //! says nothing about where its parts came from.
 //!
 //! Every field is required: an optional value is written as null, so absent and empty cannot be
-//! mistaken for each other. The one exception is the field each package format has of its own in
-//! `measure`, which the other format does not have at all. Nothing here varies between two builds of the same input by the clock.
+//! mistaken for each other. Nothing here varies between two builds of the same input by the clock.
 use serde::{Deserialize, Serialize};
 
-/// The package's own version, the one new packages are written in; it says nothing about the version
-/// of a selection record. Packages of format 1 are still read, checked and made again as they were.
-pub const PACKAGE_FORMAT_VERSION: u32 = 2;
-/// The version of a selection record a new question may refer to. Records of earlier formats stay
-/// as they were written and are never read as this one.
-pub const SELECTION_RECORD_FORMAT: u32 = 2;
+/// The package's own version; it says nothing about the version of a selection record. Format 3 has
+/// no measure and no prose (step 5a, RD-88): packages of formats 1 and 2 are not read any more.
+pub const PACKAGE_FORMAT_VERSION: u32 = 3;
+/// The version of a selection record a new question may refer to: 3, without the measure. Records of
+/// earlier formats stay as they were written and are never read as this one.
+pub const SELECTION_RECORD_FORMAT: u32 = 3;
 
 /// `kind`: names the artifact, so that its `format_version` is not taken for another artifact's.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -28,42 +27,35 @@ pub enum PackageKind {
     EvidencePackage,
 }
 
-/// `format_version` of a package: 1, as packages were first written, with `measure_diverges`; or 2,
-/// with `measure_divergence` in its place. No other number reads as one. The format a package was
-/// written in is the one it is checked and made again in.
+/// `format_version` of a package: 3, and no other number reads as one.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(try_from = "u32", into = "u32")]
 pub enum PackageFormat {
-    V1,
-    V2,
+    V3,
 }
 
 impl PackageFormat {
     /// The format of every package written now.
-    pub const WRITTEN: PackageFormat = PackageFormat::V2;
+    pub const WRITTEN: PackageFormat = PackageFormat::V3;
 }
 
 impl TryFrom<u32> for PackageFormat {
     type Error = String;
     fn try_from(version: u32) -> Result<Self, String> {
         match version {
-            1 => Ok(Self::V1),
-            2 => Ok(Self::V2),
+            PACKAGE_FORMAT_VERSION => Ok(Self::V3),
             _ => Err(format!("evidence package format {version} is not known")),
         }
     }
 }
 
 impl From<PackageFormat> for u32 {
-    fn from(format: PackageFormat) -> u32 {
-        match format {
-            PackageFormat::V1 => 1,
-            PackageFormat::V2 => 2,
-        }
+    fn from(_: PackageFormat) -> u32 {
+        PACKAGE_FORMAT_VERSION
     }
 }
 
-/// `record_format` of a selection record a package refers to: 2, and no other number reads as one.
+/// `record_format` of a selection record a package refers to: 3, and no other number reads as one.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(try_from = "u32", into = "u32")]
 pub struct SelectionRecordFormat;
@@ -191,7 +183,6 @@ pub enum OriginKind {
 #[serde(rename_all = "snake_case")]
 pub enum Representation {
     Claims,
-    Prose,
 }
 
 /// Who says a piece of information is so. `Client` is a statement the server received, not an
@@ -322,7 +313,7 @@ pub struct Unit {
     pub end_line: usize,
     /// The text the query always carries for this unit, line by line.
     pub text_sha256: Sha256Hex,
-    /// The claims form's excerpt; the prose form has none.
+    /// The claims form's excerpt.
     #[serde(deserialize_with = "Option::deserialize")]
     pub excerpt_sha256: Option<Sha256Hex>,
 }
@@ -377,19 +368,14 @@ pub struct ServerSuffix {
     pub attempt: usize,
 }
 
-/// What wrote a line of `evidence.limits`.
+/// What wrote a line of `evidence.search_limits` or `evidence.unknowns`.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum LimitProducer {
     StepKind,
     OwnerStep,
     ProfileSearch,
-    FichaNature,
-    OwnerContext,
     Callees,
-    ReviewedNote,
-    HeaderNote,
-    Diagnostics,
     RequestNotes,
     /// The line a search adds when it left out what the extractor marked as tests.
     ExcludeTests,
@@ -399,12 +385,9 @@ pub enum LimitProducer {
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum LimitInput {
-    None,
     Route,
     Request,
     EditionProfile,
-    Edition,
-    SearchReport,
     Client,
 }
 
@@ -436,7 +419,7 @@ pub enum LimitProvenance {
     NotAvailable,
 }
 
-/// One line of `evidence.limits`, by its place in the query.
+/// One line of `evidence.search_limits`, then of `evidence.unknowns`, by its place in the query.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct LimitEntry {
@@ -504,20 +487,20 @@ pub enum QueryFieldClass {
     Code,
     /// What the edition recorded of a source or of where a declaration is.
     SourceMetadata,
-    /// The server's description of a ficha. System text, not evidence of code or of a fact.
-    FichaDescription,
     /// What the acervo says of a reviewed fact.
     ReviewedFact,
-    /// A line of `evidence.limits`, with its origin in `QueryProvenance::limits`.
+    /// A line the search wrote, or the client's, with its origin in `QueryProvenance::limits`.
     Limit,
+    /// A gap or a cut of the catalog the server declared about the evidence (RD-54, RD-60).
+    CatalogEntry,
+    /// A seal of the contract (RD-58).
+    Seal,
     /// The question as the client sent it.
     ClientText,
     /// The question as prepared: the client's text with what a retry added.
     ClientTextWithServerSuffixes,
     /// The same text in every query of one set of rules. Covered by `fixed_contract_sha256`.
     FixedContract,
-    /// What the project tells the model. Covered by `project_instructions_sha256`.
-    ProjectInstructions,
     /// A choice of the project: what the answer may do, not what it says.
     ProjectSettings,
     /// A value of the request that shaped the query.
@@ -663,8 +646,6 @@ pub struct QueryProvenance {
     pub limits: Vec<LimitEntry>,
     pub reviewed_facts: Vec<ReviewedFactRef>,
     pub fixed_contract_sha256: Sha256Hex,
-    #[serde(deserialize_with = "Option::deserialize")]
-    pub project_instructions_sha256: Option<Sha256Hex>,
     /// Every field of the query, each in its class, grouped by classification. U6: no field is
     /// outside these groups.
     pub fields: Vec<FieldGroup>,
@@ -674,146 +655,6 @@ impl QueryProvenance {
     /// One entry per field and place, as the classification gives them.
     pub fn classified(&self) -> Vec<ClassifiedField> {
         expand_fields(&self.fields)
-    }
-}
-
-/// The measure the server found when the question was recorded. It says nothing of what a person
-/// was looking at, and "not applicable" has no place here: every question has this reading.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(tag = "read_status", rename_all = "snake_case", deny_unknown_fields)]
-pub enum MeasureAtQuestion {
-    Ok { execution: String, execution_sha256: Sha256Hex },
-    #[serde(rename = "none")]
-    NoMeasure {},
-    Unreadable {},
-}
-
-/// The measure the suggestion behind a selection rested on. Only a question with a selection has
-/// one, so the others say `not_applicable`, which is not the same as `none`.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(tag = "read_status", rename_all = "snake_case", deny_unknown_fields)]
-pub enum MeasureSelectionBasis {
-    Ok { suggestion: Sha256Hex, execution: String, execution_sha256: Sha256Hex },
-    #[serde(rename = "none")]
-    NoMeasure { suggestion: Sha256Hex },
-    Unreadable { suggestion: Sha256Hex },
-    NotApplicable {},
-    /// The question came from a selection, and no reference to its suggestion has been tied to it
-    /// yet: the measure it rested on cannot be named.
-    NotRecorded {},
-}
-
-/// Two different readings, never one. The latest measure of the edition is not recorded: it
-/// changes, and is worked out when someone asks. A divergence is told, and blocks nothing.
-///
-/// What the package says of the two depends on its format, and each format has only its own field:
-/// format 1 has `measure_diverges`, which that format always wrote false without comparing anything,
-/// so it proves nothing; format 2 has `measure_divergence`, worked out by `measure_divergence`.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(deny_unknown_fields, try_from = "MeasureReferencesRead")]
-pub struct MeasureReferences {
-    pub at_question: MeasureAtQuestion,
-    pub selection_basis: MeasureSelectionBasis,
-    /// Format 1 only.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub measure_diverges: Option<bool>,
-    /// Format 2 only.
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub measure_divergence: Option<MeasureDivergence>,
-}
-
-/// `measure` as read: exactly one of the two fields, so that having neither is refused as any absent
-/// field is. Which one the package's format calls for is checked with the package (H1).
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct MeasureReferencesRead {
-    at_question: MeasureAtQuestion,
-    selection_basis: MeasureSelectionBasis,
-    #[serde(default, deserialize_with = "present")]
-    measure_diverges: Option<bool>,
-    #[serde(default, deserialize_with = "present")]
-    measure_divergence: Option<MeasureDivergence>,
-}
-
-/// A field that, when written, has a value: null is not one of its values.
-fn present<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(deserializer: D) -> Result<Option<T>, D::Error> {
-    T::deserialize(deserializer).map(Some)
-}
-
-impl TryFrom<MeasureReferencesRead> for MeasureReferences {
-    type Error = &'static str;
-    fn try_from(read: MeasureReferencesRead) -> Result<Self, &'static str> {
-        if read.measure_diverges.is_some() == read.measure_divergence.is_some() {
-            return Err("measure has measure_diverges (format 1) or measure_divergence (format 2), exactly one");
-        }
-        Ok(Self { at_question: read.at_question, selection_basis: read.selection_basis, measure_diverges: read.measure_diverges, measure_divergence: read.measure_divergence })
-    }
-}
-
-/// Format 2: the measure the question recorded against the one its selection rested on. Equal,
-/// different, impossible to compare and why, or nothing to compare because there is no selection:
-/// four answers, never folded into one yes or no.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(tag = "status", rename_all = "snake_case", deny_unknown_fields)]
-pub enum MeasureDivergence {
-    Same {},
-    Diverges {},
-    NotComparable { reasons: Vec<NotComparable> },
-    NotApplicable {},
-}
-
-/// Which reading could not be compared, and why.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(deny_unknown_fields)]
-pub struct NotComparable {
-    pub side: MeasureSide,
-    pub read_status: Incomparable,
-}
-
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub enum MeasureSide {
-    AtQuestion,
-    SelectionBasis,
-}
-
-/// A reading that names no measure to compare: the execution could not be read, or the selection's
-/// record of it was never tied to the question.
-#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
-pub enum Incomparable {
-    Unreadable,
-    NotRecorded,
-}
-
-/// The two readings compared, from what is recorded only. A measure is its `read_status`, its
-/// execution and the hash of that execution's bytes; which suggestion named it is not part of it.
-/// Without a selection there is nothing to compare. A reading that could not be read, or was not
-/// recorded, cannot be compared, and each such side is named, the question's first. Otherwise two
-/// measures are the same when both name the same execution with the same bytes, or both say there
-/// was none; any other pair diverges.
-pub fn measure_divergence(at_question: &MeasureAtQuestion, selection_basis: &MeasureSelectionBasis) -> MeasureDivergence {
-    use MeasureAtQuestion as At;
-    use MeasureSelectionBasis as Basis;
-    if matches!(selection_basis, Basis::NotApplicable {}) {
-        return MeasureDivergence::NotApplicable {};
-    }
-    let mut reasons = vec![];
-    if matches!(at_question, At::Unreadable {}) {
-        reasons.push(NotComparable { side: MeasureSide::AtQuestion, read_status: Incomparable::Unreadable });
-    }
-    match selection_basis {
-        Basis::Unreadable { .. } => reasons.push(NotComparable { side: MeasureSide::SelectionBasis, read_status: Incomparable::Unreadable }),
-        Basis::NotRecorded {} => reasons.push(NotComparable { side: MeasureSide::SelectionBasis, read_status: Incomparable::NotRecorded }),
-        _ => {}
-    }
-    if !reasons.is_empty() {
-        return MeasureDivergence::NotComparable { reasons };
-    }
-    match (at_question, selection_basis) {
-        (At::Ok { execution: a, execution_sha256: s }, Basis::Ok { execution: b, execution_sha256: t, .. }) if a == b && s == t => MeasureDivergence::Same {},
-        (At::NoMeasure {}, Basis::NoMeasure { .. }) => MeasureDivergence::Same {},
-        _ => MeasureDivergence::Diverges {},
     }
 }
 
@@ -863,8 +704,8 @@ pub struct ServerAddition {
     pub decided_by_rule: AdditionRule,
 }
 
-/// The prepared files, by the hash of their bytes. `claims_context_sha256` is null in the prose
-/// form, `criteria_sha256` when the question has no criteria.
+/// The prepared files, by the hash of their bytes. `criteria_sha256` is null when the question has
+/// no criteria.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct BoundArtifacts {
@@ -893,7 +734,6 @@ pub struct EvidencePackage {
     pub fichas: Vec<Ficha>,
     pub units: Vec<Unit>,
     pub query: QueryProvenance,
-    pub measure: MeasureReferences,
     #[serde(deserialize_with = "Option::deserialize")]
     pub selection: Option<SelectionReference>,
     pub server_additions: Vec<ServerAddition>,
@@ -902,8 +742,7 @@ pub struct EvidencePackage {
 
 // `lines-v1`: how a unit's text comes from a snapshot's bytes. Pure: the bytes and the window go in,
 // and nothing else is read. The prepared query is the reference for what these produce, and nothing
-// here changes it. In claims the steps are all six; in prose, only N1 to N3, because the prose query
-// carries the window's lines as they are.
+// here changes it. The claims form takes all six steps.
 
 /// Why a window has no normalized text.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -980,28 +819,23 @@ pub fn snapshot_lines(snapshot: &[u8]) -> Result<Vec<&str>, NormalizationError> 
 }
 
 /// N1 to N6 for the lines `start_line` to `end_line` of a snapshot, from 1 and inclusive.
-pub fn normalize_window(snapshot: &[u8], start_line: usize, end_line: usize, representation: Representation) -> Result<NormalizedWindow, NormalizationError> {
+pub fn normalize_window(snapshot: &[u8], start_line: usize, end_line: usize) -> Result<NormalizedWindow, NormalizationError> {
     let lines = snapshot_lines(snapshot)?;
     if start_line == 0 || end_line < start_line || end_line > lines.len() {
         return Err(NormalizationError::WindowOutOfRange { start_line, end_line, lines: lines.len() });
     }
     let mut kept = &lines[start_line - 1..end_line];
-    let (excerpt, text_lines): (Option<String>, Vec<String>) = match representation {
-        Representation::Prose => (None, kept.iter().map(|line| (*line).to_owned()).collect()),
-        Representation::Claims => {
-            // N4: only lines with nothing at all in them, and only at the end.
-            while kept.last().is_some_and(|line| line.is_empty()) {
-                kept = &kept[..kept.len() - 1];
-            }
-            if kept.is_empty() {
-                return Err(NormalizationError::EmptyAfterTrim { start_line, end_line });
-            }
-            // N5, then N6: the lines of the excerpt, cut again. That second cut is part of the rule.
-            let excerpt = kept.join("\n");
-            let text_lines = split_lines(&excerpt).into_iter().map(str::to_owned).collect();
-            (Some(excerpt), text_lines)
-        }
-    };
+    // N4: only lines with nothing at all in them, and only at the end.
+    while kept.last().is_some_and(|line| line.is_empty()) {
+        kept = &kept[..kept.len() - 1];
+    }
+    if kept.is_empty() {
+        return Err(NormalizationError::EmptyAfterTrim { start_line, end_line });
+    }
+    // N5, then N6: the lines of the excerpt, cut again. That second cut is part of the rule.
+    let excerpt = kept.join("\n");
+    let text_lines: Vec<String> = split_lines(&excerpt).into_iter().map(str::to_owned).collect();
+    let excerpt = Some(excerpt);
     let text_sha256 = sha256_of(text_lines.join("\n").as_bytes());
     let excerpt_sha256 = excerpt.as_deref().map(|text| sha256_of(text.as_bytes()));
     let line_map = text_lines.into_iter().enumerate().map(|(offset, text)| NumberedLine { number: start_line + offset, text }).collect();
@@ -1023,8 +857,8 @@ pub fn normalize_window(snapshot: &[u8], start_line: usize, end_line: usize, rep
 // or from how close two ranges are. This is not a package: there is no version, no edition identity
 // and no measure here, and what these functions return does not pretend to have them.
 
-/// A line of `evidence.limits` with what wrote it and what that read. The texts, flattened in this
-/// order, are the query's `evidence_unknowns`.
+/// A line of the search's limits or of the client's notes, with what wrote it and what that read. The
+/// texts, in this order, are the query's `evidence_search_limits` and then its `evidence_unknowns`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaggedLimit {
     pub text: String,
@@ -1051,8 +885,6 @@ pub struct FichaSeed {
     pub path: String,
     pub start_line: usize,
     pub end_line: usize,
-    pub statement: String,
-    pub authorship: String,
     pub reasons: Vec<FichaReason>,
     pub reason_status: ReasonStatus,
     pub declared_by: DeclaredBy,
@@ -1065,10 +897,12 @@ pub struct Composition {
     pub radius: usize,
     pub fichas: Vec<FichaSeed>,
     pub limits: Vec<TaggedLimit>,
+    /// The gaps and cuts of the catalog the preparation declared, as they go out (RD-54, RD-60).
+    pub notices: Vec<serde_json::Value>,
+    /// The seals of the whole evidence the preparation declared, by their contract names.
+    pub seals: Vec<String>,
     /// The reviewed facts the request carried, with their quotes, which no query has.
     pub reviewed: Vec<crate::prepare::ReviewedFact>,
-    /// The request's instructions: in the prose form, the project's text; absent, the contract's.
-    pub instructions: Option<Vec<String>>,
 }
 
 /// A source's bytes in the edition's snapshot, with what the edition recorded about them.
@@ -1094,8 +928,6 @@ pub struct ClaimsEvidence<'a> {
 /// The form the units are read from, with what U1 compares them to in that form.
 #[derive(Debug, Clone, Copy)]
 pub enum Form<'a> {
-    /// The blocks of the prepared query.
-    Prose,
     /// The evidence of the claims context.
     Claims(&'a [ClaimsEvidence<'a>]),
 }
@@ -1103,7 +935,6 @@ pub enum Form<'a> {
 impl Form<'_> {
     pub fn representation(&self) -> Representation {
         match self {
-            Self::Prose => Representation::Prose,
             Self::Claims(_) => Representation::Claims,
         }
     }
@@ -1183,8 +1014,6 @@ pub enum Violation {
     FactRecordDiffers { fact: String, field: String },
     /// A quote of a reviewed fact is not the edition's lines.
     QuoteDiffers { fact: String, path: String },
-    /// The query's project instructions are not the ones the project declares.
-    ProjectInstructionsDiffer,
     /// A recorded provenance is not the one the inputs give.
     ProvenanceDiffers { part: String },
 }
@@ -1239,14 +1068,13 @@ struct QueryLink {
     window_end: usize,
 }
 
-/// A window of the query, with the lines it carries.
+/// A window of the query. Its lines must be text; what they say is the claims context's to compare.
 struct QueryBlock {
     id: String,
     path: String,
     sha256: String,
     start_line: usize,
     end_line: usize,
-    lines: Vec<NumberedLine>,
 }
 
 struct QueryView {
@@ -1284,21 +1112,14 @@ fn read_link(selection: &serde_json::Value, unit: Option<String>) -> Result<Quer
 fn read_block(id: String, source: &serde_json::Value, block: &serde_json::Value) -> Result<QueryBlock, CompositionError> {
     let start_line = number_at(block, "start_line")?;
     let lines = block["lines"].as_array().ok_or_else(|| malformed(format!("{id}: no lines")))?;
-    let lines = lines
-        .iter()
-        .enumerate()
-        .map(|(offset, line)| {
-            let text = line.get("text").unwrap_or(line).as_str().ok_or_else(|| malformed(format!("{id}: a line is not text")))?;
-            let number = line.get("number").and_then(serde_json::Value::as_u64).map_or(start_line + offset, |n| n as usize);
-            Ok(NumberedLine { number, text: text.to_owned() })
-        })
-        .collect::<Result<Vec<_>, CompositionError>>()?;
+    for line in lines {
+        line.get("text").unwrap_or(line).as_str().ok_or_else(|| malformed(format!("{id}: a line is not text")))?;
+    }
     Ok(QueryBlock {
         path: text_at(source, "path")?.to_owned(),
         sha256: text_at(source, "sha256")?.to_owned(),
         start_line,
         end_line: number_at(block, "end_line")?,
-        lines,
         id,
     })
 }
@@ -1337,7 +1158,7 @@ fn snapshot_of<'a>(input: &CompositionInput<'a>, path: &str) -> Result<SnapshotI
 }
 
 fn normalized(input: &CompositionInput, unit: &str, path: &str, start_line: usize, end_line: usize) -> Result<NormalizedWindow, CompositionError> {
-    normalize_window(snapshot_of(input, path)?.bytes, start_line, end_line, input.form.representation())
+    normalize_window(snapshot_of(input, path)?.bytes, start_line, end_line)
         .map_err(|error| CompositionError::Normalization { unit: unit.to_owned(), path: path.to_owned(), error })
 }
 
@@ -1402,7 +1223,7 @@ pub fn check(composed: &ComposedEvidence, input: &CompositionInput) -> Result<()
 }
 
 fn check_view(composed: &ComposedEvidence, input: &CompositionInput, view: &QueryView) -> Result<(), CompositionError> {
-    check_form(composed, input, view)?;
+    check_form(composed, input)?;
     for unit in &composed.units {
         check_hashes_and_numbers(unit, input, view)?;
         check_text(unit, input)?;
@@ -1413,7 +1234,7 @@ fn check_view(composed: &ComposedEvidence, input: &CompositionInput, view: &Quer
 
 /// U1: every unit is in the form and everything in the form is a unit, with the same id, range and
 /// text. An id found twice is not a correspondence.
-fn check_form(composed: &ComposedEvidence, input: &CompositionInput, view: &QueryView) -> Result<(), CompositionError> {
+fn check_form(composed: &ComposedEvidence, input: &CompositionInput) -> Result<(), CompositionError> {
     for (n, unit) in composed.units.iter().enumerate() {
         if composed.units[..n].iter().any(|other| other.evidence_id == unit.evidence_id) {
             return Err(Violation::DuplicateUnit { unit: unit.evidence_id.0.clone() }.into());
@@ -1421,22 +1242,6 @@ fn check_form(composed: &ComposedEvidence, input: &CompositionInput, view: &Quer
     }
     let has_unit = |id: &str| composed.units.iter().any(|unit| unit.evidence_id.0 == id);
     match input.form {
-        Form::Prose => {
-            for block in &view.blocks {
-                if !has_unit(&block.id) {
-                    return Err(Violation::FormItemWithoutUnit { item: block.id.clone() }.into());
-                }
-            }
-            for unit in &composed.units {
-                let id = &unit.evidence_id.0;
-                let block = view.blocks.iter().find(|block| &block.id == id).ok_or_else(|| Violation::UnitNotInForm { unit: id.clone() })?;
-                let window = normalized(input, id, &unit.path, unit.window_start_line, unit.window_end_line)?;
-                let same = block.path == unit.path && block.start_line == unit.start_line && block.end_line == unit.end_line && block.lines == window.line_map;
-                if !same {
-                    return Err(Violation::UnitDiffersFromForm { unit: id.clone() }.into());
-                }
-            }
-        }
         Form::Claims(items) => {
             for item in items {
                 if !has_unit(item.id) {
@@ -1565,20 +1370,10 @@ struct Kind(QueryFieldClass, FieldOrigin, FieldProducer, FieldProvenance, Option
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Reading {
     AsWritten,
-    /// Null when the edition recorded no commit.
-    GitCommit,
-    /// A statement or an authorship: the acervo's in a reviewed fact, the server's otherwise.
-    FichaText,
-    /// Where a ficha is: the acervo's in a reviewed fact, the edition's otherwise.
-    FichaLine,
     /// The client's text, with or without what a retry added.
     Question,
-    /// System text, unless a line of it came from a client.
-    Limit,
     /// As far as the fact's record was among the inputs.
     ReviewedFact,
-    /// The prose form's instructions: the project's when the request has them, the contract's if not.
-    ProseInstructions,
 }
 
 use FieldOrigin as Of;
@@ -1587,80 +1382,17 @@ use FieldProvenance as Is;
 use QueryFieldClass as Class;
 
 const LINES_V1: Option<&str> = Some("lines-v1");
-const SHAPE: Kind = Kind(Class::Structure, Of::Server, By::GraphEngine, Is::SystemGenerated, None, Reading::AsWritten);
-const CODE: Kind = Kind(Class::Code, Of::Edition, By::GraphEngine, Is::EditionVerified, LINES_V1, Reading::AsWritten);
-const SOURCE: Kind = Kind(Class::SourceMetadata, Of::Edition, By::Preparation, Is::EditionVerified, None, Reading::AsWritten);
-const COMMIT: Kind = Kind(Class::SourceMetadata, Of::Edition, By::Preparation, Is::EditionVerified, None, Reading::GitCommit);
-const FICHA_TEXT: Kind = Kind(Class::FichaDescription, Of::Server, By::Preparation, Is::SystemGenerated, None, Reading::FichaText);
-const FICHA_LINE: Kind = Kind(Class::SourceMetadata, Of::Edition, By::Preparation, Is::EditionVerified, None, Reading::FichaLine);
-const IDENTITY: Kind = Kind(Class::QueryIdentity, Of::Server, By::Preparation, Is::SystemGenerated, None, Reading::AsWritten);
-const LIMIT: Kind = Kind(Class::Limit, Of::Server, By::LimitEntries, Is::SystemGenerated, None, Reading::Limit);
-const SCOPE: Kind = Kind(Class::FixedContract, Of::Contract, By::GraphEngine, Is::SystemFixed, None, Reading::AsWritten);
-const LITERAL: Kind = Kind(Class::FixedContract, Of::Contract, By::Preparation, Is::SystemFixed, None, Reading::AsWritten);
-const RADIUS: Kind = Kind(Class::RequestSetting, Of::Request, By::GraphEngine, Is::RequestRecorded, None, Reading::AsWritten);
 const QUESTION: Kind = Kind(Class::ClientText, Of::Client, By::Client, Is::UnverifiedClientText, None, Reading::Question);
-const PROSE_RULES: Kind = Kind(Class::FixedContract, Of::Contract, By::GraphEngine, Is::SystemFixed, None, Reading::ProseInstructions);
 const CLAIMS_SHAPE: Kind = Kind(Class::Structure, Of::Server, By::ClaimsEngine, Is::SystemGenerated, None, Reading::AsWritten);
 const CLAIMS_CODE: Kind = Kind(Class::Code, Of::Edition, By::ClaimsContext, Is::EditionVerified, LINES_V1, Reading::AsWritten);
 const CLAIMS_RULES: Kind = Kind(Class::FixedContract, Of::Contract, By::ClaimsEngine, Is::SystemFixed, None, Reading::AsWritten);
 const DERIVED: Kind = Kind(Class::DerivedFromEdition, Of::Edition, By::ClaimsContext, Is::SystemGenerated, None, Reading::AsWritten);
 const REVIEWED: Kind = Kind(Class::ReviewedFact, Of::Acervo, By::ClaimsContext, Is::AcervoQuotesChecked, None, Reading::ReviewedFact);
-const PROJECT_TEXT: Kind = Kind(Class::ProjectInstructions, Of::Project, By::ClaimsEngine, Is::ProjectDeclared, None, Reading::AsWritten);
 const SETTING: Kind = Kind(Class::ProjectSettings, Of::Project, By::ClaimsEngine, Is::ProjectDeclared, None, Reading::AsWritten);
-
-/// A selection of the prose form, from where it starts; a leading `?` says it may be absent.
-const PROSE_SELECTION: &[(&str, Kind)] = &[
-    ("", SHAPE),
-    (".evidence_id", IDENTITY),
-    (".evidence_unknowns", LIMIT),
-    (".evidence_unknowns[]", LIMIT),
-    (".unknowns_scope", SCOPE),
-    (".fact_id", SHAPE),
-    (".statement", FICHA_TEXT),
-    (".authorship", FICHA_TEXT),
-    (".metadata_scope", SCOPE),
-    (".scope", SCOPE),
-    (".source", SHAPE),
-    (".source.id", SHAPE),
-    (".source.kind", SOURCE),
-    (".source.git_commit", COMMIT),
-    (".source.path", SOURCE),
-    (".source.sha256", SOURCE),
-    (".source.line", FICHA_LINE),
-    (".source.end_line", FICHA_LINE),
-    (".source.excerpt", CODE),
-    (".source.content", LITERAL),
-    (".source.execution_scope", SCOPE),
-    (".source.context", SHAPE),
-    (".source.context.requested_radius", RADIUS),
-    (".source.context.start_line", CODE),
-    (".source.context.end_line", CODE),
-];
-/// A single selection keeps its lines inline; several name a block.
-const PROSE_INLINE: &[(&str, Kind)] = &[
-    ("?.source.context.numbering", SCOPE),
-    (".source.context.lines", CODE),
-    (".source.context.lines[]", CODE),
-    (".source.context.lines[].number", CODE),
-    (".source.context.lines[].text", CODE),
-];
-const PROSE_LINKED: &[(&str, Kind)] = &[(".source.context.context_id", SHAPE)];
-const PROSE_SHARED: &[(&str, Kind)] = &[
-    ("$.evidence.selections", SHAPE),
-    ("$.evidence.scope", SCOPE),
-    ("$.evidence.contexts", SHAPE),
-    ("$.evidence.contexts[]", SHAPE),
-    ("$.evidence.contexts[].id", SHAPE),
-    ("$.evidence.contexts[].source_id", SHAPE),
-    ("$.evidence.contexts[].start_line", CODE),
-    ("$.evidence.contexts[].end_line", CODE),
-    ("?$.evidence.contexts[].numbering", SCOPE),
-    ("$.evidence.contexts[].lines", CODE),
-    ("$.evidence.contexts[].lines[]", CODE),
-    ("$.evidence.contexts[].lines[].number", CODE),
-    ("$.evidence.contexts[].lines[].text", CODE),
-];
-const PROSE_QUERY: &[(&str, Kind)] = &[("$", SHAPE), ("$.question", QUESTION), ("$.evidence", SHAPE), ("$.instructions", PROSE_RULES), ("$.instructions[]", PROSE_RULES)];
+const SEARCH_LIMIT: Kind = Kind(Class::Limit, Of::Server, By::LimitEntries, Is::SystemGenerated, None, Reading::AsWritten);
+const CLIENT_NOTE: Kind = Kind(Class::Limit, Of::Client, By::LimitEntries, Is::UnverifiedClientText, None, Reading::AsWritten);
+const NOTICE: Kind = Kind(Class::CatalogEntry, Of::Server, By::Preparation, Is::SystemGenerated, None, Reading::AsWritten);
+const SEAL: Kind = Kind(Class::Seal, Of::Contract, By::Preparation, Is::SystemFixed, None, Reading::AsWritten);
 
 const CLAIMS_QUERY: &[(&str, Kind)] = &[
     ("$", CLAIMS_SHAPE),
@@ -1687,60 +1419,44 @@ const CLAIMS_QUERY: &[(&str, Kind)] = &[
     ("$.evidence.line_map[].lines[]", CLAIMS_CODE),
     ("$.evidence.line_map[].lines[].number", CLAIMS_CODE),
     ("$.evidence.line_map[].lines[].text", CLAIMS_CODE),
-    ("?$.evidence.limits", LIMIT),
-    ("$.evidence.limits[]", LIMIT),
+    ("?$.evidence.notices", NOTICE),
+    ("$.evidence.notices[]", NOTICE),
+    ("$.evidence.notices[].id", NOTICE),
+    ("$.evidence.notices[].kind", NOTICE),
+    ("$.evidence.notices[].message", NOTICE),
+    ("?$.evidence.notices[].details", NOTICE),
+    ("?$.evidence.notices[].details.count", NOTICE),
+    ("?$.evidence.notices[].details.limit", NOTICE),
+    ("?$.evidence.notices[].details.what", NOTICE),
+    ("?$.evidence.notices[].details.target", NOTICE),
+    ("?$.evidence.notices[].details.written_type", NOTICE),
+    ("?$.evidence.notices[].details.path", NOTICE),
+    ("?$.evidence.notices[].details.code", NOTICE),
+    ("?$.evidence.notices[].details.message", NOTICE),
+    ("?$.evidence.seals", SEAL),
+    ("$.evidence.seals[]", SEAL),
+    ("?$.evidence.search_limits", SEARCH_LIMIT),
+    ("$.evidence.search_limits[]", SEARCH_LIMIT),
+    ("?$.evidence.unknowns", CLIENT_NOTE),
+    ("$.evidence.unknowns[]", CLIENT_NOTE),
     ("?$.evidence.reviewed_facts", REVIEWED),
     ("$.evidence.reviewed_facts[]", REVIEWED),
     ("$.evidence.reviewed_facts[].id", REVIEWED),
     ("$.evidence.reviewed_facts[].statement", REVIEWED),
-    ("$.evidence.reviewed_facts[].authorship", REVIEWED),
+    ("?$.evidence.reviewed_facts[].seals", REVIEWED),
+    ("$.evidence.reviewed_facts[].seals[]", REVIEWED),
     ("$.evidence.reviewed_facts[].path", REVIEWED),
     ("$.evidence.reviewed_facts[].start_line", REVIEWED),
     ("$.evidence.reviewed_facts[].end_line", REVIEWED),
-    ("$.policy", SETTING),
-    ("$.policy.allow_inference", SETTING),
-    ("$.policy.allow_hypothesis", SETTING),
-    ("?$.allow_edits", SETTING),
+    ("$.answer_permissions", SETTING),
+    ("$.answer_permissions.inference", SETTING),
+    ("$.answer_permissions.hypothesis", SETTING),
+    ("$.answer_permissions.edits", SETTING),
     ("?$.allow_patch", SETTING),
     ("$.require_location", DERIVED),
     ("?$.precise_location", CLAIMS_RULES),
     ("?$.strict_text", CLAIMS_RULES),
-    ("$.instructions", CLAIMS_RULES),
-    ("$.instructions[]", CLAIMS_RULES),
-    ("?$.project_instructions", PROJECT_TEXT),
-    ("$.project_instructions[]", PROJECT_TEXT),
-];
-
-/// The answer's form, whole. It says nothing of any ficha: no evidence id, no path is written in it.
-const RESPONSE_SCHEMA: &[&str] = &[
-    "", ".additionalProperties", ".properties", ".required", ".required[]", ".type", ".properties.schema_version", ".properties.schema_version.enum", ".properties.schema_version.enum[]", ".properties.schema_version.type",
-    ".properties.claims", ".properties.claims.minItems", ".properties.claims.type", ".properties.claims.items", ".properties.claims.items.additionalProperties", ".properties.claims.items.required", ".properties.claims.items.required[]", ".properties.claims.items.type", ".properties.claims.items.properties",
-    ".properties.claims.items.properties.id", ".properties.claims.items.properties.id.minLength", ".properties.claims.items.properties.id.type",
-    ".properties.claims.items.properties.kind", ".properties.claims.items.properties.kind.enum", ".properties.claims.items.properties.kind.enum[]", ".properties.claims.items.properties.kind.type",
-    ".properties.claims.items.properties.text", ".properties.claims.items.properties.text.minLength", ".properties.claims.items.properties.text.type",
-    ".properties.claims.items.properties.premises", ".properties.claims.items.properties.premises.type", ".properties.claims.items.properties.premises.items", ".properties.claims.items.properties.premises.items.minLength", ".properties.claims.items.properties.premises.items.type",
-    ".properties.claims.items.properties.verification_plan", ".properties.claims.items.properties.verification_plan.type", ".properties.claims.items.properties.verification_plan.type[]",
-    ".properties.claims.items.properties.citations", ".properties.claims.items.properties.citations.type", ".properties.claims.items.properties.citations.items", ".properties.claims.items.properties.citations.items.additionalProperties", ".properties.claims.items.properties.citations.items.properties", ".properties.claims.items.properties.citations.items.required", ".properties.claims.items.properties.citations.items.required[]", ".properties.claims.items.properties.citations.items.type",
-    ".properties.claims.items.properties.citations.items.properties.evidence_id", ".properties.claims.items.properties.citations.items.properties.evidence_id.minLength", ".properties.claims.items.properties.citations.items.properties.evidence_id.type",
-    ".properties.claims.items.properties.citations.items.properties.path", ".properties.claims.items.properties.citations.items.properties.path.minLength", ".properties.claims.items.properties.citations.items.properties.path.type",
-    ".properties.claims.items.properties.citations.items.properties.start_line", ".properties.claims.items.properties.citations.items.properties.start_line.minimum", ".properties.claims.items.properties.citations.items.properties.start_line.type",
-    ".properties.claims.items.properties.citations.items.properties.end_line", ".properties.claims.items.properties.citations.items.properties.end_line.minimum", ".properties.claims.items.properties.citations.items.properties.end_line.type",
-    ".properties.claims.items.properties.citations.items.properties.quote", ".properties.claims.items.properties.citations.items.properties.quote.type",
-    ".properties.claims.items.properties.location", ".properties.claims.items.properties.location.anyOf", ".properties.claims.items.properties.location.anyOf[]", ".properties.claims.items.properties.location.anyOf[].type",
-    "?.properties.claims.items.properties.location.anyOf[].additionalProperties", "?.properties.claims.items.properties.location.anyOf[].required", ".properties.claims.items.properties.location.anyOf[].required[]", "?.properties.claims.items.properties.location.anyOf[].properties",
-    ".properties.claims.items.properties.location.anyOf[].properties.evidence_id", ".properties.claims.items.properties.location.anyOf[].properties.evidence_id.minLength", ".properties.claims.items.properties.location.anyOf[].properties.evidence_id.type",
-    ".properties.claims.items.properties.location.anyOf[].properties.path", ".properties.claims.items.properties.location.anyOf[].properties.path.minLength", ".properties.claims.items.properties.location.anyOf[].properties.path.type",
-    ".properties.claims.items.properties.location.anyOf[].properties.symbol_name", ".properties.claims.items.properties.location.anyOf[].properties.symbol_name.minLength", ".properties.claims.items.properties.location.anyOf[].properties.symbol_name.type",
-    ".properties.claims.items.properties.location.anyOf[].properties.declaration_line", ".properties.claims.items.properties.location.anyOf[].properties.declaration_line.minimum", ".properties.claims.items.properties.location.anyOf[].properties.declaration_line.type",
-    ".properties.claims.items.properties.location.anyOf[].properties.operation_start_line", ".properties.claims.items.properties.location.anyOf[].properties.operation_start_line.minimum", ".properties.claims.items.properties.location.anyOf[].properties.operation_start_line.type",
-    ".properties.claims.items.properties.location.anyOf[].properties.operation_end_line", ".properties.claims.items.properties.location.anyOf[].properties.operation_end_line.minimum", ".properties.claims.items.properties.location.anyOf[].properties.operation_end_line.type",
-    "?.properties.claims.items.properties.patch", ".properties.claims.items.properties.patch.type", ".properties.claims.items.properties.patch.type[]",
-    "?.properties.claims.items.properties.edits", ".properties.claims.items.properties.edits.type", ".properties.claims.items.properties.edits.type[]", ".properties.claims.items.properties.edits.items", ".properties.claims.items.properties.edits.items.additionalProperties", ".properties.claims.items.properties.edits.items.required", ".properties.claims.items.properties.edits.items.required[]", ".properties.claims.items.properties.edits.items.type", ".properties.claims.items.properties.edits.items.properties",
-    ".properties.claims.items.properties.edits.items.properties.path", ".properties.claims.items.properties.edits.items.properties.path.minLength", ".properties.claims.items.properties.edits.items.properties.path.type",
-    ".properties.claims.items.properties.edits.items.properties.op", ".properties.claims.items.properties.edits.items.properties.op.enum", ".properties.claims.items.properties.edits.items.properties.op.enum[]", ".properties.claims.items.properties.edits.items.properties.op.type",
-    ".properties.claims.items.properties.edits.items.properties.start_line", ".properties.claims.items.properties.edits.items.properties.start_line.minimum", ".properties.claims.items.properties.edits.items.properties.start_line.type",
-    ".properties.claims.items.properties.edits.items.properties.end_line", ".properties.claims.items.properties.edits.items.properties.end_line.minimum", ".properties.claims.items.properties.edits.items.properties.end_line.type",
-    ".properties.claims.items.properties.edits.items.properties.new_lines", ".properties.claims.items.properties.edits.items.properties.new_lines.type", ".properties.claims.items.properties.edits.items.properties.new_lines.items", ".properties.claims.items.properties.edits.items.properties.new_lines.items.type",
+    ("$.answer_schema", CLAIMS_RULES),
 ];
 
 /// A fact's line in the acervo, in its exact bytes. Whoever has the acervo hands it over: nothing
@@ -1778,8 +1494,6 @@ pub struct ProvenanceInput<'a> {
     pub composed: &'a ComposedEvidence,
     pub snapshots: &'a [SnapshotInput<'a>],
     pub fact_records: &'a [FactRecord<'a>],
-    /// The instructions the project declares, when they can be told at this layer.
-    pub project_instructions: Option<&'a [String]>,
 }
 
 struct Rows {
@@ -1806,41 +1520,10 @@ impl Rows {
         }
         self.kinds.insert(path, kind);
     }
-    fn prose(single: bool) -> Self {
-        let mut rows = Self::new();
-        for (row, kind) in PROSE_QUERY {
-            rows.add(row, "", *kind);
-        }
-        let selection = if single { "$.evidence" } else { "$.evidence.selections[]" };
-        // The evidence itself was added above: its own row is not a selection's in the single form.
-        for (row, kind) in PROSE_SELECTION.iter().filter(|(row, _)| !(single && row.is_empty())) {
-            rows.add(row, selection, *kind);
-        }
-        if single {
-            for (row, kind) in PROSE_INLINE {
-                rows.add(row, selection, *kind);
-            }
-        } else {
-            for (row, kind) in PROSE_LINKED {
-                rows.add(row, selection, *kind);
-            }
-            for (row, kind) in PROSE_SHARED {
-                rows.add(row, "", *kind);
-            }
-        }
-        rows
-    }
     fn claims() -> Self {
         let mut rows = Self::new();
         for (row, kind) in CLAIMS_QUERY {
             rows.add(row, "", *kind);
-        }
-        for row in RESPONSE_SCHEMA {
-            let (optional, name) = match row.strip_prefix('?') {
-                Some(rest) => ("?", rest),
-                None => ("", *row),
-            };
-            rows.add(&format!("{optional}$.response_schema{name}"), "", CLAIMS_RULES);
         }
         rows
     }
@@ -1857,39 +1540,24 @@ struct Classifier<'a> {
     fixed: Vec<(String, &'a serde_json::Value)>,
 }
 
-fn is_reviewed(input: &ProvenanceInput, ficha: Option<&str>) -> bool {
-    ficha.is_some_and(|ficha| input.composition.reviewed.iter().any(|fact| fact.id == ficha))
-}
-
 fn has_record(input: &ProvenanceInput, fact: &str) -> bool {
     input.fact_records.iter().any(|record| record.fact_id == fact)
 }
 
 impl<'a> Classifier<'a> {
     /// What a row says once the value and the ficha are known.
-    fn read(&self, kind: Kind, value: &serde_json::Value, ficha: Option<&str>) -> (QueryFieldClass, FieldOrigin, FieldProducer, FieldProvenance, Option<&'static str>) {
+    fn read(&self, kind: Kind, ficha: Option<&str>) -> (QueryFieldClass, FieldOrigin, FieldProducer, FieldProvenance, Option<&'static str>) {
         let Kind(class, origin, producer, provenance, rule, reading) = kind;
         let input = self.input;
-        let of_fact = |fact: &str| if has_record(input, fact) { Is::AcervoQuotesChecked } else { Is::RecordNotAvailable };
         match reading {
             Reading::AsWritten => (class, origin, producer, provenance, rule),
-            Reading::GitCommit if value.is_null() => (class, origin, producer, Is::NotAvailable, rule),
-            Reading::GitCommit => (class, origin, producer, provenance, rule),
-            Reading::FichaText | Reading::FichaLine => match ficha.filter(|_| is_reviewed(input, ficha)) {
-                Some(fact) => (Class::ReviewedFact, Of::Acervo, producer, of_fact(fact), rule),
-                None => (class, origin, producer, provenance, rule),
-            },
             Reading::Question if input.question.suffixes.is_empty() => (class, origin, producer, provenance, rule),
             Reading::Question => (Class::ClientTextWithServerSuffixes, origin, producer, provenance, rule),
-            Reading::Limit if input.composition.limits.iter().any(|limit| limit.provenance == LimitProvenance::UnverifiedClientText) => (class, Of::Client, producer, Is::UnverifiedClientText, rule),
-            Reading::Limit => (class, origin, producer, provenance, rule),
             Reading::ReviewedFact => {
                 let every_record = input.composition.reviewed.iter().all(|fact| has_record(input, &fact.id));
                 let is_there = ficha.map_or(every_record, |fact| has_record(input, fact));
                 (class, origin, producer, if is_there { Is::AcervoQuotesChecked } else { Is::RecordNotAvailable }, rule)
             }
-            Reading::ProseInstructions if input.composition.instructions.is_some() => (Class::ProjectInstructions, Of::Project, By::Preparation, Is::ProjectDeclared, rule),
-            Reading::ProseInstructions => (class, origin, producer, provenance, rule),
         }
     }
 
@@ -1909,7 +1577,7 @@ impl<'a> Classifier<'a> {
         };
         let ficha = own_ficha.as_deref().or(ficha);
         let unit = own_unit.as_deref().or(unit);
-        let (class, origin, producer, provenance, rule) = self.read(kind, value, ficha);
+        let (class, origin, producer, provenance, rule) = self.read(kind, ficha);
         let fixed = class == Class::FixedContract;
         if fixed && !inside_fixed {
             // A fixed field has one value, wherever it is written.
@@ -1999,19 +1667,18 @@ fn question_parts(input: &ProvenanceInput, query: &serde_json::Value) -> Result<
 /// One entry per line of the query's limits, each from the line the preparation tagged. A line with
 /// no tagged line behind it, however good the hash of the query, has no origin to record.
 fn limit_entries(input: &ProvenanceInput, written: &[&str]) -> Result<Vec<LimitEntry>, CompositionError> {
-    let tagged: Vec<&TaggedLimit> = match input.composed.representation {
-        Representation::Prose => input.composition.limits.iter().collect(),
-        // The claims form keeps the first of two lines with the same text.
-        Representation::Claims => {
-            let mut once: Vec<&TaggedLimit> = vec![];
-            for limit in &input.composition.limits {
-                if !once.iter().any(|other| other.text == limit.text) {
-                    once.push(limit);
-                }
+    // The claims form keeps the first of two lines with the same text, the search's and the
+    // client's apart.
+    let mut tagged: Vec<&TaggedLimit> = vec![];
+    for client in [false, true] {
+        let mut once: Vec<&TaggedLimit> = vec![];
+        for limit in input.composition.limits.iter().filter(|l| (l.provenance == LimitProvenance::UnverifiedClientText) == client) {
+            if !once.iter().any(|other| other.text == limit.text) {
+                once.push(limit);
             }
-            once
         }
-    };
+        tagged.extend(once);
+    }
     let mut entries = vec![];
     for (index, text) in written.iter().enumerate() {
         let limit = tagged.get(index).ok_or(Violation::LimitWithoutOrigin { index })?;
@@ -2040,7 +1707,6 @@ fn check_record(fact: &crate::prepare::ReviewedFact, bytes: &[u8]) -> Result<(),
         ("event", record["event"] == "promoted"),
         ("id", record["id"] == fact.id.as_str()),
         ("statement", record["statement"] == fact.statement.as_str()),
-        ("authorship", record["authorship"] == fact.authorship.as_str()),
         ("path", record["path"] == fact.path.as_str()),
         ("line", record["line"] == fact.line),
         ("end_line", record["end_line"] == fact.end_line),
@@ -2054,7 +1720,7 @@ fn check_record(fact: &crate::prepare::ReviewedFact, bytes: &[u8]) -> Result<(),
 
 /// What can be said of each reviewed fact: its record, if it came, and its quotes against the
 /// snapshots. That the quotes are the edition's lines says nothing of whether the statement is true,
-/// and the authorship is what the record declares, not a person's action that anyone saw.
+/// nor of who reviewed it.
 fn reviewed_refs(input: &ProvenanceInput) -> Result<Vec<ReviewedFactRef>, CompositionError> {
     let mut refs = vec![];
     for fact in &input.composition.reviewed {
@@ -2083,50 +1749,6 @@ fn reviewed_refs(input: &ProvenanceInput) -> Result<Vec<ReviewedFactRef>, Compos
         });
     }
     Ok(refs)
-}
-
-/// What a selection of the prose form says of its ficha is what the preparation and the snapshot say.
-fn check_prose_fields(input: &ProvenanceInput, evidence: &serde_json::Value) -> Result<(), CompositionError> {
-    let selections: Vec<&serde_json::Value> = match evidence.get("selections") {
-        Some(list) => list.as_array().ok_or_else(|| malformed("selections is not a list"))?.iter().collect(),
-        None => vec![evidence],
-    };
-    let seeds = &input.composition.fichas;
-    if selections.len() != seeds.len() {
-        return Err(malformed("selections and fichas differ in number"));
-    }
-    for (selection, seed) in selections.iter().zip(seeds) {
-        let ficha = seed.reference.0.as_str();
-        let source = &selection["source"];
-        let context = &source["context"];
-        let lines = lines_of(input, &seed.path)?;
-        let expected_excerpt = seed.start_line.checked_sub(1).and_then(|n| lines.get(n)).copied();
-        let name = selection["evidence_id"].as_str().and_then(|id| id.rsplit_once(':')).map(|(_, hash)| hash);
-        let checks = [
-            ("fact_id", selection["fact_id"] == ficha),
-            ("evidence_id", name == Some(crate::hash(input.search).as_str())),
-            ("statement", selection["statement"] == seed.statement.as_str()),
-            ("authorship", selection["authorship"] == seed.authorship.as_str()),
-            ("source.kind", source["kind"] == seed.source_kind.as_str()),
-            ("source.git_commit", source["git_commit"] == serde_json::json!(seed.git_commit)),
-            ("source.path", source["path"] == seed.path.as_str()),
-            ("source.sha256", source["sha256"] == seed.source_sha256.as_str()),
-            ("source.line", source["line"] == seed.start_line),
-            ("source.end_line", source["end_line"] == seed.end_line),
-            ("source.excerpt", source["excerpt"].as_str() == expected_excerpt),
-            ("source.context.requested_radius", context["requested_radius"] == input.composition.radius),
-        ];
-        if let Some((field, _)) = checks.iter().find(|(_, same)| !same) {
-            return Err(differs(ficha, field));
-        }
-    }
-    let first = text_list(&selections[0]["evidence_unknowns"])?;
-    for selection in &selections[1..] {
-        if text_list(&selection["evidence_unknowns"])? != first {
-            return Err(differs(selection["fact_id"].as_str().unwrap_or("?"), "evidence_unknowns"));
-        }
-    }
-    Ok(())
 }
 
 /// What the claims form carries of each unit is the unit, and its facts are the preparation's.
@@ -2169,7 +1791,7 @@ fn check_claims_fields(input: &ProvenanceInput, evidence: &serde_json::Value) ->
         let checks = [
             ("id", written["id"] == fact.id.as_str()),
             ("statement", written["statement"] == fact.statement.as_str()),
-            ("authorship", written["authorship"] == fact.authorship.as_str()),
+            ("seals", written.get("seals").cloned().unwrap_or(serde_json::json!([])) == serde_json::json!(fact.seals)),
             ("path", written["path"] == fact.path.as_str()),
             ("start_line", written["start_line"] == fact.line),
             ("end_line", written["end_line"] == fact.end_line),
@@ -2178,25 +1800,22 @@ fn check_claims_fields(input: &ProvenanceInput, evidence: &serde_json::Value) ->
             return Err(differs(&fact.id, field));
         }
     }
+    // The catalog entries and the seals are the preparation's, as it declared them.
+    let listed = |name: &str| evidence.get(name).cloned().unwrap_or(serde_json::json!([]));
+    if listed("notices") != serde_json::json!(input.composition.notices) {
+        return Err(differs("evidence", "notices"));
+    }
+    if listed("seals") != serde_json::json!(input.composition.seals) {
+        return Err(differs("evidence", "seals"));
+    }
     Ok(())
 }
 
 /// The class and the origin of every field of a query, and U6 with them.
 pub fn build_provenance(input: &ProvenanceInput) -> Result<QueryProvenance, CompositionError> {
     let query: serde_json::Value = serde_json::from_str(input.query_json).map_err(|error| malformed(error.to_string()))?;
-    let representation = input.composed.representation;
     let evidence = &query["evidence"];
-    let (rows, limits, project_written) = match representation {
-        Representation::Prose => {
-            // Several selections need their blocks and one has none: the rows of each shape say so.
-            let single = evidence.get("selections").is_none();
-            let limits = if single { &evidence["evidence_unknowns"] } else { &evidence["selections"][0]["evidence_unknowns"] };
-            let project = input.composition.instructions.is_some().then(|| &query["instructions"]);
-            (Rows::prose(single), limits, project)
-        }
-        Representation::Claims => (Rows::claims(), &evidence["limits"], query.get("project_instructions")),
-    };
-    let mut classifier = Classifier { rows, input, fields: vec![], values: vec![], places: Default::default(), fixed: vec![] };
+    let mut classifier = Classifier { rows: Rows::claims(), input, fields: vec![], values: vec![], places: Default::default(), fixed: vec![] };
     classifier.walk("$", &query, None, None, false)?;
     let Classifier { mut fields, values, fixed, .. } = classifier;
     for (field, values) in fields.iter_mut().zip(&values) {
@@ -2205,28 +1824,16 @@ pub fn build_provenance(input: &ProvenanceInput) -> Result<QueryProvenance, Comp
             field.value_sha256 = Some(json_hash(values)?);
         }
     }
-    match representation {
-        Representation::Prose => check_prose_fields(input, evidence)?,
-        Representation::Claims => check_claims_fields(input, evidence)?,
-    }
+    check_claims_fields(input, evidence)?;
     let (person_text, server_suffixes, prepared_question_sha256) = question_parts(input, &query)?;
-    let limits = if limits.is_null() { vec![] } else { limit_entries(input, &text_list(limits)?)? };
+    let mut written = vec![];
+    for name in ["search_limits", "unknowns"] {
+        if let Some(list) = evidence.get(name) {
+            written.extend(text_list(list)?);
+        }
+    }
+    let limits = limit_entries(input, &written)?;
     let reviewed_facts = reviewed_refs(input)?;
-    // What the project declares, if the caller can tell: the text itself is not vouched for.
-    if let (Some(declared), Some(written)) = (input.project_instructions, project_written) {
-        if written != &serde_json::json!(declared) {
-            return Err(Violation::ProjectInstructionsDiffer.into());
-        }
-    }
-    if input.project_instructions.is_some_and(|declared| !declared.is_empty()) && project_written.is_none() {
-        return Err(Violation::ProjectInstructionsDiffer.into());
-    }
-    // In prose the request's own instructions are what the query has to carry, whoever calls this.
-    if let (Representation::Prose, Some(own)) = (representation, &input.composition.instructions) {
-        if query["instructions"] != serde_json::json!(own) {
-            return Err(Violation::ProjectInstructionsDiffer.into());
-        }
-    }
     Ok(QueryProvenance {
         sha256: sha256_of(input.query_json.as_bytes()),
         code: CodeClass { units: input.composed.units.iter().map(|unit| unit.evidence_id.clone()).collect(), provenance: CodeProvenance::EditionVerified },
@@ -2236,7 +1843,6 @@ pub fn build_provenance(input: &ProvenanceInput) -> Result<QueryProvenance, Comp
         limits,
         reviewed_facts,
         fixed_contract_sha256: json_hash(&fixed)?,
-        project_instructions_sha256: project_written.map(json_hash).transpose()?,
         fields: group_fields(fields),
     })
 }
@@ -2260,8 +1866,6 @@ pub fn check_provenance(recorded: &QueryProvenance, input: &ProvenanceInput) -> 
         "reviewed_facts"
     } else if recorded.fixed_contract_sha256 != now.fixed_contract_sha256 {
         "fixed_contract_sha256"
-    } else if recorded.project_instructions_sha256 != now.project_instructions_sha256 {
-        "project_instructions_sha256"
     } else if recorded.fields != now.fields {
         "fields"
     } else {
@@ -2275,8 +1879,9 @@ pub fn check_provenance(recorded: &QueryProvenance, input: &ProvenanceInput) -> 
 // its own bytes, so it holds no hash of itself and nothing that changes between two equal answers.
 // It says nothing of whether the suggestion was good, and it knows no question.
 
-/// The record's own version; it says nothing of a package's or a selection record's.
-pub const SUGGESTION_RECORD_VERSION: u32 = 1;
+/// The record's own version; it says nothing of a package's or a selection record's. Format 2 has no
+/// measure (step 5a, RD-88), and its gaps and limits are the catalog's.
+pub const SUGGESTION_RECORD_VERSION: u32 = 2;
 
 /// `kind`: names the artifact, so that its `format_version` is not taken for another artifact's.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
@@ -2285,7 +1890,7 @@ pub enum SuggestionRecordKind {
     SuggestionRecord,
 }
 
-/// `format_version` of a suggestion record: 1, and no other number reads as one.
+/// `format_version` of a suggestion record: 2, and no other number reads as one.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(try_from = "u32", into = "u32")]
 pub struct SuggestionRecordVersion;
@@ -2345,19 +1950,6 @@ impl SuggestionInventoryRules {
     }
 }
 
-/// The measure the selection used. `ok` names the execution it was read from; the other two have no
-/// execution to name, and neither says anything of how recent a measure is.
-#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(tag = "read_status", rename_all = "snake_case", deny_unknown_fields)]
-pub enum SuggestionMeasure {
-    Ok { execution: String, execution_sha256: Sha256Hex },
-    /// There was no measure to read.
-    #[serde(rename = "none")]
-    NoMeasure {},
-    /// There was something to read, and it could not be used.
-    Unreadable {},
-}
-
 /// What the suggestion answered, as it was served. Its lists keep the form the selection gives them.
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
 #[serde(deny_unknown_fields)]
@@ -2366,11 +1958,11 @@ pub struct SuggestionOutput {
     pub left_out: Vec<serde_json::Value>,
     pub gaps: Vec<serde_json::Value>,
     pub behavior: Vec<serde_json::Value>,
-    pub measured: bool,
     pub used_bytes: usize,
-    /// Null with no measure.
-    pub coverage: serde_json::Value,
-    pub limits: Vec<String>,
+    /// The gaps of the catalog the selection declares about itself (RD-54, RD-60).
+    pub notices: Vec<serde_json::Value>,
+    /// Seals of the whole suggestion, by their contract names (RD-58).
+    pub seals: Vec<String>,
 }
 
 /// One suggestion, as the server made it. Every field is required, and a field not named here is
@@ -2384,7 +1976,6 @@ pub struct SuggestionRecord {
     pub rules_version: RulesVersion,
     pub input: SuggestionInput,
     pub inventory_rules: SuggestionInventoryRules,
-    pub measure: SuggestionMeasure,
     pub output: SuggestionOutput,
 }
 
@@ -2415,13 +2006,16 @@ impl std::fmt::Display for SuggestionRecordError {
 impl std::error::Error for SuggestionRecordError {}
 
 impl SuggestionRecord {
-    /// A record from what the route answers. `notes` goes to the model and to no record, and the
-    /// budget is the input's; anything else the answer had and this record does not name is refused,
-    /// so that nothing served is left out unnoticed.
-    pub fn new(edition_origin: String, rules_version: &str, input: SuggestionInput, inventory_rules: SuggestionInventoryRules, measure: SuggestionMeasure, answer: &serde_json::Value) -> Result<Self, String> {
+    /// A record from what the route answers. `notes` goes to the model and to no record, `measured`
+    /// and `coverage` are the page's (the measure left the records, RD-88), and the budget is the
+    /// input's; anything else the answer had and this record does not name is refused, so that
+    /// nothing served is left out unnoticed.
+    pub fn new(edition_origin: String, rules_version: &str, input: SuggestionInput, inventory_rules: SuggestionInventoryRules, answer: &serde_json::Value) -> Result<Self, String> {
         let mut output = answer.clone();
         let fields = output.as_object_mut().ok_or("the answer is not an object")?;
-        fields.remove("notes");
+        for name in ["notes", "measured", "coverage"] {
+            fields.remove(name);
+        }
         let budget = fields.remove("budget_bytes");
         if budget.as_ref().and_then(serde_json::Value::as_u64) != Some(input.budget_bytes as u64) {
             return Err(format!("the answer's budget {budget:?} is not the input's {}", input.budget_bytes));
@@ -2434,7 +2028,6 @@ impl SuggestionRecord {
             rules_version: RulesVersion(rules_version.to_owned()),
             input,
             inventory_rules,
-            measure,
             output,
         })
     }
@@ -2465,7 +2058,7 @@ impl SuggestionRecord {
     }
 }
 
-// The selection, format 2: what a client says it gathered for a question, out of which suggestions,
+// The selection, format 3: what a client says it gathered for a question, out of which suggestions,
 // and what a person did with each source. The server takes it as a statement and checks it against
 // the suggestion records it wrote and against the edition: every source in exactly one list, each
 // one's data the data the cited suggestions gave, absorbed in the order the client gave them, the
@@ -2480,14 +2073,18 @@ pub enum SelectionRecordKind {
     SelectionRecord,
 }
 
-/// Why the selection kept a source out, as `envelope::Entry::left_out` names it.
+/// Why the selection kept a source out, as `envelope::Entry::left_out` names it: the catalog's cuts
+/// (RD-54), and `did_not_run`, which only a measure gives and no suggestion reads since step 5a.
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "snake_case")]
 pub enum LeftOutWhy {
+    #[serde(rename = "did_not_run")]
     DidNotRun,
-    Test,
-    Budget,
-    MaxItems,
+    #[serde(rename = "TEST_CODE_LEFT_OUT")]
+    TestCodeLeftOut,
+    #[serde(rename = "BYTE_BUDGET_LIMIT")]
+    ByteBudgetLimit,
+    #[serde(rename = "ITEM_LIMIT")]
+    ItemLimit,
 }
 
 /// How a source first came into the selection, as the page keeps it. `manual` is the client's word.
@@ -2542,6 +2139,8 @@ pub struct SelectionGap {
     pub candidates: Vec<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub count: Option<usize>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub role: String,
 }
 
 /// One source of the selection. Every field is required, and a null is written for what a source
@@ -2588,7 +2187,6 @@ pub struct SelectionInput {
     pub suggestions: Vec<Sha256Hex>,
     pub seeds: Vec<String>,
     pub suggested_from: Vec<String>,
-    pub measured: bool,
     pub budget_bytes: usize,
     pub suggested_bytes: usize,
     pub included_bytes: usize,
@@ -2895,9 +2493,8 @@ pub fn check_selection(input: &SelectionInput, nodes: &[String], suggestions: &[
     if input.gaps != gaps {
         return Err(R::Differs { id: "gaps".into(), what: "the union of the gaps" });
     }
-    let summary: [(&'static str, bool); 4] = [
+    let summary: [(&'static str, bool); 3] = [
         ("suggested_from", input.suggested_from == last.input.nodes),
-        ("measured", input.measured == last.output.measured),
         ("budget_bytes", input.budget_bytes == last.input.budget_bytes),
         ("suggested_bytes", input.suggested_bytes == last.output.used_bytes),
     ];
@@ -2934,7 +2531,6 @@ pub const SELECTION_CHECKS: [SelectionCheck; 8] = [
 #[serde(deny_unknown_fields)]
 pub struct CheckedSuggestion {
     pub sha256: Sha256Hex,
-    pub measure: SuggestionMeasure,
 }
 
 /// What the server checked, and what it computed itself.
@@ -2990,7 +2586,7 @@ pub struct SelectionRecord {
 impl SelectionRecord {
     /// The record of a selection `check_selection` accepted, with the suggestions it cites.
     pub fn new(edition_origin: String, rules_version: &str, received: SelectionInput, suggestions: &[&SuggestionRecord]) -> Self {
-        let checked = received.suggestions.iter().zip(suggestions).map(|(sha256, record)| CheckedSuggestion { sha256: sha256.clone(), measure: record.measure.clone() }).collect();
+        let checked = received.suggestions.iter().zip(suggestions).map(|(sha256, _)| CheckedSuggestion { sha256: sha256.clone() }).collect();
         let decisions = received.lists().into_iter().flat_map(|(_, list)| list.iter())
             .filter_map(|e| Some(DeclaredDecision { id: e.id.clone(), decision: e.decision?, decision_scope: e.decision_scope? })).collect();
         let manual = received.lists().into_iter().flat_map(|(_, list)| list.iter()).filter(|e| e.provenance == SourceProvenance::Manual).map(|e| e.id.clone()).collect();
@@ -3041,17 +2637,6 @@ impl SelectionRecord {
         self.checked_by_server.suggestions.iter().map(|s| s.sha256.clone()).collect()
     }
 
-    /// The measure the selection rested on: the last cited suggestion's, which gave its budget.
-    pub fn selection_basis(&self) -> MeasureSelectionBasis {
-        match self.checked_by_server.suggestions.last() {
-            Some(CheckedSuggestion { sha256, measure }) => match measure {
-                SuggestionMeasure::Ok { execution, execution_sha256 } => MeasureSelectionBasis::Ok { suggestion: sha256.clone(), execution: execution.clone(), execution_sha256: execution_sha256.clone() },
-                SuggestionMeasure::NoMeasure {} => MeasureSelectionBasis::NoMeasure { suggestion: sha256.clone() },
-                SuggestionMeasure::Unreadable {} => MeasureSelectionBasis::Unreadable { suggestion: sha256.clone() },
-            },
-            None => MeasureSelectionBasis::NotRecorded {},
-        }
-    }
 }
 
 // H4, reproduction: each suggestion a question's selection cites, made again by the current code from
@@ -3069,10 +2654,6 @@ impl SelectionRecord {
 pub enum NotReplayable {
     /// No record has the bytes the hash names in this run.
     SuggestionMissing,
-    /// The execution the record read is not there any more.
-    ExecutionMissing,
-    /// The execution is there, with other bytes than the record names.
-    ExecutionDiffers,
     /// The record is of other selection or inventory rules than this code's.
     RulesVersionDiffers,
     /// Same rules, and the suggestion made again is not the recorded one.
@@ -3258,32 +2839,6 @@ pub fn check_structure(package: &EvidencePackage) -> Result<(), PackageCheck> {
             return Err(PackageCheck::Shape { what: "ficha declared_by", id: ficha.reference.0.clone() });
         }
     }
-    // A selection's measure is its last suggestion's; with no selection there is none to name.
-    let basis = &package.measure.selection_basis;
-    let fits = match &package.selection {
-        Some(selection) => {
-            let named = match basis {
-                MeasureSelectionBasis::Ok { suggestion, .. } | MeasureSelectionBasis::NoMeasure { suggestion } | MeasureSelectionBasis::Unreadable { suggestion } => Some(suggestion),
-                MeasureSelectionBasis::NotApplicable {} | MeasureSelectionBasis::NotRecorded {} => None,
-            };
-            named.is_some() && named == selection.suggestions.last()
-        }
-        None => matches!(basis, MeasureSelectionBasis::NotApplicable {} | MeasureSelectionBasis::NotRecorded {}),
-    };
-    if !fits {
-        return Err(PackageCheck::Shape { what: "selection basis", id: String::new() });
-    }
-    // Each format with its own field only. Format 1's value was never worked out, and is not checked
-    // here: making it again (H3) gives what that format wrote. Format 2's is the two readings compared.
-    let measure = &package.measure;
-    let told = match package.format_version {
-        PackageFormat::V1 => measure.measure_divergence.is_none() && measure.measure_diverges.is_some(),
-        PackageFormat::V2 => measure.measure_diverges.is_none()
-            && measure.measure_divergence.as_ref() == Some(&measure_divergence(&measure.at_question, &measure.selection_basis)),
-    };
-    if !told {
-        return Err(PackageCheck::Shape { what: "measure divergence", id: String::new() });
-    }
     Ok(())
 }
 
@@ -3297,7 +2852,7 @@ pub fn check_sources(package: &EvidencePackage, snapshots: &[SnapshotInput]) -> 
         if unit.source_sha256 != bytes || snapshot.sha256 != bytes.as_str() || unit.source_id != snapshot.source_id {
             return Err(PackageCheck::SourceDiffers { unit: id.clone() });
         }
-        let window = normalize_window(snapshot.bytes, unit.window_start_line, unit.window_end_line, package.representation)
+        let window = normalize_window(snapshot.bytes, unit.window_start_line, unit.window_end_line)
             .map_err(|error| PackageCheck::Normalization { unit: id.clone(), error })?;
         let same = window.start_line == unit.start_line && window.end_line == unit.end_line && window.text_sha256 == unit.text_sha256 && window.excerpt_sha256 == unit.excerpt_sha256;
         if !same {

@@ -1,5 +1,6 @@
 //! Bridge from a verified edition and its lexical search to a validated query bundle.
-//! Facts here are structural records (where a declaration is), never answers to the question.
+//! Fichas here are structural records (where a declaration is), never answers to the question.
+//! What the preparation knows it does not know goes out as catalog entries and seals (RD-38, RD-54).
 use crate::{
     evidence::{Composition, DeclaredBy, FichaKind, FichaReason, FichaRef, FichaSeed, LimitInput, LimitProducer, LimitProvenance, ReasonCode, ReasonStatus, TaggedLimit},
     graph::Graph,
@@ -8,7 +9,7 @@ use crate::{
     search::{chain_report, Lexicon, SearchIndex},
     Catalog, Result,
 };
-use librarian_core::catalog::{Id, Notice};
+use librarian_core::catalog::{Id, Notice, Seal};
 use librarian_graph_engine::{prepare_query_formatted, LineFormat, PreparedQuery};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
@@ -31,12 +32,6 @@ pub struct Request {
     /// Context lines as {number, text} with original file lines; false keeps plain strings.
     #[serde(default)]
     pub numbered_lines: bool,
-    /// Consumer explanation policy; None uses the Graph Engine defaults.
-    #[serde(default)]
-    pub instructions: Option<Vec<String>>,
-    /// Editions with diagnostics are incomplete; they are refused unless explicitly accepted.
-    #[serde(default)]
-    pub accept_diagnostics: bool,
     /// Chain step: declarations named by checked answers to an earlier question replace the
     /// lexical search; `top`, `hits` and `lexicon` are then unused.
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -92,7 +87,9 @@ pub struct Target {
 pub struct ReviewedFact {
     pub id: String,
     pub statement: String,
-    pub authorship: String,
+    /// Seals of the fact (`FACTS_APPROVED_BY_AGENT`). None says who reviewed it (RD-65).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub seals: Vec<String>,
     pub path: String,
     pub line: usize,
     pub end_line: usize,
@@ -117,9 +114,6 @@ pub struct Prepared {
 }
 
 pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
-    if !catalog.diagnostics.is_empty() && !request.accept_diagnostics {
-        return Err(Notice::new(Id::InvalidRequest).with("check", "edition_has_diagnostics").with("diagnostics", catalog.diagnostics.len()).into());
-    }
     let (report, chosen) = match &request.targets {
         Some(targets) => {
             let mut ids = targets.iter().map(|t| resolve(catalog, t)).collect::<Result<Vec<_>>>()?;
@@ -179,7 +173,6 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
     let mut search = serde_json::to_vec_pretty(&report)?;
     search.push(b'\n');
 
-    let profile = &catalog.manifest.extractor;
     let mut sources: Vec<(String, &crate::Source)> = vec![];
     let mut facts = vec![];
     let mut seeds = vec![];
@@ -195,24 +188,12 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
             }
         };
         let chunk = &catalog.chunks[&symbol.chunk_id];
-        let mut statement = format!(
-            "{} `{}` declarado em {}, linhas {}–{}.",
-            symbol.kind, symbol.qualified_name, source.path, chunk.start_line, chunk.end_line
-        );
-        let added = report.owner_context.iter().flat_map(|c| &c.added).find(|a| a.symbol_id == hit.symbol_id);
-        if let Some(added) = added {
-            statement.push(' ');
-            statement.push_str(&owner_statement(added));
-        }
         facts.push(json!({
             "id": format!("E{}", index + 1),
-            "statement": statement,
-            "authorship": format!("{profile}: registro estrutural da edition verificada"),
             "source_id": source_key,
             "line": chunk.start_line,
             "end_line": chunk.end_line,
         }));
-        let authorship = format!("{profile}: registro estrutural da edition verificada");
         let added: Vec<&Added> = report.owner_context.iter().flat_map(|c| &c.added).filter(|a| a.symbol_id == hit.symbol_id).collect();
         let reasons = added_reasons(&added);
         seeds.push(FichaSeed {
@@ -227,8 +208,6 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
             path: source.path.clone(),
             start_line: chunk.start_line,
             end_line: chunk.end_line,
-            statement,
-            authorship,
             // A search's reasons say which terms matched, and no code of the contract says that.
             reason_status: if reasons.is_empty() { ReasonStatus::NotRecorded } else { ReasonStatus::ServerRecorded },
             reasons,
@@ -253,12 +232,8 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
                 key
             }
         };
-        let statement = format!("Topo de {path}, linhas {start}–{end}: as linhas antes da primeira declaração do arquivo (imports e definições do módulo).");
-        let authorship = format!("{profile}: registro estrutural da edition verificada");
         facts.push(json!({
             "id": format!("E{}", chosen + n + 1),
-            "statement": statement,
-            "authorship": authorship,
             "source_id": source_key,
             "line": start,
             "end_line": end,
@@ -275,8 +250,6 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
             path: source.path.clone(),
             start_line: start,
             end_line: end,
-            statement,
-            authorship,
             reasons: vec![],
             reason_status: ReasonStatus::NotRecorded,
             declared_by: DeclaredBy::Client,
@@ -286,7 +259,7 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
         let inside = report.hits.iter().take(chosen).any(|h| {
             h.path == fact.path && h.start_line <= fact.line && fact.end_line <= h.end_line
         });
-        if !fact.id.starts_with('F') || fact.statement.trim().is_empty() || fact.end_line < fact.line || !inside {
+        if !fact.id.starts_with('F') || fact.statement.trim().is_empty() || fact.end_line < fact.line || !inside || fact.seals.iter().any(|s| Seal::parse(s).is_none()) {
             return Err(Notice::new(Id::InvalidRequest).with("check", "reviewed_fact").with("fact", fact.id.as_str()).into());
         }
         for quote in &fact.citations {
@@ -298,14 +271,17 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
             .find(|(_, s)| s.path == fact.path)
             .map(|(k, s)| (k.clone(), *s))
             .ok_or(Notice::new(Id::InvalidRequest).with("check", "reviewed_fact_source").with("fact", fact.id.as_str()))?;
-        facts.push(json!({
+        let mut written = json!({
             "id": fact.id,
             "statement": fact.statement,
-            "authorship": fact.authorship,
             "source_id": key,
             "line": fact.line,
             "end_line": fact.end_line,
-        }));
+        });
+        if !fact.seals.is_empty() {
+            written["seals"] = json!(fact.seals);
+        }
+        facts.push(written);
         seeds.push(FichaSeed {
             reference: FichaRef(fact.id.clone()),
             kind: FichaKind::ReviewedFact,
@@ -318,8 +294,6 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
             path: source.path.clone(),
             start_line: fact.line,
             end_line: fact.end_line,
-            statement: fact.statement.clone(),
-            authorship: fact.authorship.clone(),
             reasons: vec![],
             reason_status: ReasonStatus::NotRecorded,
             declared_by: DeclaredBy::Server,
@@ -339,75 +313,46 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
             })
         })
         .collect();
+    // The search's own lines, as it wrote them (frozen, RD-27, RD-92), then the client's notes.
     let mut limits = report_limits(catalog, request, &report);
-    let tagged = |text: String, producer, input, provenance| TaggedLimit { text, producer, input, rule_version: None, provenance };
-    let (fixed, generated) = (LimitProvenance::SystemFixed, LimitProvenance::SystemGenerated);
-    limits.push(tagged(
-        "Fichas descrevem onde estão declarações; não respondem à pergunta nem afirmam comportamento."
-            .into(),
-        LimitProducer::FichaNature,
-        LimitInput::None,
-        fixed,
-    ));
+    let notes: Vec<TaggedLimit> = request.notes.iter().map(|note| TaggedLimit { text: note.clone(), producer: LimitProducer::RequestNotes, input: LimitInput::Client, rule_version: None, provenance: LimitProvenance::UnverifiedClientText }).collect();
+    // What the preparation knows it does not know: catalog entries and seals, never text (RD-38).
+    let mut notices: Vec<Value> = vec![];
+    let mut seals: Vec<&str> = vec![];
     if let Some(context) = &report.owner_context {
-        let owner = |text: String, provenance| tagged(text, LimitProducer::OwnerContext, LimitInput::SearchReport, provenance);
-        limits.push(owner(
-            "Contexto do dono: o tipo é a declaração que contém o método ou o tipo cujo nome ela escreve, e quem escreve os campos vem de atribuições pelo próprio receptor (por exemplo `self.campo = …`) e de literais do tipo; nada foi resolvido pelo compilador."
-                .into(),
-            fixed,
-        ));
+        // The owner, the writers and the calls come from written names; nothing was resolved.
+        seals.push(Seal::WrittenNamesOnly.as_str());
         if context.not_followed_total > 0 {
-            limits.push(owner(format!(
-                "{} escritas de campos lidos por outro receptor (por exemplo `x.campo = …`) não foram seguidas: o tipo do receptor não é conhecido. Estão listadas no search.json.",
-                context.not_followed_total
-            ), generated));
-        }
-        if context.added.iter().any(|a| a.reason == "called") {
-            limits.push(owner(
-                "Declarações chamadas pelo alvo entram quando a chamada tem uma só declaração com esse nome, ou uma no mesmo bloco pelo próprio receptor; homônimos ficam de fora. Nada foi resolvido pelo compilador."
-                    .into(),
-                fixed,
-            ));
+            notices.push(Notice::new(Id::FieldWriteReceiverUnknown).with("count", context.not_followed_total).to_json());
         }
         if context.truncated {
-            limits.push(owner(format!("Contexto do dono truncado em {} declarações.", crate::owner::MAX_ADDED), generated));
+            notices.push(Notice::new(Id::OwnerContextLimit).with("limit", crate::owner::MAX_ADDED).to_json());
         }
-        limits.extend(context.notes.iter().map(|note| owner(note.clone(), generated)));
+        for note in &context.notes {
+            notices.push(Notice::new(Id::AboveCandidateLimit).with("what", "owner_type").with("target", note.target.as_str()).with("written_type", note.written_type.as_str()).with("count", note.count).to_json());
+        }
     }
-    if !request.reviewed_facts.is_empty() {
-        limits.push(tagged(
-            "Fichas F são afirmações de uma pergunta anterior revisadas por uma pessoa, com os trechos conferidos contra esta edition; não são registros estruturais."
-                .into(),
-            LimitProducer::ReviewedNote,
-            LimitInput::Request,
-            fixed,
-        ));
+    // A file the extractor could not read: its declarations are missing, and the question goes on.
+    for diagnostic in &catalog.diagnostics {
+        let path = catalog.sources.get(&diagnostic.source_id).map_or(diagnostic.source_id.as_str(), |source| source.path.as_str());
+        notices.push(Notice::new(Id::FileNotRead).with("path", path).with("code", diagnostic.code.as_str()).with("message", diagnostic.message.as_str()).to_json());
     }
-    if !request.headers.is_empty() {
-        limits.push(tagged(
-            "Topos de arquivo são faixas de linhas antes da primeira declaração, não declarações: servem para ver e mudar imports."
-                .into(),
-            LimitProducer::HeaderNote,
-            LimitInput::Request,
-            fixed,
-        ));
-    }
-    if !catalog.diagnostics.is_empty() {
-        limits.push(tagged(
-            format!("Edition com {} diagnósticos: extração incompleta em algumas fontes.", catalog.diagnostics.len()),
-            LimitProducer::Diagnostics,
-            LimitInput::Edition,
-            generated,
-        ));
-    }
-    limits.extend(request.notes.iter().map(|note| tagged(note.clone(), LimitProducer::RequestNotes, LimitInput::Client, LimitProvenance::UnverifiedClientText)));
-    let unknowns: Vec<&str> = limits.iter().map(|limit| limit.text.as_str()).collect();
-    let dossier = serde_json::to_string_pretty(&json!({
+    let search_limits: Vec<&str> = limits.iter().map(|limit| limit.text.as_str()).collect();
+    let unknowns: Vec<&str> = notes.iter().map(|note| note.text.as_str()).collect();
+    let mut dossier = json!({
         "id": format!("{}:{}", if request.targets.is_some() { "chain" } else { "search" }, hash(&search)),
         "unknowns": unknowns,
         "sources": sources,
         "facts": facts,
-    }))?;
+    });
+    // As the evidence reads them: a list with nothing in it is not written.
+    for (field, list) in [("notices", json!(notices)), ("seals", json!(seals)), ("search_limits", json!(search_limits))] {
+        if list.as_array().is_some_and(|l| !l.is_empty()) {
+            dossier[field] = list;
+        }
+    }
+    let dossier = serde_json::to_string_pretty(&dossier)?;
+    limits.extend(notes);
     let mut fact_ids: Vec<String> = (1..=chosen + request.headers.len()).map(|i| format!("E{i}")).collect();
     fact_ids.extend(request.reviewed_facts.iter().map(|f| f.id.clone()));
     let fact_ids: Vec<&str> = fact_ids.iter().map(String::as_str).collect();
@@ -421,15 +366,17 @@ pub fn prepare(catalog: &Catalog, request: &Request) -> Result<Prepared> {
         Some(&request.question),
         &fact_ids,
         request.radius,
-        request.instructions.as_deref(),
         format,
         |source| check_source(catalog, source),
     )?;
+    // The seals of the whole evidence as each selection carries them, the graph engine's own first.
+    let whole = librarian_graph_engine::whole_evidence(query.evidence());
+    let seals: Vec<String> = serde_json::from_value(whole["evidence_seals"].clone())?;
     Ok(Prepared {
         search,
         dossier,
         query,
-        composition: Composition { radius: request.radius, fichas: seeds, limits, reviewed: request.reviewed_facts.clone(), instructions: request.instructions.clone() },
+        composition: Composition { radius: request.radius, fichas: seeds, limits, notices, seals, reviewed: request.reviewed_facts.clone() },
     })
 }
 
@@ -478,67 +425,6 @@ fn added_reasons(added: &[&Added]) -> Vec<FichaReason> {
             })
         })
         .collect()
-}
-
-/// Why an owner-context declaration is in the step, with the lines where the link is written.
-fn owner_statement(added: &Added) -> String {
-    let fields = added.fields.iter().map(|f| format!("`{f}`")).collect::<Vec<_>>().join(", ");
-    let lines = added.evidence.iter().map(|e| e.start_line.to_string()).collect::<Vec<_>>().join(", ");
-    let lines = format!("{} {lines}", if added.evidence.len() == 1 { "linha" } else { "linhas" });
-    let read = if fields.is_empty() { "nenhum".to_owned() } else { fields.clone() };
-    // Step 2.3b: an instantiation (DEC-39) or a decorator's call (DEC-40) is not "called by" the
-    // target; it says what the link is. A plain call keeps the texts below.
-    if let (true, Some(relation)) = (added.reason == "called", added.relation.as_deref()) {
-        let target = &added.for_target;
-        let why = match added.resolution.as_str() {
-            "receiver" => "é a declaração de mesmo nome no mesmo bloco, pelo próprio receptor",
-            "type" => "é a declaração com esse nome do tipo escrito do receptor",
-            "import" => "é a única declaração com esse nome no módulo importado",
-            _ => "é a única declaração com esse nome na edition",
-        };
-        return match relation {
-            "instantiates" => format!(
-                "Instanciada por `{target}` ({lines}): {why}. A chamada constrói um valor dela; o que roda é o `__init__` que ela declara, se declarar, e não o corpo dela."
-            ),
-            _ => format!(
-                "Decorador de `{target}` ({lines}): {why}. A chamada roda quando a declaração de `{target}` é executada (numa declaração de topo, ao carregar o módulo), não quando `{target}` é chamada; o que ela devolve envolve `{target}`."
-            ),
-        };
-    }
-    match (added.reason.as_str(), added.resolution.as_str()) {
-        ("called", "receiver") => format!(
-            "Chamada por `{}` pelo próprio receptor ({lines}): é a declaração de mesmo nome no mesmo bloco.",
-            added.for_target
-        ),
-        ("called", "type") => format!(
-            "Chamada por `{}` ({lines}): é o método com esse nome do tipo escrito do receptor.",
-            added.for_target
-        ),
-        ("called", "trait_default") => format!(
-            "Chamada por `{}` ({lines}): o tipo escrito do receptor não define esse método; é o padrão do trait que ele implementa.",
-            added.for_target
-        ),
-        ("called", _) => format!(
-            "Chamada por `{}` ({lines}): é a única declaração com esse nome na edition.",
-            added.for_target
-        ),
-        ("owner_type", "container") => format!(
-            "Contexto do dono: declaração que contém `{}`; campos que ele lê: {read}.",
-            added.for_target
-        ),
-        ("owner_type", _) => format!(
-            "Contexto do dono: tipo com o nome escrito no bloco que contém `{}` ({lines}); campos que ele lê: {read}.",
-            added.for_target
-        ),
-        (_, "owner_literal") => format!(
-            "Contexto do dono: preenche {fields} num literal do tipo ({lines}); `{}` lê esses campos.",
-            added.for_target
-        ),
-        _ => format!(
-            "Contexto do dono: escreve {fields} pelo próprio receptor ({lines}); `{}` lê esses campos.",
-            added.for_target
-        ),
-    }
 }
 
 /// The declaration a target names: same file, same name, its chunk covering the declaration

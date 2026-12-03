@@ -292,7 +292,7 @@ fn what_did_not_run_stays_out_but_a_cold_constructor_stays_in() {
     let selection = envelope::select(&catalog, &candidates, Some(&counted), envelope::BUDGET_BYTES, 16);
     // The loader calls it and did not run; the test is left to the gate even though it builds a Mat4.
     assert_eq!(out(&selection, "load").as_deref(), Some("did_not_run"));
-    assert_eq!(out(&selection, "invert_checks").as_deref(), Some("test"));
+    assert_eq!(out(&selection, "invert_checks").as_deref(), Some("TEST_CODE_LEFT_OUT"));
     assert!(selected(&selection).contains(&("impl Shape::trace", "path")));
 }
 
@@ -304,7 +304,9 @@ fn without_a_measure_the_structure_decides_and_says_so() {
     let selection = envelope::select(&catalog, &candidates, None, envelope::BUDGET_BYTES, 16);
     assert!(!selection.measured);
     assert!(selected(&selection).contains(&("load", "path")));
-    assert!(selection.limits.iter().any(|l| l.starts_with("No measure")));
+    // Behavior is what the graph sees: the selection says so as a catalog entry, never as text (step 5a).
+    assert_eq!(selection.notices, vec![librarian_core::catalog::Notice::new(librarian_core::catalog::Id::BehaviorNotExtracted).to_json()]);
+    assert_eq!(selection.seals, ["WRITTEN_NAMES_ONLY"]);
 }
 
 #[test]
@@ -315,12 +317,16 @@ fn the_budget_cuts_by_role_and_never_the_chosen_ones() {
     // Too small for anything: the chosen declaration goes anyway, and each other says why it stayed out.
     let selection = envelope::select(&catalog, &candidates, None, 1, 16);
     assert_eq!(selected(&selection), [("impl Shape::trace", "target")]);
-    assert!(selection.left_out.iter().all(|e| e.left_out.as_deref() == Some("budget")), "{:#?}", selection.left_out);
+    assert!(selection.left_out.iter().all(|e| e.left_out.as_deref() == Some("BYTE_BUDGET_LIMIT")), "{:#?}", selection.left_out);
     // The count still caps a selection, and what is big does not block what fits after it.
     let capped = envelope::select(&catalog, &candidates, None, envelope::BUDGET_BYTES, 2);
     assert_eq!(capped.items.len(), 2);
-    assert!(capped.left_out.iter().any(|e| e.left_out.as_deref() == Some("max_items")));
+    assert!(capped.left_out.iter().any(|e| e.left_out.as_deref() == Some("ITEM_LIMIT")));
     assert_eq!(capped.items.len() + capped.left_out.len(), candidates.items.len());
+    // The cut says its limit as data, once, as the owner context's does (step 5a); a budget cut does not.
+    let cuts: Vec<&serde_json::Value> = capped.notices.iter().filter(|n| n["id"] == "ITEM_LIMIT").collect();
+    assert_eq!(cuts, [&serde_json::json!({ "id": "ITEM_LIMIT", "kind": "cut", "message": "Left out: the item limit was reached.", "details": { "limit": 2 } })]);
+    assert!(selection.notices.iter().all(|n| n["id"] != "ITEM_LIMIT"), "{:#?}", selection.notices);
 }
 
 /// Two shapes with the same method name, a field written through a receiver nobody can type, and
@@ -364,12 +370,17 @@ fn gaps<'a>(candidates: &'a envelope::Candidates, code: &str) -> Vec<&'a envelop
     candidates.gaps.iter().filter(|g| g.code == code).collect()
 }
 
+/// A call whose written name matches several declarations: listed, or past the graph's cap.
+fn homonyms(candidates: &envelope::Candidates) -> Vec<&envelope::Gap> {
+    candidates.gaps.iter().filter(|g| g.code == "SAME_NAME_CANDIDATES" || g.code == "ABOVE_CANDIDATE_LIMIT").collect()
+}
+
 #[test]
 fn a_call_with_homonyms_is_a_gap_until_the_measure_settles_it() {
     let (_project, catalog) = scene();
     let chosen = [id(&catalog, "impl Scene::sum")];
     let open = envelope::candidates(&catalog, &chosen, None).unwrap();
-    let found = gaps(&open, "homonym_call");
+    let found = gaps(&open, "SAME_NAME_CANDIDATES");
     let call = found.iter().find(|g| g.text.contains("area_of")).unwrap_or_else(|| panic!("{:#?}", open.gaps));
     assert_eq!(call.candidates.len(), 2);
     assert_eq!(call.line, Some(13));
@@ -378,21 +389,21 @@ fn a_call_with_homonyms_is_a_gap_until_the_measure_settles_it() {
     // Only Disk's ran: it comes in as a cost, and the gap closes.
     let counted = measure(&catalog, &[("impl Disk::area_of", 10.), ("impl Square::area_of", 0.), ("impl Scene::sum", 1.)]);
     let settled = envelope::candidates(&catalog, &chosen, Some(&counted)).unwrap();
-    assert!(!gaps(&settled, "homonym_call").iter().any(|g| g.text.contains("area_of")), "{:#?}", settled.gaps);
+    assert!(!homonyms(&settled).iter().any(|g| g.text.contains("area_of")), "{:#?}", settled.gaps);
     let selection = envelope::select(&catalog, &settled, Some(&counted), envelope::BUDGET_BYTES, 16);
     assert!(selected(&selection).contains(&("impl Disk::area_of", "cost")), "{:#?}", selected(&selection));
 
     // Both ran: it stays a gap, naming the two that ran.
     let both = measure(&catalog, &[("impl Disk::area_of", 10.), ("impl Square::area_of", 3.), ("impl Scene::sum", 1.)]);
     let open = envelope::candidates(&catalog, &chosen, Some(&both)).unwrap();
-    assert_eq!(gaps(&open, "homonym_call").iter().find(|g| g.text.contains("area_of")).unwrap().candidates.len(), 2);
+    assert_eq!(gaps(&open, "SAME_NAME_CANDIDATES").iter().find(|g| g.text.contains("area_of")).unwrap().candidates.len(), 2);
 
     // One ran and the other was never counted: the selection settles it all the same, though the
     // measure says nothing about the other one. Known and kept as it is; the page's flowchart asks
     // for more before settling. This holds the behavior in place, it does not endorse it.
     let uncounted = measure(&catalog, &[("impl Disk::area_of", 10.), ("impl Scene::sum", 1.)]);
     let settled = envelope::candidates(&catalog, &chosen, Some(&uncounted)).unwrap();
-    assert!(!gaps(&settled, "homonym_call").iter().any(|g| g.text.contains("area_of")), "{:#?}", settled.gaps);
+    assert!(!homonyms(&settled).iter().any(|g| g.text.contains("area_of")), "{:#?}", settled.gaps);
     assert!(selected(&envelope::select(&catalog, &settled, Some(&uncounted), envelope::BUDGET_BYTES, 16)).contains(&("impl Disk::area_of", "cost")));
 }
 
@@ -405,7 +416,7 @@ fn a_call_settled_by_the_receivers_type_is_called_not_a_gap() {
     let catalog = project.edition();
     let chosen = [id(&catalog, "impl Scene::sum")];
     let open = envelope::candidates(&catalog, &chosen, None).unwrap();
-    assert!(!gaps(&open, "homonym_call").iter().any(|g| g.text.contains("area_of")), "{:#?}", open.gaps);
+    assert!(!homonyms(&open).iter().any(|g| g.text.contains("area_of")), "{:#?}", open.gaps);
     let disk = open.items.iter().find(|i| i.name.ends_with("area_of")).unwrap_or_else(|| panic!("{:#?}", open.items));
     assert_eq!(disk.id, id(&catalog, "impl Disk::area_of"));
     assert!(disk.reasons.iter().any(|r| r.code == "called"), "{:#?}", disk.reasons);
@@ -418,13 +429,14 @@ fn a_cut_origin_is_a_gap_and_behavior_says_what_is_written() {
     let candidates = envelope::candidates(&catalog, &chosen, None).unwrap();
     // No budget: the owner type stays out, and that is said.
     let cut = envelope::select(&catalog, &candidates, None, 1, 16);
-    assert!(cut.gaps.iter().any(|g| g.code == "origin_left_out" && g.text == "Scene"), "{:#?}", cut.gaps);
+    // An origin left out is the cut that left it out, with its role (step 5a): here the budget.
+    assert!(cut.gaps.iter().any(|g| g.code == "BYTE_BUDGET_LIMIT" && g.role == "origin" && g.text == "Scene"), "{:#?}", cut.gaps);
 
     // A receiver nobody can type: one gap for the field, with the write it saw.
-    let unfollowed = gaps(&candidates, "write_not_followed");
+    let unfollowed = gaps(&candidates, "FIELD_WRITE_RECEIVER_UNKNOWN");
     assert!(unfollowed.iter().any(|g| g.for_target == "total" && g.text.contains("c.total") && g.count == Some(1)), "{:#?}", candidates.gaps);
     let selection = envelope::select(&catalog, &candidates, None, envelope::BUDGET_BYTES, 16);
-    assert!(!selection.gaps.iter().any(|g| g.code == "origin_left_out"));
+    assert!(!selection.gaps.iter().any(|g| g.role == "origin"));
     let found = librarian_ingest::inventory::inventory(&catalog, &Default::default()).unwrap();
     let written = envelope::behavior(&catalog, &found, &selection);
     let kinds = |kind: &str| written.iter().filter(|b| b.kind == kind).map(|b| b.line).collect::<Vec<_>>();

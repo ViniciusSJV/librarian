@@ -2,6 +2,7 @@
 //! occurrences; a chain step with owner context brings a method's owner type and the
 //! declarations that write the fields it reads. All by written names, never resolved.
 use librarian_ingest::{
+    evidence::ReasonCode,
     generate, generate_with_profile,
     graph::{v2, Graph},
     prepare::{self, Request},
@@ -226,15 +227,21 @@ fn owner_context_brings_the_type_and_the_writers_of_read_fields() {
     assert_eq!(listed, ["c.transform", "s.transform"]);
     assert_eq!(context["truncated"], false);
 
-    // The dossier: one structural fact per declaration, saying why it is there.
+    // The dossier: one structural fact per declaration, with no sentence since step 5a (RD-38). Why
+    // each one is there is the owner context above and the reasons of its ficha; the writes through
+    // other receivers are a gap of the catalog, by count.
     let dossier: Value = serde_json::from_str(&prepared.dossier).unwrap();
-    let statements: Vec<&str> = dossier["facts"].as_array().unwrap().iter().map(|f| f["statement"].as_str().unwrap()).collect();
-    assert_eq!(statements.len(), 5);
-    assert!(statements[0].starts_with("method `impl Camera::ray`") && !statements[0].contains("Contexto do dono"));
-    assert!(statements[1].contains("struct `Camera`") && statements[1].contains("campos que ele lê: `pixel_size`, `transform`"));
-    assert!(statements[3].contains("escreve `transform` pelo próprio receptor (linha 25)"));
-    let unknowns = dossier["unknowns"].to_string();
-    assert!(unknowns.contains("Contexto do dono") && unknowns.contains("2 escritas"));
+    let facts = dossier["facts"].as_array().unwrap();
+    assert_eq!(facts.len(), 5);
+    assert!(facts.iter().all(|f| f.get("statement").is_none()), "{dossier:#}");
+    let reasons: Vec<Vec<(ReasonCode, Vec<String>, Vec<usize>)>> = prepared.composition.fichas.iter()
+        .map(|f| f.reasons.iter().map(|r| (r.code, r.fields.clone(), r.lines.clone())).collect()).collect();
+    assert!(reasons[0].is_empty(), "the target is not there for a reason of the owner context");
+    assert_eq!(reasons[1], [(ReasonCode::OwnerType, vec!["pixel_size".to_owned(), "transform".to_owned()], vec![20])]);
+    assert_eq!(reasons[3], [(ReasonCode::FieldWriter, vec!["transform".to_owned()], vec![25])]);
+    assert_eq!(dossier["notices"], json!([{ "details": { "count": 2 }, "id": "FIELD_WRITE_RECEIVER_UNKNOWN", "kind": "gap",
+        "message": "The field is also written through receivers of unknown type." }]));
+    assert_eq!(dossier["unknowns"], json!([]));
     assert_eq!(prepared.query.selected_fact_ids(), ["E1", "E2", "E3", "E4", "E5"]);
 
     // Written and verified like any chain step; without the option the step is unchanged.
@@ -297,7 +304,10 @@ fn callees_bring_what_the_target_calls_without_ambiguity() {
     assert_eq!(added.last().unwrap()["evidence"][0]["start_line"], 33);
     assert!(search["limits"].to_string().contains("Called declarations"));
     let dossier: Value = serde_json::from_str(&prepared.dossier).unwrap();
-    assert!(dossier["facts"].to_string().contains("Chamada por `impl Camera::ray`"));
+    // Called by the target, at the call's line: the ficha's reason, with no sentence (step 5a).
+    assert!(!dossier["facts"].to_string().contains("statement"));
+    let last = prepared.composition.fichas.last().unwrap();
+    assert_eq!(last.reasons.iter().map(|r| (r.code, r.for_target.as_str(), r.lines.clone())).collect::<Vec<_>>(), [(ReasonCode::Called, "impl Camera::ray", vec![33])]);
     // Written and verified like any chain step; the option needs the owner context.
     let dir = project.0.join("prepared-callees");
     prepare::write(&catalog, &serde_json::to_vec_pretty(&request).unwrap(), &dir).unwrap();

@@ -2,21 +2,19 @@ use librarian_llm_engine::claims::{self, Context};
 use serde_json::{json, Value};
 
 #[test]
-fn the_response_schema_follows_the_policy() {
-    // Step 1 (RD-5, RD-11): the transport to a model left; what stays is the query's own schema.
-    let q = claims::query(&context(), "Where?").unwrap();
-    let value: Value = serde_json::from_str(&q).unwrap();
-    assert_eq!(
-        value["response_schema"]["properties"]["claims"]["items"]["properties"]["kind"]["enum"],
-        json!(["FACT", "LACUNA"])
-    );
+fn the_query_names_the_answer_schema_and_carries_the_permissions() {
+    // Step 5a (D2): the schema of the answer is named, not embedded, and what the answer may carry
+    // goes in the contract's form (`answer_permissions`); no instruction to a model goes in.
+    let value: Value = serde_json::from_str(&claims::query(&context(), "Where?").unwrap()).unwrap();
+    assert_eq!(value["answer_schema"], json!(claims::ANSWER_SCHEMA));
+    assert_eq!(value["answer_permissions"], json!({"inference": false, "hypothesis": false, "edits": false}));
+    for gone in ["response_schema", "instructions", "policy", "language", "project_instructions"] {
+        assert!(value.get(gone).is_none(), "{gone}");
+    }
     let mut c = context();
-    c.policy.allow_hypothesis = true;
-    let schema = claims::response_schema(&c.policy);
-    assert_eq!(
-        schema["properties"]["claims"]["items"]["properties"]["kind"]["enum"],
-        json!(["FACT", "LACUNA", "HYPOTHESIS"])
-    );
+    c.answer_permissions.hypothesis = true;
+    let value: Value = serde_json::from_str(&claims::query(&c, "Where?").unwrap()).unwrap();
+    assert_eq!(value["answer_permissions"]["hypothesis"], true);
 }
 
 #[test]
@@ -62,13 +60,13 @@ fn cli_rejects_original_prose_preserves_input_and_refuses_overwrite() {
 }
 
 fn context() -> Context {
-    serde_json::from_value(json!({"schema_version":1,"policy":{"allow_inference":false,"allow_hypothesis":false},"evidence":[{"id":"E1","path":"sample.rs","start_line":5,"end_line":6,"excerpt":"let x = 1;\r\nuse_value(x);\r\n"}]})).unwrap()
+    serde_json::from_value(json!({"schema_version":1,"answer_permissions":{"inference":false,"hypothesis":false,"edits":false},"evidence":[{"id":"E1","path":"sample.rs","start_line":5,"end_line":6,"excerpt":"let x = 1;\r\nuse_value(x);\r\n"}]})).unwrap()
 }
 
 fn located() -> (Context, Value) {
     let c = serde_json::from_value(json!({
         "schema_version":1,"require_location":true,
-        "policy":{"allow_inference":false,"allow_hypothesis":false},
+        "answer_permissions":{"inference":false,"hypothesis":false,"edits":false},
         "evidence":[{"id":"S","path":"other.lang","start_line":10,"end_line":14,
             "excerpt":"function first() {\n  act();\n}\nfunction second() {\n}",
             "symbols":[{"name":"first","declaration_line":10,"name_column":10,"end_line":12},
@@ -91,13 +89,9 @@ fn location_is_generic_and_still_not_semantic_approval() {
     assert!(!report.accepted);
     assert_eq!(report.semantic_status, "pending");
     let query: Value = serde_json::from_str(&claims::query(&c, "Where?").unwrap()).unwrap();
+    // The query says a location is required; the schema it names says how (step 5a, D2).
     assert_eq!(query["require_location"], true);
-    assert!(
-        query["response_schema"]["properties"]["claims"]["items"]["required"]
-            .as_array()
-            .unwrap()
-            .contains(&json!("location"))
-    );
+    assert_eq!(query["answer_schema"], json!(claims::ANSWER_SCHEMA));
 }
 
 #[test]
@@ -298,14 +292,14 @@ fn permissions_are_independent_and_require_supporting_fields() {
     r["claims"][0]["kind"] = json!("INFERENCE");
     assert!(codes(&context(), &r).contains(&"PERMISSION_NOT_GRANTED:inference".into()));
     let mut c = context();
-    c.policy.allow_inference = true;
+    c.answer_permissions.inference = true;
     assert_eq!(codes(&c, &r), vec!["MISSING_PREMISES"]);
     r["claims"][0]["premises"] = json!(["Explicit premise"]);
     assert!(codes(&c, &r).is_empty());
     r["claims"][0]["kind"] = json!("HYPOTHESIS");
     r["claims"][0]["premises"] = json!([]);
     assert!(codes(&c, &r).contains(&"PERMISSION_NOT_GRANTED:hypothesis".into()));
-    c.policy.allow_hypothesis = true;
+    c.answer_permissions.hypothesis = true;
     assert_eq!(codes(&c, &r), vec!["MISSING_VERIFICATION_PLAN"]);
     r["claims"][0]["verification_plan"] = json!("Inspect another selected source.");
     assert!(codes(&c, &r).is_empty());
@@ -352,7 +346,7 @@ fn rejects_invalid_context_and_preserves_query_selection() {
     let query = claims::query(&c, "Where?").unwrap();
     let q: Value = serde_json::from_str(&query).unwrap();
     assert_eq!(q["evidence"]["items"][0]["excerpt"], c.evidence[0].excerpt);
-    assert_eq!(q["policy"]["allow_inference"], false);
+    assert_eq!(q["answer_permissions"]["inference"], false);
     assert_eq!(
         q["evidence"]["line_map"][0]["lines"],
         json!([
@@ -360,7 +354,7 @@ fn rejects_invalid_context_and_preserves_query_selection() {
             {"number":6,"text":"use_value(x);"}
         ])
     );
-    assert!(q["response_schema"].is_object());
+    assert_eq!(q["answer_schema"], json!(claims::ANSWER_SCHEMA));
 }
 
 #[test]
@@ -392,24 +386,25 @@ fn historical_camera_failures_remain_semantically_unapproved_even_with_valid_cit
 }
 
 #[test]
-fn limits_and_project_instructions_are_added_only_when_present() {
+fn notices_seals_and_limits_are_added_only_when_present() {
     let plain: Value = serde_json::from_str(&claims::query(&context(), "Where?").unwrap()).unwrap();
-    assert!(plain["evidence"].get("limits").is_none());
-    assert!(plain.get("project_instructions").is_none());
+    for part in ["notices", "seals", "search_limits", "unknowns", "limits"] {
+        assert!(plain["evidence"].get(part).is_none(), "{part}");
+    }
     let mut c = context();
-    c.limits = vec!["Edition com 2 diagnósticos.".into()];
-    c.project_instructions = vec!["Cite o arquivo.".into()];
+    let notice = json!({"id": "FILE_NOT_READ", "kind": "gap", "message": "A file was not read.", "details": {"path": "a.py", "code": "SYNTAX", "message": "x"}});
+    c.notices = vec![notice.clone()];
+    c.seals = vec!["WRITTEN_NAMES_ONLY".into()];
+    c.search_limits = vec!["Lexical candidates, not a semantic answer.".into()];
+    c.unknowns = vec!["Nota do cliente.".into()];
     let q: Value = serde_json::from_str(&claims::query(&c, "Where?").unwrap()).unwrap();
-    assert_eq!(q["evidence"]["limits"], json!(["Edition com 2 diagnósticos."]));
-    assert_eq!(q["project_instructions"], json!(["Cite o arquivo."]));
-    // The fixed contract keeps its order; the notes about the extra parts come after it.
-    let fixed = plain["instructions"].as_array().unwrap();
-    let extended = q["instructions"].as_array().unwrap();
-    assert_eq!(&extended[..fixed.len()], &fixed[..]);
-    assert_eq!(extended.len(), fixed.len() + 2);
+    assert_eq!(q["evidence"]["notices"], json!([notice]));
+    assert_eq!(q["evidence"]["seals"], json!(["WRITTEN_NAMES_ONLY"]));
+    assert_eq!(q["evidence"]["search_limits"], json!(["Lexical candidates, not a semantic answer."]));
+    assert_eq!(q["evidence"]["unknowns"], json!(["Nota do cliente."]));
     // A context round-trips with its new fields and stays valid.
     let back: Context = serde_json::from_str(&serde_json::to_string(&c).unwrap()).unwrap();
-    assert_eq!(back.project_instructions, c.project_instructions);
+    assert_eq!((back.notices, back.seals, back.search_limits, back.unknowns), (c.notices, c.seals, c.search_limits, c.unknowns));
 }
 
 #[test]
@@ -460,10 +455,10 @@ fn strict_text_rejects_lines_and_code_the_claim_does_not_cite() {
     let mut c = context();
     c.strict_text = true;
     assert_eq!(codes(&c, &r), ["TEXT_QUOTES_UNCITED_CODE", "QUOTE_MISMATCH"]);
-    // The query announces the rule only when it applies.
+    // The query names the rule only when it applies, with no instruction about it.
     let q: Value = serde_json::from_str(&claims::query(&c, "Where?").unwrap()).unwrap();
     assert_eq!(q["strict_text"], true);
-    assert!(q["instructions"].as_array().unwrap().last().unwrap().as_str().unwrap().starts_with("Com strict_text=true"));
+    assert!(q.get("instructions").is_none());
     assert!(serde_json::from_str::<Value>(&claims::query(&context(), "Where?").unwrap()).unwrap().get("strict_text").is_none());
 }
 
@@ -473,7 +468,7 @@ fn strict_text_lets_a_lacuna_name_in_backticks_what_the_evidence_calls() {
     // `World::intersect_world`, `Material::lighting`... in backticks. They cite nothing, yet the
     // names are in the evidence, where shade_hit and color_at call them.
     let c: Context = serde_json::from_str(include_str!("fixtures/world-chain-context.json")).unwrap();
-    assert!(c.strict_text && c.name_gaps);
+    assert!(c.strict_text);
     let sonnet = include_str!("fixtures/world-chain-sonnet.txt");
     assert_eq!(claims::check(&c, sonnet).unwrap().mechanical_status, "passed");
 
@@ -502,7 +497,7 @@ fn strict_text_rejects_a_line_that_does_not_hold_the_code_the_sentence_names() {
     // covered, but `zone_of` is on line 51, not on line 46.
     let excerpt = "def daily_report(\n    for delivery in deliveries:\n        address = address_of(delivery)\n        rows.append(\n            zone=zone_of(address),\n            driver_name=driver_name(drivers, delivery.driver_id),\n        )";
     let c: Context = serde_json::from_value(json!({
-        "schema_version": 1, "policy": {"allow_inference": false, "allow_hypothesis": false}, "strict_text": true,
+        "schema_version": 1, "answer_permissions":{"inference":false,"hypothesis":false,"edits":false}, "strict_text": true,
         "evidence": [{"id": "E", "path": "app/report.py", "start_line": 43, "end_line": 49, "excerpt": excerpt,
             "symbols": [{"name": "daily_report", "declaration_line": 43, "name_column": 5, "end_line": 49}]}]
     }))
@@ -545,7 +540,7 @@ fn precise_location_refuses_the_whole_function_as_the_operation() {
     // A one-line symbol has no body apart from its declaration line.
     let one_line: Context = serde_json::from_value(json!({
         "schema_version":1,"require_location":true,"precise_location":true,
-        "policy":{"allow_inference":false,"allow_hypothesis":false},
+        "answer_permissions":{"inference":false,"hypothesis":false,"edits":false},
         "evidence":[{"id":"S","path":"o.lang","start_line":1,"end_line":1,"excerpt":"function f() { return 1; }",
             "symbols":[{"name":"f","declaration_line":1,"name_column":10,"end_line":1}]}]})).unwrap();
     let answer = json!({"schema_version":1,"claims":[{"id":"C1","kind":"FACT","text":"f returns 1.","premises":[],"verification_plan":null,
@@ -555,24 +550,24 @@ fn precise_location_refuses_the_whole_function_as_the_operation() {
     // A one-line body (Python `def f():` then `return 1`) is the only possible operation.
     let short: Context = serde_json::from_value(json!({
         "schema_version":1,"require_location":true,"precise_location":true,
-        "policy":{"allow_inference":false,"allow_hypothesis":false},
+        "answer_permissions":{"inference":false,"hypothesis":false,"edits":false},
         "evidence":[{"id":"S","path":"f.py","start_line":1,"end_line":2,"excerpt":"def f():\n    return 1",
             "symbols":[{"name":"f","declaration_line":1,"name_column":5,"end_line":2}]}]})).unwrap();
     let answer = json!({"schema_version":1,"claims":[{"id":"C1","kind":"FACT","text":"f returns 1.","premises":[],"verification_plan":null,
         "location":{"evidence_id":"S","path":"f.py","symbol_name":"f","declaration_line":1,"operation_start_line":2,"operation_end_line":2},
         "citations":[{"evidence_id":"S","path":"f.py","start_line":1,"end_line":2,"quote":"def f():\n    return 1"}]}]});
     assert!(codes(&short, &answer).is_empty());
-    // The query announces the rule only when it applies.
+    // The query names the rule only when it applies; what it means to a model is the agent's to say.
     let q: Value = serde_json::from_str(&claims::query(&one_line, "Where?").unwrap()).unwrap();
     assert_eq!(q["precise_location"], true);
-    assert!(q["instructions"].as_array().unwrap().iter().any(|i| i.as_str().unwrap().starts_with("Com precise_location=true")));
+    assert!(q.get("instructions").is_none());
     assert!(serde_json::from_str::<Value>(&claims::query(&located().0, "Where?").unwrap()).unwrap().get("precise_location").is_none());
 }
 
 fn patching() -> (Context, Value) {
     let c: Context = serde_json::from_value(json!({
         "schema_version": 1, "allow_patch": true,
-        "policy": {"allow_inference": false, "allow_hypothesis": true},
+        "answer_permissions":{"inference":false,"hypothesis":true,"edits":false},
         "evidence": [{"id": "E1", "path": "src/a.rs", "start_line": 10, "end_line": 13,
             "excerpt": "fn total(xs: &[u64]) -> u64 {\n    let v: Vec<u64> = xs.to_vec();\n    v.iter().sum()\n}"}]
     }))
@@ -620,17 +615,15 @@ fn a_patch_is_checked_line_by_line_against_the_evidence_and_never_approved() {
     // The query announces the field only when allowed; otherwise it stays as before.
     let open: Value = serde_json::from_str(&claims::query(&c, "Como evitar a cópia?").unwrap()).unwrap();
     assert_eq!(open["allow_patch"], true);
-    assert_eq!(open["response_schema"]["properties"]["claims"]["items"]["properties"]["patch"]["type"], json!(["string", "null"]));
     let plain: Value = serde_json::from_str(&claims::query(&closed, "Como evitar a cópia?").unwrap()).unwrap();
     assert!(plain.get("allow_patch").is_none());
-    assert!(plain["response_schema"]["properties"]["claims"]["items"]["properties"].get("patch").is_none());
 }
 
 /// A field cached in a struct: one insertion in the struct, one replacement in the method.
 fn editing() -> (Context, Value) {
     let c: Context = serde_json::from_value(json!({
-        "schema_version": 1, "allow_edits": true,
-        "policy": {"allow_inference": false, "allow_hypothesis": true},
+        "schema_version": 1,
+        "answer_permissions": {"inference": false, "hypothesis": true, "edits": true},
         "evidence": [
             {"id": "E1", "path": "src/a.rs", "start_line": 1, "end_line": 3,
                 "excerpt": "pub struct Cam {\n    pub m: f64,\n}"},
@@ -711,15 +704,14 @@ fn edits_are_checked_against_the_evidence_and_derive_a_diff() {
     // Only a HYPOTHESIS proposes edits, and only when the context allows them.
     assert_eq!(edit(&|v| { v["claims"][0]["kind"] = json!("FACT"); v["claims"][0]["verification_plan"] = Value::Null; }), ["EDITS_REQUIRE_HYPOTHESIS"]);
     let mut closed = editing().0;
-    closed.allow_edits = false;
+    closed.answer_permissions.edits = false;
     assert_eq!(codes(&closed, &r), ["PERMISSION_NOT_GRANTED:edits"]);
-    // The query announces edits, and that they count as the explicit request for a hypothesis.
+    // The query says whether edits are allowed, in the permissions; how to write them is the agent's.
     let open: Value = serde_json::from_str(&claims::query(&c, "Como evitar a divisão?").unwrap()).unwrap();
-    assert_eq!(open["allow_edits"], true);
-    assert_eq!(open["response_schema"]["properties"]["claims"]["items"]["properties"]["edits"]["items"]["properties"]["op"]["enum"], json!(["replace", "rewrite", "insert_before", "insert_after"]));
-    assert!(open["instructions"].as_array().unwrap().iter().any(|i| i.as_str().unwrap().contains("vale como o pedido explícito de hipótese")));
+    assert_eq!(open["answer_permissions"]["edits"], true);
     let plain: Value = serde_json::from_str(&claims::query(&closed, "Como evitar a divisão?").unwrap()).unwrap();
-    assert!(plain.get("allow_edits").is_none());
+    assert_eq!(plain["answer_permissions"]["edits"], false);
+    assert!(plain.get("allow_edits").is_none() && plain.get("response_schema").is_none());
 }
 
 #[test]
@@ -763,7 +755,7 @@ fn compact_items_carry_each_excerpt_once() {
     let context = |compact: bool| {
         let mut context: Context = serde_json::from_value(serde_json::json!({
             "schema_version": 1,
-            "policy": { "allow_inference": false, "allow_hypothesis": false },
+            "answer_permissions": { "inference": false, "hypothesis": false, "edits": false },
             "evidence": [{ "id": "E1", "path": "a.rs", "start_line": 3, "end_line": 4, "excerpt": "fn a() {\n}" }],
         })).unwrap();
         context.compact_items = compact;

@@ -6,9 +6,8 @@ use librarian_ingest::{
     envelope,
     evidence::{
         self, BoundArtifacts, ClaimsEvidence, Composition, CompositionInput, DeclaredBy, EditionIdentity, EvidencePackage, FactRecord, Form,
-        MeasureAtQuestion, MeasureReferences, MeasureSelectionBasis, Normalization, OriginKind, PackageFormat, PackageKind, ProvenanceInput,
-        QuestionInput, Representation, RetryRule, Route, RulesVersion, SelectionRecord, SelectionRecordFormat, SelectionReference, ServerAddition,
-        ServerDeclared, Sha256Hex, SnapshotInput, SuffixInput, Versions,
+        Normalization, OriginKind, PackageFormat, PackageKind, ProvenanceInput, QuestionInput, Representation, RetryRule, Route, RulesVersion,
+        SelectionRecord, SelectionRecordFormat, SelectionReference, ServerAddition, ServerDeclared, Sha256Hex, SnapshotInput, SuffixInput, Versions,
     },
     hash, Catalog,
 };
@@ -23,7 +22,7 @@ pub struct Prepared<'a> {
     /// The search report: names the catalog.
     pub search: Option<&'a [u8]>,
     pub dossier: Option<&'a [u8]>,
-    /// The query of the bundle, the prose one.
+    /// The query of the bundle, the graph's: what the fichas were composed from.
     pub bundle_query: Option<&'a [u8]>,
 }
 
@@ -58,9 +57,6 @@ pub struct Origin {
     pub route: Route,
     /// The finding a gathered question came from, when it names one this contract knows.
     pub kind: Option<OriginKind>,
-    /// A gathered question whose origin sent a selection. With no record accepted for it, the
-    /// package says only that none was tied to it.
-    pub selection_sent: bool,
     /// What a lacuna round added, as the question records it; Err when the record cannot be read.
     pub additions: Result<Vec<ServerAddition>, ()>,
 }
@@ -68,7 +64,7 @@ pub struct Origin {
 impl Origin {
     /// A question searched, with nothing gathered.
     pub fn search() -> Self {
-        Self { route: Route::Search, kind: None, selection_sent: false, additions: Ok(vec![]) }
+        Self { route: Route::Search, kind: None, additions: Ok(vec![]) }
     }
 }
 
@@ -87,27 +83,6 @@ pub struct Asked<'a> {
     pub suffixes: &'a [SuffixInput<'a>],
 }
 
-/// The measure there was when the question was made, as its keeper found it.
-#[derive(Debug, Clone)]
-pub enum MeasureRead {
-    /// An execution read: its id, if the record names one, and the hash of its bytes.
-    Read { execution: Option<String>, sha256: String },
-    None,
-    Unreadable,
-}
-
-/// What a package records of the measure there was when the question was made.
-pub fn measure_at_question(read: MeasureRead) -> Result<MeasureAtQuestion, &'static str> {
-    Ok(match read {
-        MeasureRead::Read { execution, sha256 } => MeasureAtQuestion::Ok {
-            execution: execution.ok_or("measure_unidentified")?,
-            execution_sha256: Sha256Hex::try_from(sha256).map_err(|_| "measure_unidentified")?,
-        },
-        MeasureRead::None => MeasureAtQuestion::NoMeasure {},
-        MeasureRead::Unreadable => MeasureAtQuestion::Unreadable {},
-    })
-}
-
 /// Everything a package is made from.
 pub struct BuildInput<'a> {
     /// The edition the question was prepared over; its snapshots are the sources of the units.
@@ -117,19 +92,13 @@ pub struct BuildInput<'a> {
     pub asked: Asked<'a>,
     pub origin: &'a Origin,
     pub prepared: Prepared<'a>,
-    /// Some for a claims question, whose query is the one sent.
-    pub claims: Option<ClaimsFiles<'a>>,
+    /// The claims files: the query among them is the one sent (the only form since step 5a).
+    pub claims: ClaimsFiles<'a>,
     pub criteria: Criteria<'a>,
-    /// The instructions of the project the query was written with.
-    pub project_instructions: Option<&'a [String]>,
     /// Each reviewed fact's line in the acervo, in its exact bytes; Err when the acervo cannot be read.
     pub fact_lines: Result<&'a [(String, Vec<u8>)], ()>,
-    /// The measure when the question was made: a new question's as read now, one made again as recorded.
-    pub at_question: Result<MeasureAtQuestion, &'static str>,
     /// The selection accepted at the entry, by the hash of its record.
     pub selection: Option<(&'a Sha256Hex, &'a SelectionRecord)>,
-    /// A new question's is the one written now; a package made again keeps the one it has.
-    pub format: PackageFormat,
 }
 
 /// An edition's identity, as a prepared bundle's `origin.json` names it.
@@ -156,10 +125,8 @@ pub fn build(input: &BuildInput) -> Result<Vec<u8>, &'static str> {
     let search = read(input.prepared.search)?;
     let dossier = read(input.prepared.dossier)?;
     let bundle_query = std::str::from_utf8(read(input.prepared.bundle_query)?).map_err(|_| "ARTIFACT_UNREADABLE")?;
-    let (context_bytes, claims_query) = match input.claims {
-        Some(files) => (Some(read(files.context)?), Some(std::str::from_utf8(read(files.query)?).map_err(|_| "ARTIFACT_UNREADABLE")?)),
-        None => (None, None),
-    };
+    let context_bytes = read(input.claims.context)?;
+    let query_json = std::str::from_utf8(read(input.claims.query)?).map_err(|_| "ARTIFACT_UNREADABLE")?;
     let criteria = match input.criteria {
         Criteria::Absent => None,
         Criteria::Present(bytes) => Some(bytes),
@@ -178,23 +145,17 @@ pub fn build(input: &BuildInput) -> Result<Vec<u8>, &'static str> {
         snapshots.push(SnapshotInput { source_id: &source.id, path: &source.path, sha256: &source.sha256, bytes });
     }
     // Claims: the context's evidence is what the form is checked against.
-    let context: Option<Value> = context_bytes.map(serde_json::from_slice).transpose().map_err(|_| "CLAIMS_CONTEXT_UNREADABLE")?;
-    let items: Vec<ClaimsEvidence> = match &context {
-        Some(context) => context["evidence"].as_array().ok_or("CLAIMS_CONTEXT_UNREADABLE")?.iter().map(|e| Some(ClaimsEvidence {
-            id: e["id"].as_str()?, path: e["path"].as_str()?, start_line: e["start_line"].as_u64()? as usize, end_line: e["end_line"].as_u64()? as usize, excerpt: e["excerpt"].as_str()?,
-        })).collect::<Option<Vec<_>>>().ok_or("CLAIMS_CONTEXT_UNREADABLE")?,
-        None => vec![],
-    };
-    let claims = input.claims.is_some();
-    let form = if claims { Form::Claims(&items) } else { Form::Prose };
-    let composition_input = CompositionInput { query_json: bundle_query, seeds: &composition.fichas, radius: composition.radius, form, snapshots: &snapshots };
+    let context: Value = serde_json::from_slice(context_bytes).map_err(|_| "CLAIMS_CONTEXT_UNREADABLE")?;
+    let items: Vec<ClaimsEvidence> = context["evidence"].as_array().ok_or("CLAIMS_CONTEXT_UNREADABLE")?.iter().map(|e| Some(ClaimsEvidence {
+        id: e["id"].as_str()?, path: e["path"].as_str()?, start_line: e["start_line"].as_u64()? as usize, end_line: e["end_line"].as_u64()? as usize, excerpt: e["excerpt"].as_str()?,
+    })).collect::<Option<Vec<_>>>().ok_or("CLAIMS_CONTEXT_UNREADABLE")?;
+    let composition_input = CompositionInput { query_json: bundle_query, seeds: &composition.fichas, radius: composition.radius, form: Form::Claims(&items), snapshots: &snapshots };
     let composed = evidence::compose(&composition_input).map_err(|_| "COMPOSITION_FAILED")?;
     // Each reviewed fact's line in the acervo, in its exact bytes, when it is there.
     let lines = input.fact_lines.map_err(|_| "FACTS_UNREADABLE")?;
     let records: Vec<FactRecord> = composition.reviewed.iter()
         .filter_map(|fact| lines.iter().find(|(id, _)| *id == fact.id).map(|(_, line)| FactRecord { fact_id: &fact.id, bytes: line }))
         .collect();
-    let query_json = claims_query.unwrap_or(bundle_query);
     let query = evidence::build_provenance(&ProvenanceInput {
         query_json,
         question: QuestionInput { original: input.asked.original, suffixes: input.asked.suffixes },
@@ -203,25 +164,16 @@ pub fn build(input: &BuildInput) -> Result<Vec<u8>, &'static str> {
         composed: &composed,
         snapshots: &snapshots,
         fact_records: &records,
-        project_instructions: input.project_instructions,
     }).map_err(|_| "PROVENANCE_FAILED")?;
-    let at_question = input.at_question.clone()?;
-    // A selection checked at the entry is named by its record, and rests on its last suggestion's
-    // measure. A package made before selections were checked said only that none was tied to it.
-    let (selection, selection_basis) = match input.selection {
-        Some((sha256, record)) => (Some(SelectionReference { record_format: SelectionRecordFormat, record_sha256: sha256.clone(),
-            suggestions: record.suggestions(), declared_by: ServerDeclared::Server }), record.selection_basis()),
-        None => (None, match input.origin.selection_sent {
-            true => MeasureSelectionBasis::NotRecorded {},
-            false => MeasureSelectionBasis::NotApplicable {},
-        }),
-    };
+    // A selection checked at the entry is named by its record.
+    let selection = input.selection.map(|(sha256, record)| SelectionReference { record_format: SelectionRecordFormat, record_sha256: sha256.clone(),
+        suggestions: record.suggestions(), declared_by: ServerDeclared::Server });
     let manifest = catalog.manifest();
     let report: Value = serde_json::from_slice(search).map_err(|_| "ARTIFACT_UNREADABLE")?;
     let sha = |bytes: &[u8]| Sha256Hex::try_from(hash(bytes)).map_err(|_| "ARTIFACT_UNREADABLE");
     let package = EvidencePackage {
         kind: PackageKind::EvidencePackage,
-        format_version: input.format,
+        format_version: PackageFormat::V3,
         versions: Versions { normalization: Normalization::LinesV1, rules: RulesVersion(envelope::RULES_VERSION.to_owned()), builder: crate::identity::identity() },
         edition: EditionIdentity {
             origin: edition_origin(catalog).map_err(|_| "EDITION_UNREADABLE")?,
@@ -232,18 +184,10 @@ pub fn build(input: &BuildInput) -> Result<Vec<u8>, &'static str> {
         },
         route: input.origin.route,
         origin_kind: input.origin.kind,
-        representation: if claims { Representation::Claims } else { Representation::Prose },
+        representation: Representation::Claims,
         fichas: composed.fichas,
         units: composed.units,
         query,
-        // Format 1 wrote false and compared nothing; it is made again as it was. Format 2 compares.
-        measure: match input.format {
-            PackageFormat::V1 => MeasureReferences { at_question, selection_basis, measure_diverges: Some(false), measure_divergence: None },
-            PackageFormat::V2 => {
-                let divergence = evidence::measure_divergence(&at_question, &selection_basis);
-                MeasureReferences { at_question, selection_basis, measure_diverges: None, measure_divergence: Some(divergence) }
-            }
-        },
         selection,
         server_additions: additions,
         bound: BoundArtifacts {
@@ -251,7 +195,7 @@ pub fn build(input: &BuildInput) -> Result<Vec<u8>, &'static str> {
             search_sha256: sha(search)?,
             dossier_sha256: sha(dossier)?,
             bundle_query_sha256: sha(bundle_query.as_bytes())?,
-            claims_context_sha256: context_bytes.map(sha).transpose()?,
+            claims_context_sha256: Some(sha(context_bytes)?),
             criteria_sha256: criteria.map(sha).transpose()?,
         },
     };

@@ -1,0 +1,41 @@
+{
+  "evidence": {
+    "evidence_id": "chain:4b117209f43eeee2ea6fc875d404ae95af1f8580ba25ce7d8cdaa0e7014883d5",
+    "evidence_seals": [
+      "NO_RELEVANCE_SELECTION"
+    ],
+    "evidence_search_limits": [
+      "Gathered step: declarations the person gathered one by one; nothing was searched.",
+      "Name candidates are not resolved types/calls/fields/imports. No macros, cfg or decorator evaluation, compiler or runtime proof.",
+      "Graph expands only the first hit. Source nodes are leaves. Depth bounded to 0..3, 48 nodes, 96 edges.",
+      "Excerpts limited to 4000 UTF-8 bytes each and 16000 total. Truncation is explicit; hashes/lines refer to full chunks."
+    ],
+    "evidence_unknowns": [],
+    "fact_id": "E1",
+    "source": {
+      "content": "code",
+      "context": {
+        "end_line": 3,
+        "lines": [
+          "pub fn roda() -> u32 {",
+          "    1",
+          "}"
+        ],
+        "requested_radius": 0,
+        "start_line": 1
+      },
+      "end_line": 3,
+      "excerpt": "pub fn roda() -> u32 {",
+      "git_commit": "0fa675d6d692f8abd9817569cd26992ebdb37eab",
+      "id": "S1",
+      "kind": "rust",
+      "line": 1,
+      "path": "src/lib.rs",
+      "seals": [
+        "SOURCE_DESCRIBES_CODE_NOT_EXECUTION"
+      ],
+      "sha256": "ee2fdf4627810c923afa1978d099cf083e2e179e8f3033c86c46df3cdca8fce9"
+    }
+  },
+  "question": "Por que roda?"
+}
