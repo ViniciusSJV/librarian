@@ -1,0 +1,258 @@
+{
+  "answer_permissions": {
+    "edits": false,
+    "hypothesis": false,
+    "inference": false
+  },
+  "answer_schema": "librarian/answer/v0",
+  "claims": [
+    {
+      "citations": [
+        {
+          "end_line": 45,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "    pub fn shade_hit(&self, comps: Computations, remaining: u8) -> Color {",
+          "start_line": 45
+        },
+        {
+          "end_line": 48,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "        for &light in self.lights.iter() {",
+          "start_line": 48
+        }
+      ],
+      "id": "C1",
+      "kind": "FACT",
+      "location": {
+        "declaration_line": 45,
+        "evidence_id": "CTX_9",
+        "operation_end_line": 48,
+        "operation_start_line": 48,
+        "path": "src/world.rs",
+        "symbol_name": "shade_hit"
+      },
+      "premises": [],
+      "text": "shade_hit (declaração na linha 45 de src/world.rs) percorre as luzes na linha 48 com `for &light in self.lights.iter() {`.",
+      "verification_plan": null
+    },
+    {
+      "citations": [
+        {
+          "end_line": 45,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "    pub fn shade_hit(&self, comps: Computations, remaining: u8) -> Color {",
+          "start_line": 45
+        },
+        {
+          "end_line": 49,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "            let shadowed = self.is_shadowed(comps.over_point, light);",
+          "start_line": 49
+        }
+      ],
+      "id": "C2",
+      "kind": "FACT",
+      "location": {
+        "declaration_line": 45,
+        "evidence_id": "CTX_9",
+        "operation_end_line": 49,
+        "operation_start_line": 49,
+        "path": "src/world.rs",
+        "symbol_name": "shade_hit"
+      },
+      "premises": [],
+      "text": "Dentro do laço, para cada luz, shade_hit (declaração na linha 45) chama na linha 49 `self.is_shadowed(comps.over_point, light)` e guarda o resultado em `shadowed`. Só a chamada aparece; o comportamento interno de is_shadowed não está nas evidências.",
+      "verification_plan": null
+    },
+    {
+      "citations": [
+        {
+          "end_line": 45,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "    pub fn shade_hit(&self, comps: Computations, remaining: u8) -> Color {",
+          "start_line": 45
+        },
+        {
+          "end_line": 50,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "            let color = comps.object.material().lighting(comps.object, light, comps.over_point, comps.eye_v, comps.normal_v, shadowed);",
+          "start_line": 50
+        }
+      ],
+      "id": "C3",
+      "kind": "FACT",
+      "location": {
+        "declaration_line": 45,
+        "evidence_id": "CTX_9",
+        "operation_end_line": 50,
+        "operation_start_line": 50,
+        "path": "src/world.rs",
+        "symbol_name": "shade_hit"
+      },
+      "premises": [],
+      "text": "Dentro do laço, shade_hit (declaração na linha 45) calcula na linha 50 `color` chamando `lighting` sobre `comps.object.material()`, passando `comps.object`, `light`, `comps.over_point`, `comps.eye_v`, `comps.normal_v` e `shadowed`.",
+      "verification_plan": null
+    },
+    {
+      "citations": [
+        {
+          "end_line": 45,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "    pub fn shade_hit(&self, comps: Computations, remaining: u8) -> Color {",
+          "start_line": 45
+        },
+        {
+          "end_line": 51,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "            surface = surface + color;",
+          "start_line": 51
+        }
+      ],
+      "id": "C4",
+      "kind": "FACT",
+      "location": {
+        "declaration_line": 45,
+        "evidence_id": "CTX_9",
+        "operation_end_line": 51,
+        "operation_start_line": 51,
+        "path": "src/world.rs",
+        "symbol_name": "shade_hit"
+      },
+      "premises": [],
+      "text": "Dentro do laço, shade_hit (declaração na linha 45) acumula na linha 51 com `surface = surface + color;`.",
+      "verification_plan": null
+    },
+    {
+      "citations": [
+        {
+          "end_line": 45,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "    pub fn shade_hit(&self, comps: Computations, remaining: u8) -> Color {",
+          "start_line": 45
+        },
+        {
+          "end_line": 54,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "        let reflected = self.reflected_color(comps, remaining);\n        let refracted = self.refracted_color(comps, remaining);",
+          "start_line": 53
+        }
+      ],
+      "id": "C5",
+      "kind": "FACT",
+      "location": {
+        "declaration_line": 45,
+        "evidence_id": "CTX_9",
+        "operation_end_line": 54,
+        "operation_start_line": 53,
+        "path": "src/world.rs",
+        "symbol_name": "shade_hit"
+      },
+      "premises": [],
+      "text": "Depois do laço, shade_hit (declaração na linha 45) chama `self.reflected_color(comps, remaining)` na linha 53 e `self.refracted_color(comps, remaining)` na linha 54, guardando em `reflected` e `refracted`. Só as chamadas aparecem.",
+      "verification_plan": null
+    },
+    {
+      "citations": [
+        {
+          "end_line": 45,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "    pub fn shade_hit(&self, comps: Computations, remaining: u8) -> Color {",
+          "start_line": 45
+        },
+        {
+          "end_line": 59,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "        if material.reflective > 0. && material.transparency > 0. {\n            let reflectance = comps.schlick();\n            return surface + reflected * reflectance + refracted * (1. - reflectance);",
+          "start_line": 57
+        }
+      ],
+      "id": "C6",
+      "kind": "FACT",
+      "location": {
+        "declaration_line": 45,
+        "evidence_id": "CTX_9",
+        "operation_end_line": 59,
+        "operation_start_line": 57,
+        "path": "src/world.rs",
+        "symbol_name": "shade_hit"
+      },
+      "premises": [],
+      "text": "Em shade_hit (declaração na linha 45), a condição `if material.reflective > 0. && material.transparency > 0. {` da linha 57 leva à linha 58, `let reflectance = comps.schlick();`, e à linha 59, que retorna `surface + reflected * reflectance + refracted * (1. - reflectance)`.",
+      "verification_plan": null
+    },
+    {
+      "citations": [
+        {
+          "end_line": 45,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "    pub fn shade_hit(&self, comps: Computations, remaining: u8) -> Color {",
+          "start_line": 45
+        },
+        {
+          "end_line": 62,
+          "evidence_id": "CTX_9",
+          "path": "src/world.rs",
+          "quote": "        surface + reflected + refracted",
+          "start_line": 62
+        }
+      ],
+      "id": "C7",
+      "kind": "FACT",
+      "location": {
+        "declaration_line": 45,
+        "evidence_id": "CTX_9",
+        "operation_end_line": 62,
+        "operation_start_line": 62,
+        "path": "src/world.rs",
+        "symbol_name": "shade_hit"
+      },
+      "premises": [],
+      "text": "Fora da condição, shade_hit (declaração na linha 45) termina na linha 62 com a expressão `surface + reflected + refracted`.",
+      "verification_plan": null
+    },
+    {
+      "citations": [],
+      "id": "C8",
+      "kind": "GAP",
+      "location": null,
+      "premises": [],
+      "text": "Falta a declaração de `World::intersect_world`, então não dá para descrever como percorre os objetos, seleciona a transformação inversa e executa as interseções. Precisa ser investigada junto com o uso do campo `inverses`.",
+      "verification_plan": null
+    },
+    {
+      "citations": [],
+      "id": "C9",
+      "kind": "GAP",
+      "location": null,
+      "premises": [],
+      "text": "Faltam as declarações de `World::reflected_color` e `World::refracted_color`, então não dá para descrever suas condições de interrupção, o cálculo nem o processamento do raio refletido ou refratado. Ambas precisam ser investigadas.",
+      "verification_plan": null
+    },
+    {
+      "citations": [],
+      "id": "C10",
+      "kind": "GAP",
+      "location": null,
+      "premises": [],
+      "text": "Falta a declaração de `Material::lighting`, então não dá para descrever as componentes ambiente, difusa e especular nem suas condições. Também falta `World::is_shadowed`, para o comportamento da verificação de sombra.",
+      "verification_plan": null
+    }
+  ],
+  "model": {
+    "name": "sonnet",
+    "version": "not-recorded"
+  }
+}

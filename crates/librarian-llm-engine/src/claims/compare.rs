@@ -45,7 +45,7 @@ fn kind(k: &Kind) -> &'static str {
         Kind::Fact => "FACT",
         Kind::Inference => "INFERENCE",
         Kind::Hypothesis => "HYPOTHESIS",
-        Kind::Lacuna => "LACUNA",
+        Kind::Gap => "GAP",
     }
 }
 
@@ -117,10 +117,9 @@ pub fn compare(answers: &[Option<&[Claim]>]) -> Vec<Row> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::claims::Response;
-
+    /// The claims of an answer; the rest of the answer does not take part in the comparison.
     fn claims(json: &str) -> Vec<Claim> {
-        serde_json::from_str::<Response>(json).unwrap().claims
+        serde_json::from_value(serde_json::from_str::<serde_json::Value>(json).unwrap()["claims"].clone()).unwrap()
     }
 
     fn located(id: &str, kind: &str, start: usize, end: usize) -> String {
@@ -149,9 +148,9 @@ mod tests {
 
     #[test]
     fn unlocated_claims_compare_by_cited_lines() {
-        let a = claims(r#"{"schema_version":1,"claims":[{"id":"A","kind":"LACUNA","text":"x","premises":[],"verification_plan":null,
+        let a = claims(r#"{"schema_version":1,"claims":[{"id":"A","kind":"GAP","text":"x","premises":[],"verification_plan":null,
             "citations":[{"evidence_id":"E1","path":"p","start_line":5,"end_line":6,"quote":"q"},{"evidence_id":"E1","path":"p","start_line":1,"end_line":1,"quote":"q"}]}]}"#);
-        let b = claims(r#"{"schema_version":1,"claims":[{"id":"B","kind":"LACUNA","text":"other words","premises":[],"verification_plan":null,
+        let b = claims(r#"{"schema_version":1,"claims":[{"id":"B","kind":"GAP","text":"other words","premises":[],"verification_plan":null,
             "citations":[{"evidence_id":"E1","path":"p","start_line":1,"end_line":1,"quote":"q"},{"evidence_id":"E1","path":"p","start_line":5,"end_line":6,"quote":"q"}]}]}"#);
         let rows = compare(&[Some(&a), Some(&b)]);
         assert_eq!(rows.len(), 1, "citation order and text do not matter");

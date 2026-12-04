@@ -187,7 +187,7 @@ pub fn check_package(keeper: &dyn Keeper, catalog: std::result::Result<&Catalog,
     }
     // H2: from the edition the question was prepared over, never from the analyzed project.
     let catalog = catalog.map_err(|e| refuse(Level::Sources, "edition_unavailable").with("cause", e.to_string()))?;
-    // Each one asked for by its LACUNA and found for it in the edition, after the client's.
+    // Each one asked for by its GAP and found for it in the edition, after the client's.
     gap_cycle::check_gap_additions(keeper, catalog, &question.nodes, included.as_deref(), &package.server_additions).map_err(|e| refuse(Level::Integrity, "gap_complement").caused_by(e.as_ref()))?;
     let mut snapshots: Vec<SnapshotInput> = vec![];
     for unit in &package.units {

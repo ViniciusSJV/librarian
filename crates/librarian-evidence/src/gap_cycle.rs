@@ -1,4 +1,4 @@
-//! LACUNA: what a model's answer says is missing, and the declarations of the edition that answer
+//! GAP: what a model's answer says is missing, and the declarations of the edition that answer
 //! it. The texts are the consumer's to read (a send, an agent's request); the names in them, the
 //! declarations they point to and whether what a question added is what they asked for are the
 //! builder's. Nothing here judges the answer itself.
@@ -6,7 +6,7 @@ use librarian_core::catalog::{Id, Notice};
 use crate::keeper::Keeper;
 use librarian_ingest::{evidence::ServerAddition, Catalog, Result};
 
-/// Names a LACUNA text asks for: `written in backticks`, `A::b`, `name()` and CamelCase words.
+/// Names a GAP text asks for: `written in backticks`, `A::b`, `name()` and CamelCase words.
 pub fn gap_names(text: &str) -> Vec<String> {
     let mut found: Vec<String> = vec![];
     let mut push = |n: &str| {
@@ -101,9 +101,9 @@ pub fn resolve_gap_names(catalog: &Catalog, names: &[String], gathered: &[String
 
 /// What a question's lacuna rounds added, as it records them: each the server's, once, after the
 /// client's (the selection's included sources, when there is one), in the order added; each asked
-/// for by a LACUNA of the send it names, and found for it in this edition by `resolve`. The rule is
+/// for by a GAP of the send it names, and found for it in this edition by `resolve`. The rule is
 /// read with nothing excluded by the measure, which only ever leaves out: a declaration it gave then
-/// is one it gives now. The LACUNA texts come from the keeper.
+/// is one it gives now. The GAP texts come from the keeper.
 pub fn check_gap_additions(keeper: &dyn Keeper, catalog: &Catalog, nodes: &[String], included: Option<&[String]>, additions: &[ServerAddition]) -> Result<()> {
     let ids: Vec<&String> = additions.iter().map(|a| &a.symbol_id).collect();
     let Some(split) = nodes.len().checked_sub(ids.len()) else { return Err(Notice::new(Id::GapComplementInvalid).with("check", "more_additions_than_declarations").into()) };
@@ -123,7 +123,7 @@ pub fn check_gap_additions(keeper: &dyn Keeper, catalog: &Catalog, nodes: &[Stri
             return Err(Notice::new(Id::GapComplementInvalid).with("check", "already_in_question").with("id", id.as_str()).into());
         }
     }
-    // Round by round: what one send's LACUNA asked for, over what was gathered before it.
+    // Round by round: what one send's GAP asked for, over what was gathered before it.
     let mut start = 0;
     while start < additions.len() {
         let first = &additions[start];

@@ -1,0 +1,21 @@
+binário: c:\Users\beatl\Documents\Projetos\librarian\target\release (compilado agora); fontes 3f5d1db3aee75b21f2c4a96bc7f58c7a5f971d71f4084b84027a3ba36b8e87ed (243 arquivos: crates/ sem os .md, Cargo.toml, Cargo.lock e o que um .rs embute de fora de crates/); identidade recorded:15d4a4ac41161b77b1fcfaa5df2c3b85c2881e0e:true; sha256 librarian_studio 821ce861dae33c46a7ef4285215e5084023fbef8642af4ea9c5f5828b2bcc26c, librarian_ingest 40be304a6c203571fe7ea14a07bc84edb3ae292cb80e79385e39ae5f11d7e4fd (só registro: muda a cada link)
+run novo raytracer: 20261204-030216
+ok    ao abrir o projeto, o modo é Localizar
+ok    o perfil do projeto não tem allow_*
+ok    Localizar manda answer_permissions todo falso
+ok    a resposta de /api/ask não leva a query, só has_query
+ok    a query mostrada veio de GET /api/query
+ok    a query mostrada é o arquivo gravado, byte a byte
+ok    trocar o modo não chama PUT /api/project
+ok    o modo não vai para o navegador
+ok    Melhorar manda hipótese e edições
+ok    a 2ª pergunta foi preparada
+ok    a query gravada da 2ª pergunta tem as permissões pedidas
+ok    copiar faz um GET /api/query na hora
+ok    o que foi copiado é a query gravada (quebras normalizadas; o Windows gravou 98 CRLF)
+ok    mudada depois de preparar, a query não é copiada
+ok    e a página diz que a query não passou na conferência
+ok    ao abrir de novo, o modo volta a Localizar
+ok    nenhum erro de script
+
+17 passam, 0 falham; a .studio original inalterada (withStudio confere)

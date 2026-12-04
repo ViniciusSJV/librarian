@@ -198,15 +198,6 @@ pub struct Settings {
     /// also for projects saved before it: a recorded question keeps what it was asked with.
     #[serde(default = "compact_by_default")]
     pub compact_items: bool,
-    /// What an answer may carry (`answer_permissions`): INFERENCE and HYPOTHESIS are refused by the
-    /// checker unless allowed here.
-    #[serde(default)]
-    pub allow_inference: bool,
-    #[serde(default)]
-    pub allow_hypothesis: bool,
-    /// A claim may carry line edits over the evidence (`answer_permissions.edits`).
-    #[serde(default)]
-    pub allow_patch: bool,
     /// The search leaves out test symbols and the declarations inside them (P1b).
     #[serde(default)]
     pub exclude_tests: bool,
@@ -452,8 +443,8 @@ impl Store {
         }
         let question = read_json(dir.join("question.json")).unwrap_or(Value::Null);
         let claims = question["answer_format"] == "claims";
-        // `query` is what a send delivers: the claims query in claims mode.
-        let query = if claims { dir.join(crate::claims::DIR).join("query.json") } else { dir.join("prepared/bundle/query.json") };
+        // The query itself is not here: it is shown and copied only re-checked, by `query` (RD-26).
+        let has_query = claims && dir.join(crate::claims::DIR).join("query.json").is_file();
         Ok(json!({
             "id": id,
             "question": question["question"],
@@ -462,7 +453,7 @@ impl Store {
             "claims_error": question["claims_error"],
             "search": read_json(dir.join("search.json")),
             "request": read_json(dir.join("prepare-request.json")),
-            "query": fs::read_to_string(query).ok(),
+            "has_query": has_query,
             "criteria": fs::read_to_string(dir.join(CRITERIA)).ok(),
             "criteria_sha256": question["criteria_sha256"],
             "chain": question["chain"],
@@ -475,7 +466,14 @@ impl Store {
     }
 
     /// Search lights the graph even when prepare refuses; the refusal is kept with the question.
+    /// Asked with no permission for the answer (contract v0's default, RD-20).
+    #[cfg(test)]
     pub fn ask(&self, key: &str, run: &str, question: &str) -> Result<Value> {
+        self.ask_with(key, run, question, AnswerPermissions::default())
+    }
+
+    /// `ask` with what the answer may carry, as the request says (RD-20): never the project's.
+    pub fn ask_with(&self, key: &str, run: &str, question: &str, permissions: AnswerPermissions) -> Result<Value> {
         let settings = self.settings(key)?;
         let catalog = Catalog::load(&self.edition(key, run)?)?;
         let mut index = SearchIndex::new(&catalog, settings.lexicon.clone())?;
@@ -486,7 +484,7 @@ impl Store {
         let mut search = serde_json::to_vec_pretty(&report)?;
         search.push(b'\n');
         let request = request(&settings, question, None, vec![], false);
-        self.new_turn(key, run, &settings, &catalog, Asked::client(question), Some(search), request, None)
+        self.new_turn(key, run, &settings, &catalog, Asked::client(question), Some(search), request, None, permissions)
     }
 
     /// P1b: one question per declaration the person picked on a "what does it call?" path, each
@@ -506,7 +504,7 @@ impl Store {
             let path = json!({ "seed": seed, "node": id, "index": index + 1, "total": nodes.len(), "chosen": chosen });
             let mut request = request(&settings, question, Some(vec![target]), vec![], false);
             request.picked = true;
-            turns.push(self.new_turn(key, run, &settings, &catalog, Asked::client(question), None, request, Some(("path", path)))?);
+            turns.push(self.new_turn(key, run, &settings, &catalog, Asked::client(question), None, request, Some(("path", path)), AnswerPermissions::default())?);
         }
         Ok(json!(turns))
     }
@@ -517,9 +515,17 @@ impl Store {
     /// carries the current reviewed facts about the gathered declarations.
     /// An investigation from the inventory records its `origin` (the finding it came from).
     /// A selection in `origin` is checked here, once, before anything is created.
+    #[cfg(test)]
     pub fn ask_gathered(&self, key: &str, run: &str, question: &str, nodes: &[String], with_facts: bool, origin: Option<Value>) -> Result<Value> {
+        self.ask_gathered_with(key, run, question, nodes, with_facts, origin, AnswerPermissions::default())
+    }
+
+    /// `ask_gathered` with what the answer may carry, as the request says (RD-20).
+    #[allow(clippy::too_many_arguments)]
+    pub fn ask_gathered_with(&self, key: &str, run: &str, question: &str, nodes: &[String], with_facts: bool, origin: Option<Value>,
+        permissions: AnswerPermissions) -> Result<Value> {
         let selection = self.accept_selection(key, run, nodes, origin.as_ref())?;
-        self.ask_gathered_parts(key, run, question, &[], nodes, with_facts, origin, selection.as_ref(), &[])
+        self.ask_gathered_parts_with(key, run, question, &[], nodes, with_facts, origin, selection.as_ref(), &[], permissions)
     }
 
     /// `ask_gathered` for a question the server added to: the client's text, then what each retry
@@ -527,10 +533,17 @@ impl Store {
     /// the one accepted at the client's entry (`accept_selection`), not checked again here: the nodes
     /// a ladder round adds are the server's, not the client's statement. Those are `additions`, in
     /// the order the rounds added them, and they are the last of `nodes`; each is checked against
-    /// the LACUNA that asked for it before anything is created.
+    /// the GAP that asked for it before anything is created.
+    #[cfg(test)]
     #[allow(clippy::too_many_arguments)]
     pub fn ask_gathered_parts(&self, key: &str, run: &str, original: &str, suffixes: &[Suffix], nodes: &[String], with_facts: bool, origin: Option<Value>,
         selection: Option<&AcceptedSelection>, additions: &[ServerAddition]) -> Result<Value> {
+        self.ask_gathered_parts_with(key, run, original, suffixes, nodes, with_facts, origin, selection, additions, AnswerPermissions::default())
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn ask_gathered_parts_with(&self, key: &str, run: &str, original: &str, suffixes: &[Suffix], nodes: &[String], with_facts: bool, origin: Option<Value>,
+        selection: Option<&AcceptedSelection>, additions: &[ServerAddition], permissions: AnswerPermissions) -> Result<Value> {
         if let Some(origin) = &origin {
             refuse_notes(origin)?;
         }
@@ -571,11 +584,11 @@ impl Store {
         let mut request = request(&settings, question, Some(targets), reviewed, false);
         request.gathered = true;
         request.headers = headers;
-        self.new_turn_with(key, run, &settings, &catalog, asked, None, request, Some(("gathered", gathered)), selection)
+        self.new_turn_with(key, run, &settings, &catalog, asked, None, request, Some(("gathered", gathered)), selection, permissions)
     }
 
-    /// The declarations a ladder's LACUNA rounds added, as the question says, checked by the Evidence
-    /// Builder against the LACUNA of each send they name.
+    /// The declarations a ladder's GAP rounds added, as the question says, checked by the Evidence
+    /// Builder against the GAP of each send they name.
     fn check_additions(&self, key: &str, run: &str, catalog: &Catalog, nodes: &[String], included: Option<&[String]>, additions: &[ServerAddition]) -> Result<()> {
         gap_cycle::check_gap_additions(&self.keeper(key, run), catalog, nodes, included, additions)
     }
@@ -801,7 +814,13 @@ impl Store {
     /// Chain step: a new question whose evidence is the declarations located by the answers to
     /// `from` that pass the mechanical check again now, plus the current reviewed facts about
     /// them. The earlier answers' text is not carried; they are linked by hash.
+    #[cfg(test)]
     pub fn continue_turn(&self, key: &str, run: &str, from: &str, question: &str) -> Result<Value> {
+        self.continue_turn_with(key, run, from, question, AnswerPermissions::default())
+    }
+
+    /// `continue_turn` with what the answer may carry, as the request says (RD-20).
+    pub fn continue_turn_with(&self, key: &str, run: &str, from: &str, question: &str, permissions: AnswerPermissions) -> Result<Value> {
         let settings = self.settings(key)?;
         let catalog = Catalog::load(&self.edition(key, run)?)?;
         let verified = self.verify_for_send(key, run, from)?;
@@ -862,7 +881,7 @@ impl Store {
             chain["named_in_question"] = json!(named);
         }
         let request = request(&settings, question, Some(targets), reviewed, owner_context);
-        self.new_turn(key, run, &settings, &catalog, Asked::client(question), None, request, Some(("chain", chain)))
+        self.new_turn(key, run, &settings, &catalog, Asked::client(question), None, request, Some(("chain", chain)), permissions)
     }
 
     /// Fixes the criteria, prepares and verifies the bundle and, in claims, its claims files.
@@ -871,8 +890,8 @@ impl Store {
     /// that keeps it from being sent; a question refused before has neither.
     #[allow(clippy::too_many_arguments)]
     fn new_turn(&self, key: &str, run: &str, settings: &Settings, catalog: &Catalog, asked: Asked,
-        search: Option<Vec<u8>>, request: Request, origin: Option<(&str, Value)>) -> Result<Value> {
-        self.new_turn_with(key, run, settings, catalog, asked, search, request, origin, None)
+        search: Option<Vec<u8>>, request: Request, origin: Option<(&str, Value)>, permissions: AnswerPermissions) -> Result<Value> {
+        self.new_turn_with(key, run, settings, catalog, asked, search, request, origin, None, permissions)
     }
 
     /// `new_turn` for a question asked with a selection accepted at its entry: its record is kept in
@@ -880,7 +899,8 @@ impl Store {
     /// leaves the question with no package, and it is not sent.
     #[allow(clippy::too_many_arguments)]
     fn new_turn_with(&self, key: &str, run: &str, settings: &Settings, catalog: &Catalog, asked: Asked,
-        search: Option<Vec<u8>>, request: Request, origin: Option<(&str, Value)>, selection: Option<&AcceptedSelection>) -> Result<Value> {
+        search: Option<Vec<u8>>, request: Request, origin: Option<(&str, Value)>, selection: Option<&AcceptedSelection>,
+        permissions: AnswerPermissions) -> Result<Value> {
         let joined = asked.prepared();
         let question = joined.as_str();
         let run_dir = self.run_dir(key, run)?;
@@ -900,16 +920,16 @@ impl Store {
         // Criteria are fixed first, before the query exists and long before any answer.
         let criteria_sha256 = match settings.criteria.as_deref().filter(|c| !c.trim().is_empty()) {
             Some(criteria) => {
-                fs::write(dir.join(CRITERIA), criteria)?;
+                publish_immutable(&dir, CRITERIA, criteria.as_bytes())?;
                 Some(hash(criteria.as_bytes()))
             }
             None => None,
         };
         if let Some(search) = &search {
-            fs::write(dir.join("search.json"), search)?;
+            publish_immutable(&dir, "search.json", search)?;
         }
         let request_bytes = serde_json::to_vec_pretty(&request)?;
-        fs::write(dir.join("prepare-request.json"), &request_bytes)?;
+        publish_immutable(&dir, "prepare-request.json", &request_bytes)?;
         let prepared = dir.join("prepared");
         let written = prepare::write(catalog, &request_bytes, &prepared).and_then(|p| prepare::verify(catalog, &prepared).map(|_| p));
         let (composition, prepare_error) = match written {
@@ -917,7 +937,7 @@ impl Store {
             Err(e) => (None, Some(e.to_string())),
         };
         if search.is_none() && prepare_error.is_none() {
-            fs::copy(prepared.join("search.json"), dir.join("search.json"))?;
+            publish_immutable(&dir, "search.json", &fs::read(prepared.join("search.json"))?)?;
         }
         // Every question asks for claims: the prose answer left in step 1 (DS1, RD-20), and its
         // records in step 5a.
@@ -925,7 +945,6 @@ impl Store {
             // Tests stand a refusal of the claims files in for one that is hard to cause.
             None if failing_at("claims") => Some("claims recusado no teste".to_owned()),
             None => {
-                let permissions = AnswerPermissions { inference: settings.allow_inference, hypothesis: settings.allow_hypothesis, edits: settings.allow_patch };
                 crate::claims::write(catalog, &dir, permissions, settings.compact_items).err().map(|e| e.to_string())
             }
             _ => None,
@@ -963,7 +982,7 @@ impl Store {
             // for an older one.
             record["evidence"] = json!({ "error": "PREPARED_QUERY_MISSING" });
         }
-        fs::write(dir.join("question.json"), serde_json::to_vec_pretty(&record)?)?;
+        publish_immutable(&dir, "question.json", &serde_json::to_vec_pretty(&record)?)?;
         if let Some(Err(code)) = package {
             return Err(Notice::new(Id::PackageMissing).with("question", id.as_str()).with("code", code).into());
         }
@@ -1006,6 +1025,14 @@ impl Store {
         })
     }
 
+    /// The query of a question as a send would deliver it, re-checked now (RD-26, MAP-O78): what is
+    /// shown and copied is what `verify_for_send` passes, or its refusal. Reading only.
+    pub fn query(&self, key: &str, run: &str, turn: &str) -> Result<Value> {
+        let verified = self.verify_for_send(key, run, turn)?;
+        let text = fs::read_to_string(verified.query())?;
+        Ok(json!({ "turn": turn, "query": text, "query_sha256": verified.link()["query_sha256"] }))
+    }
+
     /// An answer pasted by the person (provider `manual`), for a claims question: verified and
     /// linked like a send, then checked. The query copied to the send is the one verified now;
     /// who wrote the answer is not known, only that it was pasted.
@@ -1030,16 +1057,18 @@ impl Store {
         let send = next_send(&dir, provider)?;
         fs::create_dir(&send)?;
         // Preserved as the Claude CLI send does: the query delivered and the answer received.
-        fs::copy(&query, send.join("query.json"))?;
-        fs::write(send.join("response.txt"), text)?;
+        publish_immutable(&send, "query.json", &fs::read(&query)?)?;
+        publish_immutable(&send, "response.txt", text.as_bytes())?;
+        // When it was pasted, and the model the answer declares (RD-20): recorded, never checked.
         let mut summary = json!({ "state": "completed", "provider": provider, "text": text, "directory": display(&send),
-            "link": link, "pasted": provider == "manual", "purpose": "question" });
+            "link": link, "pasted": provider == "manual", "purpose": "question", "created": stamp() });
         summary["check"] = crate::claims::check(&context, &send, text)?;
+        summary["declared_model"] = summary["check"]["declared_model"].clone();
         // Not recorded is not linked: the answer stands only once its send.json is written.
         if failing_at("send_record") {
             return Err(Notice::new(Id::WriteFailed).with("what", "send_record").into());
         }
-        fs::write(send.join("send.json"), serde_json::to_vec_pretty(&summary)?)?;
+        publish_immutable(&send, "send.json", &serde_json::to_vec_pretty(&summary)?)?;
         Ok(summary)
     }
 
@@ -1225,8 +1254,7 @@ impl Store {
             "lexicon": path("lexicon", "ai/librarian/lexicon.json")?,
             "search": { "top": settings.top, "depth": settings.depth, "hits": settings.hits, "exclude_tests": settings.exclude_tests },
             "prepare": { "radius": settings.radius, "numbered_lines": settings.numbered_lines },
-            "answer": { "format": "claims", "allow_inference": settings.allow_inference,
-                "allow_hypothesis": settings.allow_hypothesis, "allow_patch": settings.allow_patch },
+            "answer": { "format": "claims" },
         });
         // Commands and inventory rules are written by hand in the profile (commands approved
         // one by one); the studio never writes them, so an export keeps them exactly as they are.
@@ -1290,7 +1318,7 @@ fn compare_sends(sends: &[Value]) -> Value {
         .iter()
         .zip(&parsed)
         .map(|(s, claims)| {
-            json!({ "directory": s["directory"], "provider": s["provider"], "model": s["model"],
+            json!({ "directory": s["directory"], "provider": s["provider"], "model": s["model"], "declared_model": s["declared_model"],
                 "modelfile": s["modelfile"], "readable": claims.is_some(),
                 "passed": s["check"]["report"]["mechanical_status"] == "passed" })
         })
@@ -1426,9 +1454,6 @@ fn initial_settings(name: &str, root: &str) -> Result<Settings> {
         imported_from: None,
         language: String::new(),
         compact_items: true,
-        allow_inference: false,
-        allow_hypothesis: false,
-        allow_patch: false,
         exclude_tests: false,
     };
     let profile = Path::new(root).join(PROFILE);
@@ -1453,10 +1478,8 @@ fn initial_settings(name: &str, root: &str) -> Result<Settings> {
         settings.exclude_tests = p["search"]["exclude_tests"].as_bool().unwrap_or(false);
         settings.radius = number(&p["prepare"]["radius"], settings.radius);
         settings.numbered_lines = p["prepare"]["numbered_lines"].as_bool().unwrap_or(false);
-        // `answer.format` is not read: every question asks for claims (step 1, DS1).
-        settings.allow_inference = p["answer"]["allow_inference"].as_bool().unwrap_or(false);
-        settings.allow_hypothesis = p["answer"]["allow_hypothesis"].as_bool().unwrap_or(false);
-        settings.allow_patch = p["answer"]["allow_patch"].as_bool().unwrap_or(false);
+        // `answer` is not read: every question asks for claims (step 1, DS1), and what its answer may
+        // carry comes with each question (RD-20, step 5c).
         settings.root = display(&base.canonicalize()?);
         settings.imported_from = Some(display(&profile));
     }
@@ -1647,7 +1670,7 @@ fn package_origin(origin: Option<&(&str, Value)>) -> PackageOrigin {
 /// exists, on every system, where a rename may replace it; and the name only ever appears over a file
 /// already whole and on disk. The temporary file's name is never a record's. Equal bytes already
 /// there are the same record; different ones are an error and stay as they are.
-fn publish_immutable(dir: &Path, name: &str, bytes: &[u8]) -> Result<()> {
+pub(crate) fn publish_immutable(dir: &Path, name: &str, bytes: &[u8]) -> Result<()> {
     publish_with(dir, name, bytes, |file, bytes| file.write_all(bytes))
 }
 
@@ -1685,6 +1708,13 @@ fn publish_with(dir: &Path, name: &str, bytes: &[u8], write: impl FnOnce(&mut fs
 
 #[cfg(test)]
 mod tests {
+    /// The query of a question as `/api/query` gives it: re-checked now (D5, RD-26).
+    fn query_text(store: &Store, key: &str, run: &str, turn: &Value) -> String {
+        store.query(key, run, turn["id"].as_str().unwrap()).unwrap()["query"].as_str().unwrap().to_owned()
+    }
+
+    /// What a change question grants its answer (the page's "Melhorar"), in the request (RD-20).
+    const HYPOTHESIS_AND_EDITS: AnswerPermissions = AnswerPermissions { inference: false, hypothesis: true, edits: true };
 
     /// A project key of its own for each test (RD-116): the execution copies live outside `.studio`,
     /// by key (`execution.rs`), so tests running together must not share one.
@@ -2074,7 +2104,7 @@ mod tests {
         let turn = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
         assert_eq!((turn["answer_format"].as_str(), &turn["claims_error"]), (Some("claims"), &Value::Null));
         // The query sent is the claims query; its evidence is the bundle window, with the symbol.
-        let query: Value = serde_json::from_str(turn["query"].as_str().unwrap()).unwrap();
+        let query: Value = serde_json::from_str(query_text(&store, &key, &run, &turn).as_str()).unwrap();
         let item = &query["evidence"]["items"][0];
         assert_eq!((item["id"].as_str(), item["start_line"].as_u64(), item["end_line"].as_u64()), (Some("E1"), Some(4), Some(7)));
         assert_eq!(item["symbols"], json!([{"name": "ray_from_pixel", "declaration_line": 4, "name_column": 12, "end_line": 7}]));
@@ -2082,7 +2112,7 @@ mod tests {
         assert_eq!(query["strict_text"], true);
         assert!(query["evidence"]["search_limits"][0].as_str().unwrap().starts_with("Lexical candidates"));
 
-        let answer = json!({"schema_version": 1, "claims": [{
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "C1", "kind": "FACT", "text": "`ray_from_pixel` calcula `direction` na linha 5 de src/lib.rs.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 4, "end_line": 5,
                 "quote": "    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;"}],
@@ -2104,12 +2134,13 @@ mod tests {
         wrong["claims"][0]["citations"][0]["quote"] = json!("let direction = x * 2.0;");
         let rejected = record_answer(&store, &key, &run, "01", "manual", &wrong.to_string()).unwrap();
         assert_eq!(rejected["check"]["report"]["mechanical_status"], "rejected");
-        assert_eq!(rejected["check"]["report"]["issues"][0]["code"], "QUOTE_MISMATCH");
+        assert_eq!(rejected["check"]["report"]["refusals"][0]["id"], "QUOTE_MISMATCH");
         // strict_text: the text may only state lines and code its own citations show.
         let mut beyond = answer.clone();
         beyond["claims"][0]["text"] = json!("`ray_from_pixel` devolve `direction` na linha 6.");
-        let issues = &record_answer(&store, &key, &run, "01", "manual", &beyond.to_string()).unwrap()["check"]["report"]["issues"];
-        assert_eq!(issues, &json!([{"claim_id": "C1", "code": "TEXT_CITES_UNCITED_LINE"}]));
+        let refusals = &record_answer(&store, &key, &run, "01", "manual", &beyond.to_string()).unwrap()["check"]["report"]["refusals"];
+        assert_eq!(refusals, &json!([{"id": "TEXT_CITES_UNCITED_LINE", "kind": "refusal", "message": "The text names a line the claim did not cite.",
+            "details": {"claim_id": "C1"}}]));
         let sends = &store.turn(&key, &run, "01").unwrap()["sends"];
         assert_eq!(sends.as_array().unwrap().len(), 3);
         assert!(sends[1]["directory"].as_str().unwrap().ends_with("02-manual"));
@@ -2117,7 +2148,7 @@ mod tests {
         // In claims mode the link names the claims query and the context it was derived with.
         let link = &sends[0]["link"];
         assert_eq!(link["query_file"], "claims/query.json");
-        assert_eq!(link["query_sha256"], hash(turn["query"].as_str().unwrap().as_bytes()));
+        assert_eq!(link["query_sha256"], hash(query_text(&store, &key, &run, &turn).as_str().as_bytes()));
         assert_ne!(link["query_sha256"], link["bundle"]["query_sha256"]);
         assert_eq!(link["checks"], json!(["prepare::verify", "claims::verify", "evidence_h1", "evidence_h2", "evidence_h3"]));
         assert!(link["claims"]["context_sha256"].is_string());
@@ -2152,8 +2183,9 @@ mod tests {
         // precise_location: the whole function, from its declaration line, is not an operation.
         let mut whole = answer.clone();
         whole["claims"][0]["location"]["operation_start_line"] = json!(4);
-        let issues = &record_answer(&store, &key, &run, "01", "manual", &whole.to_string()).unwrap()["check"]["report"]["issues"];
-        assert_eq!(issues, &json!([{"claim_id": "C1", "code": "LOCATION_OPERATION_INCLUDES_DECLARATION"}]));
+        let refusals = &record_answer(&store, &key, &run, "01", "manual", &whole.to_string()).unwrap()["check"]["report"]["refusals"];
+        assert_eq!(refusals.as_array().unwrap().iter().map(|r| (r["id"].clone(), r["details"]["claim_id"].clone())).collect::<Vec<_>>(),
+            [(json!("LOCATION_OPERATION_INCLUDES_DECLARATION"), json!("C1"))]);
         assert_eq!(query["precise_location"], true);
 
         // Since step 5a a new question is asked in claims only: the next one is too.
@@ -2172,7 +2204,7 @@ mod tests {
         store.save_settings(&key, &settings).unwrap();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
-        let answer = json!({"schema_version": 1, "claims": [{
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "C1", "kind": "FACT", "text": "`ray_from_pixel` calcula `direction` na linha 5 de src/lib.rs.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 4, "end_line": 5,
                 "quote": "    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;"}],
@@ -2256,7 +2288,9 @@ mod tests {
         let sent = record_answer(&store, &key, &run, "01", "manual", &short.to_string()).unwrap();
         let check: Value = serde_json::from_slice(&fs::read(Path::new(sent["directory"].as_str().unwrap()).join("check.json")).unwrap()).unwrap();
         assert_eq!(check["report"]["mechanical_status"], "passed");
-        assert_eq!(check["resolutions"][0]["code"], "declaration_citation_added");
+        // In the gate's result, an adjustment of the catalog (RD-60); in the acervo, as it was recorded (frozen, RD-27).
+        assert_eq!(check["adjustments"][0]["id"], "DECLARATION_CITATION_ADDED");
+        assert!(check.get("resolutions").is_none());
         assert_eq!(check["claims"][0]["citations"].as_array().unwrap().len(), 2);
         let id = review("04-manual", true, "A linha 5 calcula direction.").unwrap()["fact_id"].clone();
         let facts = store.facts(&key, &run).unwrap();
@@ -2283,7 +2317,7 @@ mod tests {
         store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
         // Nothing passed yet: there is nothing to continue from.
         assert!(store.continue_turn(&key, &run, "01", "E agora?").err().unwrap().to_string().contains("NOTHING_TO_CONTINUE"));
-        let answer = json!({"schema_version": 1, "claims": [{
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "C1", "kind": "FACT", "text": "`ray_from_pixel` calcula `direction` na linha 5 de src/lib.rs.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 4, "end_line": 5,
                 "quote": "    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;"}],
@@ -2311,7 +2345,7 @@ mod tests {
         assert_eq!(step["search"]["hits"][1]["name"], "Camera");
         assert_eq!(step["search"]["owner_context"]["added"][0]["reason"], "owner_type");
         // The approved text travels only as the reviewed fact F1.
-        let query: Value = serde_json::from_str(step["query"].as_str().unwrap()).unwrap();
+        let query: Value = serde_json::from_str(query_text(&store, &key, &run, &step).as_str()).unwrap();
         let reviewed = &query["evidence"]["reviewed_facts"][0];
         assert_eq!((reviewed["id"].as_str(), reviewed["start_line"].as_u64()), (Some("F1"), Some(5)));
         // Not marked by the acervo: no text of who reviewed it and no seal of review (D8 of step 5a).
@@ -2330,7 +2364,7 @@ mod tests {
         fs::write(&acervo, [before.clone(), format!("{mark}\n").into_bytes()].concat()).unwrap();
         let marked = store.continue_turn(&key, &run, "01", "E com a marca?").unwrap();
         let id = marked["id"].as_str().unwrap().to_owned();
-        let query: Value = serde_json::from_str(marked["query"].as_str().unwrap()).unwrap();
+        let query: Value = serde_json::from_str(query_text(&store, &key, &run, &marked).as_str()).unwrap();
         assert_eq!(query["evidence"]["reviewed_facts"][0]["seals"], json!(["FACTS_APPROVED_BY_AGENT"]), "{query:#}");
         let context: Value = serde_json::from_slice(&fs::read(store.turn_dir(&key, &run, &id).unwrap().join("claims/context.json")).unwrap()).unwrap();
         assert_eq!(context["reviewed_facts"][0]["seals"], json!(["FACTS_APPROVED_BY_AGENT"]), "{context:#}");
@@ -2342,7 +2376,7 @@ mod tests {
         store.review(&key, &run, "01", "02-manual", "C1", false, "Revisto.").unwrap();
         let again = store.continue_turn(&key, &run, "01", "De novo?").unwrap();
         assert_eq!((again["chain"]["reviewed_facts"].clone(), again["prepare_error"].clone()), (json!([]), Value::Null));
-        assert!(!again["query"].as_str().unwrap().contains("calcula `direction` na linha 5"), "unreviewed claim text leaked");
+        assert!(!query_text(&store, &key, &run, &again).as_str().contains("calcula `direction` na linha 5"), "unreviewed claim text leaked");
     }
 
     #[test]
@@ -2358,7 +2392,7 @@ mod tests {
         store.save_settings(&key, &settings).unwrap();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
-        let answer = json!({"schema_version": 1, "claims": [{
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "C1", "kind": "FACT", "text": "`ray_from_pixel` calcula `direction` na linha 5 de src/lib.rs.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 4, "end_line": 5,
                 "quote": "    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;"}],
@@ -2374,7 +2408,7 @@ mod tests {
         assert_eq!(step["prepare_error"], Value::Null);
         assert_eq!(step["chain"]["targets"], json!([from_answer, camera_trace]));
         assert_eq!(step["chain"]["named_in_question"], json!([camera_trace]));
-        assert!(step["query"].as_str().unwrap().contains("        1.0"));
+        assert!(query_text(&store, &key, &run, &step).as_str().contains("        1.0"));
         // Already a target, a bare last part or a homonym: nothing more, and no record of it.
         for question in ["Aprofunde Camera::ray_from_pixel.", "Aprofunde trace.", "E agora?"] {
             let step = store.continue_turn(&key, &run, "01", question).unwrap();
@@ -2391,14 +2425,13 @@ mod tests {
         let key = opened["key"].as_str().unwrap().to_owned();
         let mut settings: Settings = serde_json::from_value(opened["settings"].clone()).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
-        (settings.allow_hypothesis, settings.allow_patch) = (true, true);
         store.save_settings(&key, &settings).unwrap();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
-        let turn = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
-        let query: Value = serde_json::from_str(turn["query"].as_str().unwrap()).unwrap();
+        let turn = store.ask_with(&key, &run, "Onde a câmera calcula a direção dos raios?", HYPOTHESIS_AND_EDITS).unwrap();
+        let query: Value = serde_json::from_str(query_text(&store, &key, &run, &turn).as_str()).unwrap();
         // New questions ask for line edits; the diff is derived by the checker.
         assert_eq!((&query["answer_permissions"]["edits"], query.get("allow_patch"), query.get("allow_edits")), (&json!(true), None, None));
-        let answer = json!({"schema_version": 1, "claims": [{
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "H1", "kind": "HYPOTHESIS", "text": "Devolver a expressão direto dispensa a variável direction.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 5, "end_line": 6,
                 "quote": "        let direction = x * 2.0;\n        direction"}],
@@ -2453,17 +2486,18 @@ mod tests {
         assert_eq!((settings.top, settings.depth, settings.radius, settings.exclude_tests), (3, 1, 1, true));
         // The profile's `instructions` are not read since step 5a (D3): they are prompt, the agent's.
         assert!(opened["settings"].get("instructions").is_none());
-        // The profile's `answer.format` ("prose") is not read since step 1: every question asks for claims.
-        assert_eq!((settings.allow_inference, settings.allow_hypothesis), (false, true));
+        // The profile's `answer` is not read: `format` ("prose") since step 1, every question asks for claims;
+        // `allow_hypothesis` since step 5c, what an answer may carry comes with each question (RD-20).
+        assert!(opened["settings"].get("allow_hypothesis").is_none());
         assert!(settings.imported_from.unwrap().ends_with(PROFILE));
         let key = opened["key"].as_str().unwrap();
         let run = store.generate(key).unwrap();
         let turn = store.ask(key, run["id"].as_str().unwrap(), "direção dos raios").unwrap();
         assert_eq!(turn["criteria"], "- Cita E1, arquivo e linha.\n");
         assert_eq!(turn["criteria_sha256"], hash(b"- Cita E1, arquivo e linha.\n"));
-        let query: Value = serde_json::from_str(turn["query"].as_str().unwrap()).unwrap();
+        let query: Value = serde_json::from_str(query_text(&store, key, run["id"].as_str().unwrap(), &turn).as_str()).unwrap();
         assert_eq!(turn["answer_format"], "claims");
-        assert!(query.get("project_instructions").is_none() && !turn["query"].as_str().unwrap().contains("Cite E1."));
+        assert!(query.get("project_instructions").is_none() && !query_text(&store, key, run["id"].as_str().unwrap(), &turn).as_str().contains("Cite E1."));
         // The link carries the criteria hash; criteria edited after the question block the send.
         let run = run["id"].as_str().unwrap();
         let link = store.verify_for_send(key, run, "01").unwrap().link;
@@ -2664,10 +2698,9 @@ mod tests {
         // A change an answer proposes runs in its own copy, compared with the latest baseline.
         let mut settings = store.settings(&key).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
-        (settings.allow_hypothesis, settings.allow_patch) = (true, true);
         store.save_settings(&key, &settings).unwrap();
-        let turn = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap()["id"].as_str().unwrap().to_owned();
-        let answer = json!({"schema_version": 1, "claims": [{
+        let turn = store.ask_with(&key, &run, "Onde a câmera calcula a direção dos raios?", HYPOTHESIS_AND_EDITS).unwrap()["id"].as_str().unwrap().to_owned();
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "H1", "kind": "HYPOTHESIS", "text": "Triplicar no lugar de dobrar.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 5, "end_line": 5, "quote": "        let direction = x * 2.0;"}],
             "premises": [], "verification_plan": "Medir antes e depois.", "location": null,
@@ -2801,10 +2834,9 @@ mod tests {
         // The change's paths are relative to the project, and land in the same folder of the copy.
         let mut settings = store.settings(&key).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
-        (settings.allow_hypothesis, settings.allow_patch) = (true, true);
         store.save_settings(&key, &settings).unwrap();
-        let turn = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap()["id"].as_str().unwrap().to_owned();
-        let answer = json!({"schema_version": 1, "claims": [{
+        let turn = store.ask_with(&key, &run, "Onde a câmera calcula a direção dos raios?", HYPOTHESIS_AND_EDITS).unwrap()["id"].as_str().unwrap().to_owned();
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "H1", "kind": "HYPOTHESIS", "text": "Triplicar no lugar de dobrar.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 5, "end_line": 5, "quote": "        let direction = x * 2.0;"}],
             "premises": [], "verification_plan": "Medir antes e depois.", "location": null,
@@ -2857,10 +2889,9 @@ librarian-measure calls=5 at=src/lib.rs:7
         assert_eq!(base["summary"]["stats"]["calls@src/lib.rs:7"]["median"], 5.0, "{:#}", base["runs"]);
         let mut settings = store.settings(&key).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
-        (settings.allow_hypothesis, settings.allow_patch) = (true, true);
         store.save_settings(&key, &settings).unwrap();
-        let turn = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap()["id"].as_str().unwrap().to_owned();
-        let answer = json!({"schema_version": 1, "claims": [{
+        let turn = store.ask_with(&key, &run, "Onde a câmera calcula a direção dos raios?", HYPOTHESIS_AND_EDITS).unwrap()["id"].as_str().unwrap().to_owned();
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "H1", "kind": "HYPOTHESIS", "text": "Tirar o contador.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 7, "end_line": 7, "quote": "librarian-measure calls=5 at=src/lib.rs:7"}],
             "premises": [], "verification_plan": "Medir antes e depois.", "location": null,
@@ -2916,10 +2947,9 @@ librarian-measure memory_mb=100
         store.execute(&key, &run, "medir", None).unwrap();
         let mut settings = store.settings(&key).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
-        (settings.allow_hypothesis, settings.allow_patch) = (true, true);
         store.save_settings(&key, &settings).unwrap();
-        let turn = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap()["id"].as_str().unwrap().to_owned();
-        let answer = json!({"schema_version": 1, "claims": [{
+        let turn = store.ask_with(&key, &run, "Onde a câmera calcula a direção dos raios?", HYPOTHESIS_AND_EDITS).unwrap()["id"].as_str().unwrap().to_owned();
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "H1", "kind": "HYPOTHESIS", "text": "Gastar menos memória.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 7, "end_line": 7, "quote": "librarian-measure memory_mb=100"}],
             "premises": [], "verification_plan": "Medir antes e depois.", "location": null,
@@ -4096,7 +4126,7 @@ librarian-measure memory_mb=100
         assert!(s.starts_with("20"));
     }
 
-    /// A real edition of this source, for what a LACUNA finds in it.
+    /// A real edition of this source, for what a GAP finds in it.
     fn catalog_of(source: &str) -> (Scratch, Catalog) {
         let scratch = project();
         fs::write(scratch.0.join("project/src/lib.rs"), source).unwrap();
@@ -4574,10 +4604,9 @@ librarian-measure memory_mb=100
         let first = store.execute(&key, &run, "probe", None).unwrap();
         let mut settings = store.settings(&key).unwrap();
         settings.lexicon.groups = vec![vec!["raios".into(), "ray".into()], vec!["direcao".into(), "direction".into()]];
-        (settings.allow_hypothesis, settings.allow_patch) = (true, true);
         store.save_settings(&key, &settings).unwrap();
-        let turn = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap()["id"].as_str().unwrap().to_owned();
-        let answer = json!({"schema_version": 1, "claims": [{
+        let turn = store.ask_with(&key, &run, "Onde a câmera calcula a direção dos raios?", HYPOTHESIS_AND_EDITS).unwrap()["id"].as_str().unwrap().to_owned();
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "H1", "kind": "HYPOTHESIS", "text": "Triplicar no lugar de dobrar.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 5, "end_line": 5, "quote": "        let direction = x * 2.0;"}],
             "premises": [], "verification_plan": "Medir antes e depois.", "location": null,
@@ -4696,18 +4725,20 @@ librarian-measure memory_mb=100
     fn every_field_of_every_claims_query_the_studio_writes_is_classified() {
         let (_scratch, store, key, mut settings) = opened();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
-        let forms: [&dyn Fn(&mut Settings); 5] = [
-            &|_| {},
-            &|s| (s.allow_patch, s.allow_hypothesis) = (true, true),
-            &|s| (s.compact_items, s.language) = (true, "en".into()),
-            &|s| s.allow_inference = true,
-            &|s| (s.allow_inference, s.allow_hypothesis, s.allow_patch, s.compact_items) = (true, true, false, false),
+        // Each form: what the settings change, and the permissions the request carries (step 5c).
+        let none = AnswerPermissions::default();
+        let forms: [(&dyn Fn(&mut Settings), AnswerPermissions); 5] = [
+            (&|_| {}, none),
+            (&|_| {}, HYPOTHESIS_AND_EDITS),
+            (&|s| (s.compact_items, s.language) = (true, "en".into()), none),
+            (&|_| {}, AnswerPermissions { inference: true, ..none }),
+            (&|s| s.compact_items = false, AnswerPermissions { inference: true, hypothesis: true, edits: false }),
         ];
         let mut seen = std::collections::BTreeSet::new();
-        for change in forms {
+        for (change, permissions) in forms {
             change(&mut settings);
             store.save_settings(&key, &settings).unwrap();
-            let asked = store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
+            let asked = store.ask_with(&key, &run, "Onde a câmera calcula a direção dos raios?", permissions).unwrap();
             let turn = asked["id"].as_str().unwrap();
             let (_, _, package) = package_of(&store, &key, &run, turn);
             assert_eq!(package.representation, Representation::Claims);
@@ -4830,7 +4861,7 @@ librarian-measure memory_mb=100
         let (_scratch, store, key, settings) = opened();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
         store.ask(&key, &run, "Onde a câmera calcula a direção dos raios?").unwrap();
-        let answer = json!({"schema_version": 1, "claims": [{
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "C1", "kind": "FACT", "text": "`ray_from_pixel` calcula `direction` na linha 5 de src/lib.rs.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 4, "end_line": 5,
                 "quote": "    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;"}],
@@ -4854,7 +4885,7 @@ librarian-measure memory_mb=100
         let reviewed = store.reviewed_about(&key, &run, &targets).unwrap();
         fs::write(store.project_dir(&key).unwrap().join("facts.jsonl"), b"").unwrap();
         let catalog = Catalog::load(&store.edition(&key, &run).unwrap()).unwrap();
-        let turn = store.new_turn(&key, &run, &settings, &catalog, Asked::client("De novo?"), None, request(&settings, "De novo?", Some(targets), reviewed, false), Some(("chain", json!({}))))
+        let turn = store.new_turn(&key, &run, &settings, &catalog, Asked::client("De novo?"), None, request(&settings, "De novo?", Some(targets), reviewed, false), Some(("chain", json!({}))), AnswerPermissions::default())
             .unwrap()["id"].as_str().unwrap().to_owned();
         let fact = package_of(&store, &key, &run, &turn).2.query.reviewed_facts[0].clone();
         assert_eq!((fact.record_sha256, fact.provenance), (None, evidence::ReviewedFactProvenance::RecordNotAvailable));
@@ -5058,7 +5089,7 @@ librarian-measure memory_mb=100
 
     /// A FACT the edition of the test project confirms.
     fn ray_fact() -> String {
-        json!({"schema_version": 1, "claims": [{
+        json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "C1", "kind": "FACT", "text": "`ray_from_pixel` calcula `direction` na linha 5 de src/lib.rs.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 4, "end_line": 5,
                 "quote": "    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;"}],
@@ -5648,16 +5679,15 @@ librarian-measure memory_mb=100
 
     #[test]
     fn what_the_question_was_made_with_is_kept_and_not_read_again() {
-        let (_scratch, store, key, mut settings) = opened();
+        let (_scratch, store, key, _) = opened();
         let run = store.generate(&key).unwrap()["id"].as_str().unwrap().to_owned();
-        // The permissions the claims query was written with, not the project's now (the instructions
-        // and the measure this test also kept left in step 5a).
+        // The permissions the claims query was written with, as its request gave them (step 5c; the
+        // instructions and the measure this test also kept left in step 5a).
         let turn = store.ask(&key, &run, RAY).unwrap()["id"].as_str().unwrap().to_owned();
-        (settings.allow_inference, settings.allow_hypothesis, settings.allow_patch) = (true, true, true);
-        store.save_settings(&key, &settings).unwrap();
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
-        // A new question takes the new ones: the two queries differ, each checked by its own package.
-        let after = store.ask(&key, &run, RAY).unwrap()["id"].as_str().unwrap().to_owned();
+        // A new question asked with others: the two queries differ, each checked by its own package.
+        let all = AnswerPermissions { inference: true, hypothesis: true, edits: true };
+        let after = store.ask_with(&key, &run, RAY, all).unwrap()["id"].as_str().unwrap().to_owned();
         assert_eq!(refusal_of(&store, &key, &run, &after), "");
         let query = |t: &str| fs::read(store.turn_dir(&key, &run, t).unwrap().join("claims/query.json")).unwrap();
         assert_ne!(query(&turn), query(&after));
@@ -6065,7 +6095,7 @@ librarian-measure memory_mb=100
         older.gathered = true;
         let origin = json!({ "kind": "selection", "summary": "x", "selection": { "format_version": 1, "seeds": [page.gathered[0]] } });
         let gathered = json!({ "nodes": [page.gathered[0]], "with_facts": false, "reviewed_facts": [], "origin": origin });
-        let turn = store.new_turn(&key, &run, &settings, &catalog, Asked::client("O que muda?"), None, older, Some(("gathered", gathered))).unwrap()["id"].as_str().unwrap().to_owned();
+        let turn = store.new_turn(&key, &run, &settings, &catalog, Asked::client("O que muda?"), None, older, Some(("gathered", gathered)), AnswerPermissions::default()).unwrap()["id"].as_str().unwrap().to_owned();
         let (_, _, package) = package_of(&store, &key, &run, &turn);
         assert_eq!(package.selection, None);
         // A plain one, with no mark at all.
@@ -6136,14 +6166,14 @@ librarian-measure memory_mb=100
         let mut origin = page.origin();
         origin["kind"] = json!("ladder");
         let accepted = store.accept_selection(&key, &run, &page.gathered, Some(&origin)).unwrap().unwrap();
-        // The first question, and a LACUNA answered to it that asks for `Camera`.
+        // The first question, and a GAP answered to it that asks for `Camera`.
         let first = store.ask_gathered_parts(&key, &run, "Como acelerar?", &[], &page.gathered, false, Some(origin.clone()), Some(&accepted), &[]).unwrap()["id"].as_str().unwrap().to_owned();
         record_answer(&store, &key, &run, &first, "manual", &lacuna_answer("Falta ver `Camera` para responder.")).unwrap();
         // Checked once: the suggestion read at the entry may be gone, and the rounds still go on.
         let suggestion = store.run_dir(&key, &run).unwrap().join(SUGGESTIONS).join(format!("{}.json", page.suggestions[0].as_str().unwrap()));
         let saved = fs::read(&suggestion).unwrap();
         fs::remove_file(&suggestion).unwrap();
-        // A round with what the server added for that LACUNA, as the ladder adds it.
+        // A round with what the server added for that GAP, as the ladder adds it.
         let catalog = Catalog::load(&store.edition(&key, &run).unwrap()).unwrap();
         let additions = additions_for(&catalog, &first, "01-manual", 1, &["Camera".into()], &page.gathered);
         let added = additions[0].symbol_id.clone();
@@ -6183,9 +6213,9 @@ librarian-measure memory_mb=100
         assert!(store.ask_gathered_parts(&key, &run, "x", &[], &nodes, false, None, Some(&accepted), &additions).unwrap_err().to_string().contains("origin_selection_not_checked"));
     }
 
-    /// A claims answer with one LACUNA and nothing else.
+    /// A claims answer with one GAP and nothing else.
     fn lacuna_answer(text: &str) -> String {
-        json!({ "schema_version": 1, "claims": [{ "id": "C1", "kind": "LACUNA", "text": text, "citations": [], "premises": [], "verification_plan": null, "location": null }] }).to_string()
+        json!({ "answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{ "id": "C1", "kind": "GAP", "text": text, "citations": [], "premises": [], "verification_plan": null, "location": null }] }).to_string()
     }
 
     /// What a lacuna round adds for these names, as the ladder adds it: `gap_cycle::resolve` over what
@@ -6197,7 +6227,7 @@ librarian-measure memory_mb=100
         }).collect()
     }
 
-    /// A project with a gate command and declarations a LACUNA can name, its run, and the page's
+    /// A project with a gate command and declarations a GAP can name, its run, and the page's
     /// envelope over `ray_from_pixel` alone, from one suggestion.
     fn ladder_project() -> (Scratch, Store, String, String, Page) {
         let lib = "pub struct Camera;\n\nimpl Camera {\n    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;\n        direction\n    }\n}\n\npub fn helper() -> f64 {\n    1.0\n}\n\npub fn scale(x: f64) -> f64 {\n    x * 3.0\n}\n";
@@ -6212,10 +6242,10 @@ librarian-measure memory_mb=100
         (scratch, store, key, run, page)
     }
 
-    /// Questions as the ladder's LACUNA rounds recorded them before 18/11 (no route makes them since; their
+    /// Questions as the ladder's GAP rounds recorded them before 18/11 (no route makes them since; their
     /// records are still read and checked): the first over the client's selection, each answered with a
-    /// LACUNA as a person pastes one, and each next one with what `gap_cycle::resolve` finds for it, the
-    /// server's, until a LACUNA finds nothing new. Returns the questions made.
+    /// GAP as a person pastes one, and each next one with what `gap_cycle::resolve` finds for it, the
+    /// server's, until a GAP finds nothing new. Returns the questions made.
     fn recorded_rounds(store: &Store, key: &str, run: &str, page: &Page, lacunas: &[&str]) -> Vec<String> {
         let mut origin = page.origin();
         origin["kind"] = json!("ladder");
@@ -6260,7 +6290,7 @@ librarian-measure memory_mb=100
             declared_by: evidence::ServerGapDeclared::ServerGap, round, from_turn: turn.into(), from_send: "01-manual".into(), symbol_id: symbol, for_name: name.into(),
             reason: evidence::AdditionReason::GapName, decided_by_rule: evidence::AdditionRule::GapCycleResolve,
         };
-        // Round 1 adds what the LACUNA of 01 asked for, in the order resolved; round 2 what that of 02
+        // Round 1 adds what the GAP of 01 asked for, in the order resolved; round 2 what that of 02
         // asked for and was not there yet (`helper` was): `Camera` and its `impl`.
         let first_round = vec![addition(1, "01", id("helper"), "helper"), addition(1, "01", id("scale"), "scale")];
         let impl_camera = store.graph(&key, &run).ok().and_then(|_| {
@@ -6319,7 +6349,7 @@ librarian-measure memory_mb=100
         nodes.extend(clients.iter().map(|a| a.symbol_id.clone()));
         let why = refused(nodes, clients);
         assert!(why.starts_with("SELECTION_REFUSED") && why.contains("already_in_question") && why.contains(&page.gathered[0]), "{why}");
-        // Not asked for by that LACUNA, not found for the name, not from a send there is, round zero.
+        // Not asked for by that GAP, not found for the name, not from a send there is, round zero.
         let unasked = changed(&|a| a[1].for_name = "outro".into());
         assert!(refused(ids(&unasked), unasked.clone()).contains("GAP_COMPLEMENT_NOT_REQUESTED") && refused(ids(&unasked), unasked).contains("01/01-manual"));
         let camera = symbol_id(&store, &key, &run, "Camera");
@@ -6355,7 +6385,7 @@ librarian-measure memory_mb=100
         assert_eq!(refusal_of(&store, &key, &run, &turn), "integrity: additions_differ");
         remark(&store, &key, &run, &turn, |q| q["gathered"]["server_additions"] = as_value(&good));
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
-        // Both changed alike, to what the LACUNA did not ask for: its check refuses it.
+        // Both changed alike, to what the GAP did not ask for: its check refuses it.
         let mut other = good.clone();
         other[1].for_name = "outro".into();
         remark(&store, &key, &run, &turn, |q| q["gathered"]["server_additions"] = as_value(&other));
@@ -6377,7 +6407,7 @@ librarian-measure memory_mb=100
         remark(&store, &key, &run, &turn, |q| q["gathered"]["server_additions"] = as_value(&good));
         forge(&store, &key, &run, &turn, |p| { p.server_additions = good.clone(); for f in p.fichas.iter_mut() { if good.iter().any(|a| Some(&a.symbol_id) == f.symbol_id.as_ref()) { f.declared_by = evidence::DeclaredBy::ServerGap; } } });
         assert_eq!(refusal_of(&store, &key, &run, &turn), "");
-        // The send whose LACUNA asked for them, gone: what it asked for can no longer be shown.
+        // The send whose GAP asked for them, gone: what it asked for can no longer be shown.
         let sent = store.turn_dir(&key, &run, &first).unwrap().join("sends/01-manual/send.json");
         let kept = fs::read(&sent).unwrap();
         fs::remove_file(&sent).unwrap();
@@ -6411,7 +6441,7 @@ librarian-measure memory_mb=100
 
     /// A FACT about `ray_from_pixel` that passes the mechanical check in the project of `project()`.
     fn fact_answer(id: &str) -> String {
-        json!({"schema_version": 1, "claims": [{
+        json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": id, "kind": "FACT", "text": "`ray_from_pixel` calcula `direction` na linha 5 de src/lib.rs.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 4, "end_line": 5,
                 "quote": "    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;"}],
@@ -6974,7 +7004,7 @@ librarian-measure memory_mb=100
             none(turn["id"].as_str().unwrap());
         }
         // A chain step from an answer that passed: its own package, with no selection.
-        let answer = json!({"schema_version": 1, "claims": [{
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "C1", "kind": "FACT", "text": "`ray_from_pixel` calcula `direction` na linha 5 de src/lib.rs.",
             "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 4, "end_line": 5,
                 "quote": "    pub fn ray_from_pixel(&self, x: f64) -> f64 {\n        let direction = x * 2.0;"}],
@@ -7067,7 +7097,7 @@ librarian-measure memory_mb=100
         assert_eq!(first["prepare_error"], Value::Null, "{}", first["prepare_error"]);
         let lines: Vec<&str> = file.lines().collect();
         let quote = lines[declaration - 1..op].join("\n");
-        let answer = json!({"schema_version": 1, "claims": [{
+        let answer = json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
             "id": "C1", "kind": "FACT", "text": format!("`{name}` calcula um valor na linha {op}."),
             "citations": [{"evidence_id": "E1", "path": path, "start_line": declaration, "end_line": op, "quote": quote}],
             "premises": [], "verification_plan": null,
@@ -7152,7 +7182,7 @@ librarian-measure memory_mb=100
         let mut older = request(&settings, "O que esta função calcula?", Some(vec![older_target]), vec![], false);
         older.gathered = true;
         let gathered = json!({ "nodes": [id], "with_facts": false, "reviewed_facts": [] });
-        let turn = store.new_turn(&key, &run, &settings, &catalog, Asked::client("O que esta função calcula?"), None, older, Some(("gathered", gathered))).unwrap();
+        let turn = store.new_turn(&key, &run, &settings, &catalog, Asked::client("O que esta função calcula?"), None, older, Some(("gathered", gathered)), AnswerPermissions::default()).unwrap();
         assert_eq!(turn["prepare_error"], Value::Null, "{}", turn["prepare_error"]);
         let id = turn["id"].as_str().unwrap().to_owned();
         let before = files_of(&store, &key, &run);
@@ -7164,5 +7194,110 @@ librarian-measure memory_mb=100
             assert_eq!(after.get(path), Some(bytes), "{} mudou", path.display());
         }
         assert!(store.verify_for_send(&key, &run, &id).is_ok());
+    }
+
+    /// A HYPOTHESIS over the test project's line 5, with no change in it.
+    fn ray_hypothesis() -> String {
+        json!({"answer_schema": "librarian/answer/v0", "model": {"name": "test", "version": "0"}, "answer_permissions": {"inference": false, "hypothesis": false, "edits": false}, "claims": [{
+            "id": "H1", "kind": "HYPOTHESIS", "text": "Triplicar no lugar de dobrar.",
+            "citations": [{"evidence_id": "E1", "path": "src/lib.rs", "start_line": 5, "end_line": 5, "quote": "        let direction = x * 2.0;"}],
+            "premises": [], "verification_plan": "Medir antes e depois.", "location": null}]}).to_string()
+    }
+
+    /// The catalog entry an error carries.
+    fn refused_id(e: &(dyn std::error::Error + 'static)) -> &'static str {
+        librarian_core::catalog::notice_of(e).map(|n| n.id.as_str()).unwrap_or("not an entry")
+    }
+
+    /// Step 5c (C2, D4): the permissions are the request's, question by question; the project's
+    /// old fields grant nothing.
+    #[test]
+    fn a_hypothesis_is_checked_against_the_permissions_its_request_gave() {
+        let (_scratch, store, key, run) = opened_run();
+        let project = store.project_dir(&key).unwrap().join("project.json");
+        let mut saved: Value = serde_json::from_slice(&fs::read(&project).unwrap()).unwrap();
+        saved["allow_hypothesis"] = json!(true);
+        fs::write(&project, serde_json::to_vec_pretty(&saved).unwrap()).unwrap();
+        let plain = store.ask(&key, &run, RAY).unwrap()["id"].as_str().unwrap().to_owned();
+        let refused = record_answer(&store, &key, &run, &plain, "manual", &ray_hypothesis()).unwrap();
+        assert_eq!(refused["check"]["report"]["mechanical_status"], "rejected");
+        assert_eq!(refused["check"]["report"]["refusals"], json!([{"id": "PERMISSION_NOT_GRANTED", "kind": "refusal",
+            "message": "The claim uses a permission the request did not grant.", "details": {"claim_id": "H1", "permission": "hypothesis"}}]));
+        let granted = AnswerPermissions { hypothesis: true, ..AnswerPermissions::default() };
+        let asked = store.ask_with(&key, &run, RAY, granted).unwrap()["id"].as_str().unwrap().to_owned();
+        let passed = record_answer(&store, &key, &run, &asked, "manual", &ray_hypothesis()).unwrap();
+        let report = &passed["check"]["report"];
+        assert_eq!(report["mechanical_status"], "passed");
+        // Declared none, used a hypothesis: both kept, nothing refused (D3).
+        assert_eq!((&report["answer_permissions_declared"]["hypothesis"], &report["answer_permissions_used"]["hypothesis"]), (&json!(false), &json!(true)));
+        let query: Value = serde_json::from_slice(&fs::read(store.turn_dir(&key, &run, &asked).unwrap().join("claims/query.json")).unwrap()).unwrap();
+        assert_eq!(query["answer_permissions"], json!({"inference": false, "hypothesis": true, "edits": false}));
+    }
+
+    /// Step 5c (C4, D5): the query is shown and copied only re-checked; the list of questions does
+    /// not carry it.
+    #[test]
+    fn the_query_shown_and_copied_is_rechecked_or_refused() {
+        let (_scratch, store, key, run) = opened_run();
+        let turn = store.ask(&key, &run, RAY).unwrap();
+        assert!(turn.get("query").is_none());
+        assert_eq!(turn["has_query"], true);
+        let id = turn["id"].as_str().unwrap();
+        let file = store.turn_dir(&key, &run, id).unwrap().join("claims/query.json");
+        let original = fs::read(&file).unwrap();
+        let shown = store.query(&key, &run, id).unwrap();
+        assert_eq!(shown["query"].as_str().unwrap().as_bytes(), original.as_slice());
+        assert_eq!(shown["query_sha256"], json!(hash(&original)));
+        // Changed after the question was made: refused, nothing shown.
+        fs::write(&file, String::from_utf8(original.clone()).unwrap().replace("\"inference\": false", "\"inference\": true")).unwrap();
+        let refused = store.query(&key, &run, id).unwrap_err();
+        assert_eq!(librarian_core::catalog::notice_of(refused.as_ref()).map(|n| n.kind()), Some(librarian_core::catalog::Kind::Refusal), "{refused}");
+        fs::write(&file, &original).unwrap();
+        assert!(store.query(&key, &run, id).is_ok());
+    }
+
+    /// Step 5c (C5): each record of a question and of a send is written once; other bytes under the
+    /// same name are refused and the record stays.
+    #[test]
+    fn a_record_of_the_question_is_never_written_over() {
+        let (_scratch, store, key, run) = opened_run();
+        let id = store.ask(&key, &run, RAY).unwrap()["id"].as_str().unwrap().to_owned();
+        let dir = store.turn_dir(&key, &run, &id).unwrap();
+        let sent = record_answer(&store, &key, &run, &id, "manual", &ray_fact()).unwrap();
+        let send = PathBuf::from(sent["directory"].as_str().unwrap());
+        let check = fs::read(send.join("check.json")).unwrap();
+        // The same send checked again with another answer: refused, the check stays.
+        let catalog = Catalog::load(&store.edition(&key, &run).unwrap()).unwrap();
+        let context = crate::claims::verify(&catalog, &dir).unwrap();
+        assert_eq!(refused_id(crate::claims::check(&context, &send, "{}").unwrap_err().as_ref()), "WRITE_CONFLICT");
+        assert_eq!(fs::read(send.join("check.json")).unwrap(), check);
+        for (folder, name) in [(&dir, "question.json"), (&dir, "search.json"), (&dir, "prepare-request.json"), (&dir.join("claims"), "query.json"),
+            (&dir.join("claims"), "context.json"), (&send, "send.json"), (&send, "response.txt"), (&send, "query.json")] {
+            let before = fs::read(folder.join(name)).unwrap();
+            assert_eq!(refused_id(publish_immutable(folder, name, b"{}").unwrap_err().as_ref()), "WRITE_CONFLICT", "{name}");
+            assert_eq!(fs::read(folder.join(name)).unwrap(), before, "{name}");
+            // The same bytes are the same record.
+            assert!(publish_immutable(folder, name, &before).is_ok(), "{name}");
+        }
+        assert!(store.verify_for_send(&key, &run, &id).is_ok());
+    }
+
+    /// Step 5c (C6): a pasted answer records when it came and the model it declares, unchecked.
+    #[test]
+    fn a_pasted_answer_records_when_it_came_and_the_model_it_declares() {
+        let (_scratch, store, key, run) = opened_run();
+        let id = store.ask(&key, &run, RAY).unwrap()["id"].as_str().unwrap().to_owned();
+        let mut answer: Value = serde_json::from_str(&ray_fact()).unwrap();
+        answer["model"] = json!({"name": "claude-sonnet", "version": "2026-11-01"});
+        let sent = record_answer(&store, &key, &run, &id, "manual", &answer.to_string()).unwrap();
+        let send = PathBuf::from(sent["directory"].as_str().unwrap());
+        let recorded: Value = serde_json::from_slice(&fs::read(send.join("send.json")).unwrap()).unwrap();
+        assert_eq!(recorded["declared_model"], json!({"name": "claude-sonnet", "version": "2026-11-01"}));
+        assert_eq!(recorded["check"]["declared_model"], recorded["declared_model"]);
+        assert!(recorded["created"].as_str().is_some_and(|c| !c.is_empty()));
+        assert!(recorded.get("elapsed_ms").is_none(), "nobody timed a paste");
+        // An answer that is not v0 has no model to record.
+        let unreadable = record_answer(&store, &key, &run, &id, "manual", "not json").unwrap();
+        assert_eq!(unreadable["declared_model"], Value::Null);
     }
 }

@@ -500,8 +500,7 @@
             <label class="check"><input id="excludeTests" type="checkbox"><span><span data-i18n="settings.excludeTests"></span><button type="button" class="help" data-help-key="help.excludeTests">?</button></span></label>
             <!-- D4: the consumption format and the language are the consumer's; the objective (Localizar or Melhorar) is the mode, in the composer. -->
             <label class="field"><span><span data-i18n="settings.language"></span><button type="button" class="help" data-help-key="help.language">?</button></span><select id="language"><option value="pt" data-i18n="language.pt"></option><option value="en" data-i18n="language.en"></option></select></label>
-            <label class="check"><input id="allowInference" type="checkbox"><span><span data-i18n="settings.inference"></span><button type="button" class="help" data-help-key="help.inference">?</button></span></label>
-            <!-- Hypothesis and patch are the policy of the mode, changed only by its own operation (spec 3.13). -->
+            <!-- What an answer may carry comes with each question, from the mode (step 5c, D4); the profile no longer keeps it. -->
             <p class="muted" data-i18n="settings.byMode"></p>
             <div class="row" style="margin-top: 8px">
               <button id="saveSettings" data-i18n="settings.save"></button>
@@ -702,7 +701,7 @@
         </div>
         <button type="button" class="help" data-help-key="help.mode">?</button>
       </div>
-      <!-- The selector shows the policy saved in the project (spec 3.13); a custom policy is said here. -->
+      <!-- The selector shows this page's mode (step 5c, D4); it goes with each question. -->
       <p id="modeState" class="muted" hidden></p>
       <p id="modeNote" class="muted" aria-live="polite" hidden></p>
       <details id="criteriaBox" hidden>
@@ -916,9 +915,6 @@ const STRINGS = {
     'Claims: whoever answers delivers short items, each with the page and the excerpt copied from the book, and the librarian checks everything on the shelf. Prose: whoever answers writes free text, like a review, and the checking is all yours. The choice is recorded in each consultation.'],
   'settings.format.claims': ['Claims: JSON conferido contra a edition', 'Claims: JSON checked against the edition'],
   'settings.format.prose': ["Prosa (legado): sem conferência mecânica, só para projetos que já a usavam", "Prose (legacy): no mechanical check, only for projects that already used it"],
-  'settings.inference': ['Claims: permitir INFERENCE (exige premissas)', 'Claims: allow INFERENCE (requires premises)'],
-  'help.inference': ['Inferência é tirar uma conclusão juntando o que está escrito (se o livro diz A e B, então C). Desligado, quem responde só pode repetir o que está nas páginas. Ligado, pode concluir, mas precisa mostrar de quais páginas partiu. Quem julga a conclusão é você.',
-    'Inference is drawing a conclusion by putting together what is written (if the book says A and B, then C). Off, whoever answers can only repeat what is on the pages. On, they may conclude, but must show which pages they started from. You judge the conclusion.'],
   'settings.hypothesis': ['Claims: permitir HYPOTHESIS (exige plano de verificação)', 'Claims: allow HYPOTHESIS (requires a verification plan)'],
   'help.hypothesis': ['Hipótese é uma suspeita que ainda não foi provada, como achar que um capítulo é lento de ler. Desligado, quem responde não pode levantar suspeitas. Ligado, pode, mas cada suspeita vem com um plano de como testá-la. Útil para performance e impacto.',
     'A hypothesis is a suspicion not yet proven, like thinking a chapter is slow to read. Off, whoever answers cannot raise suspicions. On, they can, but each suspicion comes with a plan for testing it. Useful for performance and impact.'],
@@ -1286,6 +1282,8 @@ const STRINGS = {
     'When the question continues from a method, the librarian brings along the card of the owner type (the struct or class) and the methods that write the fields that method reads. That way whoever answers sees where a change would have to happen, for example storing a value in a new field. Everything comes from the name written in the code, without a compiler. Writes made through another variable (for example camera.transform = ...) are left out, because its type cannot be known; they are only counted.'],
 
   // turns and sends
+  'turn.queryLoading': ['Lendo a query, conferida contra o hash gravado ao preparar…', 'Reading the query, checked against the hash recorded when preparing…'],
+  'turn.queryRefused': ['A query gravada não passou na conferência e não é mostrada nem copiada: {error}', 'The recorded query did not pass the check and is neither shown nor copied: {error}'],
   'turn.noQuery': ['Esta pergunta não tem query preparada, então nada foi enviado. Veja o motivo acima, ajuste as configurações e pergunte de novo.', 'This question has no prepared query, so nothing was sent. See the reason above, adjust the settings and ask again.'],
   'turn.highlight': ['Acender esta pergunta no grafo', 'Light this question on the graph'],
   'turn.lexicon': ['Léxico: ', 'Lexicon: '],
@@ -1619,7 +1617,7 @@ const STRINGS = {
   'builder.entry.change': ['Pedir esta mudança · {summary}', 'Request this change · {summary}'],
   'builder.entry.finding': ['Investigar achado · {summary}', 'Investigate finding · {summary}'],
   'builder.mode': ['Modo necessário: {mode} (registrado neste rascunho)', 'Required mode: {mode} (recorded in this draft)'],
-  'builder.modeDiffers': ['; a política do projeto está em {page}', '; the project policy is {page}'],
+  'builder.modeDiffers': ['; o modo desta página está em {page}', '; this page\'s mode is {page}'],
   'builder.discarded': ['Uma sugestão anterior foi descartada: outra foi pedida depois.', 'An earlier suggestion was discarded: another was asked for after it.'],
   'builder.runChanged': ['Uma resposta pedida na run {run} foi descartada: a run mudou.', 'An answer asked for in run {run} was discarded: the run changed.'],
   'builder.joinBlocked': ['Nada foi juntado: Juntar fica desabilitado enquanto {entry} carrega um rascunho novo.', 'Nothing was gathered: Gather is disabled while {entry} loads a new draft.'],
@@ -1730,7 +1728,7 @@ const STRINGS = {
   'tools.needsProject': ['Abra um projeto em Projeto para ver as configurações dele.', 'Open a project in Project to see its settings.'],
   'tools.modelfiles.info': ["A biblioteca de modelos: dois perfis (local: Qwen3-Coder; remoto: Claude), as tarefas (responder em claims, propor mudança, propor léxico) e o padrão de cada ação, num único catálogo (modelfiles/catalog.json). Cada Modelfile é montado dele no envio, e a cópia usada fica gravada com o hash. Só leitura aqui.", "The model library: two profiles (local: Qwen3-Coder; remote: Claude), the tasks (answer in claims, propose a change, propose a lexicon) and the default of each action, in one catalog (modelfiles/catalog.json). Each Modelfile is rendered from it when sending, and the copy used is recorded with its hash. Read only here."],
   'tools.modelfiles.open': ["Ver a biblioteca", "See the library"],
-  'settings.byMode': ['Hipótese e mudança proposta são a política do modo (Localizar ou Melhorar): mudam só pelo seletor do modo, no compositor, nunca por Salvar.', 'Hypothesis and proposed change are the mode policy (Locate or Improve): they change only through the mode selector, in the composer, never through Save.'],
+  'settings.byMode': ['O que a resposta pode trazer (inferência, hipótese, mudança proposta) vem do modo (Localizar ou Melhorar), no compositor, e vai com cada pergunta; o perfil do projeto não o guarda.', 'What the answer may carry (inference, hypothesis, proposed change) comes from the mode (Locate or Improve), in the composer, and goes with each question; the project profile does not keep it.'],
   'lexicon.save': ['Salvar léxico', 'Save lexicon'],
   'lexicon.suggestTitle': ['Sugerir com um LLM', 'Suggest with an LLM'],
   'legend.title': ['Legenda do mapa', 'Map legend'],
@@ -1793,27 +1791,17 @@ const STRINGS = {
   'mode.custom': ['Política personalizada: hipótese {h}, patch {p}', 'Custom policy: hypothesis {h}, patch {p}'],
   'mode.allows.locate': ['só fatos; hipóteses e mudanças não permitidas', 'facts only; hypotheses and changes not allowed'],
   'mode.allows.improve': ['hipóteses e mudanças permitidas', 'hypotheses and changes allowed'],
-  'mode.changeTitle': ['Alterar a política do modo', 'Change the mode policy'],
-  'mode.changeMessage': ['Alterar a política do projeto para {mode}?', 'Change the project policy to {mode}?'],
-  'mode.changeWrites': ['{mode}: {allows}. Grava só hipótese e patch no perfil do projeto; outras alterações não salvas continuam não salvas.',
-    '{mode}: {allows}. Writes only hypothesis and patch to the project profile; other unsaved changes stay unsaved.'],
-  'mode.changeOk': ['Alterar a política', 'Change the policy'],
   'mode.neededTitle': ['Esta ação usa outro modo', 'This action uses another mode'],
-  'mode.needed': ['Esta ação usa o modo {x}; a política do projeto está em {y}. Alterar a política para {x} e continuar?',
-    'This action uses the {x} mode; the project policy is {y}. Change the policy to {x} and continue?'],
-  'mode.neededOk': ['Alterar e continuar', 'Change and continue'],
-  'mode.changing': ['Alterando a política do projeto…', 'Changing the project policy…'],
-  'mode.changed': ['Política do projeto alterada: {mode} ({allows})', 'Project policy changed: {mode} ({allows})'],
-  'mode.notChanged': ['A política não foi alterada: {message}. O modo continua {mode}', 'The policy was not changed: {message}. The mode stays {mode}'],
+  'mode.needed': ['Esta ação usa o modo {x}; o modo desta página está em {y}. Passar para {x} e continuar?',
+    'This action uses the {x} mode; this page\'s mode is {y}. Switch to {x} and continue?'],
+  'mode.neededOk': ['Passar e continuar', 'Switch and continue'],
+  'mode.changed': ['Modo desta página: {mode} ({allows}); vai com as próximas perguntas', 'This page\'s mode: {mode} ({allows}); it goes with the next questions'],
   'field.inputs': ['Entradas', 'Inputs'],
   'field.lexicon': ['Léxico', 'Lexicon'],
   'field.numbered_lines': ['Linhas numeradas', 'Numbered lines'],
   'field.exclude_tests': ['Deixar os testes de fora', 'Leave tests out'],
   'field.answer_format': ['Formato da resposta', 'Answer format'],
-  'field.allow_inference': ['Inferência permitida', 'Inference allowed'],
   'field.criteria': ['Critérios padrão', 'Default criteria'],
-  'field.allow_hypothesis': ['Hipótese (política do modo)', 'Hypothesis (mode policy)'],
-  'field.allow_patch': ['Patch (política do modo)', 'Patch (mode policy)'],
   'field.empty': ['(vazio)', '(empty)'],
   'field.yes': ['sim', 'yes'],
   'field.no': ['não', 'no'],
@@ -1849,7 +1837,7 @@ const STRINGS = {
   'route.finding': ['Achado do inventário: {n} item(ns) marcado(s), sem registro de seleção', 'Inventory finding: {n} item(s) ticked, no selection record'],
   'route.builder': ["Seleção: {n} fonte(s)", "Selection: {n} source(s)"],
   'route.free': ["Primeiro as regras de desempenho. Se não reconhecerem, pergunta livre com busca: o pacote abre na vista Pacote, sem envio", "First the performance rules. If they do not recognize it, a free question with search: the package opens in the Package view, unsent"],
-  'route.modeDiffers': ['Esta pergunta usa o modo {x}; a política do projeto está em {y}', 'This question uses the {x} mode; the project policy is {y}'],
+  'route.modeDiffers': ['Esta pergunta usa o modo {x}; o modo desta página está em {y}', 'This question uses the {x} mode; this page\'s mode is {y}'],
   'route.criteria': ['Os critérios editados ainda não podem valer só para esta pergunta (depende do D10)', 'Edited criteria cannot yet apply to this question only (depends on D10)'],
   // F10 (4.1 to 4.5, 7.3): the review, the batch and "Aprovar todos".
   'route.review': ["Preparar monta o pacote (Evidence Builder) e abre a vista Pacote; o envio é um passo à parte, no Pacote", "Preparing builds the package (Evidence Builder) and opens the Package view; sending is a step of its own, in the Package"],
@@ -1870,7 +1858,7 @@ const STRINGS = {
   'review.block.chosen': ['Escolhido para o envio', 'Chosen for the send'],
   'review.block.only': ['Só você vê', 'Only you see'],
   'review.block.unchecked': ['Não conferido nesta revisão', 'Not checked in this review'],
-  'review.label.question': ['O texto completo da query que o envio entrega (turn.query)', 'The full text of the query the send delivers (turn.query)'],
+  'review.label.question': ['O texto completo da query que o envio entrega, conferido agora contra o hash gravado ao preparar (GET /api/query)', 'The full text of the query the send delivers, checked now against the hash recorded when preparing (GET /api/query)'],
   'review.label.package': ['Pacote como foi gravado ao preparar', 'Package as recorded when preparing'],
   'review.label.checks': ['Conferido nesta consulta; o envio confere de novo. Conferido não quer dizer aprovado', 'Checked in this reading; the send checks again. Checked does not mean approved'],
   'review.label.chosen': ["Escolhido para o envio: o perfil e o modelo, no compositor. A tarefa vem da pergunta e o idioma, do projeto; o Modelfile usado vai gravado no envio, com o hash.", "Chosen for the send: the profile and the model, in the composer. The task comes from the question and the language from the project; the Modelfile used is recorded with the send, with its hash."],
@@ -1962,8 +1950,8 @@ const STRINGS = {
   'approve.doneTitle': ['Aprovados ({n})', 'Approved ({n})'],
   'approve.failedTitle': ['Não aprovados ({n})', 'Not approved ({n})'],
   'approve.done': ['aprovado como {id}', 'approved as {id}'],
-  'help.mode': ['Localizar pede só fatos: onde o código faz algo, com a linha e o trecho copiado. Melhorar também aceita uma hipótese com uma mudança proposta, conferida linha a linha, e grava antes da resposta os critérios prévios que vão julgá-la. O modo é a política gravada no perfil do projeto e vale para as próximas perguntas dele, inclusive as da cadeia; trocar aqui altera essa política (só hipótese e patch), depois de confirmar. As perguntas já feitas guardam a política da época.',
-    'Locate asks only for facts: where the code does something, with the line and the copied excerpt. Improve also accepts a hypothesis with a proposed change, checked line by line, and records before the answer the prior criteria that will judge it. The mode is the policy saved in the project profile and applies to its next questions, chain steps included; switching here changes that policy (only hypothesis and patch), after you confirm. The questions already asked keep the policy of their time.'],
+  'help.mode': ['Localizar pede só fatos: onde o código faz algo, com a linha e o trecho copiado. Melhorar também aceita uma hipótese com uma mudança proposta, conferida linha a linha, e grava antes da resposta os critérios prévios que vão julgá-la. O modo é desta página: vale para as próximas perguntas que ela fizer, inclusive as da cadeia, e vai com cada uma; nada é gravado no projeto, e ao abrir um projeto o modo volta a Localizar. As perguntas já feitas guardam a política da época.',
+    'Locate asks only for facts: where the code does something, with the line and the copied excerpt. Improve also accepts a hypothesis with a proposed change, checked line by line, and records before the answer the prior criteria that will judge it. The mode belongs to this page: it applies to the next questions it asks, chain steps included, and goes with each one; nothing is saved in the project, and opening a project sets it back to Locate. The questions already asked keep the policy of their time.'],
   'picker.label': ['Quem responde', 'Who answers'],
   'gather.hint': ['A próxima pergunta da Conversa vai só com estas declarações, nesta ordem.', 'The next question in the Conversation goes with these declarations only, in this order.'],
   'turn.answers': ['{n} respostas', '{n} answers'],
@@ -2045,8 +2033,10 @@ const STRINGS = {
   'used.policy': ['Política: {policy} (inferência {inference})', 'Policy: {policy} (inference {inference})'],
   'used.policyProse': ['Política: nenhuma de claims. A resposta pedida é em texto livre, que o Librarian não confere item a item.', 'Policy: no claims policy. The answer asked for is free text, which the Librarian does not check item by item.'],
   'used.policyNone': ['Política: não gravada, porque a query de claims não foi montada.', 'Policy: not recorded, because the claims query was not built.'],
-  'used.policySame': ['A política atual do projeto é a mesma.', 'The project\'s current policy is the same.'],
-  'used.policyDiffers': ['A política atual do projeto é outra: {current}.', 'The project\'s current policy is another: {current}.'],
+  'used.policyLoading': ['Política: lendo a query gravada…', 'Policy: reading the recorded query…'],
+  'used.policyUnread': ['Política: a query gravada não passou na conferência ({error}).', 'Policy: the recorded query did not pass the check ({error}).'],
+  'used.policySame': ['O modo atual desta página é o mesmo.', 'This page\'s current mode is the same.'],
+  'used.policyDiffers': ['O modo atual desta página é outro: {current}.', 'This page\'s current mode is another: {current}.'],
   'used.criteria': ['Critérios usados (gravados ao preparar, antes da resposta · sha256 {sha}…)', 'Criteria used (recorded when preparing, before the answer · sha256 {sha}…)'],
   'used.noCriteria': ['Critérios usados: nenhum gravado com esta pergunta.', 'Criteria used: none recorded with this question.'],
   'used.criteriaSame': ['Iguais aos critérios padrão atuais do projeto.', 'Equal to the project\'s current default criteria.'],
@@ -2072,7 +2062,7 @@ const STRINGS = {
   'decide.notClaims': ['Nada a decidir aqui: só os itens de uma resposta em claims podem ser aprovados ou recusados.', 'Nothing to decide here: only the items of a claims answer can be approved or rejected.'],
   'decide.none': ['A resposta não trouxe itens para decidir.', 'The answer brought no items to decide.'],
   'decide.nothing': ['Sem decisão possível para este item.', 'No decision possible for this item.'],
-  'review.why.lacuna': ['Sem "Aprovar": uma LACUNA diz o que faltou na evidência; não é uma afirmação a aprovar.', 'No "Approve": a LACUNA says what the evidence lacked; it is not a statement to approve.'],
+  'review.why.gap': ['Sem "Aprovar": um GAP diz o que faltou na evidência; não é uma afirmação a aprovar.', 'No "Approve": a GAP says what the evidence lacked; it is not a statement to approve.'],
   'review.why.inference': ['Sem "Aprovar": uma INFERENCE é uma conclusão a partir de premissas; só um FACT citado pode virar fato.', 'No "Approve": an INFERENCE is a conclusion from premises; only a cited FACT can become a fact.'],
   'review.why.hypothesis': ['Sem "Aprovar": hipótese sem mudança derivada; só um FACT ou uma mudança com diff derivado pode virar fato.', 'No "Approve": a hypothesis without a derived change; only a FACT or a change with a derived diff can become a fact.'],
   'review.why.change': ['Sem "Aprovar": a mudança só pode virar fato numa resposta que passou na conferência mecânica e tem vínculo.', 'No "Approve": the change can only become a fact in an answer that passed the mechanical check and has a link.'],
@@ -2883,6 +2873,32 @@ function mergeTurns(fresh, home) {
   studio.turns = adoptTurns(fresh.map(f => { const o = shown.get(String(f.id)); return o ? Object.assign(o, f) : f; }), home);
 }
 const shownTurn = id => studio.turns.find(x => String(x.id) === String(id));
+/// The query of a question, read from GET /api/query, which checks it against the hash recorded when it was
+/// prepared before giving it (step 5c, D5); /api/turns says only `has_query`. Kept on the turn for this page;
+/// a refused check leaves `query_error` and no text. Copying reads it again (copyQuery).
+const queryLoads = new WeakMap();
+function loadQuery(turn) {
+  if (!turn?.has_query || turn.query != null || turn.query_error) return Promise.resolve(turn?.query ?? null);
+  if (queryLoads.has(turn)) return queryLoads.get(turn);
+  const home = homeOf(turn);
+  const load = api('GET', `/api/query?${query({ key: home.key, run: home.run, turn: turn.id })}`)
+    .then(r => { turn.query = r.query; return r.query; })
+    .catch(error => { turn.query_error = error.message; return null; })
+    .finally(() => {
+      queryLoads.delete(turn);
+      if (isHome(home)) { renderTurns(); if (review) renderReview(); }
+    });
+  queryLoads.set(turn, load);
+  return load;
+}
+/// The query read again from the server at the moment of copying: what goes to the clipboard is what the
+/// check just passed, never the text kept on the page.
+async function copyQuery(turn) {
+  const home = homeOf(turn);
+  const r = await api('GET', `/api/query?${query({ key: home.key, run: home.run, turn: turn.id })}`);
+  turn.query = r.query;
+  return r.query;
+}
 // Sends and pasted answers in flight, by question and home: a send started in a run left and come back
 // to still shows as in progress (7.4), and its answer lands in the question shown then.
 const sendsInFlight = new Map(), pastedDrafts = new Map();
@@ -2931,7 +2947,7 @@ async function initStudio() {
   $('h1').textContent = 'Librarian Studio';
   $('#projectCard').hidden = false;
   fillProviders();
-  // The mode is the policy saved in the project (3.13): with no project open there is none. The old
+  // The mode is this page's (step 5c, D4): with no project open there is none. The old
   // global preference `librarian.mode` no longer decides it (3.13.4); it is neither read nor erased.
   syncMode();
   renderNav();
@@ -3058,7 +3074,7 @@ function renderProject() {
   say($('#factsNote'), '');
   // A project just opened: the screen shows its saved settings (edits of the project left do not carry).
   for (const f of Object.keys(SETTINGS_FIELDS)) putRaw(f, SETTINGS_FIELDS[f].show(settings));
-  // 3.13.3: the selector is synced with this project's policy; another project's mode never applies.
+  // 3.13.3: the selector is synced with this project: another project starts at Locate (syncMode).
   sayMode('');
   syncMode();
   showCriteria();
@@ -3122,11 +3138,10 @@ async function leaveProject(kind) {
 }
 
 // ---- profile (spec 3.13, F7). `studio.project.settings` is the profile as last read from the server (the
-// base); a field the screen holds differently is an unsaved edit. Only two explicit operations write the
-// profile, each over the profile read again right before (3.13.3): Salvar (saveProfile: the editable
-// settings, the base plus the edits) and Alterar a política do modo (changePolicy: allow_hypothesis and
-// allow_patch alone, never an edit). Nothing else calls PUT /api/project. The policy and the criteria are
-// never edited here: the policy has its own operation, and the default criteria are saved from the composer.
+// base); a field the screen holds differently is an unsaved edit. Salvar (saveProfile: the editable
+// settings, the base plus the edits) writes the profile, over the profile read again right before (3.13.3).
+// Since step 5c (D4) the mode is not in the profile: it goes with each question (changePolicy writes nothing).
+// The default criteria are never edited here: they are saved from the composer.
 const SETTINGS_FIELDS = (() => {
   const text = (el, tool, show, read) => ({ el, tool, show, read });
   const number = (el, f) => text(el, 'settings', s => String(s[f]), v => Number.parseInt(v, 10));
@@ -3141,7 +3156,6 @@ const SETTINGS_FIELDS = (() => {
     exclude_tests: check('#excludeTests', 'exclude_tests'),
     // The language of the lexicon request only (step 5a, D4): '' (Portuguese, as projects saved before it) or 'en'.
     language: text('#language', 'settings', s => (s.language === 'en' ? 'en' : 'pt'), v => (v === 'en' ? 'en' : '')),
-    allow_inference: check('#allowInference', 'allow_inference'),
   };
 })();
 const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -3489,18 +3503,19 @@ function llmPicker(kind) {
 
 // ---- question mode: Locate asks for facts; Improve also accepts a hypothesis with a proposed
 // change, under the criteria written before the answer.
-// F7 (3.13): the mode is the policy saved in the project's profile, the source of truth. `mode` is derived
-// from it: 'locate' (no hypothesis, no patch), 'improve' (both), or null (a custom policy, or no project).
-// It changes only through changePolicy, after the server's success; nothing else switches it.
-let mode = null, policyBusy = false;
-const POLICY = { locate: { allow_hypothesis: false, allow_patch: false }, improve: { allow_hypothesis: true, allow_patch: true } };
+// Step 5c (D4): what an answer may carry comes with each question, and the project no longer keeps it. The
+// mode is this page's: 'locate' (nothing beyond facts) or 'improve' (hypothesis and proposed change), or null
+// with no project. Opening a project sets it to 'locate', the server's default when a question says nothing;
+// it lives only in memory (never in the browser's storage) and changes only through changePolicy.
+let mode = null, modeProject = null, policyBusy = false;
 const policyMode = s => (!s ? null : s.allow_hypothesis && s.allow_patch ? 'improve' : !s.allow_hypothesis && !s.allow_patch ? 'locate' : null);
+/// The `answer_permissions` a question of mode `m` sends (/api/ask, /api/gathered-question, /api/continue).
+const answerPermissions = m => ({ inference: false, hypothesis: m === 'improve', edits: m === 'improve' });
 const modeName = m => t(`mode.${m}`);
 const yesNo = v => t(v ? 'field.yes' : 'field.no');
-/// The project's policy in words: the mode's name, or the custom policy (3.13.3).
+/// The page's mode in words.
 function policyText() {
-  const s = studio.project?.settings;
-  return mode ? modeName(mode) : s ? t('mode.custom', { h: yesNo(s.allow_hypothesis), p: yesNo(s.allow_patch) }) : '';
+  return mode ? modeName(mode) : '';
 }
 // The LLM remembered for the composer follows the synced mode (3.13.4); a custom policy uses Locate's.
 const choiceKind = () => mode ?? 'locate';
@@ -3518,11 +3533,12 @@ function setComposerChoice(c) {
   $('#provider').value = c.profile;
   fillClaudeModels(c.claude_model ?? undefined);
 }
-/// Syncs the selector with the policy of the profile on screen (opening a project, reading it again). Writes
-/// nothing; another project's mode never applies, and neither does `librarian.mode` (3.13.3, 3.13.4).
+/// Syncs the selector with the project on screen: no project, no mode; another project starts at Locate; the
+/// same project keeps the mode chosen. Writes nothing; `librarian.mode` is neither read nor written (3.13.4).
 function syncMode() {
-  const before = mode;
-  mode = policyMode(studio.project?.settings);
+  const before = mode, key = studio.project?.key ?? null;
+  if (key !== modeProject) mode = key ? 'locate' : null;
+  modeProject = key;
   applyMode();
   if (studio.status && (mode !== before || !studio.project)) setComposerChoice(choiceFor(choiceKind()));
   refreshComposer();
@@ -3533,10 +3549,9 @@ function sayMode(text, error = false) {
   $('#modeNote').textContent = text;
   $('#modeNote').hidden = !text;
 }
-/// Alterar a política do modo (3.13.2, T20, T26): shows the new mode and what it allows, then writes only
-/// allow_hypothesis and allow_patch over the profile read again right before (never an unsaved edit). The
-/// selector moves only after the server's success; on a failure it stays, with the server's message.
-/// `action`: the wording of T26 (an action that uses `next`). Resolves whether the policy is now `next`.
+/// Switches the page's mode (3.13.2, T20, T26). Nothing is written: the mode goes with each next question.
+/// `action`: the wording of T26 (an action that uses `next`), asked before switching. Resolves whether the
+/// mode is now `next`.
 let policyAsking = false;
 async function changePolicy(next, { action = false } = {}) {
   if (!studio.project || policyBusy || policyAsking) return false;
@@ -3544,32 +3559,20 @@ async function changePolicy(next, { action = false } = {}) {
   const before = policyText(), allows = t(`mode.allows.${next}`), focused = document.activeElement;
   policyAsking = true;
   try {
-    const { fresh, outside } = await rereadProfile();
-    const ask = action ? t('mode.needed', { x: modeName(next), y: before }) : t('mode.changeMessage', { mode: modeName(next) });
-    const ok = await modal({ title: t(action ? 'mode.neededTitle' : 'mode.changeTitle'), ok: t(action ? 'mode.neededOk' : 'mode.changeOk'),
-      message: `${outsideText(outside)}${ask}\n\n${t('mode.changeWrites', { mode: modeName(next), allows })}` });
-    if (!ok) return false;
-    // "Alterando a política" (3.12, estados do compositor): the selector and the action wait for the server.
-    policyBusy = true;
-    applyMode(); refreshComposer();
-    sayMode(t('mode.changing'));
-    const project = await api('PUT', '/api/project', { key: fresh.key, settings: { ...fresh.settings, ...POLICY[next] } });
-    if (studio.project?.key !== project.key) return false;
-    takeProfile(project);
+    if (action && !(await modal({ title: t('mode.neededTitle'), ok: t('mode.neededOk'),
+      message: `${t('mode.needed', { x: modeName(next), y: before })}\n\n${modeName(next)}: ${allows}.` }))) return false;
+    mode = next;
     sayMode(t('mode.changed', { mode: modeName(next), allows }));
-    return mode === next;
-  } catch (error) {
-    console.error(error);
-    sayMode(t('mode.notChanged', { message: error.message, mode: before }), true);
-    return false;
+    if (studio.status) setComposerChoice(choiceFor(choiceKind()));
+    return true;
   } finally {
-    policyAsking = false; policyBusy = false;
-    applyMode(); refreshComposer();
-    // A button disabled while the server answered lost the focus: it goes back where it was.
+    policyAsking = false;
+    applyMode(); refreshComposer(); renderBuilderHead();
+    if (studio.turns.length) renderTurns();
     if (document.activeElement === document.body && focused?.isConnected && !focused.disabled) focused.focus();
   }
 }
-/// T26: an action that uses a mode other than the project's policy asks to change the policy first.
+/// T26: an action that uses a mode other than the page's asks to switch to it first.
 /// Cancel, or a failure, and the action does not happen.
 const ensureMode = next => (mode === next ? Promise.resolve(true) : changePolicy(next, { action: true }));
 
@@ -4088,7 +4091,7 @@ function renderHead() {
 // never carries one its task does not take. The Ponytail stays in skills/, for a future performance specialization.
 const composerChoice = () => ({ profile: $('#provider').value, claude_model: $('#claudeModelRow').hidden ? null : ($('#claudeModel').value || null) });
 
-// The mode the question in the composer uses: the one its draft requires (5.4), or the project's policy.
+// The mode the question in the composer uses: the one its draft requires (5.4), or the page's mode.
 const effectiveMode = () => ((gathered.length || investigation) && draft.required_mode) || mode;
 const approvedGate = () => (studio.commands ?? []).filter(c => c.approved).map(c => c.name);
 /// The expected path of the action button (3.11), in the same order of decision as ask().
@@ -4166,11 +4169,11 @@ async function askModel(question) {
     let turn;
     try {
       turn = investigated
-      ? await api('POST', '/api/gathered-question', { key: home.key, run: home.run, question, nodes: investigated.nodes, with_facts: gatherFacts, origin: investigated.origin })
+      ? await api('POST', '/api/gathered-question', { key: home.key, run: home.run, answer_permissions: answerPermissions(mode), question, nodes: investigated.nodes, with_facts: gatherFacts, origin: investigated.origin })
       : gathered.length
-      ? await api('POST', '/api/gathered-question', { key: home.key, run: home.run, question, nodes: gathered, with_facts: gatherFacts,
+      ? await api('POST', '/api/gathered-question', { key: home.key, run: home.run, answer_permissions: answerPermissions(mode), question, nodes: gathered, with_facts: gatherFacts,
           origin: selectionOnRecord() ? { kind: 'selection', summary: t('envelope.turnSummary', { n: selectionOnRecord().left_out.length }), selection: selectionOnRecord() } : null })
-      : await api('POST', '/api/ask', { key: home.key, run: home.run, question });
+      : await api('POST', '/api/ask', { key: home.key, run: home.run, answer_permissions: answerPermissions(mode), question });
     } catch (error) {
       // The run changed while preparing: the Builder and the draft on screen are another run's now.
       if (!isHome(home)) return lateNotice('turn.lateRefused', '', home, { error: error.message });
@@ -4221,7 +4224,7 @@ async function continueTurn(from, button) {
   if (!isHome(home)) return lateNotice('chain.movedBefore', from.id, home);
   const seq = ++askSeq;
   await busy([button], $('#llmNote'), async () => {
-    const turn = await api('POST', '/api/continue', { key: home.key, run: home.run, turn: from.id, question });
+    const turn = await api('POST', '/api/continue', { key: home.key, run: home.run, answer_permissions: answerPermissions(mode), turn: from.id, question });
     // Created after the run changed: it stays prepared in its run, and is neither shown nor sent here.
     if (!isHome(home)) return lateNotice('turn.lateCreated', turn.id, home);
     addTurn(turn, home, seq);
@@ -4772,7 +4775,7 @@ function renderBuilderHead() {
   const now = investigation ? t('builder.state.finding', { n: investigation.ticked.size, total: investigation.items.length })
     : gathered.length ? t('builder.state.sources', { n: gathered.length, target: targetText() }) : t('builder.state.empty');
   $('#builderState').textContent = [loading, now, prepared].filter(Boolean).join(' · ');
-  // 5.5 step 8: the required mode against the project's policy, said and never switched (T26 asks, later).
+  // 5.5 step 8: the required mode against the page's, said and never switched (T26 asks, later).
   const required = draft.required_mode ? t('builder.mode', { mode: modeName(draft.required_mode) }) + (draft.required_mode !== mode ? t('builder.modeDiffers', { page: policyText() }) : '') : '';
   const entry = draft.entry && (gathered.length || investigation) ? t('builder.entry', { entry: entryLabel(draft.entry) }) : '';
   $('#builderEntry').textContent = [entry, required].filter(Boolean).join(' · ');
@@ -5024,7 +5027,7 @@ async function sendTurn(turn, choice = composerChoice()) {
   const { profile, claude_model } = choice;
   // The send goes to the question's own run (4.7), never to the run open when it is clicked or answered.
   const home = homeOf(turn), id = homeId(home, turn.id);
-  if (!turn.query) {
+  if (!turn.has_query) {
     turn.sendError = t('turn.noQuery');
     renderTurns();
     return;
@@ -5136,7 +5139,7 @@ function turnStates(turn) {
   const sends = turn.sends ?? [];
   const reviews = sends.flatMap(s => Object.values(s.reviews ?? {}));
   const answered = sends.filter(s => s.text);
-  const warnings = answered.at(-1)?.check?.report?.issues?.length ?? 0;
+  const warnings = refusalsOf(answered.at(-1)?.check?.report).length;
   const undecided = sends.reduce((n, s) => n + (s.check?.claims ?? []).filter(k => !s.reviews?.[k.id]).length, 0);
   const executed = turnExecutions(turn).length;
   const sending = inFlight(turn), pasted = pastedDrafts.get(homeId(homeOf(turn), turn.id));
@@ -5178,6 +5181,7 @@ function turnSummary(turn) {
 /// no claims policy; a question whose claims query was not built has none recorded.
 function usedPolicy(turn) {
   if (turn.answer_format !== 'claims') return { kind: 'prose' };
+  if (turn.has_query && turn.query == null) return { kind: turn.query_error ? 'unread' : (void loadQuery(turn), 'loading') };
   let q = null;
   try { q = JSON.parse(turn.query ?? 'null'); } catch { /* not readable: none recorded */ }
   const a = q?.answer_permissions;
@@ -5190,11 +5194,12 @@ function policyWords(p) {
   return m ? modeName(m) : t('mode.custom', { h: yesNo(p.hypothesis), p: yesNo(p.patch) });
 }
 /// "Usados por esta pergunta": the policy and the criteria recorded with the question, apart from the
-/// project's current default (4.1, 4.7, 9.3.4). Both come from the record; the draft's criteria are not here.
+/// page's current mode and the project's current default criteria (4.1, 4.7, 9.3.4). Both come from the record; the draft's criteria are not here.
 function usedView(turn) {
   const p = usedPolicy(turn), s = studio.project?.settings;
-  const current = s ? { hypothesis: Boolean(s.allow_hypothesis), patch: Boolean(s.allow_patch) } : null;
+  const current = mode ? { hypothesis: mode === 'improve', patch: mode === 'improve' } : null;
   const policy = p.kind === 'prose' ? t('used.policyProse') : p.kind === 'none' ? t('used.policyNone')
+    : p.kind === 'loading' ? t('used.policyLoading') : p.kind === 'unread' ? t('used.policyUnread', { error: turn.query_error })
     : t('used.policy', { policy: policyWords(p), inference: yesNo(p.inference) });
   const policyNow = p.kind !== 'claims' || !current ? ''
     : current.hypothesis === p.hypothesis && current.patch === p.patch ? t('used.policySame')
@@ -5256,9 +5261,11 @@ function renderTurn(turn) {
     onclick: () => { if (studio.activeTurn !== turn.id) activate(turn.id); const i = state.index.get(h.symbol_id); if (i != null) selectNode(i, true); },
   }, el('span', { className: 'tag', textContent: r < facts ? `E${r + 1}` : `#${r + 1}` }), ' ', h.name,
     el('div', { className: 'muted mono', textContent: `${h.path}:${h.start_line}–${h.end_line} · score ${h.score} · ${h.reasons.map(x => x.term).join(', ')}` }));
-  const copyButton = el('button', { textContent: t('turn.copy'), disabled: !turn.query });
+  const copyButton = el('button', { textContent: t('turn.copy'), disabled: !turn.has_query });
   copyButton.onclick = async () => {
-    try { await navigator.clipboard.writeText(turn.query); copyButton.textContent = t('turn.copied'); }
+    let text;
+    try { text = await copyQuery(turn); } catch (error) { turn.query = null; turn.query_error = error.message; renderTurns(); return; }
+    try { await navigator.clipboard.writeText(text); copyButton.textContent = t('turn.copied'); }
     catch { copyButton.textContent = t('turn.copyBlocked'); turn.showQuery = true; renderTurns(); }
   };
   const sends = turn.sends ?? [];
@@ -5315,13 +5322,15 @@ function renderTurn(turn) {
         bytes: new Blob([turn.query]).size, tokens: estimateTokens(turn.query) }) }),
       el('p', { className: 'muted', textContent: t('turn.sentHow') }),
       turn.answer_format === 'claims' ? el('p', { className: 'muted', textContent: t('turn.claimsHow') }) : null,
-      el('pre', { textContent: turn.query })) : null,
+      el('pre', { textContent: turn.query }))
+      : turn.query_error ? el('p', { className: 'error', textContent: t('turn.queryRefused', { error: turn.query_error }) })
+      : turn.has_query ? (void loadQuery(turn), el('p', { className: 'muted', textContent: t('turn.queryLoading') })) : null,
     // 4.7 item 2: each send in three layers.
     ...replies,
     turn.comparison ? compareView(turn.comparison) : null,
     sending ? el('div', { className: 'bubble reply muted', textContent: t('turn.sending', { provider: sending }) }) : null,
     turn.sendError ? el('p', { className: 'error', textContent: turn.sendError }) : null,
-    manual && turn.answer_format === 'claims' && turn.query ? pasteView(turn) : null,
+    manual && turn.answer_format === 'claims' && turn.has_query ? pasteView(turn) : null,
     // 4.7 item 4: executions and facts of this question.
     recordsView(turn),
     el('div', { className: 'row', style: 'margin-top: 8px' },
@@ -5708,16 +5717,17 @@ function catalogText(entry) {
   if (entry == null) return '';
   if (typeof entry === 'string') return serverText(entry);
   if (typeof entry !== 'object' || !entry.id) return JSON.stringify(entry);
-  const issue = ISSUES[issueKey({ code: entry.id, details: entry.details })];
+  const issue = ISSUES[issueKey(entry)];
   const sentence = (LANG === 'pt' ? issue?.pt?.[0] ?? CATALOG_PT[entry.id] : issue?.en?.[0]) ?? entry.message ?? entry.id;
   const details = Object.entries(entry.details ?? {}).filter(([k]) => k !== 'cause').map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
   const cause = entry.details?.cause;
   return [sentence, details.length ? `(${details.join('; ')})` : '', cause ? '← ' + catalogText(cause) : ''].filter(Boolean).join(' ');
 }
 
-/// The ISSUES key of a claims refusal: the code in lower case; a permission refusal by its permission.
+/// The ISSUES key of a claims refusal (an entry of the catalog, `id`; a check recorded before step 5c, `code`):
+/// the identifier in lower case; a permission refusal by its permission.
 function issueKey(i) {
-  const code = String(i?.code ?? '');
+  const code = String(i?.id ?? i?.code ?? '');
   return code === 'PERMISSION_NOT_GRANTED' ? `${i.details?.permission}_not_allowed` : code.toLowerCase();
 }
 
@@ -5726,6 +5736,13 @@ function checkText(found) {
   if (found == null || typeof found !== 'object') return serverText(found);
   return STRINGS[`check.${found.check}`] ? t(`check.${found.check}`, found) : JSON.stringify(found);
 }
+
+/// The refusals of a check's report: `refusals` since step 5c, `issues` in a check recorded before it.
+/// A gap claim: `GAP` since step 5c; `LACUNA` only in an answer recorded before it.
+const isGap = kind => kind === 'GAP' || kind === 'LACUNA';
+const refusalsOf = report => report?.refusals ?? report?.issues ?? [];
+/// The claim a refusal is about: in its details since step 5c, at its top level before.
+const refusalClaim = i => i.details?.claim_id ?? i.claim_id;
 
 const UNKNOWN_ISSUE = {
   pt: ['problema sem descrição', 'O bibliotecário recusou por um motivo ainda sem explicação nesta página.'],
@@ -5790,8 +5807,8 @@ function checkView(c, s, turn) {
   const passed = c.report.mechanical_status === 'passed';
   const issue = i => {
     const [label, help] = (ISSUES[issueKey(i)] ?? UNKNOWN_ISSUE)[LANG];
-    return el('li', {}, el('strong', { textContent: `${i.claim_id ?? t('check.answer')}: ` }), label, helpButton(help),
-      el('div', { className: 'mono muted', textContent: i.code }));
+    return el('li', {}, el('strong', { textContent: `${refusalClaim(i) ?? t('check.answer')}: ` }), label, helpButton(help),
+      el('div', { className: 'mono muted', textContent: i.id ?? i.code }));
   };
   const lines = x => `${x.path}:${x.start_line}${x.end_line !== x.start_line ? `–${x.end_line}` : ''}`;
   const span = (a, b) => a === b ? `${a}` : `${a}–${b}`;
@@ -5810,12 +5827,13 @@ function checkView(c, s, turn) {
       helpButton(t('help.check')),
       el('span', { className: 'muted', textContent: t(c.report.semantic_status === 'pending' ? 'check.notAssessed' : 'check.semantic', {
         status: c.report.semantic_status, fence: c.extracted_from_fence ? t('check.fence') : '' }) })),
-    c.report.issues.length ? el('ul', { className: 'claims error' }, ...c.report.issues.map(issue)) : null,
-    c.resolutions?.length ? el('details', {},
-      el('summary', { className: 'muted', textContent: `${t('check.resolved')} (${c.resolutions.length})` }),
-      el('ul', { className: 'claims' }, ...c.resolutions.map(r => el('li', { className: 'muted mono',
-        textContent: `${r.claim_id}: ${t(`resolution.${r.code}`, { lines: span(r.start_line, r.end_line),
-          original: r.original ? span(...r.original) : '' })}` })))) : null,
+    refusalsOf(c.report).length ? el('ul', { className: 'claims error' }, ...refusalsOf(c.report).map(issue)) : null,
+    // Step 5c (D6): the adjustments are entries of the catalog; a check recorded before it shows none.
+    c.adjustments?.length ? el('details', {},
+      el('summary', { className: 'muted', textContent: `${t('check.resolved')} (${c.adjustments.length})` }),
+      el('ul', { className: 'claims' }, ...c.adjustments.map(({ id, details: d }) => el('li', { className: 'muted mono',
+        textContent: `${d.claim_id}: ${t(`resolution.${id.toLowerCase()}`, { lines: span(d.start_line, d.end_line),
+          original: d.original ? span(...d.original) : '' })} · ${id}` })))) : null,
     c.claims ? el('ol', { className: 'claims' }, ...c.claims.map(claim)) : null,
     el('div', { className: 'muted', style: 'font-size: 11px', textContent: c.seals ? c.seals.map(sealText).join(' ') : serverText(c.limits) }));
 }
@@ -5863,8 +5881,8 @@ function reviewView(k, passed, s, turn) {
   return el('div', { className: 'row', style: 'margin-top: 4px; gap: 6px' }, verdict,
     r?.note ? el('span', { className: 'muted', textContent: `· ${r.note} · ${r.reviewed}` }) : null, ...buttons,
     !promotable && !r && k.kind === 'FACT' ? el('span', { className: 'muted', textContent: passed ? t('review.noLink') : t('review.mechanical') }) : null,
-    // [A] LACUNA and INFERENCE (and a hypothesis without a derived change) never get "Aprovar": the reason is said.
-    !r && !promotable && k.kind !== 'FACT' ? el('span', { className: 'muted no-approve', textContent: t(k.kind === 'LACUNA' ? 'review.why.lacuna'
+    // [A] GAP and INFERENCE (and a hypothesis without a derived change) never get "Aprovar": the reason is said.
+    !r && !promotable && k.kind !== 'FACT' ? el('span', { className: 'muted no-approve', textContent: t(isGap(k.kind) ? 'review.why.gap'
       : k.kind === 'INFERENCE' ? 'review.why.inference' : k.kind === 'HYPOTHESIS' && !change ? 'review.why.hypothesis' : 'review.why.change') }) : null);
 }
 
@@ -6175,7 +6193,7 @@ function renderHot() {
 // The decisions on the items of an answer stay in the conversation (layer 3, F8): the review never decides.
 
 /// D3: every prepared question is seen in its Package view before any send, whatever route made it.
-const reviewable = turn => Boolean(turn?.query) && !turn.prepare_error;
+const reviewable = turn => Boolean(turn?.has_query) && !turn.prepare_error;
 const H_CHECKS = ['h1', 'h2', 'h3'];
 /// H1 to H3 as the server checked them in this reading: the first refusal, or null. "Not applicable" (a
 /// question older than marks) is no refusal: the send decides then, as it always did.
@@ -6306,7 +6324,7 @@ function renderReview() {
     el('div', { className: 'row', style: 'gap: 6px; flex-wrap: wrap' },
       ...turnStates(turn).map(([code, text, tone]) => withData(el('span', { className: `state-tag${tone ? ` ${tone}` : ''}`, textContent: text }), { state: code }))),
     block('question', t('review.label.question'), el('div', { className: 'muted', textContent: t('review.personText', { text: turn.question }) }),
-      el('pre', { className: 'rv-query', textContent: turn.query ?? '' })),
+      el('pre', { className: 'rv-query', textContent: turn.query ?? (turn.query_error ? t('turn.queryRefused', { error: turn.query_error }) : (void loadQuery(turn), t('turn.queryLoading'))) })),
     block('package', t('review.label.package'), ...(data ? evidencePackage(data).slice(1) : [pending(t('review.what.package'))])),
     block('used', '', usedView(turn)),
     block('checks', t('review.label.checks'), ...(data ? evidenceChecks(data).slice(1) : [pending(t('review.what.checks'))])),
@@ -6383,14 +6401,14 @@ async function prepareLot(items, note) {
     say(note, t('lot.creating', { k: item.n, n: items.length, name: item.label }));
     if (review === lot) renderReview();
     try {
-      const turn = await api('POST', '/api/gathered-question', { key: home.key, run: home.run, question: item.question, nodes: [item.node], with_facts: false,
+      const turn = await api('POST', '/api/gathered-question', { key: home.key, run: home.run, answer_permissions: answerPermissions(mode), question: item.question, nodes: [item.node], with_facts: false,
         origin: { kind: 'hot', summary: item.summary } });
       turnHome.set(turn, home);
       item.turn = turn;
       hotBatch.ids.push(String(turn.id));
       if (isHome(home)) { studio.turns.push(turn); orderTurns(studio.turns); renderTurns(); }
       if (turn.prepare_error) item.auto = t('lot.autoPrepare', { error: turn.prepare_error });
-      else if (!turn.query) item.auto = t('turn.noQuery');
+      else if (!turn.has_query) item.auto = t('turn.noQuery');
       else item.marked = true;
     } catch (error) { item.error = t('lot.createFailed', { error: error.message }); }
   }
@@ -6471,7 +6489,7 @@ function renderLot(lot) {
       turn && !turn.prepare_error ? el('div', { className: 'rv-checks muted' }, data
         ? H_CHECKS.map(h => `${t('evidence.' + h)}: ${t('evidence.status.' + data.checks[h].status)}`).join(' · ')
         : i.evidenceError ? '' : t('review.loading', { what: t('review.what.checks') })) : null,
-      turn?.query ? el('details', {}, el('summary', { textContent: t('lot.query', { bytes: new Blob([turn.query]).size }) }), el('pre', { textContent: turn.query })) : null,
+      turn && (void loadQuery(turn), turn.query) ? el('details', {}, el('summary', { textContent: t('lot.query', { bytes: new Blob([turn.query]).size }) }), el('pre', { textContent: turn.query })) : null,
       i.error || i.auto ? el('p', { className: 'rv-why error', textContent: i.error ?? i.auto }) : null,
       i.result ? el('p', { className: `rv-result ${i.result.kind === 'failed' ? 'error' : 'muted'}`, textContent: resultText(i) }) : null,
       turn && isHome(lot.home) ? el('button', { className: 'link', textContent: t('review.toConversation'), onclick: () => { activate(turn.id, false); showColumn('question'); } }) : null),
@@ -6518,7 +6536,7 @@ function approvalPlan(turns) {
     for (const s of sends) for (const c of s.check?.claims ?? []) {
       const r = s.reviews?.[c.id], passed = s.check.report?.mechanical_status === 'passed';
       const why = r ? (r.decision === 'approved' ? t('approve.why.approved', { id: r.fact_id ?? '—' }) : t('approve.why.rejected'))
-        : c.kind === 'LACUNA' ? t('review.why.lacuna') : c.kind === 'INFERENCE' ? t('review.why.inference')
+        : isGap(c.kind) ? t('review.why.gap') : c.kind === 'INFERENCE' ? t('review.why.inference')
         : c.kind !== 'FACT' ? t('approve.why.notFact', { kind: c.kind })
         : !passed ? t('review.mechanical') : !s.link ? t('review.noLink') : null;
       items.push({ turn: turn.id, send: s.id, claim: c.id, kind: c.kind, text: c.text, ok: !why, why });
@@ -7612,7 +7630,7 @@ $('#question').addEventListener('keydown', ev => { if (ev.key === 'Enter' && (ev
 // The composer's choice belongs to the current mode.
 $('#provider').addEventListener('change', () => fillClaudeModels());
 for (const id of ['#provider', '#claudeModel']) $(id).addEventListener('change', () => { refreshComposer(); keepChoice(choiceKind(), composerChoice()); renderTurns(); });
-// The selector is the explicit operation "Alterar a política do modo" (3.13.2, T20).
+// The selector switches the page's mode (3.13.2, T20; step 5c, D4): nothing is written.
 for (const b of document.querySelectorAll('#modeSeg [data-mode]')) b.addEventListener('click', () => changePolicy(b.dataset.mode));
 // The composer's criteria are the draft's (3.12): editing them never touches the profile.
 $('#criteria').addEventListener('input', editCriteria);

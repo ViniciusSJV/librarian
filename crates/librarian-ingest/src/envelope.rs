@@ -558,7 +558,7 @@ pub fn notes(selection: &Selection) -> Vec<Note> {
             "FIELD_WRITE_RECEIVER_UNKNOWN" => format!("Not resolved: the field `{}` is also written by receivers of unknown type ({} places, such as {}).", gap.for_target, gap.count.unwrap_or(0), gap.text),
             "FIELD_WRITER_NOT_FOUND" => format!("Not resolved: {} reads `{}`, and no writer of it was found.", gap.for_target, gap.text),
             "FIELD_WRITE_NOT_DISTINGUISHED" => format!("Not resolved: {} reads `{}`; the reader of its language does not tell a field write from a read, so its writers were not looked for.", gap.for_target, gap.text),
-            _ if gap.role == "origin" => format!("Left out of the evidence for lack of room: {}, origin of a value of {}{place}. If you need it, answer with a LACUNA.", gap.text, gap.for_target),
+            _ if gap.role == "origin" => format!("Left out of the evidence for lack of room: {}, origin of a value of {}{place}.", gap.text, gap.for_target),
             _ => continue,
         };
         out.push(Note { id: String::new(), text });

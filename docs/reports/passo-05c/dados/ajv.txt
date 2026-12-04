@@ -1,0 +1,21 @@
+# ajv-cli 5.0.0, ajv 8.20.0, ajv-formats 3.0.1; em %TEMP%\passo05c-ajv (D9)
+
+$ ajv compile --spec=draft2020 --strict=true -c ajv-formats -s docs/plano/contrato/answer-v0.schema.json
+schema docs/plano/contrato/answer-v0.schema.json is valid
+saida 0
+
+$ ajv validate --spec=draft2020 --strict=true -c ajv-formats -s docs/plano/contrato/answer-v0.schema.json -d docs/reports/passo-05c/dados/answer-world-chain.v0.json
+docs/reports/passo-05c/dados/answer-world-chain.v0.json valid
+saida 0
+
+# os 10 casos negativos (cada um: ajv validate ... --errors=json -d <caso>)
+neg-answer-schema-errado.json: saida 1 | [ { "instancePath": "/answer_schema", "schemaPath": "#/properties/answer_schema/const", "keyword": "const", "params": { "allowedValue": "librarian/answer/v0" }, "message": "must be equal to constant" }]
+neg-campo-a-mais.json: saida 1 | [ { "instancePath": "", "schemaPath": "#/additionalProperties", "keyword": "additionalProperties", "params": { "additionalProperty": "conclusion" }, "message": "must NOT have additional properties" }]
+neg-claims-vazio.json: saida 1 | [ { "instancePath": "/claims", "schemaPath": "#/properties/claims/minItems", "keyword": "minItems", "params": { "limit": 1 }, "message": "must NOT have fewer than 1 items" }]
+neg-lacuna.json: saida 1 | [ { "instancePath": "/claims/7/kind", "schemaPath": "#/properties/kind/enum", "keyword": "enum", "params": { "allowedValues": [ "FACT", "INFERENCE", "HYPOTHESIS", "GAP" ] }, "message": "must be equal to one of the allowed values" }]
+neg-model-sem-version.json: saida 1 | [ { "instancePath": "/model", "schemaPath": "#/$defs/Model/required", "keyword": "required", "params": { "missingProperty": "version" }, "message": "must have required property 'version'" }]
+neg-op.json: saida 1 | [ { "instancePath": "/claims/0/edits/0/op", "schemaPath": "#/properties/op/enum", "keyword": "enum", "params": { "allowedValues": [ "replace", "rewrite", "insert_before", "insert_after" ] }, "message": "must be equal to one of the allowed values" }]
+neg-original.json: saida 1 | [ { "instancePath": "", "schemaPath": "#/required", "keyword": "required", "params": { "missingProperty": "answer_schema" }, "message": "must have required property 'answer_schema'" }]
+neg-patch.json: saida 1 | [ { "instancePath": "/claims/0", "schemaPath": "#/additionalProperties", "keyword": "additionalProperties", "params": { "additionalProperty": "patch" }, "message": "must NOT have additional properties" }]
+neg-sem-model.json: saida 1 | [ { "instancePath": "", "schemaPath": "#/required", "keyword": "required", "params": { "missingProperty": "model" }, "message": "must have required property 'model'" }]
+neg-sem-permissoes.json: saida 1 | [ { "instancePath": "", "schemaPath": "#/required", "keyword": "required", "params": { "missingProperty": "answer_permissions" }, "message": "must have required property 'answer_permissions'" }]

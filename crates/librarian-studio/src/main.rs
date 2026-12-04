@@ -149,7 +149,8 @@ fn route(app: &App, req: &Request) -> Result<Response> {
             let nodes: Vec<String> = serde_json::from_value(body["nodes"].clone())?;
             let with_facts = body["with_facts"].as_bool().unwrap_or(false);
             let origin = body.get("origin").filter(|o| !o.is_null()).cloned();
-            ok(store.ask_gathered(&field(&body, "key")?, &field(&body, "run")?, &field(&body, "question")?, &nodes, with_facts, origin)?)
+            let permissions = answer_permissions(&body)?;
+            ok(store.ask_gathered_with(&field(&body, "key")?, &field(&body, "run")?, &field(&body, "question")?, &nodes, with_facts, origin, permissions)?)
         }
         ("POST", "/api/envelope/suggest") => {
             // P5: what a change to the chosen declarations is likely to need in view, with why.
@@ -174,8 +175,10 @@ fn route(app: &App, req: &Request) -> Result<Response> {
         ("POST", "/api/ask") => {
             let body = req.json()?;
             let question = field(&body, "question")?;
-            ok(store.ask(&field(&body, "key")?, &field(&body, "run")?, &question)?)
+            ok(store.ask_with(&field(&body, "key")?, &field(&body, "run")?, &question, answer_permissions(&body)?)?)
         }
+        // The query a send would deliver, re-checked now (RD-26): only it is shown and copied.
+        ("GET", "/api/query") => ok(store.query(param("key")?, param("run")?, param("turn")?)?),
         ("POST", "/api/paste") => {
             let body = req.json()?;
             let (key, run, turn) = (field(&body, "key")?, field(&body, "run")?, field(&body, "turn")?);
@@ -184,7 +187,7 @@ fn route(app: &App, req: &Request) -> Result<Response> {
         ("POST", "/api/continue") => {
             let body = req.json()?;
             let (key, run, from) = (field(&body, "key")?, field(&body, "run")?, field(&body, "turn")?);
-            ok(store.continue_turn(&key, &run, &from, &field(&body, "question")?)?)
+            ok(store.continue_turn_with(&key, &run, &from, &field(&body, "question")?, answer_permissions(&body)?)?)
         }
         ("POST", "/api/review") => {
             let body = req.json()?;
@@ -221,6 +224,23 @@ fn route(app: &App, req: &Request) -> Result<Response> {
             ok(store.export_profile(&field(&body, "key")?, body["dry_run"] != false)?)
         }
         _ => Ok(Response::error(404, &Notice::new(Id::UnknownRoute).with("method", req.method.as_str()).with("path", req.path.as_str()))),
+    }
+}
+
+/// What the answer to a new question may carry, as the request says (RD-20, contract v0's
+/// `answer_permissions`): absent is none; anything but the three booleans is refused.
+fn answer_permissions(body: &Value) -> Result<librarian_llm_engine::claims::AnswerPermissions> {
+    let refused = || Notice::new(Id::InvalidRequest).with("check", "answer_permissions_invalid").with("field", "answer_permissions");
+    match body.get("answer_permissions") {
+        None | Some(Value::Null) => Ok(Default::default()),
+        Some(Value::Object(given)) => {
+            if given.iter().any(|(name, value)| !["inference", "hypothesis", "edits"].contains(&name.as_str()) || !value.is_boolean()) {
+                return Err(refused().into());
+            }
+            let flag = |name: &str| given.get(name).and_then(Value::as_bool).unwrap_or(false);
+            Ok(librarian_llm_engine::claims::AnswerPermissions { inference: flag("inference"), hypothesis: flag("hypothesis"), edits: flag("edits") })
+        }
+        Some(_) => Err(refused().into()),
     }
 }
 
@@ -267,4 +287,28 @@ pub(crate) fn gate_suffix(refused: &[String], attempt: usize) -> store::Suffix {
 #[cfg(test)]
 pub(crate) fn mechanical_suffix(codes: &[String], attempt: usize) -> store::Suffix {
     store::Suffix { text: format!(" Uma resposta anterior foi recusada na conferência mecânica: {}.", codes.join(", ")), rule: RetryRule::MechanicalRefused, attempt }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::answer_permissions;
+    use librarian_core::catalog::notice_of;
+    use librarian_llm_engine::claims::AnswerPermissions;
+    use serde_json::json;
+
+    /// Step 5c (D4): what an answer may carry comes in the question's request; absent is none, and
+    /// anything but the three booleans of contract v0 is refused.
+    #[test]
+    fn the_request_says_what_the_answer_may_carry() {
+        let none = AnswerPermissions::default();
+        assert_eq!(answer_permissions(&json!({ "question": "q" })).unwrap(), none);
+        assert_eq!(answer_permissions(&json!({ "answer_permissions": null })).unwrap(), none);
+        assert_eq!(answer_permissions(&json!({ "answer_permissions": { "hypothesis": true, "edits": true } })).unwrap(),
+            AnswerPermissions { hypothesis: true, edits: true, ..none });
+        for wrong in [json!({ "patch": true }), json!({ "edits": "yes" }), json!(true), json!(["inference"])] {
+            let refused = answer_permissions(&json!({ "answer_permissions": wrong })).unwrap_err();
+            let notice = notice_of(refused.as_ref()).unwrap();
+            assert_eq!((notice.id.as_str(), notice.detail("check")), ("INVALID_REQUEST", Some(&json!("answer_permissions_invalid"))), "{wrong}");
+        }
+    }
 }

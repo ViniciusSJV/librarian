@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "librarian/answer/v0",
+  "title": "Librarian claims answer v0",
+  "description": "The agent's answer to a claims query (decisions 20, 26). The query names this schema in `answer_schema`. The schema gives the shape only; the claims gate checks the rest and refuses with catalog ids (decision 60).",
+  "$defs": {
+    "Line": {
+      "description": "A 1-based line number of the project's file. A line outside the delivered evidence is refused by the gate (CITATION_OUT_OF_RANGE, EDITS_OUTSIDE_EVIDENCE, LOCATION_OPERATION_OUT_OF_RANGE), not by this schema.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "Permissions": {
+      "description": "Same names and form as `answer_permissions` in delivery v0. In the answer: the permissions the answer used. Each one set to true must have been granted by the query, or the gate refuses it (PERMISSION_NOT_GRANTED, details.permission).",
+      "type": "object",
+      "required": ["inference", "hypothesis", "edits"],
+      "properties": {
+        "inference": { "type": "boolean" },
+        "hypothesis": { "type": "boolean" },
+        "edits": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "Model": {
+      "description": "The model that wrote the answer, as the agent declares it (decision 20). Recorded with the answer; not checked against anything.",
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "version": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "Citation": {
+      "description": "Exact complete lines of one delivered evidence item. `quote` is those lines joined with LF; the gate compares it with the evidence (QUOTE_MISMATCH) and may move the lines to the only place the quote is found (adjustment CITATION_RANGE_FROM_QUOTE).",
+      "type": "object",
+      "required": ["evidence_id", "path", "start_line", "end_line", "quote"],
+      "properties": {
+        "evidence_id": { "type": "string" },
+        "path": { "type": "string" },
+        "start_line": { "$ref": "#/$defs/Line" },
+        "end_line": { "$ref": "#/$defs/Line" },
+        "quote": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "Location": {
+      "description": "Where a FACT's operation is: the declaration of the symbol that holds it and the operation's lines. Only in a FACT (LOCATION_REQUIRES_FACT); required in a FACT when the query has `require_location` (MISSING_LOCATION).",
+      "type": "object",
+      "required": ["evidence_id", "path", "symbol_name", "declaration_line", "operation_start_line", "operation_end_line"],
+      "properties": {
+        "evidence_id": { "type": "string" },
+        "path": { "type": "string" },
+        "symbol_name": { "type": "string" },
+        "declaration_line": { "$ref": "#/$defs/Line" },
+        "operation_start_line": { "$ref": "#/$defs/Line" },
+        "operation_end_line": { "$ref": "#/$defs/Line" }
+      },
+      "additionalProperties": false
+    },
+    "Edit": {
+      "description": "A line edit over the delivered evidence. Only in a HYPOTHESIS (EDITS_REQUIRE_HYPOTHESIS) and only with the `edits` permission. Checked, never applied.",
+      "type": "object",
+      "required": ["path", "op", "start_line", "end_line", "new_lines"],
+      "properties": {
+        "path": { "type": "string" },
+        "op": { "enum": ["replace", "rewrite", "insert_before", "insert_after"] },
+        "start_line": { "$ref": "#/$defs/Line" },
+        "end_line": { "$ref": "#/$defs/Line" },
+        "new_lines": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "Claim": {
+      "description": "One claim. FACT: what the cited lines say. INFERENCE: joins facts; needs `premises` and the `inference` permission. HYPOTHESIS: needs `verification_plan` and the `hypothesis` permission; a change is always a hypothesis. GAP: what the evidence lacks; cites nothing and names what is missing.",
+      "type": "object",
+      "required": ["id", "kind", "text", "citations", "premises"],
+      "properties": {
+        "id": { "type": "string" },
+        "kind": { "enum": ["FACT", "INFERENCE", "HYPOTHESIS", "GAP"] },
+        "text": { "type": "string" },
+        "citations": { "type": "array", "items": { "$ref": "#/$defs/Citation" } },
+        "premises": { "type": "array", "items": { "type": "string" } },
+        "verification_plan": { "type": ["string", "null"] },
+        "location": {
+          "oneOf": [{ "$ref": "#/$defs/Location" }, { "type": "null" }]
+        },
+        "edits": { "type": "array", "items": { "$ref": "#/$defs/Edit" } }
+      },
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "required": ["answer_schema", "model", "answer_permissions", "claims"],
+  "properties": {
+    "answer_schema": {
+      "description": "The schema this answer follows: the value of the query's `answer_schema`.",
+      "const": "librarian/answer/v0"
+    },
+    "model": { "$ref": "#/$defs/Model" },
+    "answer_permissions": { "$ref": "#/$defs/Permissions" },
+    "claims": {
+      "description": "At least one claim (INVALID_VERSION_OR_EMPTY_CLAIMS); ids are unique (INVALID_OR_DUPLICATE_CLAIM).",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/Claim" }
+    }
+  },
+  "additionalProperties": false
+}

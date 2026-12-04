@@ -4,6 +4,7 @@
 //! Layout inside a turn: claims/{context.json, query.json}; each send gets a check.json.
 use librarian_core::catalog::{Id, Notice, Seal};
 use librarian_ingest::{hash, Catalog, Result};
+use crate::store::publish_immutable;
 use librarian_llm_engine::claims::{self, AnswerPermissions, Context, Evidence, ReviewedFact, Symbol};
 use serde_json::{json, Value};
 use std::{fs, path::Path};
@@ -219,15 +220,16 @@ fn derive(catalog: &Catalog, turn: &Path, answer_permissions: AnswerPermissions,
     Ok((pretty(&context)?, claims_query))
 }
 
-/// Writes claims/context.json and claims/query.json from a bundle already prepared and verified.
-/// What the answer may carry (`answer_permissions`) is the project's, recorded with each question.
+/// Writes claims/context.json and claims/query.json from a bundle already prepared and verified,
+/// once (RD-20): neither is ever written over. What the answer may carry (`answer_permissions`)
+/// comes with the question (RD-20), and is recorded with it.
 pub fn write(catalog: &Catalog, turn: &Path, answer_permissions: AnswerPermissions, compact_items: bool) -> Result<()> {
     let rules = Rules { strict_text: true, precise_location: true, allow_patch: false, compact_items };
     let (context, query) = derive(catalog, turn, answer_permissions, rules)?;
     let dir = turn.join(DIR);
     fs::create_dir(&dir)?;
-    fs::write(dir.join("context.json"), context)?;
-    fs::write(dir.join("query.json"), query)?;
+    publish_immutable(&dir, "context.json", &context)?;
+    publish_immutable(&dir, "query.json", &query)?;
     Ok(())
 }
 
@@ -251,9 +253,10 @@ pub fn resolved(context: &Context, answer: &str) -> (String, Vec<claims::Resolut
     (body, resolutions, fenced.is_some())
 }
 
-/// Checks one answer and writes check.json next to it. One Markdown fence around the JSON is
-/// accepted and recorded as `extracted_from_fence`; completed citations are listed in
-/// `resolutions`; the raw answer is kept by the send itself.
+/// Checks one answer and writes check.json next to it, once. One Markdown fence around the JSON is
+/// accepted and recorded as `extracted_from_fence`; each citation completed is an adjustment of the
+/// catalog in `adjustments` (RD-26, RD-60); the model the answer declares is recorded, not checked;
+/// the raw answer is kept by the send itself.
 pub fn check(context: &Context, send: &Path, answer: &str) -> Result<Value> {
     let (body, resolutions, fenced) = resolved(context, answer);
     let report = claims::check(context, &body)?;
@@ -264,26 +267,28 @@ pub fn check(context: &Context, send: &Path, answer: &str) -> Result<Value> {
         .flat_map(|r| &r.claims)
         .filter_map(|c| claims::edits_diff(context, c).map(|d| (c.id.clone(), json!(d))))
         .collect();
+    let declared_model = parsed.as_ref().map(|r| r.model.clone());
     let mut value = json!({
         "response_sha256": hash(answer.as_bytes()),
         "extracted_from_fence": fenced,
         "report": report,
+        "declared_model": declared_model,
         "claims": parsed.map(|r| r.claims),
         // A passed check says the answer points at real lines in the shape asked; its meaning stays pending.
         "seals": [Seal::MechanicalCheckOnly.as_str()],
     });
     if !resolutions.is_empty() {
-        value["resolutions"] = json!(resolutions);
+        value["adjustments"] = json!(claims::adjustments(&resolutions));
     }
     // Each derived diff also as a file the person can `git apply`; nothing touches the project.
     for (id, diff) in &diffs {
         let safe: String = id.chars().map(|c| if c.is_ascii_alphanumeric() || c == '-' || c == '_' { c } else { '_' }).collect();
-        fs::write(send.join(format!("patch-{safe}.diff")), diff.as_str().unwrap_or_default())?;
+        publish_immutable(send, &format!("patch-{safe}.diff"), diff.as_str().unwrap_or_default().as_bytes())?;
     }
     if !diffs.is_empty() {
         value["diffs"] = Value::Object(diffs);
     }
-    fs::write(send.join("check.json"), pretty(&value)?)?;
+    publish_immutable(send, "check.json", &pretty(&value)?)?;
     Ok(value)
 }
 

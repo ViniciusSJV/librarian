@@ -552,4 +552,6 @@ Só a **entrega** (Librarian → agente) e o **pedido** que a provoca. A respost
   "additionalProperties": false
 }
 ```
+
+**O `answer_schema` está definido (passo 5c, 04/12/2026; RD-174, RD-175, RD-182):** o valor é `librarian/answer/v0`, o `$id` de [contrato/answer-v0.schema.json](contrato/answer-v0.schema.json) (draft 2020-12). A resposta leva `answer_schema`, `model` (`name`, `version`), `answer_permissions` (`inference`, `hypothesis`, `edits`) e `claims` (`kind` `FACT`, `INFERENCE`, `HYPOTHESIS` ou `GAP`, RD-173; sem `patch`). O schema de entrega acima não muda: a descrição "defined in the step 5 spec" fica como está no v0 fechado e aponta para esse arquivo.
  

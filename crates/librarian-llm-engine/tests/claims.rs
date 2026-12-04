@@ -73,7 +73,7 @@ fn located() -> (Context, Value) {
                        {"name":"second","declaration_line":13,"name_column":10,"end_line":14}]}]
     }))
     .unwrap();
-    let r = json!({"schema_version":1,"claims":[{
+    let r = json!({"answer_schema":"librarian/answer/v0","model":{"name":"test","version":"0"},"answer_permissions":{"inference":false,"hypothesis":false,"edits":false},"claims":[{
         "id":"C1","kind":"FACT","text":"first calls act.","premises":[],"verification_plan":null,
         "location":{"evidence_id":"S","path":"other.lang","symbol_name":"first","declaration_line":10,"operation_start_line":11,"operation_end_line":11},
         "citations":[{"evidence_id":"S","path":"other.lang","start_line":10,"end_line":11,"quote":"function first() {\n  act();"}]
@@ -201,7 +201,7 @@ fn missing_symbols_allow_lacuna_without_fabricating_location() {
     let (mut c, mut r) = located();
     c.evidence[0].symbols.clear();
     assert_eq!(codes(&c, &r), vec!["LOCATION_UNKNOWN_SYMBOL"]);
-    r["claims"][0]["kind"] = json!("LACUNA");
+    r["claims"][0]["kind"] = json!("GAP");
     assert_eq!(codes(&c, &r), vec!["LOCATION_REQUIRES_FACT"]);
     r["claims"][0]["location"] = Value::Null;
     r["claims"][0]["citations"] = json!([]);
@@ -247,19 +247,19 @@ fn old_camera_answer_is_now_incomplete_under_location_profile() {
     camera.require_location = true;
     let original =
         include_str!("../../../experiments/claims-camera-20260928-04/attempt-1/response.txt");
-    let report = claims::check(&camera, original).unwrap();
-    assert!(report.issues.iter().any(|i| i.code == "MISSING_LOCATION"));
+    let report = claims::check(&camera, &v0(original, &camera, "not-recorded")).unwrap();
+    assert!(report.refusals.iter().any(|i| i.id.as_str() == "MISSING_LOCATION"));
 }
 fn response() -> Value {
-    json!({"schema_version":1,"claims":[{"id":"C1","kind":"FACT","text":"The source assigns 1 to x.","citations":[{"evidence_id":"E1","path":"sample.rs","start_line":5,"end_line":5,"quote":"let x = 1;"}],"premises":[],"verification_plan":null}]})
+    json!({"answer_schema":"librarian/answer/v0","model":{"name":"test","version":"0"},"answer_permissions":{"inference":false,"hypothesis":false,"edits":false},"claims":[{"id":"C1","kind":"FACT","text":"The source assigns 1 to x.","citations":[{"evidence_id":"E1","path":"sample.rs","start_line":5,"end_line":5,"quote":"let x = 1;"}],"premises":[],"verification_plan":null}]})
 }
 fn codes(context: &Context, value: &Value) -> Vec<String> {
     claims::check(context, &value.to_string())
         .unwrap()
-        .issues
+        .refusals
         .into_iter()
         // A permission refusal names the permission (RD-104).
-        .map(|i| match i.details { Some(d) => format!("{}:{}", i.code, d["permission"].as_str().unwrap_or("?")), None => i.code })
+        .map(|i| match i.detail("permission") { Some(p) => format!("{}:{}", i.id.as_str(), p.as_str().unwrap_or("?")), None => i.id.as_str().to_owned() })
         .collect()
 }
 
@@ -310,7 +310,7 @@ fn lacuna_only_is_valid_but_fact_requires_citation() {
     let mut r = response();
     r["claims"][0]["citations"] = json!([]);
     assert_eq!(codes(&context(), &r), vec!["MISSING_CITATION"]);
-    r["claims"][0]["kind"] = json!("LACUNA");
+    r["claims"][0]["kind"] = json!("GAP");
     assert!(codes(&context(), &r).is_empty());
 }
 
@@ -432,14 +432,14 @@ fn only_a_single_plain_or_json_fence_is_extracted() {
 fn strict_text_rejects_lines_and_code_the_claim_does_not_cite() {
     // A real Sonnet answer: line 88 and `Ray::new(origin, direction)` are stated, never cited.
     let strict: Context = serde_json::from_str(include_str!("fixtures/camera-studio-context.json")).unwrap();
-    let sonnet = include_str!("fixtures/camera-studio-sonnet.txt");
+    let sonnet = &v0(include_str!("fixtures/camera-studio-sonnet.txt"), &strict, "sonnet");
     let report = claims::check(&strict, sonnet).unwrap();
-    let issues: Vec<_> = report.issues.iter().map(|i| i.code.as_str()).collect();
+    let issues: Vec<_> = report.refusals.iter().map(|i| i.id.as_str()).collect();
     assert_eq!(issues, ["TEXT_CITES_UNCITED_LINE", "TEXT_QUOTES_UNCITED_CODE"]);
     // Without strict_text the same answer passes, as it did in the studio.
     let mut lenient: Context = serde_json::from_str(include_str!("fixtures/camera-studio-context.json")).unwrap();
     lenient.strict_text = false;
-    assert_eq!(claims::check(&lenient, sonnet).unwrap().mechanical_status, "passed");
+    assert_eq!(claims::check(&lenient, &v0(include_str!("fixtures/camera-studio-sonnet.txt"), &lenient, "sonnet")).unwrap().mechanical_status, "passed");
 
     // Citing line 88 fixes both: the line is covered and the call appears in the cited lines.
     let mut fixed: Value = serde_json::from_str(sonnet).unwrap();
@@ -464,17 +464,17 @@ fn strict_text_rejects_lines_and_code_the_claim_does_not_cite() {
 
 #[test]
 fn strict_text_lets_a_lacuna_name_in_backticks_what_the_evidence_calls() {
-    // A real Sonnet answer (studio, chain turn): the LACUNAs follow name_gaps and write
+    // A real Sonnet answer (studio, chain turn): the GAPs (LACUNA when recorded) follow name_gaps and write
     // `World::intersect_world`, `Material::lighting`... in backticks. They cite nothing, yet the
     // names are in the evidence, where shade_hit and color_at call them.
     let c: Context = serde_json::from_str(include_str!("fixtures/world-chain-context.json")).unwrap();
     assert!(c.strict_text);
-    let sonnet = include_str!("fixtures/world-chain-sonnet.txt");
+    let sonnet = &v0(include_str!("fixtures/world-chain-sonnet.txt"), &c, "sonnet");
     assert_eq!(claims::check(&c, sonnet).unwrap().mechanical_status, "passed");
 
-    // Still rejected in a LACUNA: a name the evidence never shows, and code that is not a name.
+    // Still rejected in a GAP: a name the evidence never shows, and code that is not a name.
     let mut r: Value = serde_json::from_str(sonnet).unwrap();
-    let lacuna = r["claims"].as_array().unwrap().iter().position(|c| c["kind"] == "LACUNA").unwrap();
+    let lacuna = r["claims"].as_array().unwrap().iter().position(|c| c["kind"] == "GAP").unwrap();
     for text in [
         "Falta a declaração de `World::invented_function`.",
         "Falta ver se `self.inverses[i]` é usado.",
@@ -502,7 +502,7 @@ fn strict_text_rejects_a_line_that_does_not_hold_the_code_the_sentence_names() {
             "symbols": [{"name": "daily_report", "declaration_line": 43, "name_column": 5, "end_line": 49}]}]
     }))
     .unwrap();
-    let claim = |text: &str| json!({"schema_version": 1, "claims": [{"id": "C1", "kind": "FACT", "text": text,
+    let claim = |text: &str| json!({"answer_schema":"librarian/answer/v0","model":{"name":"test","version":"0"},"answer_permissions":{"inference":false,"hypothesis":false,"edits":false},"claims": [{"id": "C1", "kind": "FACT", "text": text,
         "citations": [{"evidence_id": "E", "path": "app/report.py", "start_line": 43, "end_line": 49,
             "quote": excerpt}], "premises": [], "verification_plan": null}]});
     let rejected = |text: &str| codes(&c, &claim(text)) == ["TEXT_LINE_LACKS_NAMED_CODE"];
@@ -543,7 +543,7 @@ fn precise_location_refuses_the_whole_function_as_the_operation() {
         "answer_permissions":{"inference":false,"hypothesis":false,"edits":false},
         "evidence":[{"id":"S","path":"o.lang","start_line":1,"end_line":1,"excerpt":"function f() { return 1; }",
             "symbols":[{"name":"f","declaration_line":1,"name_column":10,"end_line":1}]}]})).unwrap();
-    let answer = json!({"schema_version":1,"claims":[{"id":"C1","kind":"FACT","text":"f returns 1.","premises":[],"verification_plan":null,
+    let answer = json!({"answer_schema":"librarian/answer/v0","model":{"name":"test","version":"0"},"answer_permissions":{"inference":false,"hypothesis":false,"edits":false},"claims":[{"id":"C1","kind":"FACT","text":"f returns 1.","premises":[],"verification_plan":null,
         "location":{"evidence_id":"S","path":"o.lang","symbol_name":"f","declaration_line":1,"operation_start_line":1,"operation_end_line":1},
         "citations":[{"evidence_id":"S","path":"o.lang","start_line":1,"end_line":1,"quote":"function f() { return 1; }"}]}]});
     assert!(codes(&one_line, &answer).is_empty());
@@ -553,7 +553,7 @@ fn precise_location_refuses_the_whole_function_as_the_operation() {
         "answer_permissions":{"inference":false,"hypothesis":false,"edits":false},
         "evidence":[{"id":"S","path":"f.py","start_line":1,"end_line":2,"excerpt":"def f():\n    return 1",
             "symbols":[{"name":"f","declaration_line":1,"name_column":5,"end_line":2}]}]})).unwrap();
-    let answer = json!({"schema_version":1,"claims":[{"id":"C1","kind":"FACT","text":"f returns 1.","premises":[],"verification_plan":null,
+    let answer = json!({"answer_schema":"librarian/answer/v0","model":{"name":"test","version":"0"},"answer_permissions":{"inference":false,"hypothesis":false,"edits":false},"claims":[{"id":"C1","kind":"FACT","text":"f returns 1.","premises":[],"verification_plan":null,
         "location":{"evidence_id":"S","path":"f.py","symbol_name":"f","declaration_line":1,"operation_start_line":2,"operation_end_line":2},
         "citations":[{"evidence_id":"S","path":"f.py","start_line":1,"end_line":2,"quote":"def f():\n    return 1"}]}]});
     assert!(codes(&short, &answer).is_empty());
@@ -572,7 +572,7 @@ fn patching() -> (Context, Value) {
             "excerpt": "fn total(xs: &[u64]) -> u64 {\n    let v: Vec<u64> = xs.to_vec();\n    v.iter().sum()\n}"}]
     }))
     .unwrap();
-    let r = json!({"schema_version": 1, "claims": [{
+    let r = json!({"answer_schema":"librarian/answer/v0","model":{"name":"test","version":"0"},"answer_permissions":{"inference":false,"hypothesis":false,"edits":false},"claims": [{
         "id": "H1", "kind": "HYPOTHESIS", "text": "Somar direto em xs evita a cópia de to_vec.",
         "citations": [{"evidence_id": "E1", "path": "src/a.rs", "start_line": 11, "end_line": 12,
             "quote": "    let v: Vec<u64> = xs.to_vec();\n    v.iter().sum()"}],
@@ -631,7 +631,7 @@ fn editing() -> (Context, Value) {
                 "excerpt": "    fn ray(&self) -> f64 {\n        1.0 / self.m\n    }"}]
     }))
     .unwrap();
-    let r = json!({"schema_version": 1, "claims": [{
+    let r = json!({"answer_schema":"librarian/answer/v0","model":{"name":"test","version":"0"},"answer_permissions":{"inference":false,"hypothesis":false,"edits":false},"claims": [{
         "id": "H1", "kind": "HYPOTHESIS", "text": "Guardar o inverso num campo evita a divisão a cada chamada.",
         "citations": [{"evidence_id": "E2", "path": "src/a.rs", "start_line": 11, "end_line": 11, "quote": "        1.0 / self.m"}],
         "premises": [], "verification_plan": "Medir ray antes e depois e comparar os resultados.",
@@ -787,9 +787,163 @@ fn every_check_code_is_a_refusal_of_the_catalog() {
         "patch_requires_hypothesis", "patch_malformed", "patch_outside_evidence", "patch_unknown_path", "patch_does_not_apply",
         "patch_changes_uncited_lines", "text_cites_uncited_line", "text_quotes_uncited_code", "text_line_lacks_named_code"];
     for code in CODES {
-        let issue = claims::Issue::new(None, code);
-        let id = Id::parse(&issue.code).unwrap_or_else(|| panic!("{code}: {} is not in the catalog", issue.code));
-        assert_eq!(id.kind(), Kind::Refusal, "{code}");
-        assert_eq!(issue.details.is_some(), code.ends_with("_not_allowed"), "{code}");
+        let refusal = claims::refusal(None, code);
+        assert_ne!(refusal.id, Id::InternalError, "{code} is not in the catalog");
+        assert_eq!(refusal.id.kind(), Kind::Refusal, "{code}");
+        assert_eq!(refusal.detail("permission").is_some(), code.ends_with("_not_allowed"), "{code}");
     }
+}
+
+/// A recorded answer of the format before step 5c, converted by the rule of
+/// `docs/reports/passo-05c/dados/conferir-answer-v0.js` (D7): `schema_version` leaves; `answer_schema`,
+/// `model` (the version was never recorded) and the context's permissions come in; LACUNA becomes GAP.
+fn v0_value(recorded: &str, context: &Context, model: &str) -> Value {
+    let mut answer: Value = serde_json::from_str(recorded).unwrap();
+    let fields = answer.as_object_mut().unwrap();
+    assert_eq!(fields.remove("schema_version"), Some(json!(1)), "not an answer of the format before step 5c");
+    assert_eq!(fields.keys().collect::<Vec<_>>(), ["claims"]);
+    fields.insert("answer_schema".into(), json!("librarian/answer/v0"));
+    fields.insert("model".into(), json!({ "name": model, "version": "not-recorded" }));
+    fields.insert("answer_permissions".into(), json!(context.answer_permissions));
+    for claim in fields["claims"].as_array_mut().unwrap() {
+        if claim["kind"] == "LACUNA" {
+            claim["kind"] = json!("GAP");
+        }
+    }
+    answer
+}
+
+fn v0(recorded: &str, context: &Context, model: &str) -> String {
+    v0_value(recorded, context, model).to_string()
+}
+
+#[test]
+fn recorded_answers_convert_to_v0_byte_for_byte_and_as_recorded_are_refused() {
+    // The conversion is the script's: the same bytes as the file it wrote (keys in order, LF).
+    let c: Context = serde_json::from_str(include_str!("fixtures/world-chain-context.json")).unwrap();
+    let recorded = include_str!("fixtures/world-chain-sonnet.txt");
+    let converted = format!("{}\n", serde_json::to_string_pretty(&v0_value(recorded, &c, "sonnet")).unwrap());
+    let written = include_str!("../../../docs/reports/passo-05c/dados/answer-world-chain.v0.json").replace("\r\n", "\n");
+    assert_eq!(converted, written);
+    // The three real answers, as the model wrote them, are not answer v0: refused as a whole.
+    let camera: Context = serde_json::from_str(include_str!("fixtures/camera-context.json")).unwrap();
+    let studio: Context = serde_json::from_str(include_str!("fixtures/camera-studio-context.json")).unwrap();
+    for (context, answer) in [(&c, recorded), (&studio, include_str!("fixtures/camera-studio-sonnet.txt")),
+        (&camera, include_str!("../../../experiments/claims-camera-20260928-04/attempt-1/response.txt"))] {
+        let report = claims::check(context, answer).unwrap();
+        assert_eq!(report.mechanical_status, "rejected");
+        assert_eq!(report.refusals.iter().map(|r| r.id.as_str()).collect::<Vec<_>>(), ["INVALID_RESPONSE_SCHEMA"]);
+        assert!(report.answer_permissions_declared.is_none());
+    }
+    // LACUNA is no kind of v0; GAP is.
+    let mut r = response();
+    r["claims"][0]["kind"] = json!("LACUNA");
+    r["claims"][0]["citations"] = json!([]);
+    assert_eq!(codes(&context(), &r), vec!["INVALID_RESPONSE_SCHEMA"]);
+}
+
+#[test]
+fn the_answer_names_its_schema_and_its_model() {
+    for (field, value) in [("answer_schema", json!("librarian/answer/v1")), ("model", json!({"name": "", "version": "1"})),
+        ("model", json!({"name": "m", "version": " "}))] {
+        let mut r = response();
+        r[field] = value;
+        let report = claims::check(&context(), &r.to_string()).unwrap();
+        assert_eq!(report.mechanical_status, "rejected");
+        let refusal = &report.refusals[0];
+        assert_eq!((refusal.id.as_str(), refusal.detail("field")), ("INVALID_RESPONSE_SCHEMA", Some(&json!(field))), "{field}");
+    }
+    let mut r = response();
+    r.as_object_mut().unwrap().remove("model");
+    assert_eq!(codes(&context(), &r), vec!["INVALID_RESPONSE_SCHEMA"]);
+}
+
+#[test]
+fn a_permission_the_answer_declares_and_the_request_did_not_grant_is_refused() {
+    let mut r = response();
+    r["answer_permissions"]["hypothesis"] = json!(true);
+    let report = claims::check(&context(), &r.to_string()).unwrap();
+    assert_eq!(report.mechanical_status, "rejected");
+    assert_eq!(report.refusals.len(), 1);
+    let refusal = &report.refusals[0];
+    assert_eq!(refusal.id.as_str(), "PERMISSION_NOT_GRANTED");
+    assert_eq!((refusal.detail("permission"), refusal.detail("declared"), refusal.detail("claim_id")), (Some(&json!("hypothesis")), Some(&json!(true)), None));
+    // Granted by the request, the same declaration passes.
+    let mut c = context();
+    c.answer_permissions.hypothesis = true;
+    assert!(codes(&c, &r).is_empty());
+}
+
+#[test]
+fn declared_and_used_permissions_are_both_recorded_and_a_difference_is_not_refused() {
+    // The request grants inference; the answer uses it and declares nothing: it passes, and both show.
+    let mut c = context();
+    c.answer_permissions.inference = true;
+    let mut r = response();
+    r["claims"][0]["kind"] = json!("INFERENCE");
+    r["claims"][0]["premises"] = json!(["x is assigned 1 on line 5."]);
+    let report = claims::check(&c, &r.to_string()).unwrap();
+    assert_eq!(report.mechanical_status, "passed");
+    let none = claims::AnswerPermissions::default();
+    assert_eq!(report.answer_permissions_declared, Some(none));
+    assert_eq!(report.answer_permissions_used, Some(claims::AnswerPermissions { inference: true, ..none }));
+    let written = serde_json::to_value(&report).unwrap();
+    assert_eq!(written["answer_permissions_declared"], json!({"inference": false, "hypothesis": false, "edits": false}));
+    assert_eq!(written["answer_permissions_used"], json!({"inference": true, "hypothesis": false, "edits": false}));
+    // Declared and not used: also no refusal.
+    let mut r = response();
+    r["answer_permissions"]["inference"] = json!(true);
+    let report = claims::check(&c, &r.to_string()).unwrap();
+    assert_eq!((report.mechanical_status, report.answer_permissions_used), ("passed", Some(none)));
+    // Used and not granted: the claim is refused, as before.
+    assert_eq!(codes(&context(), &{ let mut r = response(); r["claims"][0]["kind"] = json!("INFERENCE"); r["claims"][0]["premises"] = json!(["p"]); r }),
+        vec!["PERMISSION_NOT_GRANTED:inference"]);
+}
+
+#[test]
+fn each_adjustment_is_an_entry_of_the_catalog_with_what_moved() {
+    use librarian_core::catalog::Kind;
+    let (c, mut r) = located();
+    r["claims"][0]["citations"] = json!([]);
+    let (_, added) = claims::resolve(&c, &r.to_string());
+    r["claims"][0]["location"]["operation_start_line"] = json!(12);
+    r["claims"][0]["location"]["operation_end_line"] = json!(12);
+    r["claims"][0]["citations"] = json!([{"evidence_id":"S","path":"other.lang","start_line":12,"end_line":12,"quote":"  act();"}]);
+    let (_, moved) = claims::resolve(&c, &r.to_string());
+    let all: Vec<_> = added.iter().chain(&moved).cloned().collect();
+    let entries = claims::adjustments(&all);
+    let ids: Vec<_> = entries.iter().map(|e| e.id.as_str()).collect();
+    // The second answer also lacked the declaration's citation: it is added after the lines moved.
+    assert_eq!(ids, ["DECLARATION_CITATION_ADDED", "OPERATION_CITATION_ADDED", "CITATION_RANGE_FROM_QUOTE", "OPERATION_RANGE_FROM_QUOTE", "DECLARATION_CITATION_ADDED"]);
+    assert!(entries.iter().all(|e| e.kind() == Kind::Adjustment));
+    let json = serde_json::to_value(&entries).unwrap();
+    assert_eq!(json[0], json!({"id": "DECLARATION_CITATION_ADDED", "kind": "adjustment", "message": "The citation of the declaration line was added.",
+        "details": {"claim_id": "C1", "evidence_id": "S", "start_line": 10, "end_line": 10}}));
+    assert_eq!(json[2]["details"], json!({"claim_id": "C1", "evidence_id": "S", "start_line": 11, "end_line": 11, "original": [12, 12]}));
+}
+
+#[test]
+fn the_cli_checks_the_answer_as_the_studio_does_with_its_adjustments() {
+    use std::{fs, process::Command};
+    let (c, mut r) = located();
+    // Off by one, with the right quote: refused as written, passed once the lines follow the quote.
+    r["claims"][0]["location"]["operation_start_line"] = json!(12);
+    r["claims"][0]["location"]["operation_end_line"] = json!(12);
+    r["claims"][0]["citations"] = json!([{"evidence_id":"S","path":"other.lang","start_line":10,"end_line":10,"quote":"function first() {"},
+        {"evidence_id":"S","path":"other.lang","start_line":12,"end_line":12,"quote":"  act();"}]);
+    assert_eq!(claims::check(&c, &r.to_string()).unwrap().mechanical_status, "rejected");
+    let dir = std::env::temp_dir().join(format!("claims-cli-resolve-{}-{}", std::process::id(),
+        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+    fs::create_dir(&dir).unwrap();
+    fs::write(dir.join("context.json"), serde_json::to_vec(&c).unwrap()).unwrap();
+    fs::write(dir.join("response.txt"), r.to_string()).unwrap();
+    let out = Command::new(env!("CARGO_BIN_EXE_claims")).arg("check").arg(dir.join("context.json")).arg(dir.join("response.txt"))
+        .arg(dir.join("report.json")).output().unwrap();
+    assert_eq!(out.status.code(), Some(0), "{}", String::from_utf8_lossy(&out.stderr));
+    let report: Value = serde_json::from_slice(&fs::read(dir.join("report.json")).unwrap()).unwrap();
+    assert_eq!(report["report"]["mechanical_status"], "passed");
+    let ids: Vec<_> = report["adjustments"].as_array().unwrap().iter().map(|a| a["id"].as_str().unwrap()).collect();
+    assert_eq!(ids, ["CITATION_RANGE_FROM_QUOTE", "OPERATION_RANGE_FROM_QUOTE"]);
+    assert_eq!(report["seals"], json!(["MECHANICAL_CHECK_ONLY"]));
+    fs::remove_dir_all(&dir).unwrap();
 }

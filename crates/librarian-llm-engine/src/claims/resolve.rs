@@ -2,6 +2,7 @@
 //! points at lines, the evidence supplies their text. Every change is recorded; no rule of
 //! `check` is relaxed, and a passed check still says nothing about meaning.
 use super::{Citation, Context, Evidence, Kind, Response};
+use librarian_core::catalog::{Id, Notice};
 use serde::Serialize;
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -16,6 +17,36 @@ pub struct Resolution {
     /// The lines the model gave, when the change moved them.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub original: Option<[usize; 2]>,
+}
+
+impl Resolution {
+    /// The catalog's adjustment for this change (RD-26, RD-60).
+    pub fn id(&self) -> Id {
+        match self.code {
+            "citation_range_from_quote" => Id::CitationRangeFromQuote,
+            "operation_range_from_quote" => Id::OperationRangeFromQuote,
+            "declaration_citation_added" => Id::DeclarationCitationAdded,
+            _ => Id::OperationCitationAdded,
+        }
+    }
+
+    /// The change as the gate's result records it: an entry of the catalog with what moved.
+    pub fn adjustment(&self) -> Notice {
+        let notice = Notice::new(self.id())
+            .with("claim_id", self.claim_id.as_str())
+            .with("evidence_id", self.evidence_id.as_str())
+            .with("start_line", self.start_line)
+            .with("end_line", self.end_line);
+        match self.original {
+            Some(original) => notice.with("original", serde_json::json!(original)),
+            None => notice,
+        }
+    }
+}
+
+/// The adjustments of a resolved answer, in the order they were made.
+pub fn adjustments(resolutions: &[Resolution]) -> Vec<Notice> {
+    resolutions.iter().map(Resolution::adjustment).collect()
 }
 
 /// The response with its citations completed, and what was changed. A response that is not

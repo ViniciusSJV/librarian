@@ -10,12 +10,13 @@ mod text;
 pub mod compare;
 pub use edits::{diff as edits_diff, Edit};
 pub use location::{Location, Symbol};
-pub use resolve::{resolve, Resolution};
+pub use resolve::{adjustments, resolve, Resolution};
 
 /// The answer's permissions, by the form and names of contract v0's `answer_permissions`
 /// (`docs/plano/contrato/delivery-v0.schema.json`): what the answer may do, never text for a model.
+/// In a recorded context and in an answer all three are written (`answer-v0.schema.json`).
 #[derive(Debug, Default, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
-#[serde(default, deny_unknown_fields)]
+#[serde(deny_unknown_fields)]
 pub struct AnswerPermissions {
     pub inference: bool,
     pub hypothesis: bool,
@@ -110,7 +111,8 @@ pub enum Kind {
     Fact,
     Inference,
     Hypothesis,
-    Lacuna,
+    /// What the evidence lacks: cites nothing and names what is missing.
+    Gap,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -132,48 +134,73 @@ pub struct Claim {
     pub edits: Option<Vec<Edit>>,
 }
 
+/// The model that wrote the answer, as the agent declares it (RD-20): recorded, never checked.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Model {
+    pub name: String,
+    pub version: String,
+}
+
+/// An answer in `librarian/answer/v0` (`docs/plano/contrato/answer-v0.schema.json`).
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Response {
-    pub schema_version: u32,
+    /// The value of the query's `answer_schema`.
+    pub answer_schema: String,
+    pub model: Model,
+    /// The permissions the answer says it used.
+    pub answer_permissions: AnswerPermissions,
     pub claims: Vec<Claim>,
 }
 
-#[derive(Debug, Serialize)]
-pub struct Issue {
-    pub claim_id: Option<String>,
-    /// A refusal of the catalog (RD-54, RD-60).
-    pub code: String,
-    /// For `PERMISSION_NOT_GRANTED`: `{ permission }` (RD-104).
-    #[serde(skip_serializing_if = "Option::is_none")]
-    pub details: Option<serde_json::Value>,
-}
-
-impl Issue {
-    /// The catalog's refusal for a check's code; the four permission codes are one, with the
-    /// permission in the details.
-    pub fn new(claim_id: Option<String>, code: &str) -> Self {
-        let permission = match code {
-            "inference_not_allowed" => Some("inference"),
-            "hypothesis_not_allowed" => Some("hypothesis"),
-            "edits_not_allowed" => Some("edits"),
-            "patch_not_allowed" => Some("patch"),
-            _ => None,
-        };
-        match permission {
-            Some(permission) => Issue { claim_id, code: Id::PermissionNotGranted.as_str().into(), details: Some(serde_json::json!({ "permission": permission })) },
-            None => Issue { claim_id, code: code.to_ascii_uppercase(), details: None },
+impl Response {
+    /// The permissions the claims use, whatever the answer declares: an INFERENCE, a HYPOTHESIS,
+    /// edits in any claim.
+    pub fn used_permissions(&self) -> AnswerPermissions {
+        AnswerPermissions {
+            inference: self.claims.iter().any(|c| matches!(c.kind, Kind::Inference)),
+            hypothesis: self.claims.iter().any(|c| matches!(c.kind, Kind::Hypothesis)),
+            edits: self.claims.iter().any(|c| c.edits.is_some()),
         }
     }
 }
 
+/// The catalog's refusal for a check's code (RD-54, RD-60), with the claim it is about; the four
+/// permission codes are one, with the permission in the details (RD-104).
+pub fn refusal(claim_id: Option<&str>, code: &str) -> Notice {
+    let permission = match code {
+        "inference_not_allowed" => Some("inference"),
+        "hypothesis_not_allowed" => Some("hypothesis"),
+        "edits_not_allowed" => Some("edits"),
+        "patch_not_allowed" => Some("patch"),
+        _ => None,
+    };
+    let notice = match (permission, Id::parse(&code.to_ascii_uppercase())) {
+        (Some(permission), _) => Notice::new(Id::PermissionNotGranted).with("permission", permission),
+        (None, Some(id)) => Notice::new(id),
+        // Every code of the check is in the catalog (test `every_check_code_is_a_refusal_of_the_catalog`).
+        (None, None) => Notice::new(Id::InternalError).with("check", "refusal_not_in_catalog").with("code", code),
+    };
+    match claim_id {
+        Some(id) => notice.with("claim_id", id),
+        None => notice,
+    }
+}
+
+/// The claims gate's result: the refusals of the catalog and, for a readable answer, the
+/// permissions it declared beside the ones its claims use (a difference is shown, not refused).
 #[derive(Debug, Serialize)]
 pub struct Report {
     pub schema_version: u32,
     pub mechanical_status: &'static str,
     pub semantic_status: &'static str,
     pub accepted: bool,
-    pub issues: Vec<Issue>,
+    pub refusals: Vec<Notice>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub answer_permissions_declared: Option<AnswerPermissions>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub answer_permissions_used: Option<AnswerPermissions>,
 }
 
 impl Context {
@@ -279,27 +306,46 @@ pub fn extract_fenced(response: &str) -> Option<&str> {
 pub fn check(context: &Context, response: &str) -> Result<Report, Notice> {
     context.validate()?;
     let mut report = Report {
-        schema_version: 1,
+        schema_version: 2,
         mechanical_status: "passed",
         semantic_status: "pending",
         accepted: false,
-        issues: vec![],
+        refusals: vec![],
+        answer_permissions_declared: None,
+        answer_permissions_used: None,
     };
     let parsed: Response = match serde_json::from_str(response) {
         Ok(value) => value,
         Err(_) => {
             report.mechanical_status = "rejected";
-            report.issues.push(Issue::new(None, "invalid_response_schema"));
+            report.refusals.push(refusal(None, "invalid_response_schema"));
             return Ok(report);
         }
     };
-    if parsed.schema_version != 1 || parsed.claims.is_empty() {
-        report.issues.push(Issue::new(None, "invalid_version_or_empty_claims"));
+    // The shape the schema gives and serde cannot: the schema named, a model named.
+    let unnamed = [("answer_schema", parsed.answer_schema != ANSWER_SCHEMA), ("model", parsed.model.name.trim().is_empty() || parsed.model.version.trim().is_empty())];
+    if let Some((field, _)) = unnamed.iter().find(|(_, wrong)| *wrong) {
+        report.mechanical_status = "rejected";
+        report.refusals.push(refusal(None, "invalid_response_schema").with("field", *field));
+        return Ok(report);
+    }
+    let declared = parsed.answer_permissions;
+    report.answer_permissions_declared = Some(declared);
+    report.answer_permissions_used = Some(parsed.used_permissions());
+    // A permission the answer says it used that the request did not grant.
+    let granted = context.answer_permissions;
+    for (name, said, given) in [("inference", declared.inference, granted.inference), ("hypothesis", declared.hypothesis, granted.hypothesis), ("edits", declared.edits, granted.edits)] {
+        if said && !given {
+            report.refusals.push(Notice::new(Id::PermissionNotGranted).with("permission", name).with("declared", true));
+        }
+    }
+    if parsed.claims.is_empty() {
+        report.refusals.push(refusal(None, "invalid_version_or_empty_claims"));
     }
     let mut ids = HashSet::new();
     for claim in &parsed.claims {
         let mut fail = |code: &str| {
-            report.issues.push(Issue::new(Some(claim.id.clone()), code))
+            report.refusals.push(refusal(Some(&claim.id), code))
         };
         if claim.id.trim().is_empty() || claim.text.trim().is_empty() || !ids.insert(&claim.id) {
             fail("invalid_or_duplicate_claim");
@@ -333,7 +379,7 @@ pub fn check(context: &Context, response: &str) -> Result<Report, Notice> {
         if !matches!(claim.kind, Kind::Hypothesis) && claim.verification_plan.is_some() {
             fail("unexpected_verification_plan");
         }
-        if !matches!(claim.kind, Kind::Lacuna) && claim.citations.is_empty() {
+        if !matches!(claim.kind, Kind::Gap) && claim.citations.is_empty() {
             fail("missing_citation");
         }
         for code in location::check(context, claim) {
@@ -374,7 +420,7 @@ pub fn check(context: &Context, response: &str) -> Result<Report, Notice> {
             }
         }
     }
-    if !report.issues.is_empty() {
+    if !report.refusals.is_empty() {
         report.mechanical_status = "rejected";
     }
     Ok(report)

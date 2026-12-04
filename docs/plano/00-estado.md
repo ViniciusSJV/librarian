@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 03/12/2026 (passo pequeno das baterias, a vista Caminho, concluído; fecha com o CI verde; próximo, o passo 5c).
+**Atualizado em:** 04/12/2026 (passo 5c concluído; fecha com o CI verde, RD-120; com ele, o passo 5 inteiro).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 171**, em [decisoes.md](decisoes.md) (RD-1 a RD-171; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 186**, em [decisoes.md](decisoes.md) (RD-1 a RD-186; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -105,17 +105,27 @@
     - A `.studio` original inalterada (Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `facts.jsonl` `57a5546d…`).
     - 79 avisos no binário do studio.
 
-- **Passo pequeno das baterias, a vista Caminho: concluído em 03/12/2026** (fecha com o CI verde, RD-120) (RD-170). Relatórios [parada-1.md](../reports/baterias-2/parada-1.md) (o diagnóstico) e [parada-2.md](../reports/baterias-2/parada-2.md) (a correção); decisão RD-171. `crates/` não mudou (fontes `031f5d0d…`, 242 arquivos).
+- **Passo pequeno das baterias, a vista Caminho: fechado em 03/12/2026**, com o CI verde em Ubuntu e Windows (`15d4a4a`, run `47241391248`: os jobs `test (ubuntu-latest)` e `test (windows-latest)` `completed`/`success`; RD-120) (RD-170). Relatórios [parada-1.md](../reports/baterias-2/parada-1.md) (o diagnóstico) e [parada-2.md](../reports/baterias-2/parada-2.md) (a correção); decisão RD-171. `crates/` não mudou (fontes `031f5d0d…`, 242 arquivos).
   - **A causa da "linha não desenhada":** o ELK que não chega do CDN (`net::ERR_NAME_NOT_RESOLVED`). As três capturas das falhas mostram a nota "Não foi possível carregar o ELK"; a sonda deu 6 falhas em 500 aberturas, todas assim (1,2 % por página, em grupos). A bateria conferir antes do layout e um defeito de desenho ficaram descartados nessa medição.
   - **A correção, nas 9 baterias de `docs/reports/`:** o gancho expõe o `loadElk` da página, e o `opened()` o pede logo depois que a página abre; uma falha dele segue a regra da RD-73 sem mudança. Se a nota do ELK aparecer depois, a bateria para com `PARA  o ELK não carregou: …`. O `telas.js` e a página não mudaram.
   - **Conferido:** 9 casos forçados (`docs/reports/baterias-2/dados/testa-elk.log`); 10 rodadas isoladas seguidas sem falha na 2.4a, na 2.4c e na 2.4d-0, uma nas outras 7; 945 verificações; 8 novas tentativas, todas pelo ELK, resolvidas na 2ª abertura; a `.studio` original inalterada.
   - **A correção ao adendo do 5a** (cada variante da 2.4a abre a sua própria página) fica no relatório deste passo, seção 5.
 
+- **Passo 5c, o lado da resposta: concluído em 04/12/2026**; fecha com o CI verde em Ubuntu e Windows (RD-120) ([spec-05](spec-05-lacunas-e-selos.md), seção "Divisão"). Relatórios [parada-1.md](../reports/passo-05c/parada-1.md) (o mapa, o schema e as decisões D1 a D10) e [parada-2.md](../reports/passo-05c/parada-2.md) (o código, as conferências e o fechamento); decisões RD-172 a RD-186. Fontes do portão `3f5d1db3…` (243 arquivos; entrou o `docs/reports/passo-05c/dados/answer-world-chain.v0.json`, que um teste embute). **Com ele, o passo 5 inteiro está concluído.**
+  - **A resposta `librarian/answer/v0`** ([contrato/answer-v0.schema.json](contrato/answer-v0.schema.json), conferido pelo ajv no modo estrito, RD-181): `answer_schema` no lugar de `schema_version` (RD-174), `model` e `answer_permissions` declarados (RD-175), `GAP` no lugar de `LACUNA` (RD-173), sem `patch` (RD-182). As respostas antigas são recusadas com `INVALID_RESPONSE_SCHEMA`; as reais dos testes ficam como o modelo escreveu e são convertidas em memória (RD-179).
+  - **O portão de claims** dá `report.refusals` e `adjustments` como entradas do catálogo (RD-178), e grava as permissões declaradas e as usadas, sem recusar a diferença (RD-175). O CLI `claims check` roda o `resolve` como o studio (RD-184).
+  - **As permissões vêm em cada pergunta** (`answer_permissions` em `/api/ask`, `/api/gathered-question` e `/api/continue`; ausente é nenhuma), e o projeto não as guarda mais (RD-176). O modo (Localizar ou Melhorar) é da página, só em memória.
+  - **A query é reconferida ao mostrar e ao copiar** por `GET /api/query`; o `/api/turns` dá só `has_query` (RD-177). As perguntas antigas em prosa ficam sem mostrar a query (RD-185).
+  - **Os registros da pergunta e do envio são escritos uma vez** (outros bytes com o mesmo nome dão `WRITE_CONFLICT`); apagar a pergunta inteira continua (RD-180, com nota no PLANO). O envio grava `created` e `declared_model`.
+  - **Saiu do núcleo** a frase "If you need it, answer with a LACUNA." (RD-183). "LACUNA" fica só na Escada congelada até o passo 8 (RD-186).
+  - **O CI** passa a usar `actions/checkout@v6` (RD-172).
+  - **Conferido:** `cargo test --workspace --locked` saída 0 (552 passam, 1 ignorado); o portão **APROVADO**, sem nenhuma mudança de categoria e sem regravar a linha de base; as 10 baterias com uma rodada isolada sem falha (945 verificações); a sonda de tela das perguntas (`docs/reports/passo-05c/dados/sonda-perguntas.js`, 17 de 17); a `.studio` original inalterada (Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `facts.jsonl` `57a5546d…`); 79 avisos no binário do studio, os mesmos do HEAD.
+
 ## Próximo trabalho
 
-1. **Passo 5c** ([spec-05](spec-05-lacunas-e-selos.md), seção "Divisão"), com autorização do usuário.
+1. **Uma sessão curta de documentação para a spec do passo 5d, "endurecer a certeza"** (RD-156; [PLANO](PLANO.md)), com autorização do usuário.
 
-Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias → 5c → 5d ("endurecer a certeza") → 6 → 7 → 8 ([PLANO](PLANO.md)).
+Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias, 5c → 5d ("endurecer a certeza") → 6 → 7 → 8 ([PLANO](PLANO.md)).
 
 ## Para acompanhar
 
@@ -134,6 +144,7 @@ O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff:
 - **Os 4 backups anteriores são de antes da migração do 5a** (sem as marcas dos 26 fatos; `facts.jsonl` `487d031a…`): `C:\Users\beatl\librarian-backups\2026-11-30\studio\` (projeto `healthchecks-25597e41`), `C:\Users\beatl\librarian-backups\2026-12-02\studio-chaves-antigas\` (`healthchecks-25597e41`) e as duas cópias do ensaio do passo 3 em `C:\Users\beatl\librarian-gabaritos\passo-03\ensaio\.studio\` (`healthchecks` e `healthchecks-25597e41`). Para usar um deles como `.studio`, rodar antes o `docs/reports/passo-05a/dados/marcar-fatos.js` com o mesmo carimbo.
 - **Passo pequeno das baterias, a vista Caminho:** a sonda das 500 aberturas, o teste da nova tentativa e as rodadas (inclusive as sobrepostas, que não contam) em `C:\Users\beatl\librarian-gabaritos\baterias-2\` (com `LEIAME.txt`).
 - **Passo 5b:** os relatórios do portão (o do binário do 5b, o do binário do 5a e o das fontes finais), as baterias, a medição do tempo das rotas e os hashes do `graph-v2.json` e da edition dos dois binários em `C:\Users\beatl\librarian-gabaritos\passo-05b\` (com `LEIAME.txt`).
+- **Passo 5c:** os relatórios do portão (das fontes `ec3aa0a8…` e das finais), as baterias das duas rodadas, a sonda das perguntas, o ajv e a lista dos `librarian-*` do `%TEMP%` em `C:\Users\beatl\librarian-gabaritos\passo-05c\` (com `LEIAME.txt`).
 - A rodada do passo 1 (as baterias e o portão) em `C:\Users\beatl\librarian-gabaritos\passo-01\`.
 - Backup do passo 0 em `C:\Users\beatl\librarian-backups\2026-11-30\` (a `.studio` e o gabarito do 2.4e; manifestos e `LEIAME.txt` ao lado).
 - O gabarito do 2.4e em `C:\Users\beatl\librarian-gabaritos\saida`; a rodada do passo 0 em `C:\Users\beatl\librarian-gabaritos\passo-00\` (a saída, as cópias e as rodadas das baterias); as rodadas do passo pequeno das baterias em `C:\Users\beatl\librarian-gabaritos\passo-baterias\`.

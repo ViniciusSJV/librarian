@@ -424,9 +424,9 @@ impl Store {
         let send = self.turn_dir(key, run, &change.turn)?.join("sends").join(crate::store::safe_id(&change.send)?);
         let check: Value = serde_json::from_slice(&fs::read(send.join("check.json")).map_err(|_| "Send without a claims check")?)?;
         // The whole answer passed, or at least this change: its own edits derived a diff, no
-        // issue names it, and no issue is about the whole answer.
-        let issues: Vec<&Value> = check["report"]["issues"].as_array().into_iter().flatten().collect();
-        let own_ok = !issues.iter().any(|i| i["claim_id"].is_null() || i["claim_id"] == change.claim.as_str());
+        // refusal names it, and no refusal is about the whole answer.
+        let refusals: Vec<&Value> = check["report"]["refusals"].as_array().into_iter().flatten().collect();
+        let own_ok = !refusals.iter().any(|i| i["details"]["claim_id"].is_null() || i["details"]["claim_id"] == change.claim.as_str());
         if check["report"]["mechanical_status"] != "passed" && !own_ok {
             return Err("The answer did not pass the mechanical check; the change is not applied".into());
         }

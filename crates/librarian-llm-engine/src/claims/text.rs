@@ -32,17 +32,17 @@ pub(super) fn check(context: &Context, claim: &Claim) -> Vec<&'static str> {
     let names = |span: &str| {
         claim.citations.iter().any(|c| c.path == span || c.evidence_id == span)
     };
-    // A LACUNA cites nothing and names what is missing (`name_gaps`): a backticked name passes when
+    // A GAP cites nothing and names what is missing (`name_gaps`): a backticked name passes when
     // the evidence shows it somewhere, usually in a call ("`intersect_world`", "`World::intersect_world`").
-    let lacuna = matches!(claim.kind, super::Kind::Lacuna);
-    let seen: HashSet<&str> = if lacuna {
+    let gap = matches!(claim.kind, super::Kind::Gap);
+    let seen: HashSet<&str> = if gap {
         context.evidence.iter().flat_map(|e| identifiers(&e.excerpt)).collect()
     } else {
         HashSet::new()
     };
     let uncited_code = backticked(&claim.text).into_iter().any(|span| {
         let span = span.trim();
-        !span.is_empty() && !names(span) && !appears(&cited, span) && !(lacuna && seen_name(&seen, span))
+        !span.is_empty() && !names(span) && !appears(&cited, span) && !(gap && seen_name(&seen, span))
     });
     if uncited_code {
         issues.push("text_quotes_uncited_code");

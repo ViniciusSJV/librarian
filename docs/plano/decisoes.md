@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-171)
+# Decisões da reestruturação (RD-1 a RD-186)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2023,6 +2023,157 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Recusada:** B (nova tentativa no desenho, dentro da mesma página: 13 lugares nas 9 baterias e uma regra nova, para um problema que o passo 8 tira com o ELK local).
 
 **Onde entra no repositório:** a abertura das 9 baterias (`docs/reports/fase-2/dados/*/tela-*.js`, `docs/reports/piloto-1b/dados/g3/tela-g3.js`); `docs/reports/baterias-2/parada-1.md`, `parada-2.md` e `dados/`; `docs/plano/PLANO.md`; `docs/plano/00-estado.md`; `CLAUDE.md` ("Comandos") (commit que fecha o passo pequeno das baterias, a vista Caminho).
+
+## RD-172
+
+**O CI passa a usar `actions/checkout@v6` no lugar do `@v4`, em `.github/workflows/ci.yml` (usuário, 03/12/2026, adendo ao fechamento do 5c; primeiro escreveu `@v5` e, ao saber que o `@v6` é a versão mais nova, escolheu o `@v6`):**
+
+- **Motivo:** o `@v4` foi feito para o Node.js 20, que o GitHub está aposentando; os dois jobs do `15d4a4a` terminaram com o aviso de que o `actions/checkout@v4` foi forçado a rodar no Node.js 24.
+- O `@v6` roda no Node.js 24 e guarda as credenciais do checkout num arquivo à parte, o que não muda nada neste CI (ele não faz push).
+- Só essa linha muda (nada de clippy, fmt ou cache; nada instalado).
+- Vale com os dois jobs verdes e sem o aviso do Node.js 20 (RD-120).
+- **Recusada:** `@v5` (resolve o aviso, mas não é a versão mais nova).
+
+**Onde entra no repositório:** `.github/workflows/ci.yml:10`; `docs/reports/passo-05c/parada-2.md`, seção 11 (commit que fecha o passo 5c).
+
+## RD-173
+
+**`GAP` substitui `LACUNA` como tipo de claim na resposta (usuário, 03/12/2026: passo 5c, Parada 1, decisão D1, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- É a palavra que o projeto já usa para lacuna (o tipo `gap` do catálogo, RD-60; o módulo `gap_cycle`, RD-42).
+- O campo onde aparece separa a lacuna do agente (`kind` do claim) da do Librarian (`kind` da entrada do catálogo).
+- Valor de enum novo (RD-54).
+- **Recusadas:** B (`MISSING`); C (`UNKNOWN`).
+
+**Onde entra no repositório:** `crates/librarian-llm-engine/src/claims.rs` (`Kind::Gap`), `claims/text.rs`, `claims/compare.rs`; `crates/librarian-studio/src/gap_cycle.rs`, `execution.rs`, `web/index.html`; `docs/plano/contrato/answer-v0.schema.json` (commit que fecha o passo 5c).
+
+## RD-174
+
+**A resposta diz o seu formato com `"answer_schema": "librarian/answer/v0"`, no lugar do `schema_version` (usuário, 03/12/2026: passo 5c, Parada 1, decisão D2, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- O agente copia o valor que a consulta cita (RD-149).
+- Uma resposta antiga é recusada com `INVALID_RESPONSE_SCHEMA`.
+- **Recusadas:** B (manter `schema_version: 1`); C (`schema_version: "0"`).
+
+**Onde entra no repositório:** `crates/librarian-llm-engine/src/claims.rs` (`Response`, `check`); `docs/plano/contrato/answer-v0.schema.json` (commit que fecha o passo 5c).
+
+## RD-175
+
+**A resposta declara `model {name, version}` e `answer_permissions {inference, hypothesis, edits}`, as usadas (usuário, 03/12/2026: passo 5c, Parada 1, decisão D3, opção A, proposta pela sessão, recomendada pelo Claude, com um acréscimo do Claude, aceito):**
+
+- O portão recusa com `PERMISSION_NOT_GRANTED` cada permissão declarada que o pedido não deu e continua recusando cada claim que usa permissão não dada.
+- O modelo não é conferido, só gravado no `send.json` como `declared_model`.
+- **Acréscimo:** o portão calcula as permissões que a resposta de fato usou (pelos tipos dos claims e pelos `edits`) e grava no `check.json` as duas, a declarada e a usada, sem recusar nada e sem identificador novo; a diferença fica visível para auditoria.
+- **Recusadas:** B (a resposta repete as permissões do pedido); C (sem permissões na resposta).
+
+**Onde entra no repositório:** `crates/librarian-llm-engine/src/claims.rs` (`Model`, `used_permissions`, `Report`, `check`); `crates/librarian-studio/src/claims.rs` e `store.rs` (`declared_model`); `docs/plano/contrato/answer-v0.schema.json` (commit que fecha o passo 5c).
+
+## RD-176
+
+**As permissões do pedido vêm em cada pergunta (usuário, 03/12/2026: passo 5c, Parada 1, decisão D4, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- `/api/ask`, `/api/gathered-question` e `/api/continue` recebem `answer_permissions`; ausente, todas `false` (o padrão do contrato v0); campo desconhecido ou não booleano é `INVALID_REQUEST`.
+- O servidor deixa de ler `allow_inference`, `allow_hypothesis` e `allow_patch` do projeto.
+- A página manda as permissões em cada pergunta, sem guardá-las.
+- **Recusadas:** B (ausente é recusa); C (ausente cai no projeto: duas fontes, contra a RD-20).
+
+**Onde entra no repositório:** `crates/librarian-studio/src/main.rs` (`answer_permissions`), `store.rs` (`ask_with`, `ask_gathered_with`, `continue_turn_with`; o perfil sem `allow_*`), `web/index.html` (o modo da página, `answerPermissions`) (commit que fecha o passo 5c).
+
+## RD-177
+
+**A query é reconferida na hora de mostrar e copiar (usuário, 03/12/2026: passo 5c, Parada 1, decisão D5, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- Por uma rota nova só de leitura, `GET /api/query`, que roda o `verify_for_send` e devolve a query conferida ou a recusa.
+- O `/api/turns` deixa de levar o texto da query.
+- **Recusadas:** B (o `/api/turns` reconfere toda a lista a cada atualização); C (reconferir só no clique de copiar).
+
+**Onde entra no repositório:** `crates/librarian-studio/src/main.rs` (a rota), `store.rs` (`query`, `has_query`), `web/index.html` (`loadQuery`, `copyQuery`) (commit que fecha o passo 5c).
+
+## RD-178
+
+**O resultado do portão de claims em duas listas na forma das entradas do catálogo (usuário, 03/12/2026: passo 5c, Parada 1, decisão D6, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- `report.refusals` (no lugar de `report.issues`) e `adjustments` (no lugar de `resolutions`), cada entrada `{id, kind, message, details}`; o CLI dá o mesmo relatório.
+- Os 14 `check.json` antigos da `.studio` ficam como estão, e a página deixa de mostrar os ajustes deles (laboratório; a página é do passo 8; ajuste do Claude, aceito).
+- **Recusadas:** B (só os ajustes mudam); C (só os códigos em maiúsculas).
+
+**Onde entra no repositório:** `crates/librarian-llm-engine/src/claims.rs` (`refusal`, `Report`), `claims/resolve.rs` (`adjustment`, `adjustments`), `bin/claims.rs`; `crates/librarian-studio/src/claims.rs`, `web/index.html` (commit que fecha o passo 5c).
+
+## RD-179
+
+**As respostas reais gravadas nos testes ficam como o modelo escreveu (usuário, 03/12/2026: passo 5c, Parada 1, decisão D7, opção A, proposta pela sessão, recomendada pelo Claude, com uma condição do Claude, aceita):**
+
+- Os testes as convertem em memória pela mesma regra do `docs/reports/passo-05c/dados/conferir-answer-v0.js`.
+- Um teste confere que a conversão reproduz byte a byte o `dados/answer-world-chain.v0.json`; mais um teste de que o original é recusado com `INVALID_RESPONSE_SCHEMA`.
+- **Recusada:** B (regravar as respostas convertidas: perde o registro do que o modelo escreveu).
+
+**Onde entra no repositório:** `crates/librarian-llm-engine/tests/claims.rs` (`recorded_answers_convert_to_v0_byte_for_byte_and_as_recorded_are_refused`); `docs/reports/passo-05c/dados/` (commit que fecha o passo 5c).
+
+## RD-180
+
+**"Apagar pergunta" continua (usuário, 03/12/2026: passo 5c, Parada 1, decisão D8, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- "Imutável" é nunca sobrescrever; apagar a pergunta inteira é ato explícito da pessoa, e o número não é reusado.
+- **Nota (do Claude, aceita):** rever na fase dos agentes, porque apagar sem rastro conversa mal com auditoria.
+- **Recusadas:** B (mover para uma pasta de descartadas); C (apagar sai).
+
+**Onde entra no repositório:** `crates/librarian-studio/src/store.rs` (`publish_immutable` nos registros da pergunta e do envio; o apagar como estava); `docs/plano/PLANO.md` (a nota, para a fase dos agentes) (commit que fecha o passo 5c).
+
+## RD-181
+
+**O ajv valida o `answer-v0.schema.json` contra o meta-schema 2020-12 (usuário, 03/12/2026: passo 5c, Parada 1, decisão D9, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- O ajv-cli 5.0.0 e o ajv-formats 3.0.1 instalados numa pasta temporária, fora do repositório, como na documentação 2; nada global, apagado depois.
+- **Junto (pedido do Claude):** conferir que o `$id` relativo `librarian/answer/v0` passa no modo estrito (passou).
+- **Recusada:** B (ficar com a conferência parcial).
+
+**Onde entra no repositório:** `docs/reports/passo-05c/parada-2.md`, seção 5, e `dados/ajv.txt` (commit que fecha o passo 5c).
+
+## RD-182
+
+**O `patch` fica fora do answer-v0 (usuário, 03/12/2026: passo 5c, Parada 1, decisão D10, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- O contrato tem só `edits`.
+- O Rust segue aceitando `patch` quando o contexto tem `allow_patch` (o CLI), como extensão fora do contrato.
+- **Recusada:** B (dentro do v0, opcional).
+
+**Onde entra no repositório:** `docs/plano/contrato/answer-v0.schema.json` (o claim sem `patch`) (commit que fecha o passo 5c).
+
+## RD-183
+
+**A frase "If you need it, answer with a LACUNA." sai do núcleo (usuário, 03/12/2026: passo 5c, Parada 1, achado 1; recomendação do Claude, aceita; a sessão propunha só trocar a palavra):**
+
+- É instrução ao modelo no núcleo (RD-38) e não era gravada (ia só na resposta da rota).
+- Fica a parte da nota que diz o fato.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/envelope.rs:561` (commit que fecha o passo 5c).
+
+## RD-184
+
+**O CLI `claims check` passa a rodar o `resolve` e a listar os ajustes, como o studio (usuário, 03/12/2026: passo 5c, Parada 1, achado 2; proposta da sessão, recomendada pelo Claude):**
+
+- Sem isso, a mesma resposta podia passar num e falhar no outro.
+
+**Onde entra no repositório:** `crates/librarian-llm-engine/src/bin/claims.rs`; o teste `the_cli_checks_the_answer_as_the_studio_does_with_its_adjustments` (`tests/claims.rs`) (commit que fecha o passo 5c).
+
+## RD-185
+
+**As perguntas antigas em prosa ficam sem mostrar a query (usuário, 04/12/2026: passo 5c, Parada 2, achado 2; recomendação do Claude):**
+
+- O `has_query` só vale para perguntas em claims.
+- Elas já são recusadas na conferência desde o 5a (`PROSE_QUESTION_NOT_CHECKED`), nenhuma rota cria pergunta em prosa, são laboratório (RD-21) e a página é do passo 8.
+- **Recusada:** uma leitura própria para a prosa antiga.
+
+**Onde entra no repositório:** `crates/librarian-studio/src/store.rs` (`has_query`) (commit que fecha o passo 5c).
+
+## RD-186
+
+**A palavra "LACUNA" fica na Escada até o passo 8 (usuário, 04/12/2026: passo 5c, Parada 2, achado 3; recomendação do Claude):**
+
+- É código congelado (RD-27; `ladder.lacuna` na página e comentários de `ladder.rs`).
+- Fica como exceção justificada no `grep` de português, como os prefixos da RD-161.
+
+**Onde entra no repositório:** `docs/reports/passo-05c/parada-2.md`, seção 6 (commit que fecha o passo 5c).
 
 ---
 

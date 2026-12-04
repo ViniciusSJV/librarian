@@ -18,14 +18,20 @@ fn run() -> Result<bool, Box<dyn std::error::Error>> {
     let (output, passed) = if args[1] == "prepare" {
         (claims::query(&context, &input)?, true)
     } else {
-        let report = claims::check(&context, &input)?;
+        // As the studio checks it: the citations completed from the evidence first, each change
+        // listed as an adjustment of the catalog (RD-26, RD-60).
+        let (body, resolutions) = claims::resolve(&context, &input);
+        let report = claims::check(&context, &body)?;
         let passed = report.mechanical_status == "passed";
-        let output = serde_json::json!({
+        let mut output = serde_json::json!({
             "context_sha256": hash(&context_bytes),
             "response_sha256": hash(input.as_bytes()),
             "report": report,
             "seals": [librarian_core::catalog::Seal::MechanicalCheckOnly.as_str()]
         });
+        if !resolutions.is_empty() {
+            output["adjustments"] = serde_json::json!(claims::adjustments(&resolutions));
+        }
         (serde_json::to_string_pretty(&output)?, passed)
     };
     let mut file = fs::OpenOptions::new()
