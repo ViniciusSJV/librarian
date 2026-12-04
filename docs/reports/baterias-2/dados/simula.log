@@ -1,0 +1,9 @@
+binário: C:\Users\beatl\Documents\Projetos\librarian\target\release (compilado agora); fontes 031f5d0dbc307bd901a97c2f9edc95abedd2933c5b6d0a2dce92e0ad6f52c5e5 (242 arquivos: crates/ sem os .md, Cargo.toml, Cargo.lock e o que um .rs embute de fora de crates/); identidade recorded:0e3265eaf9505d97e01443b671973b7941080e20:false; sha256 librarian_studio c0a5d8ed1b968b5ef82a0033db400d7f7b41f28e1fd56a0bb523c1b7b0850817, librarian_ingest 5b06a73c39bcc582839d11501ba0c66bcdb1331bacac844fe6befd5a576f38fe (só registro: muda a cada link)
+run novo healthchecks: 20261203-162616
+0 [elk-dns] SEM LINHA elk=FALHOU net::ERR_NAME_NOT_RESOLVED 1ms calls=946 nota=947 linha=- elkFailed=true erros=0
+1 [elk-dns] SEM LINHA elk=FALHOU net::ERR_NAME_NOT_RESOLVED 1ms calls=710 nota=712 linha=- elkFailed=true erros=0
+2 [elk-lento] linha elk=70150ms calls=70211 nota=70215 linha=70215 elkFailed=false erros=0
+3 [elk-lento] linha elk=70148ms calls=70210 nota=70216 linha=70213 elkFailed=false erros=0
+4 [calls-lento] linha elk=133ms calls=5717 nota=5721 linha=5717 elkFailed=false erros=0
+5 [calls-lento] linha elk=135ms calls=5728 nota=5732 linha=5728 elkFailed=false erros=0
+6 rodadas, 2 sem a linha na hora da conferência; .studio original igual (cbf718d99cc6)

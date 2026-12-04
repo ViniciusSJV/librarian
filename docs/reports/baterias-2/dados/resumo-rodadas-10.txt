@@ -1,0 +1,39 @@
+2026-12-03T17:08:30Z 2.4a rodada-1 ok    2.4a: 88 rodadas de 88, 88 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 40 s
+2026-12-03T17:09:10Z 2.4a rodada-2 ok    2.4a: 88 rodadas de 88, 88 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 40 s
+2026-12-03T17:09:51Z 2.4a rodada-3 ok    2.4a: 88 rodadas de 88, 88 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 40 s
+2026-12-03T17:10:32Z 2.4a rodada-4 ok    2.4a: 88 rodadas de 88, 88 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 40 s
+2026-12-03T17:11:13Z 2.4a rodada-5 ok    2.4a: 88 rodadas de 88, 88 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 40 s
+2026-12-03T17:11:53Z 2.4a rodada-6 ok    2.4a: 88 rodadas de 88, 88 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 40 s
+2026-12-03T17:12:34Z 2.4a rodada-7 ok    2.4a: 88 rodadas de 88, 88 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 40 s
+2026-12-03T17:13:14Z 2.4a rodada-8 ok    2.4a: 88 rodadas de 88, 88 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 40 s
+2026-12-03T17:13:55Z 2.4a rodada-9 ok    2.4a: 88 rodadas de 88, 88 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 40 s
+2026-12-03T17:14:36Z 2.4a rodada-10 ok    2.4a: 88 rodadas de 88, 88 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 40 s
+2026-12-03T17:19:00Z 2.4c rodada-1 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 263 s
+2026-12-03T17:23:23Z 2.4c rodada-2 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 262 s
+2026-12-03T17:27:46Z 2.4c rodada-3 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 262 s
+2026-12-03T17:32:14Z 2.4c rodada-4 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 268 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-03T17:36:41Z 2.4c rodada-5 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 266 s
+2026-12-03T17:41:02Z 2.4c rodada-6 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 261 s
+2026-12-03T17:45:31Z 2.4c rodada-7 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 268 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-03T17:49:54Z 2.4c rodada-8 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 263 s
+2026-12-03T17:54:19Z 2.4c rodada-9 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 264 s
+2026-12-03T17:58:41Z 2.4c rodada-10 ok    2.4c: 193 rodadas de 193, 193 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 261 s
+2026-12-03T18:03:22Z 2.4d-0 rodada-1 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 281 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-03T18:08:11Z 2.4d-0 rodada-2 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 3 nova(s) tentativa(s) por CDN, 288 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-03T18:12:53Z 2.4d-0 rodada-3 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 282 s
+2026-12-03T18:17:38Z 2.4d-0 rodada-4 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 284 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-03T18:22:22Z 2.4d-0 rodada-5 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 284 s
+2026-12-03T18:27:06Z 2.4d-0 rodada-6 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 1 nova(s) tentativa(s) por CDN, 283 s
+            NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+2026-12-03T18:31:46Z 2.4d-0 rodada-7 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 279 s
+2026-12-03T18:36:28Z 2.4d-0 rodada-8 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 282 s
+2026-12-03T18:36:38Z 2.4d-0 rodada-8 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 282 s
+2026-12-03T18:41:07Z 2.4d-0 rodada-9 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 279 s
+2026-12-03T18:45:46Z 2.4d-0 rodada-10 ok    2.4d-0: 240 rodadas de 240, 240 passam, 0 falham, 0 linha(s) "pulada", 0 nova(s) tentativa(s) por CDN, 278 s

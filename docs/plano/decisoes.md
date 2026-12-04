@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-170)
+# Decisões da reestruturação (RD-1 a RD-171)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2010,6 +2010,19 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Recusada:** B (esperar o passo 8, quando o ELK fica local, RD-73).
 
 **Onde entra no repositório:** `docs/plano/PLANO.md`; `docs/plano/00-estado.md` ("Próximo trabalho").
+
+## RD-171
+
+**O ELK é baixado na abertura da página e usa a nova tentativa da RD-73 (usuário, 03/12/2026: passo pequeno das baterias, a vista Caminho, Parada 1, decisão D1, opção A, proposta pela sessão, recomendada pelo Claude):**
+
+- **A causa (verificada pela sessão):** a falha "linha não desenhada" na vista Caminho (2.4a no 5a; 2.4c e 2.4d-0 no 5b) é o ELK que não chega do CDN (`net::ERR_NAME_NOT_RESOLVED`): as três capturas mostram a nota "Não foi possível carregar o ELK" (`index.html:1032`), e a sonda deu 6 falhas em 500 aberturas, todas assim (1,2% por página, em grupos). A bateria conferir antes do layout e um defeito de desenho ficaram descartados nessa medição.
+- **A correção:** o gancho de cada uma das 9 baterias de `docs/reports/` expõe o `loadElk` da página, e o `opened()` o pede logo depois que a página abre; uma falha dele segue a regra da RD-73 sem mudança. O `telas.js`, a página e `crates/` não mudam.
+- **Junto (pedido do Claude, aceito):** se a nota "Não foi possível carregar o ELK" aparecer em qualquer momento, a bateria para com a mensagem clara de que o ELK não carregou, em vez de falhar numa verificação de desenho.
+- **O que se perde:** as baterias deixam de passar pelo momento em que a própria vista pede o ELK, a parte que vem do CDN e sai no passo 8 (RD-73).
+- **Conferido:** 9 casos forçados (`testa-elk.log`), inclusive o 404 do CDN, que o Chrome registra como pedido que falhou e por isso entra na nova tentativa; 10 rodadas isoladas seguidas sem falha na 2.4a, na 2.4c e na 2.4d-0, uma nas outras 7; 945 verificações; 8 novas tentativas, todas pelo ELK, resolvidas na 2ª abertura; o hash das fontes do portão igual (`031f5d0d…`).
+- **Recusada:** B (nova tentativa no desenho, dentro da mesma página: 13 lugares nas 9 baterias e uma regra nova, para um problema que o passo 8 tira com o ELK local).
+
+**Onde entra no repositório:** a abertura das 9 baterias (`docs/reports/fase-2/dados/*/tela-*.js`, `docs/reports/piloto-1b/dados/g3/tela-g3.js`); `docs/reports/baterias-2/parada-1.md`, `parada-2.md` e `dados/`; `docs/plano/PLANO.md`; `docs/plano/00-estado.md`; `CLAUDE.md` ("Comandos") (commit que fecha o passo pequeno das baterias, a vista Caminho).
 
 ---
 

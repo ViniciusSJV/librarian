@@ -9,7 +9,9 @@ const REPO = 'C:/Users/beatl/Documents/Projetos/librarian';
 const OUT = process.env.TELA_OUT || path.join(require('os').tmpdir(), 'tela-21');
 fs.mkdirSync(OUT, { recursive: true });
 const RT = 'C:/Users/beatl/Documents/Projetos/renderer', HC = 'C:/Users/beatl/Documents/Projetos/pilotos/healthchecks';
-const HOOK = "window.__t = { state, studio, t, STRINGS, selectNode, openPath }; if (location.hash === '#debug')";
+const HOOK = "window.__t = { state, studio, t, STRINGS, selectNode, openPath, loadElk }; if (location.hash === '#debug')";
+// RD-170: set when the Path view shows path.elkFailed; the battery stops with it.
+let elkStop = null;
 let fails = 0, passes = 0;
 const ok = (n, pass, d = '') => { console.log(`${pass ? 'PASSA' : 'FALHA'}  ${n}${d ? '  -> ' + String(d).slice(0, 400) : ''}`); if (pass) passes++; else { fails++; process.exitCode = 1; } };
 
@@ -29,16 +31,25 @@ async function opened(p, url) {
   await p.goto(url);
   const ready = p.waitForFunction(() => window.__t && __t.studio.status, null, { timeout: 180000 }).then(() => 'ready');
   ready.catch(() => { });
-  if (await Promise.race([ready, failed]) === 'ready') return null;
+  let elk = null;
+  if (await Promise.race([ready, failed]) === 'ready') {
+    // RD-170: the ELK is part of the opening. The page asks the CDN for it on the first Path view drawing
+    // (index.html:6889-6895); asked here, a failure of it falls under the rule above.
+    elk = await p.evaluate(() => __t.loadElk().then(() => null, e => e.message));
+    if (elk === null) return null;
+  }
   await p.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => { });
-  const all = [...failures], list = all.map(f => f.why).join(' | ');
+  const all = [...failures];
+  // The ELK refused with no failed request (a 404 is an answer, not the network): it is not the CDN failing.
+  if (elk !== null && !all.length) all.push({ cdn: false, why: `o ELK não carregou, sem pedido falho: ${elk}` });
+  const list = all.map(f => f.why).join(' | ');
   return all.every(f => f.cdn) ? { cdn: list } : { other: list };
 }
 async function page(...args) {
   for (let i = 1; ; i++) {
     const r = await pageOnce(...args);
     if (!r.cdn) return r;
-    if (i === 4) throw new Error(`a página não abriu em 4 tentativas: o CDN falhou (${r.cdn})`);
+    if (i === 4) throw new Error(/elkjs/.test(r.cdn) ? `o ELK não carregou: a página abriu 4 vezes e o CDN falhou em todas (${r.cdn})` : `a página não abriu em 4 tentativas: o CDN falhou (${r.cdn})`);
     console.log(`NOVA TENTATIVA  a abertura ${i} de 4 falhou no CDN (${r.cdn}); abre de novo`);
   }
 }
@@ -49,8 +60,12 @@ async function pageOnce(browser, base, { locale = 'pt-BR', width = 1440, height 
   p.on('pageerror', e => errors.push(e.message));
   p.on('request', r => { const u = new URL(r.url()); if (r.method() !== 'GET' && !['/api/calls', '/api/project'].includes(u.pathname)) writes.push(`${r.method()} ${u.pathname}`); });
   await p.route(u => new URL(u).pathname === '/', async r => { const x = await r.fetch(); r.fulfill({ response: x, body: (await x.text()).replace("if (location.hash === '#debug')", HOOK) }); });
+  // RD-170: if the Path view ever says the ELK did not load, the battery stops, saying so, instead of failing a drawing check.
+  await p.exposeFunction('__elkStop', text => { if (elkStop) return; elkStop = `PARA  o ELK não carregou: a vista Caminho mostrou "${text}" (RD-170)`; console.log(elkStop); process.exitCode = 1; context.close().catch(() => { }); });
   const why = await opened(p, `${base}/`);
   if (why) { await context.close(); if (why.cdn) return why; throw new Error(`a página não abriu: ${why.other}`); }
+  await p.evaluate(() => { const note = document.querySelector('#pathNote'), said = __t.STRINGS['path.elkFailed'];
+    new MutationObserver(() => { if (said.includes(note.textContent)) window.__elkStop(note.textContent); }).observe(note, { childList: true, characterData: true, subtree: true }); });
   return { p, errors, writes, context };
 }
 async function open(p, root) {
@@ -167,4 +182,4 @@ const CASES = [
   const after = ['raytracer', 'healthchecks'].map(k => L.hashProject(studio, k).sha256);
   ok('.studio original igual antes e depois', JSON.stringify(before) === JSON.stringify(after));
   console.log(`\n${passes} passam, ${fails} falham. Capturas em ${OUT}`);
-})().catch(e => { console.error(e); process.exit(1); });
+})().catch(e => { console.error(elkStop ?? e); process.exit(1); });

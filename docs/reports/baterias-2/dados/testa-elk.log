@@ -1,0 +1,33 @@
+binário: C:\Users\beatl\Documents\Projetos\librarian\target\release (compilado agora); fontes 031f5d0dbc307bd901a97c2f9edc95abedd2933c5b6d0a2dce92e0ad6f52c5e5 (242 arquivos: crates/ sem os .md, Cargo.toml, Cargo.lock e o que um .rs embute de fora de crates/); identidade recorded:0e3265eaf9505d97e01443b671973b7941080e20:false; sha256 librarian_studio c0a5d8ed1b968b5ef82a0033db400d7f7b41f28e1fd56a0bb523c1b7b0850817, librarian_ingest 5b06a73c39bcc582839d11501ba0c66bcdb1331bacac844fe6befd5a576f38fe (só registro: muda a cada link)
+HOOK: "window.__t = { state, studio, t, STRINGS, selectNode, openPath, loadElk }; if (location.hash === '#debug')"
+nada [esperado: abre, com o ELK carregado]
+   abriu (ELK na página: true); 1 abertura(s); 372 ms
+o ELK falha por DNS na 1a abertura [esperado: abre na 2a, uma NOVA TENTATIVA com o elkjs]
+   abriu (ELK na página: true); 2 abertura(s); 1015 ms
+   saída: NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+o ELK falha por DNS nas 2 primeiras [esperado: abre na 3a, duas NOVA TENTATIVA]
+   abriu (ELK na página: true); 3 abertura(s); 1615 ms
+   saída: NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+   saída: NOVA TENTATIVA  a abertura 2 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+o ELK falha por DNS sempre [esperado: erro após 4 aberturas: "o ELK não carregou: a página abriu 4 vezes…"]
+   erro: o ELK não carregou: a página abriu 4 vezes e o CDN falhou em todas (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); 4 abertura(s); 2622 ms
+   saída: NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+   saída: NOVA TENTATIVA  a abertura 2 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+   saída: NOVA TENTATIVA  a abertura 3 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED); abre de novo
+o ELK falha e outro pedido falha, na mesma abertura [esperado: erro na hora, sem nova tentativa (as duas falhas no erro)]
+   erro: a página não abriu: http://127.0.0.1:59554/falha-simulada net::ERR_FAILED | https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_NAME_NOT_RESOLVED; 1 abertura(s); 987 ms
+o CDN responde 404 ao ELK [esperado: pela regra da RD-73, pedido ao CDN que falhou: nova tentativa; erro após 4]
+   erro: o ELK não carregou: a página abriu 4 vezes e o CDN falhou em todas (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_ABORTED); 4 abertura(s); 2651 ms
+   saída: NOVA TENTATIVA  a abertura 1 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_ABORTED); abre de novo
+   saída: NOVA TENTATIVA  a abertura 2 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_ABORTED); abre de novo
+   saída: NOVA TENTATIVA  a abertura 3 de 4 falhou no CDN (https://cdn.jsdelivr.net/npm/elkjs@0.9.3/lib/elk.bundled.js net::ERR_ABORTED); abre de novo
+/api/status 500 (o caso da RD-73, para ver que não mudou) [esperado: erro na hora, sem nova tentativa]
+   erro: a página não abriu: /api/status 500; 1 abertura(s); 632 ms
+a nota path.elkFailed aparece depois da abertura (pt) [esperado: a bateria para com a mensagem]
+   elkStop: PARA  o ELK não carregou: a vista Caminho mostrou "Não foi possível carregar o ELK, que desenha a vista Caminho. Confira a conexão e tente de novo." (RD-170)
+   o passo seguinte da bateria falha: page.evaluate: Target page, context or browser has been closed; process.exitCode 1
+   saída: PARA  o ELK não carregou: a vista Caminho mostrou "Não foi possível carregar o ELK, que desenha a vista Caminho. Confira a conexão e tente de novo." (RD-170)
+a nota path.elkFailed aparece depois da abertura (en) [esperado: a bateria para com a mensagem]
+   elkStop: PARA  o ELK não carregou: a vista Caminho mostrou "Could not load ELK, which draws the Path view. Check the connection and try again." (RD-170)
+   o passo seguinte da bateria falha: page.evaluate: Target page, context or browser has been closed; process.exitCode 1
+   saída: PARA  o ELK não carregou: a vista Caminho mostrou "Could not load ELK, which draws the Path view. Check the connection and try again." (RD-170)

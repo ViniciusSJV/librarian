@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 03/12/2026 (passo 5b concluído; fecha com o CI verde; próximo, o passo pequeno das baterias).
+**Atualizado em:** 03/12/2026 (passo pequeno das baterias, a vista Caminho, concluído; fecha com o CI verde; próximo, o passo 5c).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 170**, em [decisoes.md](decisoes.md) (RD-1 a RD-170; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 171**, em [decisoes.md](decisoes.md) (RD-1 a RD-171; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -89,7 +89,7 @@
   - **A nova referência da `.studio`:** Healthchecks `cbf718d99cc626612b94dcfd98b242807913246d3dfdceeb594e1e70d86709a3` (933 arquivos; era `d9959019…`), ray tracer `44c30cc5b50d…` (igual), `projects/healthchecks/facts.jsonl` `57a5546d7f894a1cc7b0c90e1ccab17af121b67ccbdde0b675bcffbb747685aa` (52 linhas; era `487d031a…`). O registro em `.studio/migracoes/2026-12-03T12-00-00Z-marcas.json`.
   - **Avisos do binário do studio:** 79, como no passo 4b (RD-158).
 
-- **Passo 5b, as declarações nas rotas: concluído em 03/12/2026** (fecha com o CI verde, RD-120) ([spec-05](spec-05-lacunas-e-selos.md), seção "Divisão"). Relatórios [parada-1.md](../reports/passo-05b/parada-1.md) (o mapa e as decisões D1 a D8) e [parada-2.md](../reports/passo-05b/parada-2.md) (o código, as conferências da seção 10 e o fechamento); decisões RD-162 a RD-170. Fontes do portão `031f5d0d…` (242 arquivos). Só o `librarian-ingest` mudou.
+- **Passo 5b, as declarações nas rotas: fechado em 03/12/2026**, com o CI verde em Ubuntu e Windows (`0e3265e`, run `47147814917`: os jobs `test (ubuntu-latest)` e `test (windows-latest)` `completed`/`success`; RD-120) ([spec-05](spec-05-lacunas-e-selos.md), seção "Divisão"). Relatórios [parada-1.md](../reports/passo-05b/parada-1.md) (o mapa e as decisões D1 a D8) e [parada-2.md](../reports/passo-05b/parada-2.md) (o código, as conferências da seção 10 e o fechamento); decisões RD-162 a RD-170. Fontes do portão `031f5d0d…` (242 arquivos). Só o `librarian-ingest` mudou.
   - **`/api/calls` e `/api/used-by`** ganham a lista `notices` no topo, com os ids do grafo nos detalhes, sem tirar nem mudar nenhum campo (RD-162), e o campo `seals` sempre presente em cada nó, ligação e entrada (RD-168).
   - **Os avisos:**
     - `MACRO_NOT_EXPANDED` nas invocações com uma chamada escrita nos tokens ou de macro do projeto; no `used_by`, as que escrevem o nome da semente, como "pode usar" (RD-163).
@@ -105,19 +105,20 @@
     - A `.studio` original inalterada (Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `facts.jsonl` `57a5546d…`).
     - 79 avisos no binário do studio.
 
+- **Passo pequeno das baterias, a vista Caminho: concluído em 03/12/2026** (fecha com o CI verde, RD-120) (RD-170). Relatórios [parada-1.md](../reports/baterias-2/parada-1.md) (o diagnóstico) e [parada-2.md](../reports/baterias-2/parada-2.md) (a correção); decisão RD-171. `crates/` não mudou (fontes `031f5d0d…`, 242 arquivos).
+  - **A causa da "linha não desenhada":** o ELK que não chega do CDN (`net::ERR_NAME_NOT_RESOLVED`). As três capturas das falhas mostram a nota "Não foi possível carregar o ELK"; a sonda deu 6 falhas em 500 aberturas, todas assim (1,2 % por página, em grupos). A bateria conferir antes do layout e um defeito de desenho ficaram descartados nessa medição.
+  - **A correção, nas 9 baterias de `docs/reports/`:** o gancho expõe o `loadElk` da página, e o `opened()` o pede logo depois que a página abre; uma falha dele segue a regra da RD-73 sem mudança. Se a nota do ELK aparecer depois, a bateria para com `PARA  o ELK não carregou: …`. O `telas.js` e a página não mudaram.
+  - **Conferido:** 9 casos forçados (`docs/reports/baterias-2/dados/testa-elk.log`); 10 rodadas isoladas seguidas sem falha na 2.4a, na 2.4c e na 2.4d-0, uma nas outras 7; 945 verificações; 8 novas tentativas, todas pelo ELK, resolvidas na 2ª abertura; a `.studio` original inalterada.
+  - **A correção ao adendo do 5a** (cada variante da 2.4a abre a sua própria página) fica no relatório deste passo, seção 5.
+
 ## Próximo trabalho
 
-1. **O passo pequeno das baterias, a vista Caminho** (RD-170), antes do 5c: primeiro achar a causa da falha "linha não desenhada" (se coincide com o ELK do CDN não carregar); depois, se for o CDN, estender a nova tentativa por CDN à vista Caminho; se não for, corrigir o defeito. Com autorização do usuário.
-2. **Passo 5c** ([spec-05](spec-05-lacunas-e-selos.md), seção "Divisão"), com autorização do usuário.
+1. **Passo 5c** ([spec-05](spec-05-lacunas-e-selos.md), seção "Divisão"), com autorização do usuário.
 
-Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b → o passo pequeno das baterias → 5c → 5d ("endurecer a certeza") → 6 → 7 → 8 ([PLANO](PLANO.md)).
+Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias → 5c → 5d ("endurecer a certeza") → 6 → 7 → 8 ([PLANO](PLANO.md)).
 
 ## Para acompanhar
 
-- **A falha "linha não desenhada" na vista Caminho** (a linha da ligação não está no SVG):
-  - na 2.4a, no adendo do 5a ("tema claro: o detalhe aparece com o texto do escopo", `tela-24a.js:89`), que passou em 5 rodadas isoladas seguidas logo depois;
-  - na 2.4c e na 2.4d-0, na Parada 2 do 5b (03/12/2026; `tela-24c.js:95`), que passaram em 3 rodadas isoladas seguidas cada.
-  - Leitura: instabilidade de desenho; o ELK ainda vem do CDN na vista Caminho. Vai para o passo pequeno das baterias (RD-170).
 - **O custo de tempo das rotas no 5b:** +14% no ray tracer e +2,8% no Healthchecks, contra o binário do 5a (`docs/reports/passo-05b/parada-2.md`, seção 4.2). O `/api/calls` relê a cada pedido o mapa das declarações e os fatos da carga. O passo 6 tira esse custo ao guardar as ligações.
 
 ## Congelado até o passo 8 (RD-27)
@@ -131,6 +132,7 @@ O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff:
 - As rodadas do passo 4b (os portões, com o `resultado.json` do final, as medições com o protótipo e com o código, a linha de base candidata e as baterias) em `C:\Users\beatl\librarian-gabaritos\passo-04b\` (com `LEIAME.txt`).
 - **Passo 5a:** o backup da `.studio` antes das marcas em `C:\Users\beatl\librarian-backups\2026-12-03\studio-antes-marcas\` (idêntico à original antes da migração: Healthchecks `d9959019…`, ray tracer `44c30cc5…`, `facts.jsonl` `487d031a…`); o registro da migração, os relatórios do portão, o diff da linha de base e o `evidence-v1` antigo em `C:\Users\beatl\librarian-gabaritos\passo-05a\`.
 - **Os 4 backups anteriores são de antes da migração do 5a** (sem as marcas dos 26 fatos; `facts.jsonl` `487d031a…`): `C:\Users\beatl\librarian-backups\2026-11-30\studio\` (projeto `healthchecks-25597e41`), `C:\Users\beatl\librarian-backups\2026-12-02\studio-chaves-antigas\` (`healthchecks-25597e41`) e as duas cópias do ensaio do passo 3 em `C:\Users\beatl\librarian-gabaritos\passo-03\ensaio\.studio\` (`healthchecks` e `healthchecks-25597e41`). Para usar um deles como `.studio`, rodar antes o `docs/reports/passo-05a/dados/marcar-fatos.js` com o mesmo carimbo.
+- **Passo pequeno das baterias, a vista Caminho:** a sonda das 500 aberturas, o teste da nova tentativa e as rodadas (inclusive as sobrepostas, que não contam) em `C:\Users\beatl\librarian-gabaritos\baterias-2\` (com `LEIAME.txt`).
 - **Passo 5b:** os relatórios do portão (o do binário do 5b, o do binário do 5a e o das fontes finais), as baterias, a medição do tempo das rotas e os hashes do `graph-v2.json` e da edition dos dois binários em `C:\Users\beatl\librarian-gabaritos\passo-05b\` (com `LEIAME.txt`).
 - A rodada do passo 1 (as baterias e o portão) em `C:\Users\beatl\librarian-gabaritos\passo-01\`.
 - Backup do passo 0 em `C:\Users\beatl\librarian-backups\2026-11-30\` (a `.studio` e o gabarito do 2.4e; manifestos e `LEIAME.txt` ao lado).
