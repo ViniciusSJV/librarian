@@ -335,22 +335,24 @@ fn python_a_nonlocal_binding_belongs_to_the_enclosing_function() {
 fn python_a_definition_that_is_not_visible_is_not_picked() {
     let s = setup();
     // Nested in another function of the file.
-    // Step 4 (RD-123): no declaration of the project is the one called (a builtin, or nothing).
-    assert_eq!(py(&s, "usa_escondida", "escondida").0, "out_of_project scope");
+    // Step 4 (RD-123): no declaration of the project is the one called. Step 5d (RD-197, RD-198):
+    // `escondida` is no builtin, so nothing says what it is: a gap, no longer out of the project.
+    assert_eq!(py(&s, "usa_escondida", "escondida").0, "no_candidate_in_project");
     // A default is evaluated outside the function: not its nested `no_padrao`.
     assert_eq!(py(&s, "padrao", "no_padrao"), scope("no_padrao", "pkg/casos.py", line(CASOS, "def no_padrao", 0)));
     // The first iterable of a comprehension is evaluated outside it.
     assert_eq!(py(&s, "iterador", "no_iter"), scope("no_iter", "pkg/casos.py", line(CASOS, "def no_iter", 0)));
-    // A class body is not seen from its methods.
-    assert_eq!(py(&s, "Caixa.usa", "da_classe").0, "out_of_project scope");
+    // A class body is not seen from its methods. Step 5d (RD-197, RD-198): no builtin, a gap.
+    assert_eq!(py(&s, "Caixa.usa", "da_classe").0, "no_candidate_in_project");
 }
 
 #[test]
 fn rust_a_definition_that_is_not_visible_is_not_picked() {
     let s = setup();
     // Nested in another function of the file.
-    // Step 4 (RD-123): no item of the project is the one called (the prelude, or nothing).
-    assert_eq!(rs(&s, "usa_escondida", "escondida").0, "out_of_project scope");
+    // Step 4 (RD-123): no item of the project is the one called. Step 5d (RD-197, RD-198):
+    // `escondida` is not of the prelude, so nothing says what it is: a gap, no longer out of the project.
+    assert_eq!(rs(&s, "usa_escondida", "escondida").0, "no_candidate_in_project");
     assert_eq!(rs(&s, "esconde", "escondida").0, "scope");
     // In an inner block that ended: the module's. In that block: the block's.
     assert_eq!(rs(&s, "bloco_interno", "irma"), scope("irma", "src/lib.rs", line(RUST, "pub fn irma", 0)));
@@ -363,5 +365,6 @@ fn rust_a_definition_that_is_not_visible_is_not_picked() {
 fn rust_a_use_in_a_function_counts_only_there() {
     let s = setup();
     assert_eq!(rs(&s, "com_use", "importada"), ("import".to_owned(), vec!["importada (src/outro.rs:9)".to_owned()]));
-    assert_eq!(rs(&s, "sem_use", "importada").0, "out_of_project scope");
+    // Step 5d (RD-197, RD-198): without the `use`, `importada` is not of the prelude: a gap.
+    assert_eq!(rs(&s, "sem_use", "importada").0, "no_candidate_in_project");
 }

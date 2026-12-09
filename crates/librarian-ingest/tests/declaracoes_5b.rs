@@ -157,11 +157,13 @@ fn getattr_in_calls_is_a_dynamic_access_beside_its_reason() {
     let mut found = found;
     found.sort_by_key(|f| f.2);
     assert_eq!(found, vec![("getattr".into(), json!("alvo"), 10), ("getattr".into(), json!("nada"), 11), ("hasattr".into(), Value::Null, 12)]);
-    // The reason of today stays, in `unresolved` and as its notice (D1, D3).
+    // Step 5d (RD-196): on the same occurrence, the call goes out of the project by scope (RD-188), a
+    // builtin, and the `DYNAMIC_ACCESS` stays beside it (RD-164); it is no longer a gap.
     for occurrence in notices(&answer, "DYNAMIC_ACCESS").iter().map(|n| &n["details"]["occurrence"]) {
-        let entry = answer["unresolved"].as_array().unwrap().iter().find(|u| u["occurrence"] == *occurrence).unwrap();
-        assert_eq!(entry["reason"], "NO_CANDIDATE_IN_PROJECT");
-        assert!(notices(&answer, "NO_CANDIDATE_IN_PROJECT").iter().any(|n| n["details"]["occurrence"] == *occurrence && n["details"]["count"] == 0));
+        let entry = answer["out_of_project"].as_array().unwrap().iter().find(|u| u["occurrence"] == *occurrence).unwrap();
+        assert_eq!((entry["certainty"].as_str(), entry["basis"].as_str()), (Some("full"), Some("scope")));
+        assert!(answer["unresolved"].as_array().unwrap().iter().all(|u| u["occurrence"] != *occurrence));
+        assert!(notices(&answer, "NO_CANDIDATE_IN_PROJECT").iter().all(|n| n["details"]["occurrence"] != *occurrence));
     }
 }
 

@@ -1,0 +1,16 @@
+{
+ "descricao": "Passo 5d (RD-188 a RD-191; a exceção da DEC-34, como na RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base do passo 5a, prevista na Parada 1 (docs/reports/passo-05d/parada-1.md), a validar pelo usuário. RD-188: HC-05, HC-91, HC-92, HC-93, HC-95, HC-96, HC-97 e HC-169 vão a fora_certa; RD-190: HC-107 e HC-110 vão de correta a ambigua. Lida pelo portão com --previsao; sai de uso quando a linha de base for regravada.",
+ "hc": {
+  "HC-05": "fora_certa",
+  "HC-91": "fora_certa",
+  "HC-92": "fora_certa",
+  "HC-93": "fora_certa",
+  "HC-95": "fora_certa",
+  "HC-96": "fora_certa",
+  "HC-97": "fora_certa",
+  "HC-169": "fora_certa",
+  "HC-107": "ambigua",
+  "HC-110": "ambigua"
+ },
+ "rt": {}
+}

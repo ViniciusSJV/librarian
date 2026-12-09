@@ -1,49 +1,50 @@
 {
  "projetos": {
   "hc": {
-   "run_novo": "20261203-104049",
+   "run_novo": "20261209-154957",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 1956,
     "por_resolution": {
-     "no_candidate_in_project": 1286,
-     "type": 178,
-     "out_of_project": 27,
-     "unique": 146,
-     "above_candidate_limit": 24,
-     "homonym": 187,
+     "out_of_project": 213,
+     "type": 173,
+     "no_candidate_in_project": 1101,
+     "unique": 150,
+     "above_candidate_limit": 23,
+     "homonym": 188,
      "import": 108
     },
     "por_estrato": {
-     "no_candidate_in_project": 1286,
-     "type": 178,
-     "out_of_project": 27,
-     "unique->outro": 146,
-     "above_candidate_limit": 24,
-     "homonym": 187,
+     "out_of_project": 213,
+     "type": 173,
+     "no_candidate_in_project": 1101,
+     "unique->outro": 150,
+     "above_candidate_limit": 23,
+     "homonym": 188,
      "import": 108
     },
     "metodo_para_funcao": 30
    },
    "amostra_contagem": {
-    "sem_candidato": 40,
-    "ambigua": 15,
-    "correta": 89,
-    "candidatos_falsos": 16,
-    "fora_certa": 11
+    "sem_candidato": 33,
+    "ambigua": 17,
+    "fora_certa": 19,
+    "correta": 87,
+    "candidatos_falsos": 15
    },
    "parte_c_contagem": {
-    "sem_candidato": 16,
+    "sem_candidato": 15,
     "ambigua": 3,
+    "fora_certa": 1,
     "correta": 1
    },
    "estimativa_populacao": {
-    "correta": 136,
+    "correta": 137,
     "link_falso": 0,
-    "candidatos_falsos": 135,
-    "ambigua": 73,
-    "sem_candidato": 1286,
-    "fora_certa": 13
+    "candidatos_falsos": 136,
+    "ambigua": 75,
+    "sem_candidato": 1022,
+    "fora_certa": 92
    },
    "amostra": [
     {
@@ -90,10 +91,10 @@
      "id": "HC-05",
      "estrato": "no_candidate_in_project",
      "parte_c": true,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
      "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
      "validada": "usuário (aceita por amostragem, 18/11)"
     },
     {
@@ -950,30 +951,30 @@
      "id": "HC-91",
      "estrato": "decorador",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
      "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
      "validada": "usuário (20/11/2026)"
     },
     {
      "id": "HC-92",
      "estrato": "decorador",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
      "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
      "validada": "usuário (20/11/2026)"
     },
     {
      "id": "HC-93",
      "estrato": "decorador",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
      "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
      "validada": "usuário (20/11/2026)"
     },
     {
@@ -990,30 +991,30 @@
      "id": "HC-95",
      "estrato": "campo_init",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
      "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
      "validada": "usuário (20/11/2026)"
     },
     {
      "id": "HC-96",
      "estrato": "campo_init",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
      "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
      "validada": "usuário (20/11/2026)"
     },
     {
      "id": "HC-97",
      "estrato": "campo_init",
      "parte_c": false,
-     "categoria": "sem_candidato",
+     "categoria": "fora_certa",
      "categoria_antes_do_passo4": "sem_candidato",
      "categoria_regra_anterior": "sem_candidato",
-     "resposta": "no_candidate_in_project (0)",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
      "validada": "usuário (20/11/2026; conferido no editor)"
     },
     {
@@ -1110,10 +1111,10 @@
      "id": "HC-107",
      "estrato": "retorno_confirma",
      "parte_c": false,
-     "categoria": "correta",
+     "categoria": "ambigua",
      "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "type (1) → Profile.send_instant_login_link (hc/accounts/models.py:144)",
+     "resposta": "unique (1) → Profile.send_instant_login_link (hc/accounts/models.py:144) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
      "validada": "usuário (20/11/2026, na Parada 2)"
     },
     {
@@ -1140,10 +1141,10 @@
      "id": "HC-110",
      "estrato": "liga_nao_fecha",
      "parte_c": false,
-     "categoria": "correta",
-     "categoria_antes_do_passo4": "correta",
-     "categoria_regra_anterior": "correta",
-     "resposta": "type (2) → Member.can_accept (hc/accounts/models.py:625)",
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]",
      "validada": "usuário (20/11/2026, na Parada 2; conferido no editor)"
     },
     {
@@ -1730,10 +1731,10 @@
      "id": "HC-169",
      "estrato": "classe_pelo_nome_fora",
      "parte_c": false,
-     "categoria": "candidatos_falsos",
-     "categoria_antes_do_passo4": "candidatos_falsos",
-     "categoria_regra_anterior": "candidatos_falsos",
-     "resposta": "above_candidate_limit (30)",
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
      "validada": "usuário (25/11/2026, folha da Parada 2 do 2.4d-0; conferido no editor)"
     },
     {
@@ -1787,8 +1788,8 @@
     "invariante": {
      "simbolos": 4732,
      "simbolos_com_calls": 565,
-     "links": 2156,
-     "usos_conferidos": 2156,
+     "links": 2160,
+     "usos_conferidos": 2160,
      "excecoes": 0,
      "exemplos": []
     },
@@ -2242,7 +2243,7 @@
    }
   },
   "rt": {
-   "run_novo": "20261203-104532",
+   "run_novo": "20261209-155500",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 515,
@@ -3291,19 +3292,19 @@
   },
   {
    "id": "F2",
-   "classificacao": "nao_depende",
+   "classificacao": "correto",
    "chamadas": [
     {
      "linha": 212,
      "texto": "HttpResponseBadRequest",
-     "classificacao": "nao_depende",
-     "resposta": "no_candidate_in_project (0)"
+     "classificacao": "correto",
+     "resposta": "out_of_project (0)"
     }
    ]
   },
   {
    "id": "F3",
-   "classificacao": "nao_depende",
+   "classificacao": "correto",
    "chamadas": [
     {
      "linha": 272,
@@ -3314,8 +3315,8 @@
     {
      "linha": 273,
      "texto": "HttpResponseBadRequest",
-     "classificacao": "nao_depende",
-     "resposta": "no_candidate_in_project (0)"
+     "classificacao": "correto",
+     "resposta": "out_of_project (0)"
     }
    ]
   },
@@ -3586,13 +3587,13 @@
   },
   {
    "id": "F26",
-   "classificacao": "nao_depende",
+   "classificacao": "correto",
    "chamadas": [
     {
      "linha": 35,
      "texto": "path",
-     "classificacao": "nao_depende",
-     "resposta": "no_candidate_in_project (0)"
+     "classificacao": "correto",
+     "resposta": "out_of_project (0)"
     }
    ]
   }

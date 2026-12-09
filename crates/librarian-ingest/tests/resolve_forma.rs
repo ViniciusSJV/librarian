@@ -373,8 +373,9 @@ fn a_receiver_bound_to_an_import_from_outside_the_project_reaches_nothing() {
     assert_eq!(resolved(&s, "externo", "time.time()"), r("out_of_project import", &[], 1));
     // `from django.contrib import auth`: neither the functions nor the method `login`.
     assert_eq!(resolved(&s, "externo_from", "auth.login(1)"), r("out_of_project import", &[], 3));
-    // The receiver is the result of a class from outside the project: its methods are not the project's.
-    assert_eq!(resolved(&s, "externo_chamada", "TimestampSigner().sign(1)"), r("out_of_project import", &[], 1));
+    // The receiver is the result of a call: step 5d (RD-189), the first name does not say what the
+    // call gives, and the usual rule of `x.m()` decides (dashed), no longer out of the project.
+    assert_eq!(resolved(&s, "externo_chamada", "TimestampSigner().sign(1)"), r("unique", &["Admin.sign"], 1));
 }
 
 #[test]
@@ -400,8 +401,9 @@ fn a_plain_call_never_reaches_a_method() {
     // Python: the free function among a function and a method.
     // Step 4 (RD-121): the scope confirms the free function.
     assert_eq!(resolved(&s, "simples", "salvar_tudo"), r("scope", &["salvar_tudo"], 2));
-    // Only a method has the name: no scope binds it (a builtin, or nothing). Step 4 (RD-123): out of the project.
-    assert_eq!(resolved(&s, "so_metodo", "gravar"), r("out_of_project scope", &[], 1));
+    // Only a method has the name: no scope binds it. Step 4 (RD-123) sent it out of the project; step 5d
+    // (RD-197, RD-198): `gravar` is no builtin, so nothing says what it is: a gap.
+    assert_eq!(resolved(&s, "so_metodo", "gravar"), ("NO_CANDIDATE_IN_PROJECT".to_owned(), vec![], 1));
     // A nested function is a function, not a method.
     assert_eq!(resolved(&s, "aninhada", "interna"), r("scope", &["aninhada.interna"], 1));
     // In a class body, a plain name is the class's own function.

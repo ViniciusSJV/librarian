@@ -455,8 +455,9 @@ fn python_candidates_that_agree_give_the_type_and_that_disagree_give_none() {
     let s = setup();
     // `igual` and `duplo` come by `import *` from both modules: the scope does not decide (step
     // 2.4a, DEC-42), and the binding call is read as in the 2.3c.
-    // (b) `igual()` is declared twice, and both return `Pedido`.
-    assert_eq!(resolved(&s, "concordam", "d.fechar()"), r("type", &["Pedido.fechar"]));
+    // (b) `igual()` is declared twice, and both return `Pedido`. Step 5d (RD-190): the binding call
+    // is not a full line (two candidates), so its return gives no type, even when both agree.
+    assert_eq!(resolved(&s, "concordam", "d.fechar()"), homonym("Nota.fechar", "Pedido.fechar"));
     // (d) `duplo()` returns `Pedido` in one file and `Nota` in the other.
     assert_eq!(resolved(&s, "discordam", "d.fechar()"), homonym("Nota.fechar", "Pedido.fechar"));
 }

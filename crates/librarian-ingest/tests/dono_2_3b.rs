@@ -190,7 +190,14 @@ fn each_call_is_counted_once() {
         for u in &answer.unresolved {
             assert!(!linked.contains_key(u.occurrence.as_str()), "{} twice in the answer of {id}", u.occurrence);
         }
-        let written = linked.into_iter().chain(answer.unresolved.iter().map(|u| (u.occurrence.as_str(), u.via.as_ref())));
+        // Step 5d (RD-188): a builtin (`open`) goes out of the project; it is counted there.
+        for o in &answer.out_of_project {
+            assert!(!linked.contains_key(o.occurrence.as_str()) && !answer.unresolved.iter().any(|u| u.occurrence == o.occurrence), "{} twice in the answer of {id}", o.occurrence);
+        }
+        let written = linked
+            .into_iter()
+            .chain(answer.unresolved.iter().map(|u| (u.occurrence.as_str(), u.via.as_ref())))
+            .chain(answer.out_of_project.iter().map(|o| (o.occurrence.as_str(), o.via.as_ref())));
         for (occurrence, via) in written {
             if via.is_none() {
                 *owned.entry(occurrence.to_owned()).or_default() += 1;

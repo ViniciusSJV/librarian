@@ -164,8 +164,10 @@ fn each_call_says_its_certainty_and_the_walk_follows_by_rd_129() {
     let out = calls.out_of_project.iter().find(|o| o.text == "time.time()").unwrap();
     assert_eq!((out.certainty, out.basis.as_str(), out.ruled_out.len()), ("full", "import", 1));
     assert!(!calls.links.iter().any(|l| l.text == "time.time()") && !calls.unresolved.iter().any(|u| u.text == "time.time()"));
-    // No same-named declaration at all: a gap, as before.
-    assert!(calls.unresolved.iter().any(|u| u.text == "pycurl.Curl()" && u.reason == "NO_CANDIDATE_IN_PROJECT"));
+    // No same-named declaration at all: step 5d (RD-188), the import still sends it out of the project.
+    let curl = calls.out_of_project.iter().find(|o| o.text == "pycurl.Curl()").unwrap();
+    assert_eq!((curl.certainty, curl.basis.as_str(), curl.ruled_out.len()), ("full", "import", 0));
+    assert!(!calls.unresolved.iter().any(|u| u.text == "pycurl.Curl()"));
     // Confirmed by the scope: full.
     let helper = calls.links.iter().find(|l| l.text == "helper").unwrap();
     assert_eq!((helper.resolution.as_str(), helper.certainty, helper.reason.as_deref()), ("scope", "full", None));

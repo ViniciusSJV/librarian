@@ -388,8 +388,9 @@ fn the_class_is_found_by_the_files_imports() {
     // no type.
     assert_eq!(resolved(&s, "n_alias", "c.salvar()"), r("type", &["Cliente.salvar"]));
     // `Apprise` comes from outside the project: the project's homonymous class is not its type,
-    // and a type from outside rules nothing out in Python.
-    assert_eq!(resolved(&s, "n_externo", "a.notify()"), r("type", &["Apprise.notify"])); // step 4 (RD-121): the class confirms it
+    // and a type from outside rules nothing out in Python. Step 5d (RD-191): the type written from
+    // outside no longer confirms the project's class of the same name: the usual rule, dashed.
+    assert_eq!(resolved(&s, "n_externo", "a.notify()"), r("unique", &["Apprise.notify"]));
 }
 
 #[test]

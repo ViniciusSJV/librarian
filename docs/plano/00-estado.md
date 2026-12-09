@@ -5,7 +5,7 @@
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 193**, em [decisoes.md](decisoes.md) (RD-1 a RD-193; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 198**, em [decisoes.md](decisoes.md) (RD-1 a RD-198; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -125,15 +125,23 @@
   - **A [spec-05d](spec-05d-endurecer-a-certeza.md)** e as decisões RD-188 a RD-193: a opção C ampla (o que o escopo liga a fora vira linha cheia para fora, haja ou não nome igual no projeto, e também o receptor importado de fora; com o limite do projeto analisado em parte escrito e testado); o receptor com chamada ou índice não é decidido pelo primeiro nome; o tipo pelo retorno só de uma linha cheia, nas duas linguagens; o tipo escrito pelo escopo; o P1 fica, com o limite escrito.
   - **O passo 5e** (RD-187): o servidor do Polar como terceiro projeto de teste, entre o 5d e o 6; o 6 passa a depender dele. A spec é de outra sessão, com as condições das RD-188 a RD-190 (o recorte; o custo de alcance das chamadas encadeadas; as linhas cheias pelo retorno de uma tracejada).
 
+- **Passo 5d, endurecer a certeza: fechado em 09/12/2026**, falta o CI depois do push (RD-120) ([spec-05d](spec-05d-endurecer-a-certeza.md)). Relatórios [parada-1.md](../reports/passo-05d/parada-1.md) (a previsão, medida na população inteira, e a conferência fora da verdade) e [parada-2.md](../reports/passo-05d/parada-2.md) (o código, as conferências e o fechamento); decisões RD-194 a RD-198. Fontes do portão `801faa6b…` (244 arquivos; entrou o `tests/certeza_5d.rs`). Só o `librarian-ingest` e o `tools/precisao/` mudaram.
+  - **A opção C ampla** (RD-188): o que o escopo liga a algo de fora vira linha cheia para fora, haja ou não nome igual no projeto (4.324 chamadas no Healthchecks, 24 no ray tracer). O `scope` só da lista fixa da linguagem: os builtins do Python 3.13.18 e o prelúdio 2021 da `std` 1.100.1, citados no código (RD-197); um nome fora da lista fica lacuna, também com declaração de mesmo nome no projeto (RD-198, que alcança a RD-123). O `getattr` e afins saem para fora com o `DYNAMIC_ACCESS` ao lado (RD-196).
+  - **O receptor com chamada ou índice** não é decidido pelo primeiro nome (RD-189): o custo são 14 usos possíveis, tracejados, na candidata errada (`ShortHexTimestampSigner.sign`/`.unsign`).
+  - **O tipo pelo retorno só de uma linha cheia** (RD-190) e **o tipo escrito pelo escopo** (RD-191; o `T::f` pela RD-195). O P1 fica, com o limite escrito no código (RD-192).
+  - **O portão:** a conferência do executor também lê `out_of_project` (RD-194); a linha de base regravada com as 10 mudanças previstas no Healthchecks (8 para `fora_certa`, 2 de `correta` a `ambigua`) e nenhuma no ray tracer; F2, F3 e F26 passam a "correto".
+  - **Conferido:** `cargo test --workspace --locked` saída 0 (561 passam, 1 ignorado); o portão **APROVADO**; as 10 baterias, duas vezes (antes e depois da RD-197), sem falha (945 verificações); o tempo das rotas igual ao de antes, e o `/api/calls` do Healthchecks 7,2% menor; a `.studio` original inalterada (Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `facts.jsonl` `57a5546d…`).
+
 ## Próximo trabalho
 
-1. **O passo 5d, "endurecer a certeza"** ([spec-05d](spec-05d-endurecer-a-certeza.md); RD-156, RD-188 a RD-193), com autorização do usuário.
+1. **O CI do passo 5d** depois do push (RD-120).
 2. **Uma sessão de documentação para a spec do passo 5e, o servidor do Polar** (RD-187; [PLANO](PLANO.md)), com autorização do usuário. O Polar não foi clonado nem instalado.
 
-Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias, 5c → 5d ("endurecer a certeza") → 5e (o Polar) → 6 → 7 → 8 ([PLANO](PLANO.md)).
+Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias, 5c, 5d → 5e (o Polar) → 6 → 7 → 8 ([PLANO](PLANO.md)).
 
 ## Para acompanhar
 
+- **Do 5d, para o 5e:** a ideia "homônimos que concordam no retorno" (a RD-190 tirou também esse caso, `retorno_2_3c.rs:459`), sem RD, a reabrir se o Polar mostrar muitos casos; e o limite de "de fora" num projeto analisado em parte (RD-188), que o 5e trata.
 - **O custo de tempo das rotas no 5b:** +14% no ray tracer e +2,8% no Healthchecks, contra o binário do 5a (`docs/reports/passo-05b/parada-2.md`, seção 4.2). O `/api/calls` relê a cada pedido o mapa das declarações e os fatos da carga. O passo 6 tira esse custo ao guardar as ligações.
 
 ## Congelado até o passo 8 (RD-27)

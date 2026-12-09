@@ -1,0 +1,557 @@
+{
+ "semente": 20261209,
+ "gerador": "mulberry32; Fisher-Yates parcial sobre a população ordenada por path@início-fim; as classes sorteadas nesta ordem: nome_importado, receptor_importado, builtin",
+ "populacao": {
+  "nome_importado": 2356,
+  "receptor_importado": 1237,
+  "builtin": 705
+ },
+ "hc": [
+  {
+   "classe": "nome_importado",
+   "local": "hc/accounts/management/commands/sendflappingnotices.py:27",
+   "texto": "Count",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": "Some(From(\"django.db.models\", \"Count\"))",
+   "cabeca": null,
+   "amostra": null,
+   "import": "hc/accounts/management/commands/sendflappingnotices.py:9 from django.db.models import Count"
+  },
+  {
+   "classe": "nome_importado",
+   "local": "hc/front/views.py:480",
+   "texto": "Http404",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": "Some(From(\"django.http\", \"Http404\"))",
+   "cabeca": null,
+   "amostra": null,
+   "import": "hc/front/views.py:25 from django.http import ( Http404, HttpRequest, HttpResponse, HttpResponseBadRequest, HttpResponseForbidden, JsonResponse, )"
+  },
+  {
+   "classe": "nome_importado",
+   "local": "hc/front/urls.py:28",
+   "texto": "path",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": "Some(From(\"django.urls\", \"path\"))",
+   "cabeca": null,
+   "amostra": null,
+   "import": "hc/front/urls.py:3 from django.urls import include, path"
+  },
+  {
+   "classe": "nome_importado",
+   "local": "hc/api/views.py:64",
+   "texto": "Field",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": "Some(From(\"pydantic\", \"Field\"))",
+   "cabeca": null,
+   "amostra": null,
+   "import": "hc/api/views.py:35 from pydantic import BaseModel, Field, ValidationError, field_validator, model_validator"
+  },
+  {
+   "classe": "nome_importado",
+   "local": "hc/integrations/slack/tests/test_notify.py:265",
+   "texto": "patch",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": "Some(From(\"unittest.mock\", \"patch\"))",
+   "cabeca": null,
+   "amostra": null,
+   "import": "hc/integrations/slack/tests/test_notify.py:5 from unittest.mock import Mock, patch"
+  },
+  {
+   "classe": "nome_importado",
+   "local": "hc/front/tests/test_pause.py:71",
+   "texto": "now",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": "Some(From(\"django.utils.timezone\", \"now\"))",
+   "cabeca": null,
+   "amostra": null,
+   "import": "hc/front/tests/test_pause.py:5 from django.utils.timezone import now"
+  },
+  {
+   "classe": "nome_importado",
+   "local": "hc/accounts/views.py:620",
+   "texto": "reverse",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": "Some(From(\"django.urls\", \"reverse\"))",
+   "cabeca": null,
+   "amostra": null,
+   "import": "hc/accounts/views.py:29 from django.urls import Resolver404, resolve, reverse"
+  },
+  {
+   "classe": "nome_importado",
+   "local": "hc/front/urls.py:16",
+   "texto": "path",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": "Some(From(\"django.urls\", \"path\"))",
+   "cabeca": null,
+   "amostra": null,
+   "import": "hc/front/urls.py:3 from django.urls import include, path"
+  },
+  {
+   "classe": "receptor_importado",
+   "local": "hc/api/migrations/0042_auto_20181029_1522.py:10",
+   "texto": "migrations.AlterField(\r",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Undecided",
+   "ligacao": "Some(From(\"django.db\", \"migrations\"))",
+   "cabeca": "migrations",
+   "amostra": null,
+   "import": "hc/api/migrations/0042_auto_20181029_1522.py:3 from django.db import migrations, models"
+  },
+  {
+   "classe": "receptor_importado",
+   "local": "hc/integrations/telegram/tests/test_notify.py:113",
+   "texto": "json.dumps({\"id\": 123, \"thread_id\": 456})",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Undecided",
+   "ligacao": "Some(Module(\"json\"))",
+   "cabeca": "json",
+   "amostra": null,
+   "import": "hc/integrations/telegram/tests/test_notify.py:3 import json"
+  },
+  {
+   "classe": "receptor_importado",
+   "local": "hc/accounts/migrations/0003_profile_token.py:10",
+   "texto": "migrations.AddField(\r",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Undecided",
+   "ligacao": "Some(From(\"django.db\", \"migrations\"))",
+   "cabeca": "migrations",
+   "amostra": null,
+   "import": "hc/accounts/migrations/0003_profile_token.py:3 from django.db import migrations, models"
+  },
+  {
+   "classe": "receptor_importado",
+   "local": "hc/api/migrations/0117_fill_badge_key.py:22",
+   "texto": "migrations.RunPython(fill_badge_key, migrations.RunPython.noop)",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Undecided",
+   "ligacao": "Some(From(\"django.db\", \"migrations\"))",
+   "cabeca": "migrations",
+   "amostra": null,
+   "import": "hc/api/migrations/0117_fill_badge_key.py:6 from django.db import migrations"
+  },
+  {
+   "classe": "receptor_importado",
+   "local": "hc/accounts/models.py:499",
+   "texto": "User.objects.filter(id=self.owner_id)",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Undecided",
+   "ligacao": "Some(From(\"django.contrib.auth.models\", \"User\"))",
+   "cabeca": "User",
+   "amostra": null,
+   "import": "hc/accounts/models.py:15 from django.contrib.auth.models import User"
+  },
+  {
+   "classe": "receptor_importado",
+   "local": "hc/api/management/commands/sendreports.py:23",
+   "texto": "time.sleep(1)",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Undecided",
+   "ligacao": "Some(Module(\"time\"))",
+   "cabeca": "time",
+   "amostra": null,
+   "import": "hc/api/management/commands/sendreports.py:4 import time"
+  },
+  {
+   "classe": "builtin",
+   "local": "hc/api/models.py:1200",
+   "texto": "int",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "no_arquivo": []
+  },
+  {
+   "classe": "builtin",
+   "local": "hc/accounts/tests/test_senddeletionscheduled.py:28",
+   "texto": "super",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "no_arquivo": []
+  },
+  {
+   "classe": "builtin",
+   "local": "hc/front/templatetags/hc_extras.py:133",
+   "texto": "int",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "no_arquivo": []
+  },
+  {
+   "classe": "builtin",
+   "local": "hc/integrations/email/tests/test_edit.py:67",
+   "texto": "len",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "no_arquivo": []
+  },
+  {
+   "classe": "builtin",
+   "local": "hc/integrations/pushbullet/tests/test_add_complete.py:94",
+   "texto": "str",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "no_arquivo": []
+  },
+  {
+   "classe": "builtin",
+   "local": "hc/api/tests/test_ping.py:73",
+   "texto": "bytes",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "no_arquivo": []
+  }
+ ],
+ "rt": [
+  {
+   "classe": "preludio",
+   "local": "src/bin/cena_video.rs:91",
+   "texto": "Some",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "use",
+   "local": "src/bin/cena_video.rs:175",
+   "texto": "write",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": [
+    "src/bin/cena_video.rs:9 use std::fs::write;"
+   ]
+  },
+  {
+   "classe": "use",
+   "local": "src/cylinder.rs:80",
+   "texto": "swap",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": [
+    "src/cylinder.rs:1 use std::mem::swap;"
+   ]
+  },
+  {
+   "classe": "use",
+   "local": "src/obj.rs:115",
+   "texto": "read_to_string",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": [
+    "src/obj.rs:1 use std::fs::read_to_string;"
+   ]
+  },
+  {
+   "classe": "use",
+   "local": "src/obj.rs:159",
+   "texto": "read_to_string",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": [
+    "src/obj.rs:1 use std::fs::read_to_string;"
+   ]
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:51",
+   "texto": "Err",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:68",
+   "texto": "Err",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:71",
+   "texto": "Err",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:73",
+   "texto": "Ok",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:14",
+   "texto": "Err",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:17",
+   "texto": "Err",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:19",
+   "texto": "Ok",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:130",
+   "texto": "Err",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:133",
+   "texto": "Err",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:141",
+   "texto": "Ok",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:35",
+   "texto": "Ok",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/scene.rs:37",
+   "texto": "Err",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/triangle.rs:33",
+   "texto": "Some",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "preludio",
+   "local": "src/intersection.rs:122",
+   "texto": "Some",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "use",
+   "local": "src/bin/librarian_measure.rs:73",
+   "texto": "write",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": [
+    "src/bin/librarian_measure.rs:8 use std::fs::write;"
+   ]
+  },
+  {
+   "classe": "use",
+   "local": "src/cone.rs:87",
+   "texto": "swap",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": [
+    "src/cone.rs:1 use std::mem::swap;"
+   ]
+  },
+  {
+   "classe": "use",
+   "local": "src/cube.rs:38",
+   "texto": "swap",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": [
+    "src/cube.rs:1 use std::mem::swap;"
+   ]
+  },
+  {
+   "classe": "preludio",
+   "local": "src/bin/librarian_measure_mesh.rs:62",
+   "texto": "Some",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:scope",
+   "escopo": "Outside(Scope)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": []
+  },
+  {
+   "classe": "use",
+   "local": "src/bin/librarian_measure_mesh.rs:87",
+   "texto": "write",
+   "antes": "lacuna:NO_CANDIDATE_IN_PROJECT",
+   "regra": "fora:import",
+   "escopo": "Outside(Import)",
+   "ligacao": null,
+   "cabeca": null,
+   "amostra": null,
+   "import": [
+    "src/bin/librarian_measure_mesh.rs:9 use std::fs::write;"
+   ]
+  }
+ ]
+}

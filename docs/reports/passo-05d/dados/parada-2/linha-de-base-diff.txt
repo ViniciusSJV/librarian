@@ -1,0 +1,61 @@
+.projetos.hc.run_novo: "20261203-104049" -> "20261209-154957"
+.projetos.hc.populacao.por_resolution.no_candidate_in_project: 1286 -> 1101
+.projetos.hc.populacao.por_resolution.type: 178 -> 173
+.projetos.hc.populacao.por_resolution.out_of_project: 27 -> 213
+.projetos.hc.populacao.por_resolution.unique: 146 -> 150
+.projetos.hc.populacao.por_resolution.above_candidate_limit: 24 -> 23
+.projetos.hc.populacao.por_resolution.homonym: 187 -> 188
+.projetos.hc.populacao.por_estrato.no_candidate_in_project: 1286 -> 1101
+.projetos.hc.populacao.por_estrato.type: 178 -> 173
+.projetos.hc.populacao.por_estrato.out_of_project: 27 -> 213
+.projetos.hc.populacao.por_estrato.unique->outro: 146 -> 150
+.projetos.hc.populacao.por_estrato.above_candidate_limit: 24 -> 23
+.projetos.hc.populacao.por_estrato.homonym: 187 -> 188
+.projetos.hc.amostra_contagem.sem_candidato: 40 -> 33
+.projetos.hc.amostra_contagem.ambigua: 15 -> 17
+.projetos.hc.amostra_contagem.correta: 89 -> 87
+.projetos.hc.amostra_contagem.candidatos_falsos: 16 -> 15
+.projetos.hc.amostra_contagem.fora_certa: 11 -> 19
+.projetos.hc.parte_c_contagem.sem_candidato: 16 -> 15
+.projetos.hc.parte_c_contagem.fora_certa: undefined -> 1
+.projetos.hc.estimativa_populacao.correta: 136 -> 137
+.projetos.hc.estimativa_populacao.candidatos_falsos: 135 -> 136
+.projetos.hc.estimativa_populacao.ambigua: 73 -> 75
+.projetos.hc.estimativa_populacao.sem_candidato: 1286 -> 1022
+.projetos.hc.estimativa_populacao.fora_certa: 13 -> 92
+.projetos.hc.amostra.4.categoria: "sem_candidato" -> "fora_certa"
+.projetos.hc.amostra.4.resposta: "no_candidate_in_project (0)" -> "out_of_project (0) [fora do projeto, import]"
+.projetos.hc.amostra.90.categoria: "sem_candidato" -> "fora_certa"
+.projetos.hc.amostra.90.resposta: "no_candidate_in_project (0)" -> "out_of_project (0) [fora do projeto, import]"
+.projetos.hc.amostra.91.categoria: "sem_candidato" -> "fora_certa"
+.projetos.hc.amostra.91.resposta: "no_candidate_in_project (0)" -> "out_of_project (0) [fora do projeto, import]"
+.projetos.hc.amostra.92.categoria: "sem_candidato" -> "fora_certa"
+.projetos.hc.amostra.92.resposta: "no_candidate_in_project (0)" -> "out_of_project (0) [fora do projeto, import]"
+.projetos.hc.amostra.94.categoria: "sem_candidato" -> "fora_certa"
+.projetos.hc.amostra.94.resposta: "no_candidate_in_project (0)" -> "out_of_project (0) [fora do projeto, import]"
+.projetos.hc.amostra.95.categoria: "sem_candidato" -> "fora_certa"
+.projetos.hc.amostra.95.resposta: "no_candidate_in_project (0)" -> "out_of_project (0) [fora do projeto, import]"
+.projetos.hc.amostra.96.categoria: "sem_candidato" -> "fora_certa"
+.projetos.hc.amostra.96.resposta: "no_candidate_in_project (0)" -> "out_of_project (0) [fora do projeto, import]"
+.projetos.hc.amostra.106.categoria: "correta" -> "ambigua"
+.projetos.hc.amostra.106.resposta: "type (1) → Profile.send_instant_login_link (hc/accounts/models.py:144)" -> "unique (1) → Profile.send_instant_login_link (hc/accounts/models.py:144) [tracejada, SINGLE_SAME_NAME_CANDIDATE]"
+.projetos.hc.amostra.109.categoria: "correta" -> "ambigua"
+.projetos.hc.amostra.109.categoria_antes_do_passo4: "correta" -> "ambigua"
+.projetos.hc.amostra.109.categoria_regra_anterior: "correta" -> "ambigua"
+.projetos.hc.amostra.109.resposta: "type (2) → Member.can_accept (hc/accounts/models.py:625)" -> "homonym (2) [tracejada, SAME_NAME_CANDIDATES]"
+.projetos.hc.amostra.168.categoria: "candidatos_falsos" -> "fora_certa"
+.projetos.hc.amostra.168.categoria_antes_do_passo4: "candidatos_falsos" -> "sem_candidato"
+.projetos.hc.amostra.168.categoria_regra_anterior: "candidatos_falsos" -> "sem_candidato"
+.projetos.hc.amostra.168.resposta: "above_candidate_limit (30)" -> "out_of_project (0) [fora do projeto, import]"
+.projetos.hc.usos.invariante.links: 2156 -> 2160
+.projetos.hc.usos.invariante.usos_conferidos: 2156 -> 2160
+.projetos.rt.run_novo: "20261203-104532" -> "20261209-155500"
+.fatos.1.classificacao: "nao_depende" -> "correto"
+.fatos.1.chamadas.0.classificacao: "nao_depende" -> "correto"
+.fatos.1.chamadas.0.resposta: "no_candidate_in_project (0)" -> "out_of_project (0)"
+.fatos.2.classificacao: "nao_depende" -> "correto"
+.fatos.2.chamadas.1.classificacao: "nao_depende" -> "correto"
+.fatos.2.chamadas.1.resposta: "no_candidate_in_project (0)" -> "out_of_project (0)"
+.fatos.25.classificacao: "nao_depende" -> "correto"
+.fatos.25.chamadas.0.classificacao: "nao_depende" -> "correto"
+.fatos.25.chamadas.0.resposta: "no_candidate_in_project (0)" -> "out_of_project (0)"

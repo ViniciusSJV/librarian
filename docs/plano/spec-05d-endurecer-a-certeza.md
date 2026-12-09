@@ -1,6 +1,6 @@
 # Spec do passo 5d: endurecer a certeza
 
-**Estado:** documentação 5d, a validar pelo usuário (09/12/2026).
+**Estado:** validada pelo usuário em 09/12/2026 (RD-188 a RD-193).
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md), [spec-04](spec-04-marca-de-teste-e-unique.md) (a classificação do portão com `fora_certa`) e [spec-04b](spec-04b-tipo-escrito.md) (os padrões P1 a P6 e a trava do P5). Relatório [docs/reports/documentacao-5d/parada-1.md](../reports/documentacao-5d/parada-1.md): as medições, o protótipo e o portão com as escolhas ligadas (seções 1 a 7).
 
@@ -10,7 +10,7 @@ Responder às cinco perguntas que eram "decidir antes do passo 7" (RD-156), ante
 
 ## RD que cumpre
 
-RD-156 (o passo); RD-123 (a opção C e o limite do receptor), RD-139, RD-142, RD-144 (as perguntas). O que a documentação 5d decidiu: RD-188 a RD-193 (as D1 a D6 da Parada 1).
+RD-156 (o passo); RD-123 (a opção C e o limite do receptor), RD-139, RD-142, RD-144 (as perguntas). O que a documentação 5d decidiu: RD-188 a RD-193 (as D1 a D6 da Parada 1). O que a Parada 1 da implementação decidiu: RD-194 (o registro do executor no portão) e RD-195 (o `T::f`). O que a Parada 2 decidiu: RD-196 (o `getattr` e afins), RD-197 (a lista fixa da linguagem) e RD-198 (a RD-197 alcança a RD-123).
 
 ## Dependências
 
@@ -37,6 +37,8 @@ Da Parada 1 da documentação 5d [verificado com um protótipo, numa cópia, sob
 
 1. **A opção C ampla (RD-188).** Vira linha cheia para fora (alvo `OUT_OF_PROJECT`), haja ou não nome igual no projeto:
    - a chamada que o escopo liga a algo de fora: `basis` `import` (import de fora, `use` de outra crate) ou `scope` (builtin, prelúdio);
+   - **o `scope` só da lista fixa da linguagem (RD-197):** os builtins do Python 3.13.18 e o prelúdio 2021 da `std` 1.100.1, com a fonte citada no código (`PYTHON_BUILTINS` e `RUST_PRELUDE`, `resolve.rs:120-158`). Um nome que nenhum escopo liga e que não está na lista fica lacuna `NO_CANDIDATE_IN_PROJECT`, também com declaração de mesmo nome no projeto (RD-198, que alcança a RD-123);
+   - **o `getattr`, `hasattr`, `setattr` e `delattr` (RD-196):** saem para fora por `scope`, com o aviso `DYNAMIC_ACCESS` (RD-164) ao lado, na mesma ocorrência;
    - a chamada com o receptor importado de fora, também acima do teto: `basis` `import`.
 
    Hoje a regra pede nome igual em `resolve.rs:2412` (`same_named`) e em `:2508` (`!all.is_empty()`).
@@ -44,6 +46,7 @@ Da Parada 1 da documentação 5d [verificado com um protótipo, numa cópia, sob
 3. **O tipo pelo retorno só de uma linha cheia, nas duas linguagens (RD-190).** A chamada que liga o receptor dá o seu retorno só quando é linha cheia: um alvo, pelo tipo, o receptor, o import ou o escopo, e não produção chegando a teste. É a trava do P5 (RD-137, `binding_targets`, `resolve.rs:1286`) estendida a toda chamada que liga um receptor, no Python e no Rust. Sem ela, a chamada cai na regra de sempre, com os motivos que já existem (`SINGLE_SAME_NAME_CANDIDATE`, `SAME_NAME_CANDIDATES`). Nenhum motivo novo no catálogo.
 4. **O tipo escrito do receptor pelo escopo (RD-191):**
    - **Rust:** o tipo achado pelo nome (`receiver_types`, `resolve.rs:792`; `T::f`, `:779`) é descartado quando o escopo diz que o nome é de fora (`rust_type_at` dá `Outside`). Quando o escopo não decide, fica o nome, como hoje (o caminho inteiro `crate::a::T`, que o escopo não lê).
+   - **A leitura para o `T::f` (RD-195, Parada 1 da implementação):** o `T` de fora só é descartado quando colide com um tipo do projeto de mesmo nome. Um `T` de fora que não colide (`Vec::new()`, `String::from(…)`) não acha tipo nenhum do projeto e continua como está: afasta os métodos dos tipos do projeto (`fits`, `type_rules_out`), e a resposta não muda.
    - **Python:** o nome é descartado **sempre que o escopo não o liga à classe** (`class_named` não acha a classe), não só quando diz "de fora".
 5. **Os testes:**
    - **A opção C:** um caso por classe (nome importado de fora, builtin, prelúdio, `use` de outra crate, receptor importado de fora sem nome igual, receptor de fora acima do teto).
@@ -51,6 +54,9 @@ Da Parada 1 da documentação 5d [verificado com um protótipo, numa cópia, sob
    - **A RD-189:** o receptor com chamada e com índice; o receptor com atributo continua de fora.
    - **A RD-190:** Python e Rust, `x = f(); x.m()` com `f` ligada por `unique` e por `homonym`.
    - **A RD-191:** um tipo de fora de mesmo nome de um tipo do projeto, nas duas linguagens; no Python, também o alias local (`Data = dict[…]`) e a variável (`Project = apps.get_model(…)`).
+   - **A RD-195:** um tipo de fora que não colide (`Vec::new()`), com a resposta igual à de antes.
+   - **A RD-196:** o teste do 5b (`declaracoes_5b.rs`) confere, na mesma ocorrência, a chamada para fora por `scope` e o `DYNAMIC_ACCESS` presente.
+   - **A RD-197 e a RD-198:** um nome que ninguém define (o G3, que não muda; `ajudante()`; no Rust, `gerado()`) e um fora da lista com declaração de mesmo nome (`uso()`) ficam lacuna; um nome da lista com declaração de mesmo nome (`drop(Guard)`) continua para fora.
    - **O limite do P1 (RD-192):** o teste do 4b continua (`crates/librarian-ingest/tests/tipo_escrito_4b.rs`, `x.floor()` com `impl Arredonda for f64`).
 
 ## O que não muda
@@ -64,7 +70,7 @@ Da Parada 1 da documentação 5d [verificado com um protótipo, numa cópia, sob
 ## Os limites que ficam (escritos aqui e no código)
 
 - **"De fora" é "não achado nas pastas analisadas"** (RD-188; `module_file`, `project_module`, `resolve.rs:1454-1473`). Num projeto analisado em parte, a chamada a um módulo do próprio projeto que ficou fora das pastas analisadas sai linha cheia para fora, falsa. Nos dois projetos de hoje, nenhum caso. O passo do Polar (5e, RD-187) trata o recorte.
-- **Um nome posto por `globals()`, `exec` ou `builtins`** sai "builtin"; **um item gerado por macro do projeto** sai "prelúdio".
+- **Um nome posto por `globals()`, `exec` ou `builtins`** (RD-197): fora da lista da linguagem, fica lacuna; com o nome de um builtin (`globals()["len"] = f`), sai "builtin", para fora, falso. **Um item gerado por macro do projeto:** fica lacuna, a menos que tenha o nome de um item do prelúdio. Nos dois projetos de hoje, nenhum caso (a medição da RD-197 saiu idêntica).
 - **O receptor com atributo de um objeto de fora** (`settings.X.m()`, no Django) continua de fora pelo primeiro nome (RD-189).
 - **O limite do P1** (RD-144, RD-192): o método próprio de um tipo de fora ganha do método de trait do projeto, e a regra não conhece a `std`.
 

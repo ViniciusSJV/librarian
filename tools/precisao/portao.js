@@ -286,13 +286,13 @@ async function project(ask, root, lang, key, run) {
       resposta: `${a.resolution} (${a.candidates})${a.targets.length && a.resolution !== 'homonym' ? ' → ' + a.targets.map(show).join(' | ') : ''}${tag}`, validada: c.verdade_validada_por };
   });
   // DEC-40: the declaration that runs the call (`executor`), when the truth names one: whether its
-  // own answer shows the occurrence. Recorded; never rejects.
+  // own answer shows the occurrence (step 5d, RD-194: in `out_of_project` too). Recorded; never rejects.
   const executores = [];
   for (const c of fx.chamadas.filter(c => c.verdade.executor)) {
     const p = byKey.get(c.ocorrencia);
     const id = Object.keys(G.g.nodes).find(n => G.g.nodes[n].category === 'symbol' && G.declared[n] && show({ label: G.g.nodes[n].label, at: G.where(n) }) === c.verdade.executor);
     const answer = id && p ? await api('POST', '/api/calls', { key, run, node: id, depth: 1, chosen: {} }) : null;
-    const shows = !!answer && [...answer.links, ...answer.unresolved].some(x => x.occurrence === p.occ.id);
+    const shows = !!answer && [...answer.links, ...answer.unresolved, ...(answer.out_of_project ?? [])].some(x => x.occurrence === p.occ.id);
     executores.push({ id: c.id, executor: c.verdade.executor, dono_no_grafo: p ? `${p.owner.label}` : null, mostra: shows });
   }
   const uses = await usesOf(api, key, run, G);

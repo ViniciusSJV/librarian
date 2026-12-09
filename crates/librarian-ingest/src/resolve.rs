@@ -117,6 +117,48 @@ pub struct MacroCall {
 /// Step 5b (D3): the functions that reach a name by a value, not by writing it.
 pub const DYNAMIC_FUNCTIONS: [&str; 4] = ["getattr", "setattr", "hasattr", "delattr"];
 
+/// Step 5d (RD-197): the names of Python's `builtins` namespace, as the documentation of Python 3.13.18
+/// lists them: <https://docs.python.org/3.13/library/functions.html>, `constants.html` (with the names
+/// the `site` module adds) and `exceptions.html` (with the aliases of `OSError`). A name no scope binds
+/// goes out of the project only when it is one of them; any other stays a gap.
+pub const PYTHON_BUILTINS: &[&str] = &[
+    // functions.html
+    "abs", "aiter", "all", "anext", "any", "ascii", "bin", "bool", "breakpoint", "bytearray", "bytes", "callable", "chr",
+    "classmethod", "compile", "complex", "delattr", "dict", "dir", "divmod", "enumerate", "eval", "exec", "filter", "float",
+    "format", "frozenset", "getattr", "globals", "hasattr", "hash", "help", "hex", "id", "input", "int", "isinstance",
+    "issubclass", "iter", "len", "list", "locals", "map", "max", "memoryview", "min", "next", "object", "oct", "open", "ord",
+    "pow", "print", "property", "range", "repr", "reversed", "round", "set", "setattr", "slice", "sorted", "staticmethod",
+    "str", "sum", "super", "tuple", "type", "vars", "zip", "__import__",
+    // constants.html, and the names the `site` module adds
+    "False", "True", "None", "NotImplemented", "Ellipsis", "__debug__", "quit", "exit", "copyright", "credits", "license",
+    // exceptions.html
+    "BaseException", "Exception", "ArithmeticError", "BufferError", "LookupError", "AssertionError", "AttributeError",
+    "EOFError", "FloatingPointError", "GeneratorExit", "ImportError", "ModuleNotFoundError", "IndexError", "KeyError",
+    "KeyboardInterrupt", "MemoryError", "NameError", "NotImplementedError", "OSError", "OverflowError",
+    "PythonFinalizationError", "RecursionError", "ReferenceError", "RuntimeError", "StopIteration", "StopAsyncIteration",
+    "SyntaxError", "IndentationError", "TabError", "SystemError", "SystemExit", "TypeError", "UnboundLocalError",
+    "UnicodeError", "UnicodeEncodeError", "UnicodeDecodeError", "UnicodeTranslateError", "ValueError", "ZeroDivisionError",
+    "EnvironmentError", "IOError", "WindowsError", "BlockingIOError", "ChildProcessError", "ConnectionError",
+    "BrokenPipeError", "ConnectionAbortedError", "ConnectionRefusedError", "ConnectionResetError", "FileExistsError",
+    "FileNotFoundError", "InterruptedError", "IsADirectoryError", "NotADirectoryError", "PermissionError",
+    "ProcessLookupError", "TimeoutError", "Warning", "UserWarning", "DeprecationWarning", "PendingDeprecationWarning",
+    "SyntaxWarning", "RuntimeWarning", "FutureWarning", "ImportWarning", "UnicodeWarning", "BytesWarning", "ResourceWarning",
+    "EncodingWarning", "BaseExceptionGroup", "ExceptionGroup",
+];
+
+/// Step 5d (RD-197): the names the Rust 2021 prelude brings, as the documentation of `std` 1.100.1 lists
+/// them: <https://doc.rust-lang.org/std/prelude/index.html> (the v1 items and the three the 2021 prelude
+/// adds). The macros are not here: a macro is not a call. A name no scope binds goes out of the project
+/// only when it is one of them; any other (an item a macro of the project makes, say) stays a gap.
+pub const RUST_PRELUDE: &[&str] = &[
+    "Copy", "Send", "Sized", "Sync", "Unpin", "Fn", "FnMut", "FnOnce", "AsyncFn", "AsyncFnMut", "AsyncFnOnce", "Drop", "drop",
+    "size_of", "size_of_val", "align_of", "align_of_val", "Box", "ToOwned", "Clone", "PartialEq", "PartialOrd", "Eq", "Ord",
+    "AsRef", "AsMut", "Into", "From", "Default", "Iterator", "Extend", "IntoIterator", "DoubleEndedIterator",
+    "ExactSizeIterator", "Option", "Some", "None", "Result", "Ok", "Err", "String", "ToString", "Vec",
+    // added by the 2021 prelude
+    "TryFrom", "TryInto", "FromIterator",
+];
+
 /// Step 4b (RD-76): a type name as written, with its generic arguments when each is a literal or a
 /// one-segment name (`Matrix<4>` -> `4`), and where it is written: the scope there says what it names.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -506,8 +548,6 @@ pub struct Resolver<'g> {
     declared_at: BTreeMap<&'g str, usize>,
     /// Step 2.3c: the `declared_return` occurrence of each function or method.
     returns_of: BTreeMap<&'g str, &'g str>,
-    /// Step 2.3c: free functions by their written name.
-    functions_by_name: BTreeMap<&'g str, Vec<&'g str>>,
     /// Step 2.3c (Rust): the names of the project's types (struct, enum, union, trait, type alias).
     type_names: BTreeSet<String>,
     /// Step 2.3c: set while the call that binds a receiver is resolved. That resolution never
@@ -594,7 +634,6 @@ impl<'g> Resolver<'g> {
             call_at: BTreeMap::new(),
             declared_at: BTreeMap::new(),
             returns_of: BTreeMap::new(),
-            functions_by_name: BTreeMap::new(),
             type_names: BTreeSet::new(),
             inner: Cell::new(false),
             by_return_cache: RefCell::new(BTreeMap::new()),
@@ -659,9 +698,6 @@ impl<'g> Resolver<'g> {
             }
             if node.kind == "class" {
                 r.classes_by_name.entry(node.label.rsplit('.').next().unwrap_or_default()).or_default().push(id);
-            }
-            if node.kind == "function" {
-                r.functions_by_name.entry(node.label.rsplit([':', '.']).next().unwrap_or_default()).or_default().push(id);
             }
             if matches!(node.kind.as_str(), "struct" | "enum" | "union" | "trait" | "type") {
                 r.type_names.insert(last_segment(&node.label));
@@ -775,6 +811,16 @@ impl<'g> Resolver<'g> {
                 if let Some(named) = self.call_evidence.get(occurrence).and_then(|e| self.rust_alias(&e.path, e.start_byte, &receiver)) {
                     return vec![named];
                 }
+                // Step 5d (RD-191, RD-195): a name the scope says is from outside, with the name of a type of
+                // the project, is not that type. A name from outside no type of the project has (`Vec::new`)
+                // stays: it names nothing of the project, and rules out a method of the project's types.
+                if self.type_names.contains(&receiver) {
+                    if let Some(e) = self.call_evidence.get(occurrence) {
+                        if matches!(self.rust_type_at(&e.path, e.start_byte, &receiver), TypeAt::Outside(_)) {
+                            return vec![];
+                        }
+                    }
+                }
             }
             return vec![receiver];
         }
@@ -789,7 +835,12 @@ impl<'g> Resolver<'g> {
             }
         }
         let Some((written, span)) = self.receiver_type_node(occurrence) else { return self.path_types(occurrence) };
-        let names: BTreeSet<String> = self.candidates(written).iter().map(|t| last_segment(self.label(&t.to))).collect();
+        let mut names: BTreeSet<String> = self.candidates(written).iter().map(|t| last_segment(self.label(&t.to))).collect();
+        // Step 5d (RD-191): the declarations the graph matched by the written name count only as the scope
+        // lets them.
+        if !names.is_empty() && !self.written_by_scope(caller, occurrence, span) {
+            names.clear();
+        }
         // Step 2.4a (N8, Rust): a written type no declaration has may be an alias of one.
         if names.is_empty() && self.graph.nodes[caller].language == "rust" {
             if let Some(path) = self.call_evidence.get(occurrence).map(|e| e.path.as_str()) {
@@ -804,10 +855,35 @@ impl<'g> Resolver<'g> {
         names.into_iter().collect()
     }
 
+    /// Step 5d (RD-191): whether the scope lets a receiver's written type name the declarations the graph
+    /// matched by that name (two types may share a name, one from outside and one of the project). Rust:
+    /// unless the scope says the name is from outside; what it does not decide (a type written by its whole
+    /// path, `crate::a::T`, which the scope does not read) keeps the name. Python: only when the scope binds
+    /// the name to the class (`written_class`): an alias (`Data = dict[..]`), a variable (`Project =
+    /// apps.get_model(..)`) or an import from outside (`apprise.Apprise()`) is not the class of that name.
+    fn written_by_scope(&self, caller: &str, occurrence: &str, span: (usize, usize)) -> bool {
+        match self.graph.nodes[caller].language.as_str() {
+            "python" => self.written_class(caller, occurrence).is_some(),
+            "rust" => {
+                let Some(path) = self.call_evidence.get(occurrence).map(|e| e.path.as_str()) else { return true };
+                let Some((text, _)) = self.file_facts(path).and_then(|f| f.receiver_types.get(&span).cloned()) else { return true };
+                let name = text.split('<').next().unwrap_or_default().trim();
+                !matches!(self.rust_type_at(path, span.0, name), TypeAt::Outside(_))
+            }
+            _ => true,
+        }
+    }
+
     /// Step 4b (RD-76): the receiver's type by its written path (Rust), as `receiver_types` gives it: a
     /// type of the project by its name (P2, P3, P6), or a type from outside it that a trait of the project
     /// is implemented for (P1). Empty when the path gives none. The rule matches impls by the type's name:
     /// a type from outside with the name of a type of the project gives none (D8).
+    ///
+    /// The limit of P1 (RD-144, RD-192), kept on purpose: in Rust a method of the type itself wins over a
+    /// trait's method of the same name (`f64::floor` over `impl Arredonda for f64`), and the rule does not
+    /// know the methods of the std's types: it links the trait's. No such case in the measured projects
+    /// (only `impl Equivalence<f64> for f64`, whose methods `f64` does not have); the step 4b test
+    /// `limit_p1_a_method_of_the_type_itself_is_not_known` fixes it. To reconsider with a second Rust project.
     fn path_types(&self, occurrence: &str) -> Vec<String> {
         match self.path_type(occurrence) {
             Some(PathType::Project(id, _)) => vec![last_segment(self.label(id))],
@@ -1074,6 +1150,12 @@ impl<'g> Resolver<'g> {
         let facts = self.file_facts(&evidence.path)?;
         // The first name only: `TimestampSigner()` and `emails.x` start with a name.
         let head = receiver.split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap_or_default();
+        // Step 5d (RD-189): a receiver with a call or an index (`now().replace()`, `mail.outbox[1].x()`)
+        // holds what a function or an index gives, which the first name does not say: the usual rule of
+        // `x.m()` decides. A receiver with attributes only (`os.path.join`) is still its first name's.
+        if receiver.contains(['(', '[']) {
+            return None;
+        }
         let at = evidence.start_byte;
         let mut scopes: Vec<&NameScope> = facts.scopes.iter().filter(|s| s.start <= at && at < s.end).collect();
         scopes.sort_by_key(|s| s.end - s.start);
@@ -1235,10 +1317,10 @@ impl<'g> Resolver<'g> {
         found
     }
 
-    /// Step 2.3c: the return every call that binds the receiver agrees on. (a) the binding call
-    /// settles one target: its return; (b) it does not, but every candidate declares the same
-    /// return: that one; (c) it has no candidate in the project: None; (d) the candidates, or the
-    /// calls, disagree: Undecided.
+    /// Step 2.3c: the return every call that binds the receiver agrees on: each binding call settles
+    /// one target by a full link (step 5d, RD-190), and the targets' returns agree. None when a binding
+    /// call does not settle one by a full link (then what applied before applies); Undecided when the
+    /// returns disagree.
     fn binding_return(&self, occurrence: &str) -> Option<ByReturn<'g>> {
         let evidence = self.call_evidence.get(occurrence)?;
         let end = evidence.start_byte + written_receiver(self.label(occurrence))?.len();
@@ -1268,40 +1350,20 @@ impl<'g> Resolver<'g> {
         agreed
     }
 
-    /// Step 2.3c: the declarations the call that binds a receiver may reach, by the rule without
-    /// the return and without a person's choice: its one target, its several targets, or its
-    /// admitted homonyms; above the limit, the declarations of the name (for `T::f`, those of
-    /// `T`). None when it has no candidate in the project.
+    /// Step 2.3c: the declaration the call that binds a receiver reaches, by the rule without the return
+    /// and without a person's choice. None when it does not settle one by a full link.
+    ///
+    /// Step 4b (P5, D4) for a Rust method call, and step 5d (RD-190) for every call in both languages: a
+    /// call binds a type only by a full link: one target, by the type, the receiver, an import or the
+    /// scope, and not production code reaching test code. A link by the name alone (`unique`), homonyms,
+    /// the bodies of a dispatch or a call above the limit give no type: a full link never rests on a
+    /// dashed one (RD-139).
     fn binding_targets(&self, observer: &str, call: &str) -> Option<Vec<&'g str>> {
-        let text = self.label(call);
-        let path: Vec<String> = if self.kind(call) == "call_observed" { self.receiver_types(observer, call) } else { vec![] };
-        let of_path = |found: Vec<&'g str>| -> Vec<&'g str> {
-            if path.is_empty() {
-                return found;
-            }
-            found.into_iter().filter(|t| self.owner_of(t).is_some_and(|(ty, tr)| ty.is_some_and(|t| path.contains(&t)) || tr.is_some_and(|t| path.contains(&t)))).collect()
-        };
-        // Step 4b (P5, D4): a Rust method call binds a type only by a full link: one target, by the type,
-        // the receiver, an import or the scope, and not production code reaching test code.
-        if self.kind(call) == "method_call_observed" && self.graph.nodes[observer].language == "rust" {
-            let test = |id: &str| self.graph.nodes.get(id).is_some_and(|n| n.test_criterion.is_some());
-            return match self.resolve(observer, call, None) {
-                Resolution::Linked(how, targets) if targets.len() == 1 && !matches!(how, How::Unique | How::Trait) && (test(observer) || !test(targets[0])) => Some(targets),
-                _ => None,
-            };
+        let test = |id: &str| self.graph.nodes.get(id).is_some_and(|n| n.test_criterion.is_some());
+        match self.resolve(observer, call, None) {
+            Resolution::Linked(how, targets) if targets.len() == 1 && !matches!(how, How::Unique | How::Trait) && (test(observer) || !test(targets[0])) => Some(targets),
+            _ => None,
         }
-        let targets = match self.resolve(observer, call, None) {
-            Resolution::Linked(_, targets) => targets,
-            Resolution::Homonym(targets) => of_path(targets),
-            Resolution::AboveLimit(_) => {
-                let name = call_parts(text)?.1;
-                let by_name = if !path.is_empty() || written_receiver(text).is_some() { &self.methods_by_name } else { &self.functions_by_name };
-                of_path(by_name.get(name.as_str()).cloned().unwrap_or_default())
-            }
-            Resolution::Overrides(targets) => targets,
-            Resolution::NoCandidate | Resolution::OutOfChain | Resolution::RuledOut(_) => vec![],
-        };
-        (!targets.is_empty()).then_some(targets)
     }
 
     /// Step 2.3c: what a declaration's written return gives. None for a declaration that is built,
@@ -1465,6 +1527,12 @@ impl<'g> Resolver<'g> {
     }
 
     /// Whether a dotted name is a module or a package of the project.
+    ///
+    /// The limit of "from outside" (step 5d, RD-188): it means "not found in the analysed folders". In a
+    /// project analysed in part, a module of the project left out of the analysed folders is "from
+    /// outside", and a call to it goes out of the project as a full link, a false one. None in the two
+    /// measured projects; the step of the Polar (RD-187) handles the cut. The test
+    /// `limit_a_package_of_the_project_outside_the_analysed_folders_is_from_outside` shows it.
     fn project_module(&self, from: &str, dotted: &str) -> bool {
         let Some(base) = module_base(from, dotted) else { return false };
         self.module_file(from, dotted).is_some() || self.paths.iter().any(|p| p.starts_with(&format!("{base}/")))
@@ -1997,7 +2065,8 @@ impl<'g> Resolver<'g> {
     /// under `TYPE_CHECKING` does not exist when the code runs; at the module's own level (or a
     /// class body in it) the code runs in order, so only what is bound before counts. Bindings of
     /// which one may not run (`if`, `try`, loops) must agree; otherwise the last one counts (the
-    /// implementation after its `@overload`s). No scope binds it: a builtin, or nothing.
+    /// implementation after its `@overload`s). No scope binds it: a builtin goes out of the project, any
+    /// other name is nothing (step 5d, RD-197).
     fn python_name(&self, path: &str, at: usize, name: &str, depth: usize) -> Scoped<'g> {
         if depth > 3 {
             return Scoped::Undecided;
@@ -2031,7 +2100,12 @@ impl<'g> Resolver<'g> {
                 return Scoped::Undecided;
             }
         }
-        Scoped::Outside(librarian_core::catalog::Basis::Scope)
+        // Step 5d (RD-197): out of the project only a builtin; a name that is not one is no fact.
+        if PYTHON_BUILTINS.contains(&name) {
+            Scoped::Outside(librarian_core::catalog::Basis::Scope)
+        } else {
+            Scoped::Nothing
+        }
     }
 
     /// Step 2.4a: what the live bindings of a name say. `own`: they are the caller's own scope's
@@ -2160,7 +2234,12 @@ impl<'g> Resolver<'g> {
             if let Some(ids) = self.rust_items.get(&(path, module_node, name.to_owned())) {
                 return Scoped::Target(ids[0], How::Scope);
             }
-            return self.rust_bound(path, &here, module, name).unwrap_or(Scoped::Outside(librarian_core::catalog::Basis::Scope));
+            // Step 5d (RD-197): out of the project only a name of the prelude; any other is no fact.
+            return self.rust_bound(path, &here, module, name).unwrap_or(if RUST_PRELUDE.contains(&name) {
+                Scoped::Outside(librarian_core::catalog::Basis::Scope)
+            } else {
+                Scoped::Nothing
+            });
         }
         // A module path: `super::f`, `m::f` (`m` a module of the project, or bound by a `use`).
         // `T::f` is the type's rule.
@@ -2384,7 +2463,6 @@ impl<'g> Resolver<'g> {
     pub fn resolve(&self, caller: &str, occurrence: &str, chosen: Option<&str>) -> Resolution<'g> {
         let all = self.candidates(occurrence);
         let (edges, module, outside) = self.admit(caller, occurrence);
-        let same_named = !all.is_empty() || self.graph.nodes[occurrence].ambiguous_candidates.is_some();
         // Step 2.4b (DEC-43): the receiver's static class, by its chain of bases.
         let chain = self.chain(caller, occurrence, module);
         if let Chain::Overrides(overrides) = &chain {
@@ -2405,11 +2483,12 @@ impl<'g> Resolver<'g> {
         let text = self.label(occurrence);
         let plain = call_parts(text).is_some_and(|(receiver, _)| receiver.is_empty());
         // Step 4 (RD-121): a candidate the scope confirms keeps the scope's label, `import` or `scope`.
-        // Step 4 (RD-123): bound to something outside the project, with a same-named candidate, the
-        // call goes out of the project; a variable of the caller stays a gap.
+        // Step 4 (RD-123): bound to something outside the project, the call goes out of the project; a
+        // variable of the caller stays a gap. Step 5d (RD-188): with or without a same-named candidate.
+    // Step 5d (RD-197): a name no scope binds that is no builtin nor of the prelude stays a gap too.
         match self.scoped(caller, occurrence) {
             Scoped::Nothing => return Resolution::NoCandidate,
-            Scoped::Outside(basis) => return if same_named { Resolution::RuledOut(basis) } else { Resolution::NoCandidate },
+            Scoped::Outside(basis) => return Resolution::RuledOut(basis),
             Scoped::Target(to, how) => return Resolution::Linked(how, vec![to]),
             Scoped::Undecided => {}
         }
@@ -2504,8 +2583,9 @@ impl<'g> Resolver<'g> {
         }
         if edges.is_empty() {
             // Step 4 (RD-123): a receiver bound to an import from outside the project reaches nothing
-            // in it: with a same-named candidate, the call goes out of the project.
-            if outside && !all.is_empty() {
+            // in it: the call goes out of the project. Step 5d (RD-188): with or without a same-named
+            // candidate, and above the limit too.
+            if outside {
                 return Resolution::RuledOut(librarian_core::catalog::Basis::Import);
             }
             return match (all.is_empty(), self.graph.nodes[occurrence].ambiguous_candidates) {

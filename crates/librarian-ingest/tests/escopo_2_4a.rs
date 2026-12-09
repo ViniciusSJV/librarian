@@ -479,8 +479,9 @@ fn python_an_import_from_outside_a_variable_or_a_builtin_rule_the_candidates_out
     // `len` is the builtin, not outro.py's: out of the project, by the scope.
     assert_eq!(how(&s, "usa_builtin", "len"), "out_of_project scope");
     // At the module's level the code runs in order: `tarde` is not bound yet, and no declaration
-    // of the project is the one called (a builtin, or nothing).
-    assert_eq!(how(&s, "ANTES", "tarde"), "out_of_project scope");
+    // of the project is the one called. Step 5d (RD-197, RD-198): it is no builtin, so nothing says
+    // what it is: a gap, no longer out of the project, though the project has a `tarde`.
+    assert_eq!(how(&s, "ANTES", "tarde"), "no_candidate_in_project");
 }
 
 #[test]
@@ -542,8 +543,10 @@ fn rust_what_the_scope_rules_out_and_what_it_does_not_tell() {
     let s = setup();
     // `use std::fs::write`: not outro.rs's `write`. Step 4 (RD-62, RD-123): out of the project, by the import.
     assert_eq!(how(&s, "externo::r_externo", "write"), "out_of_project import");
-    // Not visible from `sem_glob`, and no glob from outside the crate: the prelude, or nothing.
-    assert_eq!(how(&s, "sem_glob::r_invisivel", "livre"), "out_of_project scope");
+    // Not visible from `sem_glob`, and no glob from outside the crate. Step 5d (RD-197, RD-198):
+    // `livre` is not of the prelude, so nothing says what it is: a gap, no longer out of the project,
+    // though the project has a `livre`.
+    assert_eq!(how(&s, "sem_glob::r_invisivel", "livre"), "no_candidate_in_project");
     // A glob from outside the crate may bring it.
     assert_eq!(how(&s, "fora::r_glob_fora", "livre"), "homonym");
     // A closure in a variable: a value, not an item.

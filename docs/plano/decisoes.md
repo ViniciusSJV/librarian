@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-193)
+# Decisões da reestruturação (RD-1 a RD-198)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2266,6 +2266,57 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Recusadas:** B (sem o sorteio, só com a conferência por raiz: nenhuma afirmação nova passaria pelos olhos do usuário); C (um sorteio maior, ex.: 40 no Healthchecks: mais trabalho, sem risco que o peça além da conferência por raiz).
 
 **Onde entra no repositório:** `docs/plano/spec-05d-endurecer-a-certeza.md` (o nome, as paradas, a conferência, o critério de pronto); `docs/plano/PLANO.md` (o 5d); `docs/plano/00-estado.md`; `docs/reports/documentacao-5d/`.
+
+## RD-194
+
+**A conferência do executor no portão (DEC-40, só registro) passa a ler também a lista `out_of_project` da resposta (usuário, 09/12/2026: passo 5d, Parada 1, alternativa B, com condição):**
+
+- Antes, `tools/precisao/portao.js:294` procurava a chamada só em `links` e `unresolved` da resposta do executor; com a RD-188, HC-95, HC-96 e HC-97 passaram a sair em `out_of_project` (`crates/librarian-ingest/src/graph/v2.rs:648-661`), e o registro dizia "não mostra" sobre uma chamada que a resposta mostra. É só registro: não muda o veredito.
+- **Condição (usuário):** rodar o portão antes e depois e mostrar que só o registro do executor muda. Feito na Parada 2: os dois APROVADO; diferem só os executores de HC-95 (`Command.__init__`, `sendalerts.py:61`), HC-96 (`CreateHelper.__init__`, `webauthn.py:18`) e HC-97 (`GetHelper.__init__`, `webauthn.py:53`), de "não mostra" a "mostra"; veredito, categorias (171 + 70), os 162 níveis, os 26 fatos, o `used_by` e a amostra de usos iguais.
+- **Recusada:** A (deixar como está e explicar no relatório: o portão continuaria dizendo "não mostra" sobre uma chamada que a resposta mostra).
+
+**Onde entra no repositório:** `tools/precisao/portao.js` (a linha 294, com o comentário); `docs/reports/passo-05d/parada-2.md`.
+
+## RD-195
+
+**No `T::f` do Rust, o tipo de fora só é descartado quando colide com um tipo do projeto de mesmo nome: a versão da sessão, não a do protótipo (usuário, 09/12/2026: passo 5d, Parada 1; o desenho do `T::f`):**
+
+- **Leitura da RD-191 para o `T::f`:** o `T` é descartado quando o escopo diz `Outside` e o projeto tem um tipo com esse nome. Um tipo de fora que não colide (`Vec::new()`, `String::from(…)`) não aponta para nada do projeto e continua afastando um método do projeto que não lhe pertence (`fits`; `type_rules_out`); descartá-lo poderia transformar uma linha cheia certa "para fora pelo tipo" numa tracejada `unique`. O que a RD-191 combate é a colisão de nomes.
+- **Medido** (`docs/reports/passo-05d/parada-1.md`, seção 2.5): sem efeito nos dois projetos.
+- **Pedido e feito:** a leitura escrita na spec; o teste `a_type_from_outside_that_no_type_of_the_project_has_still_rules_out_rust` (`certeza_5d.rs`), com `Vec::new()` continuando `out:type`.
+- **Recusada:** a versão do protótipo (descartar o `T` sempre que o escopo diz `Outside`: perderia a informação que afasta métodos do projeto, sem caso que o peça).
+
+**Onde entra no repositório:** a spec do 5d; `crates/librarian-ingest` (`resolve.rs` e o teste); `docs/reports/passo-05d/`.
+
+## RD-196
+
+**A chamada a um nome de acesso dinâmico (`getattr`, `hasattr`, `setattr`, `delattr`) sai para fora do projeto pela RD-188, e o aviso `DYNAMIC_ACCESS` (RD-164) continua ao lado (usuário, 09/12/2026: passo 5d, Parada 2, alternativa A, com condição):**
+
+- Em `getattr(obj, "nome")` há duas coisas: a chamada ao `getattr`, um builtin, que a regra sabe ser de fora (`basis` `scope`); e o que ele busca, que pode ser do projeto e que a regra não vê (o `DYNAMIC_ACCESS`). O teste do 5b (`declaracoes_5b.rs:162`) esperava a chamada em "não achei no projeto"; foi ajustado.
+- **Condição (usuário):** o teste confere as duas coisas na mesma ocorrência; se o aviso sumir em qualquer lugar, parar. Feito: `declaracoes_5b.rs:159-167`; os três `DYNAMIC_ACCESS` presentes; o aviso sai igual nos dois ramos (`v2.rs:661`, `:672`). No Healthchecks, as 12 chamadas (6 `getattr`, 4 `hasattr`, 2 `setattr`) passaram de lacuna a "para fora", nenhuma virou ligação. `setattr` e `delattr` não têm teste no 5b.
+- **Recusada:** B (os quatro nomes viram exceção e continuam lacuna: o mesmo conhecimento daria respostas diferentes, contra a RD-188).
+
+**Onde entra no repositório:** `crates/librarian-ingest/tests/declaracoes_5b.rs`; `docs/reports/passo-05d/parada-2.md`.
+
+## RD-197
+
+**Só sai "para fora" por `basis` `scope` um nome da lista fixa da linguagem (os builtins do Python; o prelúdio do Rust); um nome que nenhum escopo liga e que não está na lista continua lacuna `NO_CANDIDATE_IN_PROJECT` (usuário, 09/12/2026: passo 5d, Parada 2, alternativa B, com condições):**
+
+- **Achado na Parada 2:** a regra tratava "nenhum escopo liga o nome" como "builtin ou nada" (`resolve.rs:2059`), e com a RD-188 um nome inexistente (`missing_helper(flip)` do G3, `g3.rs:147-161`, que no Python daria `NameError`) sairia "para fora", sem distinção de um builtin. O G3 existe para impedir "é de fora" quando o dado não diz. **Motivo:** ler um fato escrito (a lista da linguagem) em vez de deduzir pela ausência (RD-76, RD-164); a RD-188 foi aprovada como "builtin ou prelúdio".
+- **Condições (usuário):** (1) as listas de uma fonte com versão fixa, citada no código; um nome fora da lista cai em lacuna, o lado seguro; (2) medir de novo nos dois projetos e mostrar que a resposta não muda. Feito: `PYTHON_BUILTINS` e `RUST_PRELUDE` em `resolve.rs:120-158`; a medição idêntica byte a byte nos dois projetos; o portão APROVADO com as mesmas 10; o G3 não muda. Conferências antes do validado (usuário): a página da documentação do Python 3.13.18 (`exceptions.html`) existe, e os 11 nomes que tinham vindo de um resumo da página foram relidos no texto dela, palavra por palavra (de `PendingDeprecationWarning` a `EncodingWarning`, `BaseExceptionGroup` e `ExceptionGroup`); as seções de avisos e de grupos de exceções não têm outra classe. As 10 baterias de tela, a g3 inclusive (o projeto sintético do `missing_helper`), rodadas de novo com o binário da RD-197: todas passam, 945 verificações, sem nova tentativa por CDN.
+- **Recusada:** A (um nome inexistente sairia "para fora" com `basis` `scope`, sem distinção de um builtin: seria deduzir pela ausência).
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs`; a spec do 5d (a linha 69); `docs/reports/passo-05d/parada-2.md`.
+
+## RD-198
+
+**A RD-197 alcança a RD-123: o nome que nenhum escopo liga, fora da lista da linguagem, com declaração de mesmo nome no projeto, vira lacuna (usuário, 09/12/2026: passo 5d, Parada 2, alternativa A):**
+
+- Desde o passo 4 (RD-123), esse nome saía "para fora". Com a RD-197, a mesma regra para todos: um homônimo no projeto não diz de onde vem o nome; a resposta não pode depender de coincidência de nome (RD-188).
+- **Conferência pedida (usuário) e feita:** nenhum dos seis testes ajustados usa nome da lista (`tarde`, `livre`, `escondida`, `da_classe`, `importada`, `gravar`: `escopo_2_4a.rs:484`, `:549`; `escopo_visivel_2_4a.rs:340`, `:346`, `:355`, `:369`; `resolve_forma.rs:404-406`). O builtin com declaração de mesmo nome (`drop(Guard)`, `resolve_forma.rs:411-412`) continua "para fora". Nos dois projetos, nenhum caso.
+- **Recusada:** B (a RD-197 só sem declaração de mesmo nome: a resposta voltaria a depender de coincidência de nome, contra a RD-188).
+
+**Onde entra no repositório:** os testes citados; a spec do 5d; `docs/reports/passo-05d/parada-2.md`.
 
 ---
 
