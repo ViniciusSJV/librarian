@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 04/12/2026 (passo 5c concluído; fecha com o CI verde, RD-120; com ele, o passo 5 inteiro).
+**Atualizado em:** 09/12/2026 (documentação 5d: a spec do passo 5d e o passo 5e no PLANO; o passo 5c fechado com o CI verde).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 186**, em [decisoes.md](decisoes.md) (RD-1 a RD-186; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 193**, em [decisoes.md](decisoes.md) (RD-1 a RD-193; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -111,7 +111,7 @@
   - **Conferido:** 9 casos forçados (`docs/reports/baterias-2/dados/testa-elk.log`); 10 rodadas isoladas seguidas sem falha na 2.4a, na 2.4c e na 2.4d-0, uma nas outras 7; 945 verificações; 8 novas tentativas, todas pelo ELK, resolvidas na 2ª abertura; a `.studio` original inalterada.
   - **A correção ao adendo do 5a** (cada variante da 2.4a abre a sua própria página) fica no relatório deste passo, seção 5.
 
-- **Passo 5c, o lado da resposta: concluído em 04/12/2026**; fecha com o CI verde em Ubuntu e Windows (RD-120) ([spec-05](spec-05-lacunas-e-selos.md), seção "Divisão"). Relatórios [parada-1.md](../reports/passo-05c/parada-1.md) (o mapa, o schema e as decisões D1 a D10) e [parada-2.md](../reports/passo-05c/parada-2.md) (o código, as conferências e o fechamento); decisões RD-172 a RD-186. Fontes do portão `3f5d1db3…` (243 arquivos; entrou o `docs/reports/passo-05c/dados/answer-world-chain.v0.json`, que um teste embute). **Com ele, o passo 5 inteiro está concluído.**
+- **Passo 5c, o lado da resposta: fechado em 04/12/2026**, com o CI verde em Ubuntu e Windows (`d1f0905`, run `47257509390`: os jobs `test (ubuntu-latest)` e `test (windows-latest)` `completed`/`success`, conferidos em 09/12/2026; RD-120); com ele, o passo 5 inteiro ([spec-05](spec-05-lacunas-e-selos.md), seção "Divisão"). Relatórios [parada-1.md](../reports/passo-05c/parada-1.md) (o mapa, o schema e as decisões D1 a D10) e [parada-2.md](../reports/passo-05c/parada-2.md) (o código, as conferências e o fechamento); decisões RD-172 a RD-186. Fontes do portão `3f5d1db3…` (243 arquivos; entrou o `docs/reports/passo-05c/dados/answer-world-chain.v0.json`, que um teste embute). **Com ele, o passo 5 inteiro está concluído.**
   - **A resposta `librarian/answer/v0`** ([contrato/answer-v0.schema.json](contrato/answer-v0.schema.json), conferido pelo ajv no modo estrito, RD-181): `answer_schema` no lugar de `schema_version` (RD-174), `model` e `answer_permissions` declarados (RD-175), `GAP` no lugar de `LACUNA` (RD-173), sem `patch` (RD-182). As respostas antigas são recusadas com `INVALID_RESPONSE_SCHEMA`; as reais dos testes ficam como o modelo escreveu e são convertidas em memória (RD-179).
   - **O portão de claims** dá `report.refusals` e `adjustments` como entradas do catálogo (RD-178), e grava as permissões declaradas e as usadas, sem recusar a diferença (RD-175). O CLI `claims check` roda o `resolve` como o studio (RD-184).
   - **As permissões vêm em cada pergunta** (`answer_permissions` em `/api/ask`, `/api/gathered-question` e `/api/continue`; ausente é nenhuma), e o projeto não as guarda mais (RD-176). O modo (Localizar ou Melhorar) é da página, só em memória.
@@ -121,11 +121,16 @@
   - **O CI** passa a usar `actions/checkout@v6` (RD-172).
   - **Conferido:** `cargo test --workspace --locked` saída 0 (552 passam, 1 ignorado); o portão **APROVADO**, sem nenhuma mudança de categoria e sem regravar a linha de base; as 10 baterias com uma rodada isolada sem falha (945 verificações); a sonda de tela das perguntas (`docs/reports/passo-05c/dados/sonda-perguntas.js`, 17 de 17); a `.studio` original inalterada (Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `facts.jsonl` `57a5546d…`); 79 avisos no binário do studio, os mesmos do HEAD.
 
+- **Documentação 5d: 09/12/2026** (RD-156). Relatórios [parada-1.md](../reports/documentacao-5d/parada-1.md) (as cinco perguntas medidas, com um protótipo de cada opção e o portão com as escolhas ligadas: **APROVADO**, as 10 mudanças previstas no Healthchecks e nenhuma no ray tracer) e [parada-2.md](../reports/documentacao-5d/parada-2.md) (a escrita). Nada de código, fixtures, linha de base ou `.studio` original mudou (Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`).
+  - **A [spec-05d](spec-05d-endurecer-a-certeza.md)** e as decisões RD-188 a RD-193: a opção C ampla (o que o escopo liga a fora vira linha cheia para fora, haja ou não nome igual no projeto, e também o receptor importado de fora; com o limite do projeto analisado em parte escrito e testado); o receptor com chamada ou índice não é decidido pelo primeiro nome; o tipo pelo retorno só de uma linha cheia, nas duas linguagens; o tipo escrito pelo escopo; o P1 fica, com o limite escrito.
+  - **O passo 5e** (RD-187): o servidor do Polar como terceiro projeto de teste, entre o 5d e o 6; o 6 passa a depender dele. A spec é de outra sessão, com as condições das RD-188 a RD-190 (o recorte; o custo de alcance das chamadas encadeadas; as linhas cheias pelo retorno de uma tracejada).
+
 ## Próximo trabalho
 
-1. **Uma sessão curta de documentação para a spec do passo 5d, "endurecer a certeza"** (RD-156; [PLANO](PLANO.md)), com autorização do usuário.
+1. **O passo 5d, "endurecer a certeza"** ([spec-05d](spec-05d-endurecer-a-certeza.md); RD-156, RD-188 a RD-193), com autorização do usuário.
+2. **Uma sessão de documentação para a spec do passo 5e, o servidor do Polar** (RD-187; [PLANO](PLANO.md)), com autorização do usuário. O Polar não foi clonado nem instalado.
 
-Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias, 5c → 5d ("endurecer a certeza") → 6 → 7 → 8 ([PLANO](PLANO.md)).
+Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias, 5c → 5d ("endurecer a certeza") → 5e (o Polar) → 6 → 7 → 8 ([PLANO](PLANO.md)).
 
 ## Para acompanhar
 

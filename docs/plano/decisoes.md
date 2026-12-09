@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-186)
+# Decisões da reestruturação (RD-1 a RD-193)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2174,6 +2174,98 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - Fica como exceção justificada no `grep` de português, como os prefixos da RD-161.
 
 **Onde entra no repositório:** `docs/reports/passo-05c/parada-2.md`, seção 6 (commit que fecha o passo 5c).
+
+## RD-187
+
+**Um terceiro projeto de teste, depois do 5d e antes do 6: o servidor do Polar (usuário, 04/12/2026: alternativa A; projeto escolhido: Polar):**
+
+- Um passo pequeno próprio, entre o 5d e o 6, mapeia um terceiro projeto: Python com FastAPI (onde a ligação é mais incerta: despacho dinâmico, `Depends`; é o tipo de sistema que uma empresa vai trazer; as perguntas 1 a 3 do 5d vêm do Python). Um segundo projeto Rust fica para depois.
+- **O projeto:** Polar (github.com/polarsource/polar, plataforma de cobrança), só o `server/`, num commit fixo (o repositório é ativo). Motivo: produto real; desenho em camadas por módulo (`endpoints.py` → `service.py`, singleton → `repository.py`, SQLAlchemy; `schemas.py`, Pydantic; `tasks.py`), com `Depends` e singletons, o caso típico de empresa; o CI exige checagem de tipos, o que ajuda o gabarito de tipos. Se a medição mostrar que é grande demais para o gabarito, recortar módulos (ex.: cobrança e assinaturas), sem trocar de projeto.
+- **Recusados como projeto:** Dispatch (Netflix; arquivado em 03/09/2025; plugins com muito despacho dinâmico; código parado e menos parecido com o de uma empresa de hoje); full-stack-fastapi-template (pequeno demais para testar a regra).
+- **Motivo do lugar:** o passo 6 guarda os vereditos como imutáveis (RD-52, RD-156); um erro de regra que só um terceiro projeto mostraria sai mais barato antes do 6 do que depois (recalcular e reconferir).
+- **Com as lições já anotadas para um projeto novo:** gabarito de tipos desde o início (não só a amostra); amostra com estratos sorteados, inclusive de despacho e de injeção (`Depends`), e não só com as chamadas que o passo mudou; o conhecimento do framework separado das regras da linguagem (perfil plugável, como o do Django).
+- **Recusadas como lugar:** (B) medir o terceiro projeto dentro do 5d, que mistura dois objetivos e deixa o 5d mais pesado; (C) só depois do passo 8, com o risco de achar erro de regra depois dos vereditos guardados.
+- **A fechar:** o commit do Polar; o tamanho e o recorte (medidos na Parada 1 do passo); se o passo precisa de um perfil do FastAPI (os perfis de framework estão congelados até o 8; sem perfil, a ligação do `Depends` deve sair como lacuna, a conferir); a spec.
+- **Fechado na documentação 5d (usuário, 09/12/2026):** o nome do passo, 5e.
+
+**Onde entra no repositório:** `docs/plano/PLANO.md` (o passo novo entre o 5d e o 6; o 6 passa a depender dele); `docs/plano/00-estado.md` (ordem); a spec do passo novo (sessão própria); a spec do 5d (só a menção, nas dependências).
+
+## RD-188
+
+**A opção C ampla: a chamada que o escopo liga a algo de fora vira linha cheia para fora, haja ou não nome igual no projeto (usuário, 09/12/2026: D1 da documentação do 5d, alternativa C, com condição):**
+
+- Entram as três classes medidas (`docs/reports/documentacao-5d/parada-1.md`, seção 1.1):
+  - o nome simples ligado a um import de fora (Healthchecks 2.356; ray tracer 8, `use` de fora);
+  - o nome simples que nenhum escopo liga, builtin ou prelúdio (Healthchecks 705; ray tracer 16);
+  - o receptor importado de fora sem nome igual (Healthchecks 1.285) e acima do teto (Healthchecks 1, HC-169).
+
+  Total: 4.347 no Healthchecks (4.298 com a B1 da RD-189) e 24 no ray tracer. Com o `basis` `import` ou `scope`. Motivo: o mesmo conhecimento dá a mesma resposta, haja ou não coincidência de nome no projeto.
+- Medido com o protótipo: na amostra, +8 `fora_certa` (com a B1); `link_falso` não sobe; nenhuma `correta` cai; a origem de todos os imports conferida pela lista completa das raízes (nenhuma do projeto, nenhum import relativo).
+- **Condição (usuário):** a regra decide "de fora" quando não acha o módulo nas pastas analisadas (`resolve.rs:1454-1473`). Num projeto analisado em parte, uma chamada para um módulo do próprio projeto fora do recorte sairia linha cheia para fora, falsa. Por isso: (1) a spec do 5d escreve esse limite e pede um teste que o mostre (um pacote do projeto fora das pastas analisadas); (2) a linha do passo do Polar no PLANO diz que a spec dele trata o recorte: módulo do próprio projeto não analisado sai lacuna, nunca "de fora" (liga com a RD-187).
+- **Também para a spec:** a Parada 1 da implementação explica a diferença de 202 contra 201 linhas cheias tipadas pelo retorno no ray tracer (seção 3.1) antes de o passo 6 guardar os vereditos.
+- **Recusadas:** A (fica lacuna: a mesma chamada sai lacuna ou linha cheia por coincidência de nome); B (C estrita, só o nome simples, 3.061 + 24: deixa de fora o receptor importado de fora, com o mesmo conhecimento).
+
+**Onde entra no repositório:** `docs/plano/spec-05d-endurecer-a-certeza.md` (a regra, o limite, o teste, o critério de pronto, a explicação do 202/201); `docs/plano/PLANO.md` (o 5d; a linha do passo do Polar com o recorte); `docs/reports/documentacao-5d/`.
+
+## RD-189
+
+**O receptor com uma chamada ou um índice deixa de ser decidido pelo primeiro nome (usuário, 09/12/2026: D2 da documentação do 5d, alternativa B1):**
+
+- Em `now().replace(…)` ou `mail.outbox[1].subject`, a regra não conclui mais "de fora" só porque o primeiro nome (`now`, `mail`) é importado de fora (`resolve.rs:1072`, `:1076`); a chamada cai na regra de sempre do `x.m()`. Motivo: a regra adivinhava o que uma função de fora devolve, e a função pode devolver um objeto do projeto (`get_object_or_404(Check, …).ping()`); preferir a regra que lê um fato escrito à que deduz (RD-76, RD-164). Acaba também a incoerência entre `now().replace()` (linha cheia para fora) e `t = now(); t.replace()` (tracejada, `RECEIVER_TYPE_NOT_WRITTEN`).
+- Medido com o protótipo (`parada-1.md`, seção 2): Healthchecks, das 21 linhas cheias para fora de hoje com chamada no receptor, 14 viram tracejada `unique` e 7 viram lacuna; ray tracer 0; a amostra não muda por esta decisão. Com a C da RD-188, 49 chamadas (48 com chamada, 1 com índice) ficam lacuna em vez de linha cheia para fora (HC-11 entre elas).
+- **O custo, registrado na spec:** no Healthchecks, 14 linhas cheias certas (`TimestampSigner().sign(…)`) viram tracejada `unique` com a candidata errada (o `sign` do projeto, `hc/lib/signing.py`) mais "fora do projeto"; com a C, 49 ficam lacuna.
+- **Na linha do passo do Polar no PLANO:** medir quantas chamadas encadeadas a partir de função de fora (ex.: `select(…).where(…)`, `TypeAdapter(…).validate_python(…)`) ficam lacuna por causa desta decisão, para saber o custo de alcance num projeto FastAPI/SQLAlchemy (liga com a RD-187).
+- **Ideia para depois do passo 8, sem RD:** ler o retorno das funções de fora pelos stubs de tipos (typeshed), para recuperar o alcance.
+- **Recusadas:** A (fica como está, com o limite escrito: a regra continuaria adivinhando o retorno de uma função de fora, e o passo 6 guardaria o que sair); B2 (também o receptor com atributo: o risco do `settings` é do Django e hoje só aparece sobre texto; perderia mais 15 linhas cheias certas, `User.objects.get` 12, `os.environ.setdefault` 2, `os.path.join` 1, sem caso que o peça).
+
+**Onde entra no repositório:** `docs/plano/spec-05d-endurecer-a-certeza.md` (a regra, o custo, o critério de pronto); `docs/plano/PLANO.md` (a linha do passo do Polar com a medição do custo de alcance); `docs/reports/documentacao-5d/`.
+
+## RD-190
+
+**O tipo pelo retorno só vale quando a chamada que liga a variável é linha cheia, nas duas linguagens (usuário, 09/12/2026: D3 da documentação do 5d, alternativa B):**
+
+- A trava do passo 4b para o Rust (RD-137, `resolve.rs:1286`) passa a valer para todas as linguagens e formas: o retorno escrito só dá o tipo do receptor quando a chamada que liga a variável é linha cheia (um alvo, pelo tipo, o receptor, o import ou o escopo, e não produção chegando a teste). Motivo: uma linha cheia não pode se apoiar num palpite sem visto (`unique`, homônimos ou acima do teto; `binding_targets`, `resolve.rs:1275-1305`), e o passo 6 a guardaria assim (RD-139).
+- Medido com o protótipo (`parada-1.md`, seção 3): Healthchecks, as 5 de 16 mudam (4 viram tracejada `unique`, `SINGLE_SAME_NAME_CANDIDATE`; `tr.can_accept()` vira `homonym`, `SAME_NAME_CANDIDATES`), nenhum motivo novo no catálogo; ray tracer 0 de 202.
+- **O custo, registrado na spec:** HC-107 e HC-110 passam de `correta` a `ambigua` (o alvo certo continua entre as candidatas).
+- **Na linha do passo do Polar no PLANO:** medir quantas linhas cheias deixam de sair porque o tipo vem do retorno de uma chamada tracejada (liga com a RD-187).
+- **Ideia, sem RD:** a opção C (a ligação registra de qual tracejada depende, e o percurso a segue quando ela tiver visto), a reabrir só se o Polar mostrar muitos casos.
+- **Recusadas:** A (ficam linhas cheias: certas hoje, mas apoiadas numa tracejada sem visto, e o passo 6 as guardaria assim); C (a dependência registrada: campo novo no veredito guardado e no contrato, versão nova, sem caso que o peça hoje).
+
+**Onde entra no repositório:** `docs/plano/spec-05d-endurecer-a-certeza.md` (a regra, o custo, o critério de pronto); `docs/plano/PLANO.md` (a linha do passo do Polar com a medição); `docs/reports/documentacao-5d/`.
+
+## RD-191
+
+**O escopo descarta o tipo achado pelo nome quando diz que o nome é de fora (Rust) ou não o liga à classe (Python) (usuário, 09/12/2026: D4 da documentação do 5d, alternativa B):**
+
+- O tipo escrito do receptor não vira mais a declaração do projeto de mesmo nome quando o escopo diz que o nome é de fora (Rust; `resolve.rs:779`, `:792`, `:811`) ou, no Python, sempre que o escopo não liga o nome à classe (`written_class`, `:1146`; não só quando diz "de fora"). Quando o escopo não decide (Rust), fica o nome, como hoje. Motivo: dois tipos com o mesmo nome, um de fora e um do projeto (RD-142); o risco existe também no Python, achado na documentação do 5d.
+- Medido com o protótipo (`parada-1.md`, seção 4): 0 mudanças nos dois projetos; a amostra não muda. Fecha 4 casos errados pelo nome no Healthchecks, nenhum ligado hoje: `a.add(…)` e `a.notify(…)` com `a = apprise.Apprise()` contra a classe `Apprise` do projeto (`hc/integrations/apprise/transport.py:16`, `:28`, `:34`; hoje acima do teto, a um método único de uma linha cheia falsa), `data.encode()` (`hc/lib/curl.py:172`, alias local) e `project.save()` (`apps.get_model`, `hc/accounts/migrations/0018_auto_20190112_1426.py:21`).
+- **Para a spec:** escrever a diferença do Python (o nome é descartado sempre que o escopo não liga à classe); os testes com um tipo de fora de mesmo nome nas duas linguagens. Pesa no Polar, onde tipos de fora com nomes repetidos no projeto devem ser comuns.
+- **Recusadas:** A (fica como está, com o limite escrito: o caso `apprise` ficaria a um método único de uma linha cheia falsa, e o passo 6 a guardaria); C (só pelo escopo: caem 5 ligações certas do Rust, RT-23 e RT-54 deixam de ser `correta`, a não ser que o escopo aprenda a ler `crate::a::T`; trabalho sem caso que o peça).
+
+**Onde entra no repositório:** `docs/plano/spec-05d-endurecer-a-certeza.md` (a regra, os testes, o critério de pronto); `docs/reports/documentacao-5d/`.
+
+## RD-192
+
+**O limite do P1 fica como está, escrito e testado (usuário, 09/12/2026: D5 da documentação do 5d, alternativa A):**
+
+- No Rust, o método próprio de um tipo de fora ganha do método de um trait do projeto implementado para ele (`impl MeuTrait for f64`), e a regra não conhece os métodos da `std` (RD-144; `path_types`, `resolve.rs:814`). O limite fica escrito na spec e no código, com o teste do passo 4b (`crates/librarian-ingest/tests/tipo_escrito_4b.rs:40-45`).
+- Medido (`parada-1.md`, seção 5): o único caso possível é `impl Equivalence<f64> for f64` (`src/equivalent.rs:11`), com `equivalent` e `not_equivalent`, que o `f64` não tem; 0 colisões; o P1 dá 43 linhas cheias, todas certas. O Healthchecks e o Polar são Python.
+- Reavaliar num segundo projeto Rust.
+- **Recusadas:** B (a lista dos métodos próprios dos tipos primitivos, tirada da documentação da `std` de uma versão fixa: pede uma fonte de fora, talvez ferramenta nova, o `rustdoc` em JSON, e uma régua para ela, sem caso que o peça); C (o P1 vira tracejada: caem as 43 linhas cheias, inclusive as da verdade validada que o 4b levou a `correta`; o portão reprovaria).
+
+**Onde entra no repositório:** `docs/plano/spec-05d-endurecer-a-certeza.md` (o limite e o teste); `docs/reports/documentacao-5d/`.
+
+## RD-193
+
+**O passo 5d: o nome, as paradas e a conferência fora da verdade (usuário, 09/12/2026: D6 da documentação do 5d, alternativa A):**
+
+- **Nome:** "5d", sem renumerar; a spec em `docs/plano/spec-05d-endurecer-a-certeza.md`.
+- **Parada 1 da implementação (a previsão):** as escolhas das RD-188 a RD-192 no código, medidas nos dois projetos contra o código de hoje, com a lista de cada mudança; a previsão do portão (`tools/precisao/previsao-passo-05d.json`); a explicação do 202 contra 201 (RD-188); a conferência fora da verdade validada: um sorteio de 20 no Healthchecks (8 por import, 6 pelo receptor de fora, 6 builtins) e as 24 do ray tracer inteiras, conferidas pelo usuário, sem entrar nas fixtures (RD-57). O sorteio com semente fixa, registrada no relatório (condição do usuário).
+- **Parada 2 da implementação (o código):** a regra, os testes de cada pergunta (inclusive o teste do pacote fora das pastas analisadas, da RD-188, e os limites que ficam), o portão com a previsão, as baterias de tela e o relatório comparando o medido com o previsto. Para antes do commit; a linha de base só é regravada no fechamento, com a aprovação do usuário.
+- **Motivo do sorteio:** a conferência por raiz de import e nome de builtin já cobre as 4.371 afirmações novas de "vai para fora"; o sorteio é barato e põe os olhos do usuário sobre elas antes de o passo 6 as guardar.
+- **Recusadas:** B (sem o sorteio, só com a conferência por raiz: nenhuma afirmação nova passaria pelos olhos do usuário); C (um sorteio maior, ex.: 40 no Healthchecks: mais trabalho, sem risco que o peça além da conferência por raiz).
+
+**Onde entra no repositório:** `docs/plano/spec-05d-endurecer-a-certeza.md` (o nome, as paradas, a conferência, o critério de pronto); `docs/plano/PLANO.md` (o 5d); `docs/plano/00-estado.md`; `docs/reports/documentacao-5d/`.
 
 ---
 

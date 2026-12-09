@@ -124,8 +124,9 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 4b | O tipo escrito no código vira linha cheia | Ler a etiqueta escrita na lombada | feito |
 | 5a | Os formatos gravados sem texto para o modelo; arquivo não lido declarado; fatos de agente marcados | Rótulos honestos em cada entrega | feito |
 | 5b | O que não vê, declarado nas rotas: macros, acesso dinâmico, por que uma chamada não tem ligação, o limite de nós; selos em cada nó e ligação | Avisar o que ficou fora da estante | feito |
-| 5c | A resposta por contrato | Conferir o formulário de volta | planejado |
+| 5c | A resposta por contrato | Conferir o formulário de volta | feito |
 | 5d | Endurecer a certeza: as cinco perguntas que ficaram abertas | Rever as etiquetas duvidosas antes de passar a tinta | planejado |
+| 5e | Um terceiro projeto de teste: o servidor do Polar (Python, FastAPI) | Testar o catálogo num terceiro acervo antes de passar a tinta | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
 | 7 | Percurso e entrega pelo contrato | Entregar o pacote pelo formulário | planejado |
 | 8 | Uma página simples para buscar e dar o visto | O balcão de consulta | planejado |

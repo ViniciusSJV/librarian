@@ -120,8 +120,9 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 4b | A type written in the code becomes a full line | Read the label on the spine | done |
 | 5a | Recorded formats with no text for the model; unread files declared; agent-approved facts marked | Honest labels on every delivery | done |
 | 5b | What it does not see, declared on the routes: macros, dynamic access, why a call has no link, the node limit; seals on every node and link | Say what was left off the shelf | done |
-| 5c | The answer by contract | Check the form that comes back | planned |
+| 5c | The answer by contract | Check the form that comes back | done |
 | 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | planned |
+| 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third collection before inking it | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
 | 8 | A simple page to search and give reviews | The reference desk | planned |
