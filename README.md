@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/librarian-cover-pt-BR.jpg" alt="Librarian cover: Graph Engine tests without explaining, Evidence Builder organizes and selects, agents interpret outside the core" width="100%">
+  <img src="docs/img/cover/cover.png" alt="Librarian cover: Graph Engine tests without explaining, Evidence Builder organizes and selects, agents interpret outside the core" width="100%">
 </p>
 <h1 align="center">Librarian</h1>
  
