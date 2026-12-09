@@ -4,7 +4,7 @@
 <h1 align="center">Librarian</h1>
  
 <p align="center">
-  <em>Condensing facts out of vapors of nuance.</em>
+  <em>Condensing the facts from vapors of nuances.</em>
 </p>
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-111111?style=flat-square" alt="License: Apache-2.0"></a>
