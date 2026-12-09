@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-198)
+# Decisões da reestruturação (RD-1 a RD-210)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2319,6 +2319,142 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 **Onde entra no repositório:** os testes citados; a spec do 5d; `docs/reports/passo-05d/parada-2.md`.
 
 ---
+
+## RD-199
+
+**O commit do Polar e a lista do Python (usuário, 09/12/2026: documentação 5e, D1, alternativa A, recomendada pela sessão e pelo Claude):**
+
+- O commit fixo do Polar é `d15f7e7beb7d6e825d39fc576b6a1983dde3031d` (o que está em produção, tags `deployed/backend-production` e `-sandbox`; workflow Server verde, com o mypy). Só `server/`.
+- A lista dos builtins (RD-197, Python 3.13.18) fica; a spec registra que os nomes são os mesmos da documentação do 3.14.11 (`requires-python = ">=3.14"`).
+- **Condição (Claude, aceita):** a comparação foi feita lendo a documentação, não por inventário do módulo `builtins`. Quando o Python 3.14 for instalado (RD-206), refazer o inventário como no 5d.
+- **Recusada:** B (um commit mais antigo; não há tag de versão do servidor).
+
+**Onde entra no repositório:** `docs/plano/spec-05e-polar.md`; `docs/reports/documentacao-5e/`.
+
+## RD-200
+
+**O recorte do Polar: o D, mais os módulos das subclasses do `InvoiceGenerator` (usuário, 09/12/2026: documentação 5e, D2, depois da medição da seção 12; recomendação da sessão e do Claude):**
+
+- O servidor inteiro (130.675 chamadas, grafo de 1,8 GB) e o recorte de produção (562 MB) ficam fora: o portão não lê grafo acima de cerca de 512 MB (`tools/precisao/lib.js:80`).
+- O recorte é o D: cobrança e assinaturas (`subscription`, `billing_entry`, `billing_interval`, `order`, `invoice`, com os testes) mais `polar/models`, `polar/kit` e `polar/worker` (259 fontes, 16.896 chamadas, 18,0 s, grafo de 220 MB; o `loadGraph` lê em 0,6 s).
+- **Mais (Claude, aceito):** os módulos onde moram o `ReceiptGenerator` e o `CreditNoteGenerator`, se forem pequenos, para tirar da amostra as 3 linhas cheias falsas conhecidas (`self.set_metadata()` e afins, `polar/invoice/generator.py:620`, `:658`, `:660`). Medir antes: o grafo continua abaixo de cerca de 400 MB e as 3 deixam de ser linha cheia.
+- **Recusados:** C (os modelos fora; quase todo receptor tipado por eles vira lacuna); C + `polar/models`; crescer com `product`, `reducer`, `event` e `meter` (as falsas de `polar.*` viram lacuna pela R1 de qualquer jeito).
+- **Para acompanhar (Claude, aceito):** o tamanho do grafo e o tempo do `/api/calls` (5 a 8 s) num projeto do porte do Polar inteiro, no `00-estado.md`, para os passos 6 e 7.
+
+**Onde entra no repositório:** spec do 5e; `00-estado.md`.
+
+## RD-201
+
+**Como a regra sabe que um módulo é do projeto e ficou fora do recorte (usuário, 09/12/2026: documentação 5e, D3, R1 com R2 e motivo (a), recomendados pela sessão e pelo Claude):**
+
+- **R1:** um import cuja primeira parte é a de um caminho analisado é do projeto, mesmo sem o arquivo.
+- **R2:** a pessoa declara as raízes dos pacotes do projeto (campo novo nas `Settings`, gravado no run, para a regra ler o mesmo que a edição). Motivo: a condição da RD-188 é "nunca de fora", e a R1 sozinha deixa escapar pacotes do workspace sem pasta analisada (`polar_currency`, `polar_sdk`).
+- Uma raiz que não se sabe do projeto continua decidida como hoje.
+- **O motivo da lacuna:** `NO_CANDIDATE_IN_PROJECT`, com o detalhe "módulo do projeto fora das pastas analisadas"; o contrato não muda. Um id próprio (ex.: `MODULE_NOT_ANALYSED`) fica anotado para a versão nova do contrato.
+- A spec diz se o campo novo no run regrava alguma fixture, e se a R1 pega as 47 "para fora" falsas que vêm do receptor no recorte D (ex.: `super().__init__` de uma base fora do recorte).
+- **Recusadas:** R3 (`pyproject.toml`, um leitor de empacotamento por ecossistema); R4 (o disco fora das `inputs`, formato novo da edição).
+
+**Onde entra no repositório:** spec do 5e; `crates/librarian-ingest/src/resolve.rs` (`module_file`, `project_module`); `crates/librarian-studio/src/store.rs` (`Settings`), no passo 5e.
+
+## RD-202
+
+**O pacote de fora com o nome de uma pasta do projeto (usuário, 09/12/2026: documentação 5e, D4, alternativa A, com condição do Claude):**
+
+- O recurso "a única fonte que termina assim" (`resolve.rs:1524-1526`) passa a valer só para uma raiz que a regra sabe ser do projeto (RD-201) ou para o layout `…/src/<módulo>/`. Corrige as 11 linhas cheias falsas (`jwt.decode`/`encode` ligados a `polar/kit/jwt.py`; `logfire.instrument_*` a `polar/logfire.py`) e cerca de 10,7 mil chamadas que saíam lacuna ou tracejada em vez de "para fora" (`sqlalchemy`, `fastapi`, `json`, `math`, `jwt`, `logfire`). No Healthchecks, 1 chamada (`hc/lib/html.py:76`, fora das fixtures). No recorte D, o achado aparece (1.175 lacunas do `sqlalchemy` e a linha cheia falsa de `polar/kit/jwt.py:77`).
+- **Condição (Claude, aceita):** o layout `src/` vale só quando o caminho é `…/src/` seguido do módulo inteiro, a partir do primeiro nome (`src/fastapi/` sim; `packages/sdk/src/polar_sdk/integrations/fastapi/` não). Sem isso, o `fastapi` continua tomado pelo arquivo do SDK. Um teste com esse caso.
+- **Conferido no fonte pelo usuário (09/12/2026):** `polar/kit/jwt.py:6` `import jwt`, `:106` `async def decode`, `:77` `return jwt.decode(…)` sem `await` (o PyJWT, não a função do projeto).
+- Entra no 5e, com previsão do portão e testes (um pacote de fora com o nome de um subpacote do projeto).
+- **Recusadas:** B (tirar o recurso: `polar_sdk` e `polar_currency` virariam "de fora" falsos); C (deixar como está: o passo 6 guardaria linhas cheias falsas).
+
+**Onde entra no repositório:** spec do 5e; `resolve.rs`, no passo 5e.
+
+## RD-203
+
+**O `Depends` e os decorators do framework, sem perfil (usuário, 09/12/2026: documentação 5e, D5, alternativa A, com condição do Claude):**
+
+- No 5e, sem perfil do FastAPI (RD-27): corrigida a RD-202, a chamada `Depends(…)` sai linha cheia para fora; a injeção (o FastAPI chama `get_db_session`), a função de rota sem chamador e o ator chamado por texto (`enqueue_job("ator")`) continuam sem aparecer, e a spec escreve esse limite.
+- **Condição (Claude, aceita):** silêncio é pior que lacuna. Entra no PLANO, para o passo 7: emitir o `DECORATOR_NOT_EVALUATED` (já no catálogo e no contrato, `catalog.rs:83`, `delivery-v0.schema.json:72`, e que hoje nenhum código do núcleo emite) nos decorators de fora, e um aviso para "função do projeto passada como valor a algo de fora".
+- A sessão confere antes: se o grafo já guarda "função citada como valor" como algum tipo de relação.
+- **Conferido no fonte pelo usuário (09/12/2026):** `polar/subscription/endpoints.py:88`, `Depends(get_db_read_session)`, a função como valor, sem chamada escrita.
+- **Recusadas:** B no 5e (uma regra nova num passo de medir); C (o perfil do FastAPI, contra a RD-27).
+
+**Onde entra no repositório:** spec do 5e (o limite); `PLANO.md` (passo 7).
+
+## RD-204
+
+**Os singletons de serviço (usuário, 09/12/2026: documentação 5e, D6, alternativa A, com nota do Claude):**
+
+- No 5e fica como está, com o limite escrito: `nome = XService()` no módulo, importado e usado como `x_service.m()`, cai na regra do nome (5.137 chamadas no Polar, 16 linhas cheias, nenhuma falsa).
+- **Nota (Claude, aceita):** é o maior buraco de alcance em código de empresa (o percurso do passo 7 para cedo). A decisão de ler o tipo de uma variável de módulo atribuída uma vez por construtor de classe do projeto, antes ou depois do 6, será tomada com os números do estrato E8 validados pelo usuário. Antes do 6 é mais barato.
+- **Recusada no 5e:** B (a regra nova dentro do 5e).
+
+**Onde entra no repositório:** spec do 5e; `PLANO.md`.
+
+## RD-205
+
+**As RD-189 e RD-190 não reabrem (usuário, 09/12/2026: documentação 5e, D7, recomendação da sessão e do Claude):**
+
+- **RD-190:** 1 linha cheia perdida em 130.675 chamadas, 0 homônimos que concordam no retorno. A dependência registrada (C da D3 do 5d) e os homônimos que concordam no retorno não reabrem.
+- **RD-189:** 2.544 encadeadas a partir de função de fora (3,0% da produção) ficam lacuna ou tracejada, nenhuma falsa. Os stubs (typeshed) continuam para depois do 8.
+
+**Onde entra no repositório:** spec do 5e; `00-estado.md` (sai do "para acompanhar").
+
+## RD-206
+
+**A régua de tipos do Polar (usuário, 09/12/2026: documentação 5e, D8, G1, recomendada pela sessão e pelo Claude):**
+
+- O mypy pelo `tools/precisao/gabarito/tipos_py.py` (a régua de hoje, RD-66), com a configuração do Polar (plugin `pydantic.mypy`), sobre a população inteira do recorte.
+- **O ambiente:** Python 3.14, `uv` e `uv sync --locked`, em `C:\Users\beatl\librarian-gabaritos\venv-polar\`, fora do repositório, instalado no começo do 5e com autorização do usuário.
+- Se o `uv sync` falhar no Windows, a sessão para; a G2 (scip-python no WSL) pede autorização nova.
+- A execução (pede Postgres e Redis) fica de fora.
+- **Recusadas:** G2 como primeira opção; G3 (pyright ou ty por LSP).
+
+**Onde entra no repositório:** spec do 5e.
+
+## RD-207
+
+**A amostra do Polar (usuário, 09/12/2026: documentação 5e, D9, alternativa A):**
+
+- Os 11 estratos da seção 9 de `docs/reports/documentacao-5e/parada-1.md` (E1 a E11, inclusive injeção, despacho, singletons e repositórios e as encadeadas da RD-189), cerca de 200 chamadas, sorteadas pela ocorrência (`occKey`, RD-119) com a semente `20261210`, registrada no relatório, sobre o recorte escolhido (RD-200).
+- **Recusada:** B (cerca de 100).
+
+**Onde entra no repositório:** spec do 5e; o passo da verdade do Polar (RD-208).
+
+## RD-208
+
+**O lugar do Polar no portão e o nome da spec (usuário, 09/12/2026: documentação 5e, D10, alternativa A):**
+
+- No 5e, a mudança na regra (RD-201, RD-202) passa pelo portão de hoje (Healthchecks e ray tracer, com `--previsao` se mudar categoria); o Polar é medido pelo gabarito de tipos como conferência, sem reprovar.
+- A verdade do Polar num passo próprio, 5f, entre o 5e e o 6: o usuário valida a amostra, entram as fixtures `amostra-polar.json`, o portão ganha o terceiro projeto, e a linha de base é regravada com a aprovação dele. O 6 passa a depender do 5f.
+- A spec: `docs/plano/spec-05e-polar.md`.
+- **Recusada:** B (a validação da amostra como última parada do 5e).
+
+**Onde entra no repositório:** `PLANO.md` (o 5f; o 6 depende dele); `00-estado.md`; spec do 5e.
+
+## RD-209
+
+**O despacho por herança numa análise parcial (usuário, 09/12/2026: documentação 5e, achado da seção 12; alternativa A, recomendada pelo Claude):**
+
+- **O achado:** numa análise parcial, a regra diz "uma implementação só" porque não vê as subclasses fora do recorte. No recorte D: 3 linhas cheias falsas (`self.set_metadata()` e afins em `polar/invoice/generator.py:620`, `:658`, `:660`; `ReceiptGenerator` e `CreditNoteGenerator` sobrescrevem fora do recorte) e 23 linhas cheias certas por acaso (`repository.update`/`create` em `polar/subscription/service.py`, ligados a `RepositoryBase`; no projeto inteiro saem tracejadas porque o `CustomerRepository` sobrescreve). As R1 e R2 (RD-201) não resolvem: sabem que um módulo é do projeto, não as classes dentro dele.
+- **A decisão:**
+  1. a spec escreve o limite: numa análise parcial, "uma implementação só" quer dizer "uma nas pastas analisadas" (irmão do limite da RD-188);
+  2. entra no PLANO, para o passo 7, um aviso de "projeto analisado em parte" na entrega, quando as R1 e R2 souberem que há módulos do projeto não lidos, dizendo que o despacho por herança pode ter implementações fora das pastas analisadas;
+  3. no 5f, toda chamada cuja resposta no recorte difere da resposta no Polar inteiro (mesmo arquivo, mesmos bytes, mesmo commit) é marcada artefato do recorte e não entra na verdade.
+- **Recusadas:** B (na análise parcial, método que pode ser sobrescrito nunca sai linha cheia: corta muito alcance e é regra nova num passo de medir); C (só o limite: as 3 falsas iriam à verdade como `link_falso` permanente).
+
+**Onde entra no repositório:** spec do 5e; `PLANO.md` (passo 7 e o 5f).
+
+## RD-210
+
+**Um segundo projeto Rust, grande, depois do 5f e antes do 6, com a verdade validada (usuário, 09/12/2026: chat, opção B):**
+
+- **Por quê:** o Rust só foi testado no ray tracer (2.545 chamadas, escrito pelo usuário, quase sem traits com várias implementações, genéricos, macros como `derive`/`serde`, `async` ou workspace com vários crates). O limite do P1 (RD-192) pede "reavaliar num segundo projeto Rust". O passo 6 guarda os vereditos como imutáveis (RD-52): um erro de regra do Rust achado depois do 6 obriga a recalcular e reconferir.
+- **A forma (B):** igual ao Polar: uma documentação que mede (commit fixo, tamanho, recorte se preciso, a régua do Rust da RD-67, o alcance e as linhas cheias falsas), um passo que corrige o que a medição achar, e um passo de verdade com a amostra validada pelo usuário, as fixtures novas e o portão com o quarto projeto. O 6 passa a depender dele.
+- **O lugar:** depois do 5f e antes do 6.
+- **A fechar:** o projeto (candidatos levantados pelo Claude: ripgrep, o preferido; o próprio Librarian, com o viés de ser do usuário; algo muito `async` e com macros, como o tokio, o teste mais duro); o nome dos passos; a spec.
+- **Recusadas:** A (só medir, sem a verdade validada); C (depois do passo 8, com o risco de achar erro de regra depois dos vereditos guardados).
+
+**Onde entra no repositório:** `docs/plano/PLANO.md` (os passos novos depois do 5f; o 6 depende deles); `docs/plano/00-estado.md` (ordem); a spec (sessão própria).
 
 ## Notas para as specs
 

@@ -121,8 +121,10 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 5a | Recorded formats with no text for the model; unread files declared; agent-approved facts marked | Honest labels on every delivery | done |
 | 5b | What it does not see, declared on the routes: macros, dynamic access, why a call has no link, the node limit; seals on every node and link | Say what was left off the shelf | done |
 | 5c | The answer by contract | Check the form that comes back | done |
-| 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | planned |
+| 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | done |
 | 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third collection before inking it | planned |
+| 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third collection's labels | planned |
+| (to name) | A second, large Rust project, measured, fixed and with its truth validated | Try the catalog on a fourth collection, in another language | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
 | 8 | A simple page to search and give reviews | The reference desk | planned |

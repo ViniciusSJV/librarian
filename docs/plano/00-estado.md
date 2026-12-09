@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 09/12/2026 (documentação 5d: a spec do passo 5d e o passo 5e no PLANO; o passo 5c fechado com o CI verde).
+**Atualizado em:** 09/12/2026 (documentação 5e: a spec do passo 5e, o servidor do Polar, e os passos 5f e do segundo projeto Rust no PLANO; o passo 5d fechado com o CI verde).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 198**, em [decisoes.md](decisoes.md) (RD-1 a RD-198; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 210**, em [decisoes.md](decisoes.md) (RD-1 a RD-210; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -125,24 +125,38 @@
   - **A [spec-05d](spec-05d-endurecer-a-certeza.md)** e as decisões RD-188 a RD-193: a opção C ampla (o que o escopo liga a fora vira linha cheia para fora, haja ou não nome igual no projeto, e também o receptor importado de fora; com o limite do projeto analisado em parte escrito e testado); o receptor com chamada ou índice não é decidido pelo primeiro nome; o tipo pelo retorno só de uma linha cheia, nas duas linguagens; o tipo escrito pelo escopo; o P1 fica, com o limite escrito.
   - **O passo 5e** (RD-187): o servidor do Polar como terceiro projeto de teste, entre o 5d e o 6; o 6 passa a depender dele. A spec é de outra sessão, com as condições das RD-188 a RD-190 (o recorte; o custo de alcance das chamadas encadeadas; as linhas cheias pelo retorno de uma tracejada).
 
-- **Passo 5d, endurecer a certeza: fechado em 09/12/2026**, falta o CI depois do push (RD-120) ([spec-05d](spec-05d-endurecer-a-certeza.md)). Relatórios [parada-1.md](../reports/passo-05d/parada-1.md) (a previsão, medida na população inteira, e a conferência fora da verdade) e [parada-2.md](../reports/passo-05d/parada-2.md) (o código, as conferências e o fechamento); decisões RD-194 a RD-198. Fontes do portão `801faa6b…` (244 arquivos; entrou o `tests/certeza_5d.rs`). Só o `librarian-ingest` e o `tools/precisao/` mudaram.
+- **Passo 5d, endurecer a certeza: fechado em 09/12/2026**, com o CI verde em Ubuntu e Windows (`01f6dcb`, run `48345596638`: os jobs `test (ubuntu-latest)` e `test (windows-latest)` `completed`/`success`, conferidos pela API pública em 09/12/2026 [verificado]; RD-120) ([spec-05d](spec-05d-endurecer-a-certeza.md)). Relatórios [parada-1.md](../reports/passo-05d/parada-1.md) (a previsão, medida na população inteira, e a conferência fora da verdade) e [parada-2.md](../reports/passo-05d/parada-2.md) (o código, as conferências e o fechamento); decisões RD-194 a RD-198. Fontes do portão `801faa6b…` (244 arquivos; entrou o `tests/certeza_5d.rs`). Só o `librarian-ingest` e o `tools/precisao/` mudaram.
   - **A opção C ampla** (RD-188): o que o escopo liga a algo de fora vira linha cheia para fora, haja ou não nome igual no projeto (4.324 chamadas no Healthchecks, 24 no ray tracer). O `scope` só da lista fixa da linguagem: os builtins do Python 3.13.18 e o prelúdio 2021 da `std` 1.100.1, citados no código (RD-197); um nome fora da lista fica lacuna, também com declaração de mesmo nome no projeto (RD-198, que alcança a RD-123). O `getattr` e afins saem para fora com o `DYNAMIC_ACCESS` ao lado (RD-196).
   - **O receptor com chamada ou índice** não é decidido pelo primeiro nome (RD-189): o custo são 14 usos possíveis, tracejados, na candidata errada (`ShortHexTimestampSigner.sign`/`.unsign`).
   - **O tipo pelo retorno só de uma linha cheia** (RD-190) e **o tipo escrito pelo escopo** (RD-191; o `T::f` pela RD-195). O P1 fica, com o limite escrito no código (RD-192).
   - **O portão:** a conferência do executor também lê `out_of_project` (RD-194); a linha de base regravada com as 10 mudanças previstas no Healthchecks (8 para `fora_certa`, 2 de `correta` a `ambigua`) e nenhuma no ray tracer; F2, F3 e F26 passam a "correto".
   - **Conferido:** `cargo test --workspace --locked` saída 0 (561 passam, 1 ignorado); o portão **APROVADO**; as 10 baterias, duas vezes (antes e depois da RD-197), sem falha (945 verificações); o tempo das rotas igual ao de antes, e o `/api/calls` do Healthchecks 7,2% menor; a `.studio` original inalterada (Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `facts.jsonl` `57a5546d…`).
 
+- **Documentação 5e: 09/12/2026** (RD-187). Relatórios [parada-1.md](../reports/documentacao-5e/parada-1.md) (o Polar medido: o commit, o tamanho, o recorte, o custo das RD-189 e RD-190, o framework, a régua e a amostra; as decisões D1 a D10; na seção 12, os recortes medidos e o achado do despacho numa análise parcial) e [parada-2.md](../reports/documentacao-5e/parada-2.md) (a escrita). Nada de código, fixtures, linha de base ou `.studio` original mudou (Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `facts.jsonl` `57a5546d…`). Nada foi instalado; o Polar foi clonado em `C:\Users\beatl\librarian-gabaritos\polar\` (`d15f7e7`, só `server/`).
+  - **A [spec-05e](spec-05e-polar.md)** e as decisões RD-199 a RD-209 (e a RD-210, do chat).
+    - O Polar em `d15f7e7`; a lista dos builtins do 3.13.18 vale para o 3.14 (RD-199).
+    - O recorte: cobrança e assinaturas com os testes, mais `polar/models`, `polar/kit`, `polar/worker`, `polar/receipt` e `polar/credit_note`, com 17.136 chamadas e um grafo de 223 MB, que o portão lê (RD-200).
+    - Um módulo do projeto fora das pastas analisadas sai lacuna, pelas pastas analisadas e pelas raízes declaradas (RD-201).
+    - O "fim do caminho" deixa de tomar pacote de fora pelo arquivo do projeto (RD-202).
+    - Ficam escritos três limites: o `Depends` sem perfil (RD-203), os singletons de serviço (RD-204) e o despacho por herança numa análise parcial (RD-209).
+    - As RD-189 e RD-190 não reabrem (RD-205).
+    - O mypy como gabarito de tipos, com o `venv-polar` instalado no começo do 5e, com autorização (RD-206).
+    - A amostra: 11 estratos, cerca de 200 chamadas, semente `20261210` (RD-207).
+  - **O passo 5f** (RD-208): a verdade do Polar, entre o 5e e o 6; o 6 passa a depender dele. No PLANO, para o passo 7: o `DECORATOR_NOT_EVALUATED` emitido, o aviso de "função do projeto passada como valor a algo de fora" (RD-203) e o de "projeto analisado em parte" (RD-209).
+  - **O segundo projeto Rust** (RD-210, do chat de 09/12/2026): grande, depois do 5f e antes do 6, na forma do Polar (documentação que mede, passo que corrige, passo de verdade com o quarto projeto no portão); o 6 passa a depender dele. A fechar: o projeto (ripgrep, o preferido; o próprio Librarian; o tokio), o nome dos passos e a spec.
+
 ## Próximo trabalho
 
-1. **O CI do passo 5d** depois do push (RD-120).
-2. **Uma sessão de documentação para a spec do passo 5e, o servidor do Polar** (RD-187; [PLANO](PLANO.md)), com autorização do usuário. O Polar não foi clonado nem instalado.
+1. **O passo 5e, o servidor do Polar** ([spec-05e](spec-05e-polar.md)), com autorização do usuário. A Parada 1 começa pela instalação do `venv-polar` (Python 3.14, `uv`, `uv sync --locked`) em `C:\Users\beatl\librarian-gabaritos\venv-polar\`, que pede a autorização do usuário (RD-206); se o `uv sync` falhar no Windows, a sessão para.
+2. **Depois, o passo 5f, a verdade do Polar** (RD-208): spec a escrever.
+3. **Depois, o segundo projeto Rust** (RD-210): a documentação que o mede, o passo que corrige e o passo de verdade; o projeto e os nomes a fechar.
 
-Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias, 5c, 5d → 5e (o Polar) → 6 → 7 → 8 ([PLANO](PLANO.md)).
+Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias, 5c, 5d → 5e (o Polar) → 5f (a verdade do Polar) → o segundo projeto Rust (RD-210) → 6 → 7 → 8 ([PLANO](PLANO.md)).
 
 ## Para acompanhar
 
-- **Do 5d, para o 5e:** a ideia "homônimos que concordam no retorno" (a RD-190 tirou também esse caso, `retorno_2_3c.rs:459`), sem RD, a reabrir se o Polar mostrar muitos casos; e o limite de "de fora" num projeto analisado em parte (RD-188), que o 5e trata.
 - **O custo de tempo das rotas no 5b:** +14% no ray tracer e +2,8% no Healthchecks, contra o binário do 5a (`docs/reports/passo-05b/parada-2.md`, seção 4.2). O `/api/calls` relê a cada pedido o mapa das declarações e os fatos da carga. O passo 6 tira esse custo ao guardar as ligações.
+- **O porte do Polar inteiro, para os passos 6 e 7** (`docs/reports/documentacao-5e/parada-1.md`, seções 3 e 12): o `server/` inteiro (2.444 fontes, 130.675 chamadas) gera em 520 s um `graph-v2.json` de 1,8 GB, que o `loadGraph` do portão não lê (`ERR_STRING_TOO_LONG`, cerca de 512 MB; o recorte de produção, 562 MB, também não); o `/api/calls` leva de 5 a 8 s por pedido. O passo 6 (guardar as ligações) e o 7 precisam caber nesse porte.
 
 ## Congelado até o passo 8 (RD-27)
 
@@ -158,6 +172,7 @@ O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff:
 - **Passo pequeno das baterias, a vista Caminho:** a sonda das 500 aberturas, o teste da nova tentativa e as rodadas (inclusive as sobrepostas, que não contam) em `C:\Users\beatl\librarian-gabaritos\baterias-2\` (com `LEIAME.txt`).
 - **Passo 5b:** os relatórios do portão (o do binário do 5b, o do binário do 5a e o das fontes finais), as baterias, a medição do tempo das rotas e os hashes do `graph-v2.json` e da edition dos dois binários em `C:\Users\beatl\librarian-gabaritos\passo-05b\` (com `LEIAME.txt`).
 - **Passo 5c:** os relatórios do portão (das fontes `ec3aa0a8…` e das finais), as baterias das duas rodadas, a sonda das perguntas, o ajv e a lista dos `librarian-*` do `%TEMP%` em `C:\Users\beatl\librarian-gabaritos\passo-05c\` (com `LEIAME.txt`).
+- **Documentação 5e:** o clone do Polar em `C:\Users\beatl\librarian-gabaritos\polar\` (`d15f7e7`, só `server/`); os scripts, o protótipo, as saídas do medidor e as análises em `C:\Users\beatl\librarian-gabaritos\documentacao-5e\` (com `LEIAME.txt`). As cópias da `.studio` com os runs do Polar ficam em `%TEMP%` (os nomes no `LEIAME.txt`).
 - A rodada do passo 1 (as baterias e o portão) em `C:\Users\beatl\librarian-gabaritos\passo-01\`.
 - Backup do passo 0 em `C:\Users\beatl\librarian-backups\2026-11-30\` (a `.studio` e o gabarito do 2.4e; manifestos e `LEIAME.txt` ao lado).
 - O gabarito do 2.4e em `C:\Users\beatl\librarian-gabaritos\saida`; a rodada do passo 0 em `C:\Users\beatl\librarian-gabaritos\passo-00\` (a saída, as cópias e as rodadas das baterias); as rodadas do passo pequeno das baterias em `C:\Users\beatl\librarian-gabaritos\passo-baterias\`.
