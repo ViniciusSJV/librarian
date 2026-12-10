@@ -296,6 +296,8 @@ impl Graph {
 pub struct CallSyntax {
     pub languages: BTreeMap<String, (Vec<&'static str>, Option<&'static str>)>,
     pub facts: Option<crate::resolve::FileFacts>,
+    /// Step 5e (RD-201, R2): the roots of the project's packages the edition's configuration declares.
+    pub package_roots: Vec<String>,
 }
 
 /// P1b: what a symbol calls, forward, in layers, by the one rule of `resolve.rs`. A call is
@@ -664,6 +666,12 @@ impl Graph {
                     if let Some((reason, candidates)) = answer.unresolved {
                         // Step 5b (A4, D1): why there is no link, with the count; above the limit, the candidates.
                         let mut notice = declare::at_call(Notice::new(reason), caller, occurrence, &written.label, &observation.evidence).with("count", candidates);
+                        // Step 5e (RD-201): the module of the project out of the analysed folders, when the gap is there.
+                        if reason == Id::NoCandidateInProject {
+                            if let Some(module) = resolver.module_not_analysed(occurrence) {
+                                notice = notice.with("module_not_analysed", module);
+                            }
+                        }
                         if reason == Id::AboveCandidateLimit {
                             let named = named.get_or_insert_with(|| declare::named_index(self));
                             notice = notice.with("candidates", declare::above_limit_candidates(self, &resolver, named, observer, occurrence));

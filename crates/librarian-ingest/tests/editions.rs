@@ -149,7 +149,7 @@ impl Fixture {
         Self(dir)
     }
     fn config(&self) -> Config {
-        Config {
+        Config { package_roots: vec![],
             project: "fixture".into(),
             inputs: vec!["src".into()],
         }
@@ -204,7 +204,7 @@ fn reproducible_records_and_snapshots_with_deduplicated_inputs() {
         "auxiliary only if explicitly selected",
     )
     .unwrap();
-    let config = Config {
+    let config = Config { package_roots: vec![],
         project: "fixture".into(),
         inputs: vec!["src".into(), "src/lib.rs".into()],
     };
@@ -293,7 +293,7 @@ fn refuses_unsafe_paths_incomplete_editions_and_output_in_input() {
         "src/../src",
         "src\\lib.rs",
     ] {
-        let config = Config {
+        let config = Config { package_roots: vec![],
             project: "x".into(),
             inputs: vec![path.into()],
         };

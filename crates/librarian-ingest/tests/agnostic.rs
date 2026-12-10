@@ -653,7 +653,7 @@ fn edition_with(files: &[(&str, &[u8])], profile: Option<&str>) -> librarian_ing
         std::fs::write(dir.join(path), bytes).unwrap();
     }
     let out = dir.join("edition");
-    let config = librarian_ingest::Config { project: "composicao".into(), inputs: vec!["src".into()] };
+    let config = librarian_ingest::Config { package_roots: vec![], project: "composicao".into(), inputs: vec!["src".into()] };
     match profile {
         Some(profile) => drop(librarian_ingest::generate_with_profile(profile, &dir, &config, &out).unwrap()),
         None => drop(librarian_ingest::generate(&dir, &config, &out).unwrap()),

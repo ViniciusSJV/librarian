@@ -77,6 +77,11 @@ pub struct Config {
     pub project: String,
     /// Relative directories or files. Directories contribute .rs files recursively.
     pub inputs: Vec<String>,
+    /// Step 5e (RD-201, R2): the roots of the project's packages the person declared (`polar_currency`): a
+    /// module under one of them, with no file in the analysed folders, is of the project, not from outside.
+    /// Absent when empty, so an edition without it keeps its bytes.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub package_roots: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -563,7 +568,7 @@ impl Catalog {
     /// the occurrence kinds that are calls and, where the profile records owner syntax, the
     /// receiver of a method's own calls.
     pub fn call_syntax(&self) -> graph::v2::CallSyntax {
-        let mut syntax = graph::v2::CallSyntax::default();
+        let mut syntax = graph::v2::CallSyntax { package_roots: self.manifest.config.package_roots.clone(), ..Default::default() };
         for source in self.sources.values() {
             let Some(extractor) = self.registry.extractor(&source.language) else { continue };
             let receiver = self.registry.owner_syntax(&source.language).map(|o| o.receiver);

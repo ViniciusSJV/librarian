@@ -35,7 +35,7 @@ impl Project {
     }
 
     fn config(input: &str) -> Config {
-        Config { project: "marca4".into(), inputs: vec![input.into()] }
+        Config { package_roots: vec![], project: "marca4".into(), inputs: vec![input.into()] }
     }
 
     fn edition(&self, input: &str) -> Catalog {

@@ -251,7 +251,7 @@ fn setup() -> Setup {
     }
     let project = Project(dir);
     let path = project.0.join("edition");
-    let config = Config { project: "visivel24a".into(), inputs: vec!["src".into(), "pkg".into()] };
+    let config = Config { package_roots: vec![], project: "visivel24a".into(), inputs: vec!["src".into(), "pkg".into()] };
     generate(&project.0, &config, &path).unwrap();
     let catalog = Catalog::load(&path).unwrap();
     let graph = v2::Graph::build(&catalog);

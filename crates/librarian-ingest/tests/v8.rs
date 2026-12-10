@@ -66,7 +66,7 @@ impl Project {
 
     fn edition(&self, name: &str, profile: &str) -> Catalog {
         let path = self.0.join(name);
-        let config = Config { project: "v8".into(), inputs: vec!["src".into()] };
+        let config = Config { package_roots: vec![], project: "v8".into(), inputs: vec!["src".into()] };
         generate_with_profile(profile, &self.0, &config, &path).unwrap();
         Catalog::load(&path).unwrap()
     }

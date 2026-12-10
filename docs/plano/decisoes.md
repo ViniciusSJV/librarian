@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-210)
+# Decisões da reestruturação (RD-1 a RD-224)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2455,6 +2455,161 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Recusadas:** A (só medir, sem a verdade validada); C (depois do passo 8, com o risco de achar erro de regra depois dos vereditos guardados).
 
 **Onde entra no repositório:** `docs/plano/PLANO.md` (os passos novos depois do 5f; o 6 depende deles); `docs/plano/00-estado.md` (ordem); a spec (sessão própria).
+
+---
+
+## RD-211
+
+**O Python do venv-polar (usuário, 09/12/2026: passo 5e, Parada 0):**
+
+- O venv-polar usa o Python 3.14.10, já instalado (o mesmo do venv-hc), no lugar do 3.14.11 que a spec citava; o 3.14.11 pediria atualizar o `uv` antes.
+- O inventário dos builtins é feito nesse 3.14.10.
+- A régua do Polar usa o mypy 2.4.1 do `uv.lock` do Polar, a mesma versão do gabarito do Healthchecks.
+- Instalado em 09/12/2026: `uv sync --locked`, saída 0, 244 pacotes, 485 MB, em `C:\Users\beatl\librarian-gabaritos\venv-polar\`.
+
+**Onde entra no repositório:** spec do 5e; `docs/reports/passo-05e/parada-1.md`.
+
+## RD-212
+
+**Os 7 nomes a mais do módulo `builtins` (usuário, 09/12/2026: passo 5e, Parada 1, D1-1, opção a):**
+
+- No Python 3.14.10, os 153 nomes da `PYTHON_BUILTINS` estão todos no módulo `builtins`; o módulo tem 7 a mais: `__doc__`, `__loader__`, `__name__`, `__package__`, `__spec__`, `__build_class__` e `_IncompleteInputError`.
+- A lista fica como está; o código diz, junto dela, por que os 7 ficam fora, citando a RD-197: a fonte continua a documentação. Nenhuma resposta muda; nenhum dos 7 é chamado no Polar nem no Healthchecks (por grep).
+- **Recusadas:** (b) pôr os 7 na lista; (c) pôr só `__build_class__` e `_IncompleteInputError`.
+
+**Onde entra no repositório:** o comentário da `PYTHON_BUILTINS`; `docs/reports/passo-05e/parada-1.md`.
+
+## RD-213
+
+**A linha cheia falsa pelo `fits` do Python (usuário, 10/12/2026: passo 5e, Parada 1, D1-2, opção a):**
+
+- No Python, o `fits` aceita qualquer alvo, porque o `owner_of` só conhece `impl` e `trait` do Rust.
+- Medido nos três projetos, com qualquer cadeia: 2 linhas cheias dependem dele, no recorte do Polar: `polar/models/oauth2_token.py:84` (falsa, cadeia `Unknown`, só com a R1) e `polar/models/order_item.py:84` (certa: a cadeia `Only` já restringiu o alvo à subclasse do `isinstance` da `:83`; o mypy concorda; o usuário conferiu no fonte a `:83-84` e a `product_price.py:452`).
+- **Decisão:** com a cadeia `Unknown`, a linha cheia `type` pelo `fits` só sai quando o alvo é da própria classe do receptor; senão, tracejada (`SINGLE_SAME_NAME_CANDIDATE`). Refinada pela RD-221. Testes: o `oauth2_token` (tracejada) e o `order_item` (linha cheia).
+- O limite fica escrito junto do `fits`: no Python ele não confere a classe do alvo; com a cadeia conhecida, quem restringe é o `left_by_chain`.
+- A asserção antiga mudada, validada pelo usuário no fonte do teste: `tipos_2_3a.rs:405`, `n_getattr`, `d.herdado()` passa de linha cheia para `unique` (`Base.herdado`). `class Dinamico:` não tem base; a chamada cai no `__getattr__` e o `Base.herdado` nunca roda. O `n_base` (`class Filho(Base)`) continua linha cheia.
+- **Recusadas:** (b) a correção com qualquer cadeia (perde a linha cheia certa do `order_item`); não corrigir.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs`; `crates/librarian-ingest/tests/tipos_2_3a.rs`; spec do 5e, item 4; `docs/reports/passo-05e/parada-2.md`.
+
+## RD-214
+
+**A R1 e a R2 no Rust (usuário, 10/12/2026: passo 5e, Parada 1, D1-3, opção a):**
+
+- O `rust_module` não liga o nome de uma crate (do `Cargo.toml`) à pasta dela: um `use outra_crate::…` sai "para fora" mesmo com a crate analisada. No workspace do Librarian, 48 linhas cheias falsas "para fora" (ex.: `crates/librarian-studio/src/facts.rs:40`). No ray tracer, nenhum caso.
+- **Decisão:** limite escrito no código e na spec; no `00-estado.md`, em "Para acompanhar"; a correção é o primeiro item do passo do segundo projeto Rust (RD-210).
+- **Recusada:** (b) só a R2 no Rust agora.
+
+**Onde entra no repositório:** `resolve.rs`; spec do 5e; `00-estado.md`; `PLANO.md` (linha do segundo projeto Rust).
+
+## RD-215
+
+**Os nomes dos campos novos (usuário, 10/12/2026: passo 5e, Parada 1, D1-4, opção a):**
+
+- `package_roots` (no `Config` e nas `Settings`) e `module_not_analysed` (nos `details` da nota `NO_CANDIDATE_IN_PROJECT`). A grafia "analysed" segue o único identificador e os comentários do `resolve.rs`; validada pelo usuário.
+- **Recusada:** (b) `declared_roots` e `project_module_not_analysed`.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/lib.rs`, `crates/librarian-studio/src/store.rs`, `crates/librarian-ingest/src/graph/v2.rs`; spec do 5e.
+
+## RD-216
+
+**As raízes declaradas do Polar (usuário, 10/12/2026: passo 5e, Parada 1, D1-5, opção a):**
+
+- `polar_currency`, `polar_sdk`, `event_mover`, `scripts`, `benchmarks` e `load_tests` (`docs/reports/passo-05e/parada-1.md`, seção 7). No recorte, só `polar_currency` age (18 chamadas).
+- **Recusada:** (b) só `polar_currency`.
+
+**Onde entra no repositório:** a configuração do run do Polar; spec do 5e.
+
+## RD-217
+
+**O critério de pronto das 48 `super()` (usuário, 10/12/2026: passo 5e, Parada 1, D1-6, opção a; completada pela RD-222):**
+
+- Cumprido no recorte: 44 viram lacuna; as 4 cujo pai é o `APIRoute` do fastapi (`polar/kit/routing.py:20`, `:59`, `:99`; `polar/kit/versioning.py:527`) ficam "para fora", certas. No Polar inteiro, as 4 saem lacuna `ABOVE_CANDIDATE_LIMIT`, como antes do 5e (RD-222).
+- A spec ganha as correções: as 15 do Healthchecks (não 1), as 14 linhas cheias do Polar inteiro (com as 3 do `operator`), o Python 3.14.10 e este critério.
+- **Recusada:** (b) tratar as 4 como pendência.
+
+**Onde entra no repositório:** spec do 5e; `docs/reports/passo-05e/parada-2.md`.
+
+## RD-218
+
+**A candidata de uma classe com `__getattr__` vai ao 5f (usuário, 10/12/2026: passo 5e, Parada 2, ideia do Claude):**
+
+- Com o receptor de uma classe com `__getattr__` e sem o método, a tracejada aponta uma candidata de mesmo nome sem relação (`d.herdado()` → `Base.herdado`, `tipos_2_3a.rs:405`), que nunca roda: quem responde é o `__getattr__`. Seria mais honesto a candidata `Dinamico.__getattr__` ou um selo de acesso dinâmico. Tracejada é o lado seguro; não muda no 5e.
+- **Decisão:** a spec do 5f examina o caso (quantas chamadas assim no Polar e nos outros projetos, e o que fazer).
+
+**Onde entra no repositório:** spec do 5f; `PLANO.md`, linha do 5f.
+
+## RD-219
+
+**O Wiki do GitHub, a limpeza dos `.md` e os README, num passo próprio logo depois do passo 8 (usuário, 10/12/2026, no chat; recomendação do Claude):**
+
+- Um passo próprio, logo depois do 8, não dentro dele: o 8 já tem o front e o visto, e a limpeza fica mais segura com o front pronto. De acordo com a RD-91; esta decisão a torna o primeiro trabalho depois do 8 e junta a ela o Wiki e os README.
+- O Wiki só é criado nesse passo, com o desenho estável (o congelamento da RD-27 vale até o 8 terminar).
+- No mesmo passo: a limpeza dos `.md` antigos (`ESTADO-ATUAL.md`, `DECISOES.md`, os PLANO e CTX antigos), na forma da RD-91 (vão para `docs/historico/`, sem apagar), e o ajuste dos README.
+- **Proposta, a decidir nesse passo:** no Wiki entra só o que não é fonte (Home com o que o Librarian é e o que não faz, Vocabulário, Como rodar, mapa dos documentos), cada página apontando para o arquivo de verdade; specs, RD-n, plano e estado continuam em `docs/`.
+- **Lembrete técnico:** o GitHub não cria wiki pela API. O usuário ativa o Wiki nas configurações e salva a primeira página pelo navegador; depois, o `.wiki.git` é editado pelo git, com validação do usuário antes do push.
+
+**Onde entra no repositório:** `PLANO.md`, "Depois do passo 8" (a linha da RD-91 ganha o Wiki e os README e passa a ser o primeiro item).
+
+## RD-220
+
+**Ideia sem data: o agente de conversa sobre workflows (usuário, 10/12/2026; resumo do Claude validado pelo usuário):**
+
+- Um agente só de conversa: o usuário escolhe um workflow (ex.: um dos mais complexos do Polar) e conversa com ele para entender como funciona.
+- A conversa começa pelo nó de entrada que o léxico acha a partir da pergunta; os nós aparecem aos poucos, no modo "só os nós relevantes à pergunta", nunca o workflow inteiro de uma vez.
+- Se a pergunta sai do nó atual ou vai para outro workflow, o agente passa pelo léxico (novo ponto de entrada) e pelo Librarian (as fichas) antes de seguir.
+- **Regra principal:** se a resposta encosta numa tracejada ou numa lacuna, o agente diz isso ou pede mais evidência; não completa pela própria leitura.
+- Na resposta, separa o que veio da ficha, com `ARQUIVO:linha`, do que é explicação dele.
+- **Fora do escopo:** o acervo (não grava fatos, não passa pelo visto).
+- O núcleo não muda: o Librarian continua sem falar com LLM (RD-38).
+- **De brinde:** as perguntas que mais forçam o agente a voltar ao Librarian mostram onde o grafo é mais fraco.
+- Na lista de agentes que o usuário imagina, o léxico é o principal; os outros são features, documentação, testes, LGPD e este.
+
+**Onde entra no repositório:** `PLANO.md`, "Depois do passo 8", na linha dos agentes (junto das RD-10 a RD-15), como ideia sem data; depende do recorte por relevância (RD-15, RD-31) e do léxico descongelado.
+
+## RD-221
+
+**O refino da RD-213: a classe-mãe antes de uma base de fora (usuário, 10/12/2026: passo 5e, Parada 2, D2-1, opção a, com a restrição do Claude):**
+
+- **O achado:** a RD-213, medida só no recorte e nos projetos do portão, rebaixava no Polar inteiro 17 linhas cheias certas: `self._get_properties(benefit)` em `polar/benefit/strategies/*/service.py`, alvo `BenefitServiceProtocol._get_properties` (`base/service.py:237`), confirmado pelo mypy. O usuário conferiu no fonte as classes (`downloadables/service.py:66-70`; `base/service.py:74-76`, a avó `Protocol` do `typing`) e o corpo do método.
+- **Decisão:** com a cadeia `Unknown`, a linha cheia `type` também sai para um ancestral conhecido: uma classe do projeto que a linearização alcança antes de qualquer base de fora, numa linearização sem nenhuma base desconhecida (`Base::Unknown`). A base desconhecida pode herdar do mesmo ancestral e sobrescrever o método, e na ordem do Python ela vem antes dele. No código: `known_ancestor`.
+- **Medido:** as 17 voltam e nada mais muda. Teste em `polar_5e.rs`, que falha com o refino desligado.
+- **Lição:** uma mudança de regra se mede também no Polar inteiro, não só no recorte.
+- **Recusada:** (b) ficar com o custo das 17.
+
+**Onde entra no repositório:** `resolve.rs`; spec do 5e, item 4; `docs/reports/passo-05e/parada-2.md`, seção 13.
+
+## RD-222
+
+**As 4 `super()` no Polar inteiro (usuário, 10/12/2026: passo 5e, Parada 2, D2-2, opção a):**
+
+- No Polar inteiro, as 4 saem lacuna `ABOVE_CANDIDATE_LIMIT` (880 `__init__`): o limite de candidatas decide antes da cadeia. Era assim antes do 5e. A lacuna não afirma nada falso.
+- **Decisão:** o critério fica cumprido no recorte, com o comportamento do inteiro escrito na spec, sem mudar código. No `00-estado.md`, em "Para acompanhar": olhar a cadeia antes do limite de candidatas quando o receptor é `super()`.
+- **Recusada:** (b) como item de agora.
+
+**Onde entra no repositório:** spec do 5e; `00-estado.md`.
+
+## RD-223
+
+**A linha de base do 5e e o relatório (usuário, 10/12/2026: passo 5e, Parada 2):**
+
+- A linha de base não é regravada: o portão aprovou sem mudança de categoria (como no 5b e no 5c). O relatório registra as fontes finais (`184761be…`, 245 arquivos) e o porquê.
+- O relatório diz que a comparação com o protótipo não conta o detalhe `module_not_analysed` (`p.n` no protótipo, `p` no código final).
+- **Aviso para a spec do 5f, sem decisão:** 47 das 201 chamadas da amostra diferem do Polar inteiro (E4: 15 de 20; E10: 12 de 15). Se todas forem descartadas como artefato do recorte (RD-209), o E4 fica com 5; a spec do 5f decide entre descartar e validar essas contra a resposta do inteiro.
+
+**Onde entra no repositório:** `docs/reports/passo-05e/parada-2.md`; spec do 5f; `PLANO.md`, linha do 5f.
+
+## RD-224
+
+**O losango na busca da cadeia (usuário, 10/12/2026: passo 5e, Parada 2, D2-3, opção a):**
+
+- **O achado:** o teste do losango da RD-221 (`C(A, U)`, `A(Y)` com `Y.mm`, `U` do projeto não analisado) saía linha cheia para `Y.mm` pela busca da cadeia do 2.4b, que montava `C, A, Y, U` (a base desconhecida contava como sem ancestrais); no Python, se `U` herda de `Y`, a ordem é `C, A, U, Y`. Era assim antes do 5e. 0 casos medidos nos quatro conjuntos e no Polar inteiro.
+- **Decisão:** havendo base desconhecida, o método achado pela busca só dá linha cheia se for da própria classe do receptor ou de uma base direta declarada antes da primeira base desconhecida; senão, tracejada. O porquê pela MRO (C3) está escrito no código (`ahead_of_unknown`, `direct_bases`).
+- **Testes:** o losango (tracejada), o controle (o método na própria `A`: linha cheia) e o caso dos 17; com a correção desligada, só o losango falha.
+- **Medido:** nada muda além das 17 da RD-221; a amostra do 5f, sorteada de novo, igual byte a byte. 570 testes; portão APROVADO; 945 verificações nas baterias.
+- **Recusada:** (b) deixar como limite (o mesmo losango sairia tracejado por um caminho e linha cheia pelo outro).
+
+**Onde entra no repositório:** `resolve.rs`; spec do 5e, item 4; `docs/reports/passo-05e/parada-2.md`, seção 14.
 
 ## Notas para as specs
 

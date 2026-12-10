@@ -99,7 +99,7 @@ struct Setup {
 fn setup() -> Setup {
     let project = Project::new();
     let path = project.0.join("edition");
-    let config = Config { project: "dono23b".into(), inputs: vec!["pkg".into()] };
+    let config = Config { package_roots: vec![], project: "dono23b".into(), inputs: vec!["pkg".into()] };
     drop(generate(&project.0, &config, &path).unwrap());
     let catalog = Catalog::load(&path).unwrap();
     let graph = v2::Graph::build(&catalog);

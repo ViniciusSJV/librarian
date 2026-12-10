@@ -282,7 +282,7 @@ struct Setup {
 fn setup() -> Setup {
     let project = Project::new();
     let path = project.0.join("edition");
-    let config = Config { project: "forma".into(), inputs: vec!["src".into(), "pkg".into()] };
+    let config = Config { package_roots: vec![], project: "forma".into(), inputs: vec!["src".into(), "pkg".into()] };
     generate(&project.0, &config, &path).unwrap();
     let catalog = Catalog::load(&path).unwrap();
     let graph = v2::Graph::build(&catalog);

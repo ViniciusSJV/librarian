@@ -258,7 +258,7 @@ impl Project {
 
     fn catalog(&self, name: &str, profile: Option<&str>) -> Catalog {
         let path = self.0.join(name);
-        let config = Config { project: "tipos23a".into(), inputs: vec!["src".into(), "pkg".into()] };
+        let config = Config { package_roots: vec![], project: "tipos23a".into(), inputs: vec!["src".into(), "pkg".into()] };
         match profile {
             Some(p) => drop(generate_with_profile(p, &self.0, &config, &path).unwrap()),
             None => drop(generate(&self.0, &config, &path).unwrap()),
@@ -400,8 +400,9 @@ fn a_class_without_base_rules_a_candidate_out_unless_something_may_bring_the_met
     assert_eq!(resolved(&s, "n_derruba", "r.herdado()"), r("out_of_project type", &[])); // step 4 (RD-123)
     // A base may bring it (inheritance is the 2.4's): the unique stays.
     assert_eq!(resolved(&s, "n_base", "f.herdado()"), r("type", &["Base.herdado"]));
-    // `__getattr__` may answer any name (DEC-39): the unique stays.
-    assert_eq!(resolved(&s, "n_getattr", "d.herdado()"), r("type", &["Base.herdado"]));
+    // `__getattr__` may answer any name (DEC-39): the unique stays. Step 5e: `Base.herdado` is not of `Dinamico`,
+    // and with the chain saying nothing the type confirms only a method of the receiver's own class: the name's.
+    assert_eq!(resolved(&s, "n_getattr", "d.herdado()"), r("unique", &["Base.herdado"]));
 }
 
 #[test]

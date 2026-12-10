@@ -125,7 +125,7 @@ impl Project {
     }
 
     fn config() -> Config {
-        Config { project: "ids".into(), inputs: vec!["src".into(), "tests".into(), "hc".into()] }
+        Config { package_roots: vec![], project: "ids".into(), inputs: vec!["src".into(), "tests".into(), "hc".into()] }
     }
 
     fn edition(&self, name: &str) -> Catalog {

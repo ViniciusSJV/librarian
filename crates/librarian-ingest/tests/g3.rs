@@ -57,7 +57,7 @@ impl Project {
 
     fn catalog(&self) -> Catalog {
         let path = self.0.join("edition");
-        let config = Config { project: "g3".into(), inputs: vec!["pkg".into()] };
+        let config = Config { package_roots: vec![], project: "g3".into(), inputs: vec!["pkg".into()] };
         generate(&self.0, &config, &path).unwrap();
         Catalog::load(&path).unwrap()
     }

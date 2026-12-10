@@ -280,7 +280,7 @@ fn setup() -> Setup {
     }
     let project = Project(root);
     let path = project.0.join("edition");
-    let config = Config { project: "certeza5d".into(), inputs: vec!["src".into(), "pkg".into()] };
+    let config = Config { package_roots: vec![], project: "certeza5d".into(), inputs: vec!["src".into(), "pkg".into()] };
     generate(&project.0, &config, &path).unwrap();
     let catalog = Catalog::load(&path).unwrap();
     let graph = v2::Graph::build(&catalog);
@@ -341,8 +341,10 @@ fn a_name_no_scope_binds_goes_out_only_when_a_builtin_or_of_the_prelude() {
 fn limit_a_package_of_the_project_outside_the_analysed_folders_is_from_outside() {
     let s = setup();
     // The limit of RD-188, shown and not fixed: `fora/` is the project's, but not in `inputs`, so the rule does
-    // not find `fora.util` and says "from outside". A full link out of the project, a false one. The step of
-    // the Polar (RD-187) handles the cut.
+    // not find `fora.util` and says "from outside". A full link out of the project, a false one. Since step 5e
+    // (RD-201) the rule knows two roots of the project: the first folder of an analysed path (R1: `src`, `pkg`
+    // here, not `fora`) and a root the person declared (R2, the `package_roots` of the configuration). `fora` is
+    // neither; declared, the call is a gap (`polar_5e.rs`, the R2 test).
     assert_eq!(answer(&s, "pacote_fora_das_pastas", "ajuda"), "out:import");
 }
 

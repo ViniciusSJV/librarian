@@ -1,6 +1,6 @@
 # Spec do passo 5e: o servidor do Polar
 
-**Estado:** validada pelo usuário em 09/12/2026 (RD-199 a RD-210).
+**Estado:** validada pelo usuário em 09/12/2026 (RD-199 a RD-210); corrigida no passo 5e (RD-211 a RD-224).
 
 **Lê junto:** `CLAUDE.md`, [00-estado.md](00-estado.md), [spec-05d](spec-05d-endurecer-a-certeza.md) (a opção C ampla e o limite da RD-188, que este passo trata). Relatório [docs/reports/documentacao-5e/parada-1.md](../reports/documentacao-5e/parada-1.md): as medições (seções 2 a 9), as decisões (seção 10) e o recorte (seção 12). As saídas grandes e os scripts estão em `C:\Users\beatl\librarian-gabaritos\documentacao-5e\` (com `LEIAME.txt`).
 
@@ -23,7 +23,7 @@ Depende do 5d. Depois dele vem o 5f, a verdade do Polar (RD-208); depois do 5f, 
 ## O projeto e o recorte (RD-199, RD-200)
 
 - **O commit:** `d15f7e7beb7d6e825d39fc576b6a1983dde3031d` (github.com/polarsource/polar), só `server/`. É o que está em produção (tags `deployed/backend-production` e `deployed/backend-sandbox`), e o workflow "Server", que roda o mypy, passou nele (run `48366661972`). O clone esparso está em `C:\Users\beatl\librarian-gabaritos\polar\`.
-- **O Python:** `requires-python = ">=3.14"` (`server/pyproject.toml`). A lista fixa dos builtins (RD-197, `PYTHON_BUILTINS`, `crates/librarian-ingest/src/resolve.rs:120-145`) é a do Python 3.13.18. Os nomes são os mesmos da documentação do 3.14.11, e a lista vale para o Polar. A comparação foi feita lendo a documentação. Com o Python 3.14 instalado (Parada 1), o inventário do módulo `builtins` é refeito como no 5d.
+- **O Python:** `requires-python = ">=3.14"` (`server/pyproject.toml`). A lista fixa dos builtins (RD-197, `PYTHON_BUILTINS`, `crates/librarian-ingest/src/resolve.rs:120-145`) é a do Python 3.13.18. Os nomes são os mesmos da documentação do 3.14.11, e a lista vale para o Polar. A comparação foi feita lendo a documentação. Com o Python 3.14 instalado (Parada 1), o inventário do módulo `builtins` é refeito como no 5d. **Feito no 5e com o Python 3.14.10**, o que já estava instalado (a divergência da 3.14.11 foi decisão do usuário): 153 nomes iguais e 7 a mais, deixados de fora de propósito (os cinco atributos de todo módulo, o `__build_class__` e o `_IncompleteInputError`), com o porquê escrito no código junto da lista (RD-197; `docs/reports/passo-05e/parada-1.md`, seção 1).
 - **O recorte** (as `inputs` do projeto no studio): 15 pastas, sem os testes de `models`, `kit`, `worker`, `receipt` e `credit_note`.
   - Cobrança e assinaturas, cada uma com os testes: `polar/subscription`, `tests/subscription`, `polar/billing_entry`, `tests/billing_entry`, `polar/billing_interval`, `tests/billing_interval`, `polar/order`, `tests/order`, `polar/invoice`, `tests/invoice`.
   - O núcleo: `polar/models`, `polar/kit`, `polar/worker`.
@@ -37,10 +37,10 @@ Da Parada 1 da documentação 5e [verificado, com um protótipo numa cópia e o 
 - **(1) O recorte faz "para fora" falso** (RD-188; `parada-1.md`, seções 4.3, 12.2 e 12.6). No recorte escolhido, 2.382 chamadas saem linha cheia para fora e, no Polar inteiro, saem linha cheia, tracejada ou lacuna. Por raiz do import: `tests.*` 1.692, `polar.*` 619, `polar_currency` 18. As outras 53 vêm do receptor: 48 `super().x(…)` de uma classe cuja base está fora do recorte, e 5 `self.x()` em mixins sem base.
 - **(2) O "fim do caminho" toma pacote de fora** (`parada-1.md`, seção 4.2). Não achando o módulo, `module_file` aceita "a única fonte que termina assim" (`resolve.rs:1524-1526`) e não olha se o import é de fora.
   - No Polar inteiro: `import jwt` vira `polar/kit/jwt.py`, `import logfire` vira `polar/logfire.py`, e o `sqlalchemy` vira `polar/kit/extensions/sqlalchemy/__init__.py`.
-  - Isso dá **11 linhas cheias falsas**: `jwt.decode`/`jwt.encode` ligados a `polar/kit/jwt.py:106` e `:49`, e `logfire.instrument_*` ligados a `polar/logfire.py:298` e `:316`. Também dá cerca de 10,7 mil chamadas lacuna ou tracejada em vez de "para fora" (`sqlalchemy` 9.272, `fastapi` 1.001, `json` 236, `logfire` 111, `math` 44, `jwt` 25).
+  - Isso dá **11 linhas cheias falsas**: `jwt.decode`/`jwt.encode` ligados a `polar/kit/jwt.py:106` e `:49`, e `logfire.instrument_*` ligados a `polar/logfire.py:298` e `:316`. **Medido no 5e, são 14:** as 11 e mais 3 de `from operator import attrgetter`, que caía em `polar/kit/operator.py` (`polar/backoffice/tasks/endpoints.py:27`, `polar/backoffice/components/_datatable.py:222`, `_description_list.py:109`; `docs/reports/passo-05e/parada-1.md`, seção 6). Também dá cerca de 10,7 mil chamadas lacuna ou tracejada em vez de "para fora" (`sqlalchemy` 9.272, `fastapi` 1.001, `json` 236, `logfire` 111, `math` 44, `jwt` 25).
   - O `fastapi` cai no SDK gerado, `packages/sdk/src/polar_sdk/integrations/fastapi/__init__.py`, pelo mesmo recurso.
   - No recorte escolhido aparece também: 1.175 lacunas do `sqlalchemy` e a linha cheia falsa de `polar/kit/jwt.py:77`. O usuário conferiu no fonte (`polar/kit/jwt.py:6` `import jwt`, `:106` `async def decode`, `:77` `return jwt.decode(…)` sem `await`).
-  - No Healthchecks, 1 chamada (`hc/lib/html.py:76`, de `from html import unescape`), que não está nas fixtures. No ray tracer, nenhuma.
+  - No Healthchecks, **15 chamadas** (medido no 5e; a documentação 5e contou só o nome importado e achou 1): todas de lacuna a "para fora", e certas. `signal` 9, `email` 4, `html` 1 (`hc/lib/html.py:76`, de `from html import unescape`) e `apprise` 1; nenhuma está nas fixtures (`docs/reports/passo-05e/parada-1.md`, seções 3 e 10). No ray tracer, nenhuma.
 - **(3) O despacho numa análise parcial** (RD-209; `parada-1.md`, seções 12.3 e 12.6). A regra diz "uma implementação só" quando não vê as subclasses fora do recorte.
   - No recorte D sem `receipt` e `credit_note`, 3 linhas cheias eram falsas (`polar/invoice/generator.py:620`, `:658`, `:660`). Com os dois módulos, saem tracejadas, com as mesmas candidatas do Polar inteiro.
   - Ficam 26 linhas cheias para `RepositoryBase.update`/`create` que, no Polar inteiro, saem tracejadas, porque o `CustomerRepository` sobrescreve (`polar/customer/repository.py:85`) e está fora do recorte. Elas estão certas, mas por acaso.
@@ -54,7 +54,7 @@ Da Parada 1 da documentação 5e [verificado, com um protótipo numa cópia e o 
    - **R1:** a primeira parte do nome pontuado é a primeira parte de algum caminho analisado (`polar`, `tests`). A R1 só lê `self.paths`, que já existe.
    - **R2:** a primeira parte é uma das raízes dos pacotes do projeto que a pessoa declarou. A R2 pega `polar_currency` e `polar_sdk`, que não têm pasta analisada.
 
-   Um módulo assim, sem o arquivo nas pastas analisadas, não é mais "de fora": a chamada sai lacuna `NO_CANDIDATE_IN_PROJECT`, com o detalhe "módulo do projeto fora das pastas analisadas" (o nome do campo do detalhe fica para a Parada 1; RD-20). Uma raiz que não se sabe do projeto continua decidida como hoje.
+   Um módulo assim, sem o arquivo nas pastas analisadas, não é mais "de fora": a chamada sai lacuna `NO_CANDIDATE_IN_PROJECT`, com o detalhe "módulo do projeto fora das pastas analisadas" (`details.module_not_analysed`, com o nome pontuado do módulo; RD-20). Uma raiz que não se sabe do projeto continua decidida como hoje.
 
    **Onde, no Python** [leitura do código; `parada-1.md`, seção 12.8]. O resultado novo tem de chegar a todo lugar que hoje lê um import como "de fora":
    - o receptor módulo: `module`, `resolve.rs:1174-1187`;
@@ -68,10 +68,10 @@ Da Parada 1 da documentação 5e [verificado, com um protótipo numa cópia e o 
 
    **No Rust,** a mesma pergunta vale para um `use` de outra crate do workspace que não foi analisada (`rust_module`, `resolve.rs:2380-2419`). A Parada 1 mede se há caso no ray tracer e diz se a R1 e a R2 entram no Rust neste passo ou ficam escritas como limite. A decisão leva em conta que o segundo projeto Rust (RD-210) traz um workspace com vários crates, onde um crate fora das pastas analisadas é o caso típico.
 
-   **As raízes declaradas (R2)** ficam num campo novo das `Settings` (`crates/librarian-studio/src/store.rs:177-204`). O campo vai também para a configuração da edição (`Config`, `crates/librarian-ingest/src/lib.rs:74-80`), para a regra ler o mesmo que a edição: a regra lê a edição, não o disco.
+   **As raízes declaradas (R2)** ficam num campo novo, `package_roots`, das `Settings` (`crates/librarian-studio/src/store.rs:177-204`). O campo vai também para a configuração da edição (`Config`, `crates/librarian-ingest/src/lib.rs:74-80`), para a regra ler o mesmo que a edição: a regra lê a edição, não o disco.
    - O `Config` tem `deny_unknown_fields`. O campo novo é opcional e fica ausente quando vazio. Assim, as edições gravadas saem iguais byte a byte e **nenhuma fixture é regravada**: `crates/librarian-ingest/tests/fixtures/v1/` (o `v1_regression.rs` confere os bytes), `crates/librarian-studio/tests/evidence-v1/` e as fixtures do portão (`tools/precisao/fixtures/`, que não guardam configuração). A Parada 1 confere.
    - Os runs de hoje do Healthchecks e do ray tracer não têm o campo e ficam só com a R1.
-   - Custo mecânico: 37 literais `Config { … }` nos testes de `librarian-ingest` e no `store.rs` ganham o campo, sem mudar nenhuma asserção.
+   - Custo mecânico: 32 literais `Config { … }` nos testes de `librarian-ingest` ganham `package_roots: vec![]`, e o `Config` do `store.rs` leva as raízes das `Settings`; mais o literal das `Settings` no teste do `store.rs` e um `CallSyntax { … }` em `tests/calls.rs`. Nenhuma asserção muda por isso.
    - **Para o Polar,** as raízes vêm dos membros do workspace (`server/pyproject.toml:236-237`, `[tool.uv.workspace]`, `members = ["packages/*", "services/*"]`) e das pastas de `server/`. A lista fica no relatório da Parada 1.
 
    **O contrato não muda.** Um id próprio para o motivo (ex.: `MODULE_NOT_ANALYSED`) fica anotado para a versão nova do contrato (a lista `CatalogId` do v0 é fechada, RD-95, RD-74).
@@ -91,6 +91,14 @@ Da Parada 1 da documentação 5e [verificado, com um protótipo numa cópia e o 
      - o layout `src/<módulo>/` continua do projeto;
      - o caso do SDK, `packages/sdk/src/polar_sdk/integrations/fastapi/__init__.py` com `import fastapi`, sai para fora.
    - **O despacho na análise parcial (RD-209):** um teste mostra o limite, sem consertá-lo. A subclasse que sobrescreve, fora das `inputs`, não aparece, e a chamada sai linha cheia.
+
+4. **A linha cheia "type" do Python com a cadeia que não diz nada** (achado da Parada 1 do 5e, D1-2 e D2-1; `docs/reports/passo-05e/parada-1.md`, seção 5, e `parada-2.md`, seções 2 e 6.1). O `fits` do Python não confere a classe do alvo: o `owner_of` só conhece `impl` e `trait`, e um método do Python cabe em qualquer tipo. Com a cadeia de bases conhecida, quem restringe o alvo é o `left_by_chain` (o `Chain::Only` do `isinstance`, `polar/models/order_item.py:84`, fica linha cheia). Com a cadeia `Unknown`, a linha cheia "type" pelo `fits` só sai quando o alvo é:
+   - da própria classe do receptor; ou
+   - de um ancestral conhecido dela: uma classe do projeto que a linearização alcança antes de qualquer base de fora, numa linearização sem nenhuma base desconhecida (`Base::Unknown`: um módulo do projeto fora das pastas analisadas, pela R1 ou pela R2, ou uma base que a regra não nomeia). A base desconhecida pode herdar do mesmo ancestral e sobrescrever o método, e na ordem do Python ela vem antes dele.
+
+   Senão, a chamada sai tracejada pela regra do nome (`unique`, `SINGLE_SAME_NAME_CANDIDATE`). Medido: o `polar/models/oauth2_token.py:84` (a base fora das pastas analisadas, o alvo de outra classe de mesmo nome) sai tracejada; os 17 `self._get_properties(…)` de `polar/benefit/strategies/*/service.py` (a classe-mãe do projeto, a avó `typing.Protocol`, de fora) ficam linha cheia; nada mais muda nos quatro conjuntos medidos. **A busca da cadeia, na mesma razão (D2-3):** com uma base desconhecida na linearização, o método que a busca acha só dá linha cheia se for da própria classe do receptor ou de uma base direta declarada antes da primeira base desconhecida; senão, a busca fica indecisa, e a chamada sai tracejada. Pela MRO do Python (C3), uma base direta declarada antes nunca fica atrás da desconhecida; um ancestral mais acima pode ficar, se a desconhecida herdar dele. Sem isso, a linearização, sem conhecer as bases da desconhecida, põe o ancestral à frente dela, e o losango saía linha cheia (como antes do 5e, com a base "de fora"). Medido: nenhuma chamada muda nos quatro conjuntos nem no Polar inteiro (`docs/reports/passo-05e/parada-2.md`, seção 14).
+
+   Os testes: os dois casos do Polar; o losango (`C(A, U)`, `A(Y)` com `Y.m`, `U` num módulo do projeto fora das pastas analisadas: tracejada); e o controle (o mesmo `C(A, U)` com o método na própria `A`: linha cheia).
 
 ## O que não muda
 
@@ -114,7 +122,8 @@ Da Parada 1 da documentação 5e [verificado, com um protótipo numa cópia e o 
   - A R1 e a R2 não resolvem, porque sabem que um módulo é do projeto, não quais classes há dentro dele.
   - No recorte do Polar: as 26 linhas cheias para `RepositoryBase.update`/`create` (seção "Por que", item 3) e as 5 dos mixins.
   - O aviso de "projeto analisado em parte" na entrega fica para o passo 7 (PLANO). No 5f, a chamada cuja resposta no recorte difere da do Polar inteiro é marcada artefato do recorte e não entra na verdade.
-- **Os builtins do Python 3.14** (RD-199): a lista é a do 3.13.18, conferida contra a documentação do 3.14.11. O inventário pelo módulo é da Parada 1.
+- **Os builtins do Python 3.14** (RD-199): a lista é a do 3.13.18, conferida contra a documentação do 3.14.11 e, na Parada 1, contra o módulo `builtins` do Python 3.14.10: 153 iguais e 7 a mais, deixados de fora de propósito. Uma chamada a um dos 7 que nenhum escopo liga fica lacuna.
+- **Um `use` de outra crate do workspace, no Rust** (RD-201, RD-210): o `rust_module` só conhece a crate do caminho e, de um binário, a lib do mesmo pacote. Um `use librarian_core::…` é "de fora" mesmo com a crate analisada: no workspace do próprio Librarian, **48 chamadas saem linha cheia para fora, falsas** (`docs/reports/passo-05e/parada-1.md`, seção 8). A R1 e a R2 não entram no Rust neste passo; o limite fica escrito no código e é o primeiro item do passo do segundo projeto Rust, que liga o nome de cada crate à pasta dela.
 
 ## O custo (registrado, RD-205)
 
@@ -152,8 +161,8 @@ Da Parada 1 da documentação 5e [verificado, com um protótipo numa cópia e o 
 
 ## Critério de pronto
 
-- No recorte do Polar, as chamadas a um módulo do projeto com raiz conhecida (R1 ou R2), as 1.692 `tests.*`, as 619 `polar.*`, as 18 `polar_currency` e as 48 `super()`: nenhuma delas sai linha cheia, nem para fora nem para o projeto; saem lacuna `NO_CANDIDATE_IN_PROJECT`, com o detalhe, ou tracejada pela regra do nome.
-- Nenhuma linha cheia pelo "fim do caminho" para um import de fora: as 11 do Polar inteiro e a de `polar/kit/jwt.py:77` somem; `sqlalchemy`, `fastapi`, `json`, `math`, `jwt` e `logfire` saem para fora; o `hc/lib/html.py:76` também.
+- No recorte do Polar, as chamadas a um módulo do projeto com raiz conhecida (R1 ou R2), as 1.692 `tests.*`, as 619 `polar.*`, as 18 `polar_currency` e as 48 `super()`: nenhuma delas sai linha cheia, nem para fora nem para o projeto; saem lacuna `NO_CANDIDATE_IN_PROJECT`, com o detalhe, ou tracejada pela regra do nome. **Das 48 `super()`, 44 saem assim; as 4 cujo pai é de fato de fora** (o `APIRoute` do `fastapi`: `polar/kit/routing.py:20`, `:59`, `:99`; `polar/kit/versioning.py:527`) **continuam "para fora", certas**, no recorte (`docs/reports/passo-05e/parada-1.md`, seção 4). No Polar inteiro, gerado de novo com o código do 5e, as 4 saem lacuna `ABOVE_CANDIDATE_LIMIT` (880 `__init__` no projeto), como já saíam antes do 5e: o limite de candidatas decide antes da cadeia (`docs/reports/passo-05e/parada-2.md`, seção 6).
+- Nenhuma linha cheia pelo "fim do caminho" para um import de fora: as 14 do Polar inteiro (as 11 e as 3 do `operator`) e a de `polar/kit/jwt.py:77` somem; `sqlalchemy`, `fastapi`, `json`, `math`, `jwt` e `logfire` saem para fora; o `hc/lib/html.py:76` também.
 - Os testes do item 3 de "O que muda", inclusive os dos limites.
 - O `venv-polar` instalado; o inventário dos builtins feito, igual à lista (ou a decisão do usuário, se diferente); o gabarito de tipos sobre o Polar inteiro, comparado no recorte, com cada discordância das linhas cheias listada e o alcance perdido (as tracejadas e as lacunas em que o mypy dá um alvo só) contado por estrato e por motivo, com exemplos.
 - A amostra sorteada, com a semente no relatório.
@@ -169,6 +178,8 @@ Previsão da documentação 5e [leitura]: nenhuma mudança de categoria nos dois
 - A R1 só age onde a primeira parte do import é a de um caminho analisado e o arquivo não está nas pastas analisadas. Nos dois projetos de hoje, as pastas analisadas são as do projeto inteiro.
 
 A Parada 1 refaz a previsão sobre o código de verdade. O Polar entra no portão no 5f (RD-208).
+
+**O resultado do 5e:** a previsão foi confirmada. O portão aprovou contra a linha de base do 5d, sem `--previsao` e sem nenhuma chamada da amostra mudando de categoria (as 15 mudanças do Healthchecks não estão nas fixtures). A linha de base não é regravada (RD-223). Fontes finais `184761be…`, 245 arquivos (`docs/reports/passo-05e/parada-2.md`, seção 14.4).
 
 ## Riscos
 

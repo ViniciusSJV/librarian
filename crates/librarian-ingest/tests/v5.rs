@@ -122,7 +122,7 @@ impl Project {
 
     fn edition(&self, name: &str, profile: Option<&str>) -> Catalog {
         let path = self.0.join(name);
-        let config = Config { project: "v5".into(), inputs: vec!["app".into(), "src".into()] };
+        let config = Config { package_roots: vec![], project: "v5".into(), inputs: vec!["app".into(), "src".into()] };
         match profile {
             Some(p) => generate_with_profile(p, &self.0, &config, &path).unwrap(),
             None => generate(&self.0, &config, &path).unwrap(),

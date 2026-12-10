@@ -103,7 +103,7 @@ impl Project {
 
     fn edition(&self) -> Catalog {
         let path = self.0.join("edition");
-        let config = Config { project: "inventory".into(), inputs: vec!["app".into(), "src".into()] };
+        let config = Config { package_roots: vec![], project: "inventory".into(), inputs: vec!["app".into(), "src".into()] };
         generate(&self.0, &config, &path).unwrap();
         Catalog::load(&path).unwrap()
     }
@@ -268,7 +268,7 @@ fn a_whole_collection_each_turn_and_a_search_in_a_list_are_marked() {
     let _ = fs::remove_dir_all(&dir);
     fs::create_dir_all(dir.join("app")).unwrap();
     fs::write(dir.join("app/report.py"), REPORT).unwrap();
-    let config = Config { project: "report".into(), inputs: vec!["app".into()] };
+    let config = Config { package_roots: vec![], project: "report".into(), inputs: vec!["app".into()] };
     generate(&dir, &config, &dir.join("edition")).unwrap();
     let catalog = Catalog::load(&dir.join("edition")).unwrap();
     let found = inventory::inventory(&catalog, &RuleSet::default()).unwrap();

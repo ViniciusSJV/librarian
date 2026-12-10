@@ -201,6 +201,10 @@ pub struct Settings {
     /// The search leaves out test symbols and the declarations inside them (P1b).
     #[serde(default)]
     pub exclude_tests: bool,
+    /// Step 5e (RD-201, R2): the roots of the project's packages the person declared; written into the
+    /// configuration of each edition.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub package_roots: Vec<String>,
 }
 
 pub struct Store {
@@ -350,7 +354,7 @@ impl Store {
         let settings: Settings = serde_json::from_slice(&fs::read(dir.join("project.json"))?)?;
         let (id, run) = reserve(&dir.join("runs"), &stamp())?;
         let started = now_ms();
-        let config = Config { project: settings.name.clone(), inputs: settings.inputs.clone() };
+        let config = Config { project: settings.name.clone(), inputs: settings.inputs.clone(), package_roots: settings.package_roots.clone() };
         let edition = run.join("edition");
         let manifest = librarian_ingest::generate(Path::new(&settings.root), &config, &edition)?;
         let catalog = Catalog::load(&edition)?;
@@ -1455,6 +1459,7 @@ fn initial_settings(name: &str, root: &str) -> Result<Settings> {
         language: String::new(),
         compact_items: true,
         exclude_tests: false,
+        package_roots: vec![],
     };
     let profile = Path::new(root).join(PROFILE);
     if let Ok(bytes) = fs::read(&profile) {

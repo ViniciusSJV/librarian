@@ -41,7 +41,7 @@ fn setup(files: &[(&str, &str)]) -> Setup {
         fs::write(root.join("pkg").join(name), text).unwrap();
     }
     let path = root.join("edition");
-    generate(&root, &Config { project: "classenome24d0".into(), inputs: vec!["pkg".into()] }, &path).unwrap();
+    generate(&root, &Config { package_roots: vec![], project: "classenome24d0".into(), inputs: vec!["pkg".into()] }, &path).unwrap();
     let catalog = Catalog::load(&path).unwrap();
     let graph = v2::Graph::build(&catalog);
     let syntax = catalog.call_syntax();

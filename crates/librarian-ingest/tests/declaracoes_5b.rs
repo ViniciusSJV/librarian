@@ -37,7 +37,7 @@ fn setup(files: &[(&str, &str)]) -> Setup {
         fs::write(path, text).unwrap();
     }
     let edition = root.join("edition");
-    generate(&root, &Config { project: "declaracoes5b".into(), inputs: vec!["pkg".into()] }, &edition).unwrap();
+    generate(&root, &Config { package_roots: vec![], project: "declaracoes5b".into(), inputs: vec!["pkg".into()] }, &edition).unwrap();
     let catalog = Catalog::load(&edition).unwrap();
     let graph = v2::Graph::build(&catalog);
     let syntax = catalog.call_syntax();

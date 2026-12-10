@@ -102,7 +102,7 @@ impl Project {
     fn edition(&self, name: &str, profile: Option<&str>) -> Catalog {
         let path = self.0.join(name);
         let _ = fs::remove_dir_all(&path);
-        let config = Config { project: "g6d".into(), inputs: vec!["src".into(), "pkg".into()] };
+        let config = Config { package_roots: vec![], project: "g6d".into(), inputs: vec!["src".into(), "pkg".into()] };
         match profile {
             Some(p) => generate_with_profile(p, &self.0, &config, &path).unwrap(),
             None => generate(&self.0, &config, &path).unwrap(),

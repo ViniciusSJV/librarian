@@ -121,6 +121,12 @@ pub const DYNAMIC_FUNCTIONS: [&str; 4] = ["getattr", "setattr", "hasattr", "dela
 /// lists them: <https://docs.python.org/3.13/library/functions.html>, `constants.html` (with the names
 /// the `site` module adds) and `exceptions.html` (with the aliases of `OSError`). A name no scope binds
 /// goes out of the project only when it is one of them; any other stays a gap.
+///
+/// Step 5e (RD-199, RD-197): the inventory of the `builtins` module of Python 3.14.10 (`dir(builtins)`, with the
+/// `site` module) has these same 153 names and 7 more, left out on purpose: the five attributes every module has
+/// (`__doc__`, `__loader__`, `__name__`, `__package__`, `__spec__`), the hook of the `class` statement
+/// (`__build_class__`) and a private exception (`_IncompleteInputError`). None is in the documentation the list
+/// cites. A call to one of them that no scope binds stays a gap.
 pub const PYTHON_BUILTINS: &[&str] = &[
     // functions.html
     "abs", "aiter", "all", "anext", "any", "ascii", "bin", "bool", "breakpoint", "bytearray", "bytes", "callable", "chr",
@@ -539,6 +545,10 @@ pub struct Resolver<'g> {
     declared_in: BTreeMap<&'g str, &'g str>,
     /// Every source path of the graph.
     paths: BTreeSet<&'g str>,
+    /// Step 5e (RD-201, R1): the first folder of every source path (`polar`, `tests`).
+    top_folders: BTreeSet<&'g str>,
+    /// Step 5e (RD-201, R2): the roots of the project's packages the person declared (`polar_currency`).
+    package_roots: BTreeSet<String>,
     facts: Option<crate::resolve::FileFacts>,
     cache: RefCell<BTreeMap<String, Option<Arc<CallFacts>>>>,
     /// Step 2.3c: each call occurrence by where it is written (path, start, end), with the symbol
@@ -629,6 +639,8 @@ impl<'g> Resolver<'g> {
             impl_traits: vec![],
             declared_in: BTreeMap::new(),
             paths: BTreeSet::new(),
+            top_folders: BTreeSet::new(),
+            package_roots: syntax.package_roots.iter().cloned().collect(),
             facts: syntax.facts.clone(),
             cache: RefCell::new(BTreeMap::new()),
             call_at: BTreeMap::new(),
@@ -687,6 +699,9 @@ impl<'g> Resolver<'g> {
         for (id, node) in &graph.nodes {
             if node.category == "source" {
                 r.paths.insert(&node.label);
+                if let Some((top, _)) = node.label.split_once('/') {
+                    r.top_folders.insert(top);
+                }
             }
             if node.category != "symbol" {
                 continue;
@@ -1088,12 +1103,37 @@ impl<'g> Resolver<'g> {
 
     /// Whether a method fits the receiver's written type: a method of the type's impl, the method
     /// of a trait the type implements, or of the trait the type is.
+    ///
+    /// In Python it does not check the target's class: `owner_of` knows only `impl` and `trait`, so a
+    /// Python method fits any type. With the chain of bases known, `left_by_chain` is what restricts the
+    /// target (`Chain::Only`: a subclass's method, narrowed by `isinstance`). With the chain unknown (a
+    /// base out of the analysed folders, or a base from outside), `resolve` asks for the target's class
+    /// among the receiver's types or their known ancestors (step 5e, `known_ancestor`).
     fn fits(&self, method: &str, types: &[String]) -> bool {
         let Some((ty, tr)) = self.owner_of(method) else { return true };
         if ty.is_some_and(|t| types.contains(&t)) {
             return true;
         }
         tr.is_some_and(|tr| types.contains(&tr) || self.impl_traits.iter().any(|(t, i)| types.contains(t) && *i == tr))
+    }
+
+    /// Step 5e: whether `class` is a known ancestor of one of the receiver's types: a class of the project the
+    /// linearization reaches before any base from outside, in a linearization with no unknown base. An unknown
+    /// base (a module of the project out of the analysed folders, R1 or R2, or a base the rule cannot name) may
+    /// inherit from the same ancestor and override the method, and in Python's order it comes before it:
+    /// `C(A, U)` with `A(Y)` reaches `Y.m` through `U` first if `U` is a `Y`. A base from outside after the
+    /// target cannot change it (`BenefitServiceProtocol(Protocol)`, `polar/benefit/strategies/base/service.py:74`).
+    fn known_ancestor(&self, types: &[String], class: &str) -> bool {
+        types.iter().any(|t| {
+            self.classes_by_name.get(t.as_str()).is_some_and(|found| {
+                found.iter().any(|k| {
+                    self.mro(k).is_some_and(|mro| {
+                        !mro.iter().any(|b| matches!(b, Base::Unknown))
+                            && mro.iter().take_while(|b| matches!(b, Base::Class(_))).any(|b| matches!(b, Base::Class(c) if *c == class))
+                    })
+                })
+            })
+        })
     }
 
     /// Step 2.2: whether the receiver's written type rules out the call's one candidate. A type of
@@ -1513,6 +1553,11 @@ impl<'g> Resolver<'g> {
 
     /// The source of a dotted module, from the importing file for a relative one: `a.b` is
     /// `a/b.py` or `a/b/__init__.py`, or the one source that ends so (a package under `src/`).
+    ///
+    /// Step 5e (RD-202): "the one source that ends so" counts only for a root the rule knows is of the
+    /// project (R1 or R2, `known_root`) or for the layout `…/src/<module>/`, with the whole module right
+    /// after the `src/`. Without it, `import jwt` found `polar/kit/jwt.py` and `import fastapi` found the
+    /// SDK's `integrations/fastapi/`: a package from outside became a full link into the project.
     fn module_file(&self, from: &str, dotted: &str) -> Option<String> {
         let base = module_base(from, dotted)?;
         let names = [format!("{base}.py"), format!("{base}/__init__.py")];
@@ -1522,20 +1567,48 @@ impl<'g> Resolver<'g> {
         if dotted.starts_with('.') {
             return None;
         }
-        let ends: Vec<&&str> = self.paths.iter().filter(|p| names.iter().any(|n| p.ends_with(&format!("/{n}")))).collect();
+        let known = self.known_root(&base);
+        let ends_so = |p: &str, n: &str| p.ends_with(&format!("/{n}")) && (known || p == format!("src/{n}") || p.ends_with(&format!("/src/{n}")));
+        let ends: Vec<&&str> = self.paths.iter().filter(|p| names.iter().any(|n| ends_so(p, n))).collect();
         (ends.len() == 1).then(|| ends[0].to_string())
     }
 
     /// Whether a dotted name is a module or a package of the project.
     ///
-    /// The limit of "from outside" (step 5d, RD-188): it means "not found in the analysed folders". In a
-    /// project analysed in part, a module of the project left out of the analysed folders is "from
-    /// outside", and a call to it goes out of the project as a full link, a false one. None in the two
-    /// measured projects; the step of the Polar (RD-187) handles the cut. The test
-    /// `limit_a_package_of_the_project_outside_the_analysed_folders_is_from_outside` shows it.
+    /// The limit of "from outside" (step 5d, RD-188): it means "not found in the analysed folders". Since
+    /// step 5e (RD-201), a module whose root is known to be of the project (`known_root`: R1 or R2) is of
+    /// the project even with no file in the analysed folders: a call to it is a gap, not a link out. A
+    /// module of the project whose root is neither the first folder of an analysed path nor declared is
+    /// still "from outside", and a call to it goes out of the project as a full link, a false one. The
+    /// test `limit_a_package_of_the_project_outside_the_analysed_folders_is_from_outside` shows it.
     fn project_module(&self, from: &str, dotted: &str) -> bool {
         let Some(base) = module_base(from, dotted) else { return false };
-        self.module_file(from, dotted).is_some() || self.paths.iter().any(|p| p.starts_with(&format!("{base}/")))
+        self.module_file(from, dotted).is_some() || self.paths.iter().any(|p| p.starts_with(&format!("{base}/"))) || self.known_root(&base)
+    }
+
+    /// Step 5e (RD-201): whether a module's root is of the project: the first folder of an analysed path
+    /// (R1: `polar`, `tests`) or a root of the project's packages the person declared (R2: `polar_currency`).
+    /// It says the module is of the project, not which declarations are in it.
+    fn known_root(&self, base: &str) -> bool {
+        let first = base.split('/').next().unwrap_or_default();
+        !matches!(first, "" | "." | "..") && (self.top_folders.contains(first) || self.package_roots.contains(first))
+    }
+
+    /// Step 5e (RD-201): the module of the project out of the analysed folders a call reaches through
+    /// an import (`polar_currency.format`), for the detail of its gap (`module_not_analysed`).
+    pub fn module_not_analysed(&self, occurrence: &str) -> Option<String> {
+        let evidence = self.call_evidence.get(occurrence)?;
+        let text = self.label(occurrence);
+        let head = match written_receiver(text) {
+            Some(r) => r.split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap_or_default().to_owned(),
+            None => call_parts(text)?.1,
+        };
+        let facts = self.file_facts(&evidence.path)?;
+        // `from p import n`: `n` may be a name or a submodule, and with neither analysed only `p` is sure.
+        let dotted = match self.bound(&facts, evidence.start_byte, &head)?? {
+            Import::Module(m) | Import::From(m, _) => m.clone(),
+        };
+        (self.module_file(&evidence.path, &dotted).is_none() && self.project_module(&evidence.path, &dotted)).then_some(dotted)
     }
 
     /// The candidates the call's form admits, and whether the receiver is a module of the project.
@@ -1755,14 +1828,19 @@ impl<'g> Resolver<'g> {
         found
     }
 
-    fn linearize(&self, class: &'g str) -> Option<Vec<Base<'g>>> {
+    /// The bases a class declares, in the written order.
+    fn direct_bases(&self, class: &'g str) -> Option<Vec<Base<'g>>> {
         let path = *self.declared_in.get(class)?;
         let facts = self.file_facts(path)?.classes.get(self.label(class))?.clone();
         if facts.repeated {
             return None;
         }
         let at = facts.at?;
-        let bases: Vec<Base<'g>> = facts.bases.iter().map(|b| b.as_deref().map_or(Base::Unknown, |b| self.base(path, at, b))).collect();
+        Some(facts.bases.iter().map(|b| b.as_deref().map_or(Base::Unknown, |b| self.base(path, at, b))).collect())
+    }
+
+    fn linearize(&self, class: &'g str) -> Option<Vec<Base<'g>>> {
+        let bases = self.direct_bases(class)?;
         let mut lists: Vec<Vec<Base<'g>>> = vec![];
         for base in &bases {
             lists.push(match base {
@@ -1786,6 +1864,20 @@ impl<'g> Resolver<'g> {
             }
             out.push(head);
         }
+    }
+
+    /// Step 5e (D2-3): with an unknown base in the linearization (a module of the project out of the analysed
+    /// folders, or a base the rule cannot name), a method found along it holds only in the class itself or in a
+    /// direct base declared before the first unknown one. By Python's MRO (C3), a direct base declared before
+    /// stays ahead of the unknown base: `class C(A, U)` with `U(A)` is an error of order. An ancestor further up
+    /// may fall behind it if the unknown base inherits from it: `C(A, U)` with `A(Y)` and `U(Y)` runs
+    /// `C, A, U, Y`, and a `U.m` answers before `Y.m`. The merge here, not knowing `U`'s bases, puts `Y` first.
+    fn ahead_of_unknown(&self, class: &'g str, found: &str, mro: &[Base<'g>]) -> bool {
+        if found == class || !mro.iter().any(|b| matches!(b, Base::Unknown)) {
+            return true;
+        }
+        self.direct_bases(class)
+            .is_some_and(|bases| bases.iter().take_while(|b| !matches!(b, Base::Unknown)).any(|b| matches!(b, Base::Class(k) if *k == found)))
     }
 
     /// Step 2.4b: the methods of a name that a class itself declares.
@@ -1817,7 +1909,7 @@ impl<'g> Resolver<'g> {
             if !found.is_empty() {
                 // A subclass's or a base's method may have written an attribute of that name.
                 let stored = !after && mro.iter().any(|b| matches!(b, Base::Class(k) if self.class_facts(k).stored.contains(name)));
-                return if stored { Search::Undecided } else { Search::Found(found, c) };
+                return if stored || !self.ahead_of_unknown(class, c, &mro) { Search::Undecided } else { Search::Found(found, c) };
             }
             if facts.names.contains(name) || facts.stored.contains(name) || facts.getattr {
                 return Search::Undecided;
@@ -2377,6 +2469,12 @@ impl<'g> Resolver<'g> {
     /// Step 2.4a (Rust): where a `use` path's module is: in the project (its file, its `mod {}` and
     /// its path), outside the crate, or a path of the crate that names no module (a type, a
     /// variant, a module written with `#[path]`).
+    ///
+    /// The limit of step 5e (RD-201, RD-210): it knows only the crate of the path and, from a binary, the
+    /// library of the same package. A `use` of another crate of the workspace (`librarian_core::…`) is
+    /// "from outside" even when that crate was analysed: in the Librarian's own workspace, 48 calls go out
+    /// of the project as full links, false ones. The step of the second Rust project ties each crate's
+    /// name to its folder.
     fn rust_module(&self, path: &str, here: &[String], target: &[String]) -> RustPlace<'g> {
         let Some((dir, root)) = self.rust_crate(path) else { return RustPlace::Unknown };
         let mut base: Vec<String> = match target.first().map(String::as_str) {
@@ -2514,7 +2612,16 @@ impl<'g> Resolver<'g> {
                     return Resolution::Linked(How::Import, vec![to]);
                 }
                 let types = self.receiver_types(caller, occurrence);
-                if matches!(&chain, Chain::Methods(found) if found.contains(&to)) || (!types.is_empty() && self.fits(to, &types)) {
+                // Step 5e: in Python, with the chain saying nothing, the type's link only for a method of the
+                // receiver's own class or of a known ancestor of it (`known_ancestor`); another class's method of
+                // the same name stays the name's (`polar/models/oauth2_token.py:84`, `self.is_expired()` to
+                // `CustomerOAuthAccount`).
+                let own_class = || {
+                    self.graph.nodes[caller].language != "python"
+                        || !matches!(chain, Chain::Unknown)
+                        || self.container(to).is_some_and(|c| types.contains(&last_segment(self.label(c))) || self.known_ancestor(&types, c))
+                };
+                if matches!(&chain, Chain::Methods(found) if found.contains(&to)) || (!types.is_empty() && self.fits(to, &types) && own_class()) {
                     return Resolution::Linked(How::Type, vec![to]);
                 }
                 return Resolution::Linked(How::Unique, vec![to]);

@@ -34,7 +34,7 @@ struct Setup {
 
 fn built(root: &Path, input: &str, project: Project) -> Setup {
     let path = project.0.join("edition");
-    generate(root, &Config { project: "usos24d".into(), inputs: vec![input.into()] }, &path).unwrap();
+    generate(root, &Config { package_roots: vec![], project: "usos24d".into(), inputs: vec![input.into()] }, &path).unwrap();
     let catalog = Catalog::load(&path).unwrap();
     let graph = v2::Graph::build(&catalog);
     let syntax = catalog.call_syntax();

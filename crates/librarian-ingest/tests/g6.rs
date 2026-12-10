@@ -49,7 +49,7 @@ impl Project {
     }
 
     fn config(&self) -> Config {
-        Config { project: "g6".into(), inputs: vec!["src".into(), "pkg".into()] }
+        Config { package_roots: vec![], project: "g6".into(), inputs: vec!["src".into(), "pkg".into()] }
     }
 
     fn edition(&self, name: &str) -> PathBuf {

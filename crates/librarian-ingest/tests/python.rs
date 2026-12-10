@@ -58,7 +58,7 @@ impl Project {
         Self(dir)
     }
     fn edition(&self) -> Catalog {
-        let config = Config { project: "mixed".into(), inputs: vec!["src".into(), "pkg".into()] };
+        let config = Config { package_roots: vec![], project: "mixed".into(), inputs: vec!["src".into(), "pkg".into()] };
         let edition = self.0.join("edition");
         let _ = fs::remove_dir_all(&edition);
         // G5 is the v2 profile; the current profile (v3, G6) is covered by tests/g6.rs.
@@ -239,7 +239,7 @@ fn every_field_a_python_method_reads_is_a_gap_its_reader_cannot_settle() {
             self.n_pings = self.n_pings + 1\n        \
             self.status = \"up\"\n        \
             return self.code\n").unwrap();
-    let config = Config { project: "mixed".into(), inputs: vec!["src".into(), "pkg".into()] };
+    let config = Config { package_roots: vec![], project: "mixed".into(), inputs: vec!["src".into(), "pkg".into()] };
     let edition = project.0.join("edition-current");
     librarian_ingest::generate(&project.0, &config, &edition).unwrap();
     let catalog = Catalog::load(&edition).unwrap();
