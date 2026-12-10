@@ -124,6 +124,7 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | done |
 | 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third collection before inking it | done |
 | 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third collection's labels | planned |
+| 5g | Service singletons: the type of a module variable built once from a project class | Read the name on the shelf before guessing by the title | planned |
 | (to name) | A second, large Rust project, measured, fixed and with its truth validated | Try the catalog on a fourth collection, in another language | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |

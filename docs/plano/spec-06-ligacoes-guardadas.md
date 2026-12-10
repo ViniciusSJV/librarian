@@ -32,6 +32,7 @@ RD-9 (guardar as ligações; a validação humana ao lado, sem apagar a regra), 
    - **candidata descartada** (RD-55): o mesmo registro, para uma candidata que a pessoa diz que não pode rodar;
    - **visto retirado:** novo registro, com quem e por quê. Nada é apagado.
    - **Só de pessoa:** o portão de claims recusa visto vindo de agente (`REVIEW_BY_AGENT`; DEC-22). A observação em execução é origem "observada", nunca visto (RD-19, RD-41).
+   - **Para a revisão desta spec (RD-225):** conferir que a prova do momento do visto (o id de identidade e o hash do trecho, `excerpt_sha256`) fica gravada numa forma que o acervo possa reusar na RD-145 (o fato vence quando muda algo de que ele depende): o mesmo carimbo, não um segundo formato inventado depois. Só papel; não muda o escopo do 6 nem descongela o acervo (RD-27).
 4. **A validade calculada ao ler** (RD-35, RD-50, RD-52): o Librarian junta o veredito da edição atual com os vistos. Prova e candidatas iguais → `valid`; diferentes → `to_review`. O visto cai só quando a própria função muda (outro candidato, ou o trecho do dono com outro hash), não por edição em outro lugar do arquivo; uma chamada igual nova acima, na mesma função, muda a ordem e deixa o visto `to_review` (marca da RD-49).
 5. **A rota para gravar o visto** (EFa4): nova, separada de `/api/review`. Recebe a identidade da ligação, a candidata e quem; recusa o que não é de pessoa.
 6. **A carga inicial** (RD-35, RD-55, RD-57), gerada por script, **validada pelo usuário antes de gravar**:

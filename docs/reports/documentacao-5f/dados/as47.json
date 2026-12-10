@@ -1,0 +1,1019 @@
+{
+ "as47": [
+  {
+   "n": 1,
+   "estrato": "E1",
+   "onde": "tests/order/test_schemas.py:90",
+   "texto": "self._create(\"a\" * 501)",
+   "grupo": "G4 ",
+   "recorte": "cheia [1]",
+   "inteiro": "cheia [1]",
+   "mypy": "TestOrderCreateDescription._create (tests/order/test_schemas.py:69)",
+   "cat_recorte": "correta",
+   "cat_inteiro": "correta"
+  },
+  {
+   "n": 2,
+   "estrato": "E3",
+   "onde": "tests/subscription/test_service.py:7385",
+   "texto": "session.flush()",
+   "grupo": "G1 ",
+   "recorte": "tracejada SINGLE_SAME_NAME_CANDIDATE [1]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:sqlalchemy.ext.asyncio.session.AsyncSession.flush",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 3,
+   "estrato": "E3",
+   "onde": "tests/subscription/test_service.py:10298",
+   "texto": "session.flush()",
+   "grupo": "G1 ",
+   "recorte": "tracejada SINGLE_SAME_NAME_CANDIDATE [1]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:sqlalchemy.ext.asyncio.session.AsyncSession.flush",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 4,
+   "estrato": "E4",
+   "onde": "polar/worker/_sqs.py:197",
+   "texto": "data.get(\"kwargs\", {})",
+   "grupo": "G1 ",
+   "recorte": "tracejada RECEIVER_TYPE_NOT_WRITTEN [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "(sem alvo: any)",
+   "cat_recorte": "?",
+   "cat_inteiro": "?"
+  },
+  {
+   "n": 5,
+   "estrato": "E4",
+   "onde": "polar/models/user.py:273",
+   "texto": "self.meta.get(\"signup\", {})",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:builtins.dict.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 6,
+   "estrato": "E4",
+   "onde": "polar/models/custom_field.py:217",
+   "texto": "self.properties.get(\"ge\")",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:typing.Mapping.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 7,
+   "estrato": "E4",
+   "onde": "polar/order/tasks.py:146",
+   "texto": "SQLAlchemyMiddleware.get()",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "(sem alvo: variavel)",
+   "cat_recorte": "?",
+   "cat_inteiro": "?"
+  },
+  {
+   "n": 8,
+   "estrato": "E4",
+   "onde": "polar/worker/aws_lambda.py:51",
+   "texto": "event.get(\"Records\", [])",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:builtins.dict.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 9,
+   "estrato": "E4",
+   "onde": "polar/models/organization.py:809",
+   "texto": "self.feature_settings.get(\"disputes_enabled\", False)",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:builtins.dict.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 10,
+   "estrato": "E4",
+   "onde": "polar/subscription/tasks.py:318",
+   "texto": "SQLAlchemyMiddleware.get()",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "(sem alvo: variavel)",
+   "cat_recorte": "?",
+   "cat_inteiro": "?"
+  },
+  {
+   "n": 11,
+   "estrato": "E4",
+   "onde": "polar/models/dispute.py:181",
+   "texto": "self.order.organization.feature_settings.get(",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:builtins.dict.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 12,
+   "estrato": "E4",
+   "onde": "polar/worker/sqs.py:52",
+   "texto": "response.get(\"Messages\", [])",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:typing.Mapping.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 13,
+   "estrato": "E4",
+   "onde": "tests/subscription/test_endpoints.py:210",
+   "texto": "client.get(",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:httpx2._client.AsyncClient.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 14,
+   "estrato": "E4",
+   "onde": "polar/models/merchant_migration.py:184",
+   "texto": "self.source_credentials.get(\"store_id\")",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:builtins.dict.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 15,
+   "estrato": "E4",
+   "onde": "tests/order/test_endpoints.py:105",
+   "texto": "client.get(\"/v1/orders/\")",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:httpx2._client.AsyncClient.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 16,
+   "estrato": "E4",
+   "onde": "polar/order/tasks.py:531",
+   "texto": "SQLAlchemyMiddleware.get()",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "(sem alvo: variavel)",
+   "cat_recorte": "?",
+   "cat_inteiro": "?"
+  },
+  {
+   "n": 17,
+   "estrato": "E4",
+   "onde": "polar/models/custom_field.py:191",
+   "texto": "self.properties.get(\"ge\")",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:typing.Mapping.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 18,
+   "estrato": "E4",
+   "onde": "polar/models/member.py:97",
+   "texto": "self._oauth_accounts.get(account_key)",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:builtins.dict.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 19,
+   "estrato": "E5",
+   "onde": "polar/worker/_health.py:225",
+   "texto": "server.run()",
+   "grupo": "G4 ",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT [0]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:uvicorn.server.Server.run",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 20,
+   "estrato": "E5",
+   "onde": "tests/subscription/test_service.py:13070",
+   "texto": "mocker.patch(",
+   "grupo": "G2b",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT [0]",
+   "inteiro": "tracejada SAME_NAME_CANDIDATES [1]",
+   "mypy": "(sem alvo: variavel)",
+   "cat_recorte": "?",
+   "cat_inteiro": "?"
+  },
+  {
+   "n": 21,
+   "estrato": "E5",
+   "onde": "polar/billing_interval/service.py:195",
+   "texto": "ReducerBucketRepository.from_session(",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT (module_not_analysed) [0]",
+   "inteiro": "tracejada SINGLE_SAME_NAME_CANDIDATE [1]",
+   "mypy": "fora_do_recorte:polar.reducer.bucket_repository.ReducerBucketRepository.get_window_totals",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 22,
+   "estrato": "E5",
+   "onde": "polar/worker/_httpx.py:19",
+   "texto": "_httpx.aclose()",
+   "grupo": "G2b",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT [0]",
+   "inteiro": "tracejada SINGLE_SAME_NAME_CANDIDATE [1]",
+   "mypy": "ext:httpx2._client.AsyncClient.aclose",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 23,
+   "estrato": "E7",
+   "onde": "polar/subscription/endpoints.py:227",
+   "texto": "router.get(",
+   "grupo": "G1 ",
+   "recorte": "tracejada RECEIVER_TYPE_NOT_WRITTEN [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:fastapi.routing.APIRouter.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 24,
+   "estrato": "E7",
+   "onde": "polar/subscription/endpoints.py:120",
+   "texto": "router.get(",
+   "grupo": "G1 ",
+   "recorte": "tracejada RECEIVER_TYPE_NOT_WRITTEN [5]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "ext:fastapi.routing.APIRouter.get",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 25,
+   "estrato": "E8",
+   "onde": "tests/subscription/test_service.py:6044",
+   "texto": "subscription_service.update(",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [3]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "SubscriptionService.update (polar/subscription/service.py:2156)",
+   "cat_recorte": "ambigua",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 26,
+   "estrato": "E8",
+   "onde": "tests/subscription/test_service.py:5963",
+   "texto": "subscription_service.list(",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [1]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "SubscriptionService.list (polar/subscription/service.py:637)",
+   "cat_recorte": "ambigua",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 27,
+   "estrato": "E8",
+   "onde": "tests/subscription/test_service.py:440",
+   "texto": "subscription_service.create(",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [3]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "SubscriptionService.create (polar/subscription/service.py:783)",
+   "cat_recorte": "ambigua",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 28,
+   "estrato": "E8",
+   "onde": "tests/subscription/test_service.py:5864",
+   "texto": "subscription_service.list(",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [1]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "SubscriptionService.list (polar/subscription/service.py:637)",
+   "cat_recorte": "ambigua",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 29,
+   "estrato": "E8",
+   "onde": "tests/subscription/test_service.py:5614",
+   "texto": "subscription_service._send_webhook(",
+   "grupo": "G3 ",
+   "recorte": "tracejada SINGLE_SAME_NAME_CANDIDATE [1]",
+   "inteiro": "tracejada SAME_NAME_CANDIDATES [5]",
+   "mypy": "SubscriptionService._send_webhook (polar/subscription/service.py:4853)",
+   "cat_recorte": "ambigua",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 30,
+   "estrato": "E8",
+   "onde": "tests/subscription/test_service.py:8159",
+   "texto": "subscription_service.update_product(",
+   "grupo": "G3 ",
+   "recorte": "tracejada SINGLE_SAME_NAME_CANDIDATE [1]",
+   "inteiro": "tracejada SAME_NAME_CANDIDATES [2]",
+   "mypy": "SubscriptionService.update_product (polar/subscription/service.py:2532)",
+   "cat_recorte": "ambigua",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 31,
+   "estrato": "E8",
+   "onde": "tests/subscription/test_service_prorations.py:1330",
+   "texto": "subscription_service.update_product(",
+   "grupo": "G3 ",
+   "recorte": "tracejada SINGLE_SAME_NAME_CANDIDATE [1]",
+   "inteiro": "tracejada SAME_NAME_CANDIDATES [2]",
+   "mypy": "SubscriptionService.update_product (polar/subscription/service.py:2532)",
+   "cat_recorte": "ambigua",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 32,
+   "estrato": "E8",
+   "onde": "polar/subscription/tasks.py:114",
+   "texto": "subscription_service.cycle(session, ctx, subscription)",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [1]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "SubscriptionService.cycle (polar/subscription/service.py:1359)",
+   "cat_recorte": "ambigua",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 33,
+   "estrato": "E8",
+   "onde": "polar/order/tasks.py:412",
+   "texto": "repository.get_by_id(order_id, options=repository.get_eager_options())",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [3]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "RepositorySoftDeletionIDMixin.get_by_id (polar/kit/repository/base.py:322)",
+   "cat_recorte": "ambigua",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 34,
+   "estrato": "E9",
+   "onde": "polar/invoice/_renderer_bootstrap.py:12",
+   "texto": "Path(__file__).resolve()",
+   "grupo": "G2b",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT [0]",
+   "inteiro": "tracejada RECEIVER_TYPE_NOT_WRITTEN [2]",
+   "mypy": "ext:pathlib.Path.resolve",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "candidatos_falsos"
+  },
+  {
+   "n": 35,
+   "estrato": "E10",
+   "onde": "polar/order/amounts.py:70",
+   "texto": "tax_calculation_service.calculate(",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT (module_not_analysed) [0]",
+   "inteiro": "tracejada SAME_NAME_CANDIDATES [5]",
+   "mypy": "fora_do_recorte:polar.tax.calculation.TaxCalculationService.calculate",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 36,
+   "estrato": "E10",
+   "onde": "polar/subscription/service.py:3720",
+   "texto": "organization_repository.get_by_id(",
+   "grupo": "G1 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [6]",
+   "inteiro": "lacuna ABOVE_CANDIDATE_LIMIT [0]",
+   "mypy": "fora_do_recorte:polar.organization.repository.OrganizationRepository.get_by_id",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 37,
+   "estrato": "E10",
+   "onde": "polar/worker/aws_lambda.py:31",
+   "texto": "configure_logging",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT (module_not_analysed) [0]",
+   "inteiro": "cheia [1]",
+   "mypy": "fora_do_recorte:polar.logging.configure",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "correta"
+  },
+  {
+   "n": 38,
+   "estrato": "E10",
+   "onde": "tests/order/test_endpoints.py:350",
+   "texto": "create_order",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT (module_not_analysed) [0]",
+   "inteiro": "cheia [1]",
+   "mypy": "fora_do_recorte:tests.fixtures.random_objects.create_order",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "correta"
+  },
+  {
+   "n": 39,
+   "estrato": "E10",
+   "onde": "polar/receipt/service.py:43",
+   "texto": "PaymentRepository.from_session(session)",
+   "grupo": "G2b",
+   "recorte": "tracejada SINGLE_SAME_NAME_CANDIDATE (module_not_analysed) [1]",
+   "inteiro": "cheia [1]",
+   "mypy": "(sem alvo: variavel)",
+   "cat_recorte": "?",
+   "cat_inteiro": "?"
+  },
+  {
+   "n": 40,
+   "estrato": "E10",
+   "onde": "tests/subscription/test_service.py:3664",
+   "texto": "create_active_subscription",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT (module_not_analysed) [0]",
+   "inteiro": "cheia [1]",
+   "mypy": "fora_do_recorte:tests.fixtures.random_objects.create_active_subscription",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "correta"
+  },
+  {
+   "n": 41,
+   "estrato": "E10",
+   "onde": "tests/order/test_service.py:476",
+   "texto": "create_order",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT (module_not_analysed) [0]",
+   "inteiro": "cheia [1]",
+   "mypy": "fora_do_recorte:tests.fixtures.random_objects.create_order",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "correta"
+  },
+  {
+   "n": 42,
+   "estrato": "E10",
+   "onde": "tests/subscription/test_endpoints.py:478",
+   "texto": "create_product",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT (module_not_analysed) [0]",
+   "inteiro": "cheia [1]",
+   "mypy": "fora_do_recorte:tests.fixtures.random_objects.create_product",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "correta"
+  },
+  {
+   "n": 43,
+   "estrato": "E10",
+   "onde": "tests/subscription/test_endpoints.py:377",
+   "texto": "create_canceled_subscription",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT (module_not_analysed) [0]",
+   "inteiro": "cheia [1]",
+   "mypy": "fora_do_recorte:tests.fixtures.random_objects.create_canceled_subscription",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "correta"
+  },
+  {
+   "n": 44,
+   "estrato": "E10",
+   "onde": "polar/subscription/service.py:900",
+   "texto": "customer_repository.get_readable_by_id(",
+   "grupo": "G3 ",
+   "recorte": "tracejada SAME_NAME_CANDIDATES [2]",
+   "inteiro": "tracejada SAME_NAME_CANDIDATES [6]",
+   "mypy": "fora_do_recorte:polar.customer.repository.CustomerRepository.get_readable_by_id",
+   "cat_recorte": "candidatos_falsos",
+   "cat_inteiro": "ambigua"
+  },
+  {
+   "n": 45,
+   "estrato": "E10",
+   "onde": "polar/subscription/service.py:2556",
+   "texto": "is_seat_price",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT (module_not_analysed) [0]",
+   "inteiro": "cheia [1]",
+   "mypy": "fora_do_recorte:polar.product.guard.is_seat_price",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "correta"
+  },
+  {
+   "n": 46,
+   "estrato": "E10",
+   "onde": "tests/subscription/test_endpoints.py:3117",
+   "texto": "create_subscription",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT (module_not_analysed) [0]",
+   "inteiro": "cheia [1]",
+   "mypy": "fora_do_recorte:tests.fixtures.random_objects.create_subscription",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "correta"
+  },
+  {
+   "n": 47,
+   "estrato": "E11",
+   "onde": "polar/subscription/service.py:2678",
+   "texto": "effective_proration_behavior.is_immediate()",
+   "grupo": "G2a",
+   "recorte": "lacuna NO_CANDIDATE_IN_PROJECT [0]",
+   "inteiro": "tracejada SINGLE_SAME_NAME_CANDIDATE [1]",
+   "mypy": "fora_do_recorte:polar.enums.SubscriptionProrationBehavior.is_immediate",
+   "cat_recorte": "sem_candidato",
+   "cat_inteiro": "ambigua"
+  }
+ ],
+ "por_grupo": {
+  "G4 so a base ou o motivo (mesma classe, mesmos alvos)": 2,
+  "G1 limite de candidatas: no inteiro passa do limite (lacuna), no recorte cabe (tracejada)": 26,
+  "G2b no inteiro aparece um homonimo de fora do recorte; o alvo real e de fora do projeto": 4,
+  "G2a o alvo (ou a classe do receptor) esta num modulo fora do recorte; o inteiro o ve": 11,
+  "G3 mais homonimos no inteiro (a mesma classe, outra lista de candidatas)": 4
+ },
+ "por_estrato_grupo": {
+  "E1 G4 ": 1,
+  "E3 G1 ": 2,
+  "E4 G1 ": 15,
+  "E5 G4 ": 1,
+  "E5 G2b": 2,
+  "E5 G2a": 1,
+  "E7 G1 ": 2,
+  "E8 G1 ": 6,
+  "E8 G3 ": 3,
+  "E9 G2b": 1,
+  "E10 G2a": 9,
+  "E10 G1 ": 1,
+  "E10 G2b": 1,
+  "E10 G3 ": 1,
+  "E11 G2a": 1
+ },
+ "categoria": {
+  "igual": 25,
+  "difere": 16,
+  "sem_pista": 6,
+  "transicoes": {
+   "correta -> correta": 1,
+   "candidatos_falsos -> candidatos_falsos": 15,
+   "? -> ?": 6,
+   "sem_candidato -> candidatos_falsos": 3,
+   "sem_candidato -> ambigua": 3,
+   "ambigua -> ambigua": 9,
+   "candidatos_falsos -> ambigua": 2,
+   "sem_candidato -> correta": 8
+  }
+ },
+ "populacao": {
+  "E1": {
+   "total": 3063,
+   "difere": 44,
+   "nao_difere": 3019
+  },
+  "E2": {
+   "total": 5420,
+   "difere": 9,
+   "nao_difere": 5411
+  },
+  "E3": {
+   "total": 494,
+   "difere": 122,
+   "nao_difere": 372
+  },
+  "E4": {
+   "total": 389,
+   "difere": 316,
+   "nao_difere": 73
+  },
+  "E5": {
+   "total": 3000,
+   "difere": 472,
+   "nao_difere": 2528
+  },
+  "E6": {
+   "total": 32,
+   "difere": 0,
+   "nao_difere": 32
+  },
+  "E7": {
+   "total": 79,
+   "difere": 15,
+   "nao_difere": 64
+  },
+  "E8": {
+   "total": 1133,
+   "difere": 400,
+   "nao_difere": 733
+  },
+  "E9": {
+   "total": 61,
+   "difere": 4,
+   "nao_difere": 57
+  },
+  "E10": {
+   "total": 3464,
+   "difere": 2374,
+   "nao_difere": 1090
+  },
+  "E11": {
+   "total": 1,
+   "difere": 1,
+   "nao_difere": 0
+  }
+ },
+ "opcao_c": {
+  "primeira_passada_igual_a_amostra": true,
+  "repos": {
+   "E1": {
+    "faltam": 1,
+    "repostas": 1,
+    "tiradas_para_repor": 1,
+    "novas": [
+     {
+      "occKey": "tests/billing_interval/test_service_usage_windows.py@4848-4895",
+      "onde": "tests/billing_interval/test_service_usage_windows.py:139",
+      "texto": "BillingIntervalRepository.from_session(session)",
+      "classe": "cheia"
+     }
+    ]
+   },
+   "E2": {
+    "faltam": 0,
+    "repostas": 0,
+    "tiradas_para_repor": 0,
+    "novas": []
+   },
+   "E3": {
+    "faltam": 2,
+    "repostas": 2,
+    "tiradas_para_repor": 2,
+    "novas": [
+     {
+      "occKey": "tests/order/test_service.py@142054-142067",
+      "onde": "tests/order/test_service.py:3956",
+      "texto": "CountryAlpha2",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "tests/invoice/test_generator.py@7108-7121",
+      "onde": "tests/invoice/test_generator.py:198",
+      "texto": "CountryAlpha2",
+      "classe": "tracejada"
+     }
+    ]
+   },
+   "E4": {
+    "faltam": 15,
+    "repostas": 15,
+    "tiradas_para_repor": 64,
+    "novas": [
+     {
+      "occKey": "polar/kit/signer.py@4731-4829",
+      "onde": "polar/kit/signer.py:143",
+      "texto": "self._private_key.sign(",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/kit/encryption.py@8710-8768",
+      "onde": "polar/kit/encryption.py:217",
+      "texto": "get_key_provider().decrypt_data_key_sync(wrapped, context)",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/subscription/service.py@69442-69501",
+      "onde": "polar/subscription/service.py:1711",
+      "texto": "discount.get_discount_amount(amount, subscription.currency)",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/subscription/update.py@2897-3043",
+      "onde": "polar/subscription/update.py:92",
+      "texto": "subscription.discount.allocate_discount_amounts(",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/models/subscription.py@22661-22712",
+      "onde": "polar/models/subscription.py:645",
+      "texto": "discount.get_discount_amount(amount, self.currency)",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/models/subscription_product_price.py@2120-2149",
+      "onde": "polar/models/subscription_product_price.py:61",
+      "texto": "price.calculate_amount(units)",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/models/order_item.py@3973-4002",
+      "onde": "polar/models/order_item.py:103",
+      "texto": "price.calculate_amount(seats)",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/kit/versioning.py@4000-4032",
+      "onde": "polar/kit/versioning.py:135",
+      "texto": "_ACTIVE_API_VERSION.reset(token)",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/worker/_sqs.py@7549-7595",
+      "onde": "polar/worker/_sqs.py:239",
+      "texto": "f\"{queue_arn}:{message_id}:{attempt}\".encode()",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/kit/versioning.py@16141-16199",
+      "onde": "polar/kit/versioning.py:492",
+      "texto": "APIVersion.from_scope(scope, default=self.default_version)",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/kit/anonymization.py@220-241",
+      "onde": "polar/kit/anonymization.py:8",
+      "texto": "value.encode(\"utf-8\")",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/worker/_encoder.py@831-939",
+      "onde": "polar/worker/_encoder.py:26",
+      "texto": "json.dumps(",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "tests/subscription/test_service.py@485166-485197",
+      "onde": "tests/subscription/test_service.py:13055",
+      "texto": "seat_price.calculate_amount(10)",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/subscription/service.py@151776-151802",
+      "onde": "polar/subscription/service.py:3732",
+      "texto": "subscription_meter.reset()",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/kit/signer.py@3645-3901",
+      "onde": "polar/kit/signer.py:112",
+      "texto": "self._client.sign(",
+      "classe": "tracejada"
+     }
+    ]
+   },
+   "E5": {
+    "faltam": 4,
+    "repostas": 4,
+    "tiradas_para_repor": 6,
+    "novas": [
+     {
+      "occKey": "polar/invoice/generator.py@23316-23352",
+      "onde": "polar/invoice/generator.py:643",
+      "texto": "self.set_x(self.l_margin + c_margin)",
+      "classe": "lacuna"
+     },
+     {
+      "occKey": "tests/subscription/test_tasks.py@28243-28274",
+      "onde": "tests/subscription/test_tasks.py:741",
+      "texto": "previous_period_end.isoformat()",
+      "classe": "lacuna"
+     },
+     {
+      "occKey": "tests/subscription/test_service.py@425792-425938",
+      "onde": "tests/subscription/test_service.py:11458",
+      "texto": "mocker.patch.object(",
+      "classe": "lacuna"
+     },
+     {
+      "occKey": "tests/subscription/test_tasks.py@29102-29123",
+      "onde": "tests/subscription/test_tasks.py:765",
+      "texto": "session.expunge_all()",
+      "classe": "lacuna"
+     }
+    ]
+   },
+   "E6": {
+    "faltam": 0,
+    "repostas": 0,
+    "tiradas_para_repor": 0,
+    "novas": []
+   },
+   "E7": {
+    "faltam": 2,
+    "repostas": 2,
+    "tiradas_para_repor": 2,
+    "novas": [
+     {
+      "occKey": "polar/subscription/tasks.py@6178-6183",
+      "onde": "polar/subscription/tasks.py:169",
+      "texto": "actor",
+      "classe": "cheia"
+     },
+     {
+      "occKey": "polar/order/tasks.py@14002-14007",
+      "onde": "polar/order/tasks.py:403",
+      "texto": "actor",
+      "classe": "cheia"
+     }
+    ]
+   },
+   "E8": {
+    "faltam": 9,
+    "repostas": 9,
+    "tiradas_para_repor": 18,
+    "novas": [
+     {
+      "occKey": "polar/subscription/service.py@76222-76372",
+      "onde": "polar/subscription/service.py:1863",
+      "texto": "repository.is_meter_owned_by_other_subscription(",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "polar/order/tasks.py@4569-4622",
+      "onde": "polar/order/tasks.py:138",
+      "texto": "order_service.handle_payment(session, order, payment)",
+      "classe": "lacuna"
+     },
+     {
+      "occKey": "tests/invoice/test_service.py@2459-2517",
+      "onde": "tests/invoice/test_service.py:78",
+      "texto": "invoice_service.compute_order_checksum(order_with_billing)",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "tests/order/test_service.py@195258-195310",
+      "onde": "tests/order/test_service.py:5399",
+      "texto": "order_service.handle_payment_failure(session, order)",
+      "classe": "lacuna"
+     },
+     {
+      "occKey": "tests/subscription/test_tasks.py@12569-12628",
+      "onde": "tests/subscription/test_tasks.py:361",
+      "texto": "event_repository.get_latest_meter_reset(customer, meter.id)",
+      "classe": "lacuna"
+     },
+     {
+      "occKey": "tests/subscription/test_service.py@130063-130119",
+      "onde": "tests/subscription/test_service.py:3377",
+      "texto": "subscription_service.cycle_meters(session, subscription)",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "tests/order/test_service.py@228826-228887",
+      "onde": "tests/order/test_service.py:6336",
+      "texto": "order_service.trigger_payment(session, order, payment_method)",
+      "classe": "lacuna"
+     },
+     {
+      "occKey": "tests/subscription/test_service.py@471085-471187",
+      "onde": "tests/subscription/test_service.py:12678",
+      "texto": "subscription_service.cancel_for_organization(",
+      "classe": "tracejada"
+     },
+     {
+      "occKey": "tests/subscription/test_service_change_preview.py@10670-10887",
+      "onde": "tests/subscription/test_service_change_preview.py:294",
+      "texto": "subscription_service.calculate_change_preview(",
+      "classe": "tracejada"
+     }
+    ]
+   },
+   "E9": {
+    "faltam": 1,
+    "repostas": 1,
+    "tiradas_para_repor": 1,
+    "novas": [
+     {
+      "occKey": "polar/worker/_enqueue.py@1550-1593",
+      "onde": "polar/worker/_enqueue.py:60",
+      "texto": "dramatiq.get_broker().get_declared_actors()",
+      "classe": "lacuna"
+     }
+    ]
+   },
+   "E10": {
+    "faltam": 12,
+    "repostas": 12,
+    "tiradas_para_repor": 36,
+    "novas": [
+     {
+      "occKey": "polar/worker/repository.py@2146-2152",
+      "onde": "polar/worker/repository.py:60",
+      "texto": "update",
+      "classe": "fora"
+     },
+     {
+      "occKey": "polar/models/event.py@4554-4559",
+      "onde": "polar/models/event.py:154",
+      "texto": "Index",
+      "classe": "fora"
+     },
+     {
+      "occKey": "polar/models/file.py@2315-2324",
+      "onde": "polar/models/file.py:75",
+      "texto": "TIMESTAMP",
+      "classe": "fora"
+     },
+     {
+      "occKey": "tests/billing_entry/test_service.py@3633-3905",
+      "onde": "tests/billing_entry/test_service.py:114",
+      "texto": "Tiers.model_validate(",
+      "classe": "lacuna"
+     },
+     {
+      "occKey": "polar/models/customer_email_verification.py@1139-1149",
+      "onde": "polar/models/customer_email_verification.py:32",
+      "texto": "ForeignKey",
+      "classe": "fora"
+     },
+     {
+      "occKey": "polar/models/member.py@2130-2134",
+      "onde": "polar/models/member.py:59",
+      "texto": "text",
+      "classe": "fora"
+     },
+     {
+      "occKey": "polar/models/product.py@10546-10550",
+      "onde": "polar/models/product.py:315",
+      "texto": "case",
+      "classe": "fora"
+     },
+     {
+      "occKey": "polar/subscription/service.py@105148-105653",
+      "onde": "polar/subscription/service.py:2570",
+      "texto": "event_service.create_event(",
+      "classe": "lacuna"
+     },
+     {
+      "occKey": "polar/models/customer_seat.py@2329-2356",
+      "onde": "polar/models/customer_seat.py:73",
+      "texto": "func.lower(Column(\"email\"))",
+      "classe": "fora"
+     },
+     {
+      "occKey": "polar/models/reducer_bucket.py@2049-2058",
+      "onde": "polar/models/reducer_bucket.py:73",
+      "texto": "TIMESTAMP",
+      "classe": "fora"
+     },
+     {
+      "occKey": "polar/subscription/repository.py@45194-45200",
+      "onde": "polar/subscription/repository.py:1166",
+      "texto": "select",
+      "classe": "fora"
+     },
+     {
+      "occKey": "polar/models/event.py@9980-9987",
+      "onde": "polar/models/event.py:308",
+      "texto": "extract",
+      "classe": "fora"
+     }
+    ]
+   },
+   "E11": {
+    "faltam": 1,
+    "repostas": 0,
+    "tiradas_para_repor": 0,
+    "novas": []
+   }
+  }
+ }
+}

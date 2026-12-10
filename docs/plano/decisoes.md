@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-224)
+# Decisões da reestruturação (RD-1 a RD-232)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2610,6 +2610,110 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Recusada:** (b) deixar como limite (o mesmo losango sairia tracejado por um caminho e linha cheia pelo outro).
 
 **Onde entra no repositório:** `resolve.rs`; spec do 5e, item 4; `docs/reports/passo-05e/parada-2.md`, seção 14.
+
+## RD-225
+
+**Nota para a spec do passo 6: o visto e o fato do acervo com a mesma impressão digital (usuário, 10/12/2026: "sim, vamos seguir assim"; proposta do Claude no chat):**
+
+- **O contexto:** a RD-145 (o fato do acervo vence quando muda algo de que ele depende) precisa, para cada fato, da impressão digital das ligações em que ele se apoia (o id de identidade e o hash do trecho, `excerpt_sha256`). O visto do passo 6 já guarda a "prova do momento" (o hash do trecho do dono e a lista de candidatas, spec-06, item 3) e calcula a validade ao ler (`valid`/`to_review`, item 4).
+- **A nota:** quando a spec do 6 for revista, conferir que a prova do visto fica gravada numa forma que o acervo possa reusar na RD-145 (o mesmo carimbo, não um segundo formato inventado depois). Só papel, sem código; não muda o escopo do 6 nem descongela o acervo (RD-27).
+- **Contexto da conversa (não decisão):** o `__getattr__` (RD-218) é o único item da priorização de 10/12 que precisa vir antes do 6 (no 5f); a RD-145 e a RD-146 ficam na fase do acervo; o recorte por relevância (RD-15, RD-31) é o mais complexo e tem uma primeira versão estrutural, sem fluxo de dados, que cabe no passo 7.
+
+**Onde entra no repositório:** spec-06, item 3; `decisoes.md`.
+
+## RD-226
+
+**A marca de artefato do recorte pela categoria do portão (usuário, 10/12/2026: documentação 5f, D1, opção d, recomendação do Claude):**
+
+- **O achado** (`docs/reports/documentacao-5f/parada-1.md`, seção 2): nenhuma das 47 chamadas da amostra que diferem do Polar inteiro (RD-223) é o caso da RD-209. Elas se dividem assim: 26 pelo limite de candidatas, 12 por um alvo num módulo fora do recorte, 3 por um homônimo de fora, 4 por uma lista maior de homônimos e 2 só pela base ou pelo motivo. Em cerca de 29, a categoria do portão é a mesma no recorte e no inteiro (o mypy como pista).
+- **A decisão:** a verdade das 201 é validada contra o fonte inteiro (o clone em `d15f7e7`). Depois, é **artefato do recorte** a chamada em que a categoria do portão para a resposta do recorte difere da categoria para a resposta do inteiro, com a mesma verdade. Os artefatos ficam na fixture com a marca e o motivo e não contam no portão.
+- **Refina o item 3 da RD-209:** "nenhuma contagem do portão depende do recorte".
+- **Condições:**
+  1. A marca vale para o código do 5e. Um passo que mude a regra mede o inteiro (RD-221) e atualiza a marca com a aprovação do usuário.
+  2. **O rótulo do alvo:** 20 das 47 dependem do rótulo (o `amostra-5f.json` guarda do inteiro só o rótulo); as 20 têm o id do alvo no medidor do inteiro (`passo-05e\final3\pt.jsonl`), e o local sai dele. Um homônimo de mesmo rótulo: `create_subscription` (`scripts/create_subscription.py` e `tests/fixtures/random_objects.py`, PL da `tests/subscription/test_endpoints.py:3117`). O id aponta para `tests/fixtures/random_objects.py`, o alvo do mypy, e a comparação não se engana. A sessão de código compara pelo id (caminho e linha), não pelo rótulo.
+  3. A spec escreve que, com esta regra, o E10 quase sai da conta do portão (as lacunas `module_not_analysed` são artefato por construção) e que a R1 fica guardada pelos testes de `crates/librarian-ingest/tests/polar_5e.rs`.
+- **Recusadas:** (a) descartar as 47 (o E4 ficaria com 5, o E10 com 3, o E11 vazio); (b) validar as 47 contra a resposta do inteiro (o portão não lê o grafo do inteiro, 1,8 GB); (c) descartar e repor (46 chamadas novas, com viés no E4 e no E10).
+
+**Onde entra no repositório:** spec do 5f; `PLANO.md`, linha do 5f; `tools/precisao/` (no passo 5f).
+
+## RD-227
+
+**Os arquivos que o leitor de Python não entende, no Polar (usuário, 10/12/2026: documentação 5f, D2, opção a):**
+
+- **O achado** (`docs/reports/documentacao-5f/parada-1.md`, seção 3): o `rustpython-parser 0.4.0` não lê o `except A, B:` sem parênteses do Python 3.14 (PEP 758), e o arquivo fica sem nenhum símbolo e sem nenhuma chamada. São 7 arquivos no recorte (entre eles `polar/order/service.py`, com 112 `def`/`class`) e 40 no Polar inteiro (37 pelo `except`; 1.198 `def`/`class`; 8.872 chamadas que o mypy vê e o Librarian não). No recorte, pelo menos 328 chamadas apontam para esses arquivos: 267 lacunas, 29 tracejadas sem o alvo certo e as 32 `SQLAlchemyMiddleware.get()`, também tracejadas sem ele. Nenhuma sai linha cheia. 9 chamadas da amostra tocam nisso.
+- **A decisão:** o limite escrito na spec do 5f; as 9 chamadas validadas normalmente; os números em "Para acompanhar" do `00-estado.md`.
+- **Fica registrado:**
+  1. a premissa da RD-33 ("Nenhum piloto usa essa sintaxe hoje") deixou de valer. A RD-33 não reabre: o parser do Ruff continua depois do passo 8, antes de uma empresa;
+  2. nessas chamadas, o motivo `NO_CANDIDATE_IN_PROJECT` afirma algo falso (a candidata está no projeto, num arquivo não lido), e as 29 tracejadas omitem a verdade sem aviso (as 32 `SQLAlchemyMiddleware.get()` também). O `FILE_NOT_READ` sai só no dossiê (`crates/librarian-ingest/src/prepare.rs:335-339`), não na resposta da chamada;
+  3. a spec do 5g examina marcar `module_not_analysed` (ou um detalhe irmão) quando o módulo do projeto existe mas o arquivo deu erro de leitura, como a R1 faz com as pastas fora do recorte;
+  4. no PLANO, passo 7, o aviso de "projeto analisado em parte" (RD-209) conta também os arquivos não lidos.
+- **A versão do parser** (sem instalar nada; `cargo search`, 10/12/2026): a última `rustpython-parser` no crates.io é a 0.4.0, a de hoje, que não lê o PEP 758 (os 7 erros). **Só nota, não proposta:** existe `rustpython-ruff_python_parser` 0.16.10 ("Unofficial fork for RustPython"), uma cópia do parser do Ruff; se ela lê o PEP 758 não foi conferido. Seria o parser do Ruff, congelado pela RD-27 até depois do passo 8 (RD-33).
+- **Recusadas:** (b) adiantar o parser do Ruff (reabre as RD-27 e RD-33); (c) um remendo de texto no extrator só para o `except`.
+
+**Onde entra no repositório:** spec do 5f; `00-estado.md`, "Para acompanhar"; `PLANO.md` (o 5g e o passo 7).
+
+## RD-228
+
+**O `__getattr__` fica como está (usuário, 10/12/2026: documentação 5f, D3, opção d; fecha a RD-218):**
+
+- **Medido** (`docs/reports/documentacao-5f/parada-1.md`, seção 4): 4 classes com `__getattr__` no Polar inteiro (`polar/kit/schemas.py:32`; `polar/metrics/schemas.py:35`, `:58`, `:81`, estas só dentro de `if TYPE_CHECKING:`), 1 no recorte, 0 no Healthchecks, 0 no ray tracer; nenhuma com `__getattribute__`. Nenhuma chamada real passa por elas, e o mypy não dá `__getattr__` como alvo de nenhuma chamada do Polar.
+- **A decisão:** fica como está, com o limite escrito na spec do 5f. Hoje, a chamada sai tracejada pela candidata de mesmo nome (`crates/librarian-ingest/tests/tipos_2_3a.rs:405`), que é o lado seguro: é o `__getattr__` que segura a linha cheia falsa para fora (`:400`, RD-123).
+- **Recusadas:** (a) o `__getattr__` como candidata; (b) um selo de acesso dinâmico; (c) lacuna. As três mudam 0 chamadas no portão e no Polar.
+
+**Onde entra no repositório:** spec do 5f; `PLANO.md`, linha do 5f.
+
+## RD-229
+
+**O passo 5g, os singletons de serviço, antes do 6 (usuário, 10/12/2026: documentação 5f, D4, opção a; decide a RD-204):**
+
+- **Medido** (`docs/reports/documentacao-5f/parada-1.md`, seção 6; **estimativa por expressão regular**, não a regra): cerca de 564 linhas cheias novas no recorte (todas eram tracejadas; o mypy concorda nas 563 em que dá alvo, discorda em 0) e cerca de 4.762 no Polar inteiro. 12 das 25 chamadas do E8 da amostra mudariam.
+- **A decisão:** um passo pequeno de regra, o **5g**, depois do 5f e antes do segundo projeto Rust. A ordem fica 5f → 5g → o segundo projeto Rust → 6, e o 6 passa a depender do 5g.
+- **Para a spec do 5g** (só a linha no PLANO agora):
+  - medir também no Polar inteiro (RD-221);
+  - a previsão do portão com as 12 do E8;
+  - testes dos casos perigosos: o nome reatribuído num `if` ou num `try`, ou duas vezes; a classe com o mesmo nome em dois arquivos; a subclasse que sobrescreve; o `mocker.patch` do singleton nos testes, com o dublê fora do alvo;
+  - o item 3 da RD-227.
+- **Recusadas:** (b) a regra como última parada do 5f; (c) depois do 6 (os vereditos imutáveis refeitos, os vistos "a revisar").
+
+**Onde entra no repositório:** `PLANO.md` (o 5g, a ordem dos passos e a dependência do 6; o segundo projeto Rust não depende do 5g, porque a regra é do Python); `00-estado.md`.
+
+## RD-230
+
+**O Polar no portão: o run de referência na `.studio` original (usuário, 10/12/2026: documentação 5f, D5, opção A, com a população inteira):**
+
+- **Medido** (`docs/reports/documentacao-5f/parada-1.md`, seção 5): o recorte gera em 17 s, com o grafo igual byte a byte ao do 5e; as respostas da população (2.501 chamadas, 750 donos) levam 450 s; o portão passaria de cerca de 5 min para cerca de 15 min [estimativa].
+- **A decisão:** a chave `polar-d2` na `.studio` original, com o run de referência `20261210-054244` copiado de `%TEMP%\librarian-5e-rtpiP9`; o portão mede a população inteira, como nos outros dois projetos.
+- **Condições:**
+  - backup da `.studio` original antes de copiar o run;
+  - o quarto hash (`polar-d2`) conferido a cada rodada;
+  - a estimativa da população adaptada aos estratos E1 a E11;
+  - o limite de cerca de 512 MB do `loadGraph` escrito.
+- **As três `.studio` de `%TEMP%`** (`librarian-5e-rtpiP9`, `librarian-5e-08BJds`, `librarian-5e-vjBMmq`) são apagadas pela sessão de código do 5f, que as lista antes, só depois de o run de referência estar copiado e conferido e de o CI estar verde.
+- **Recusadas:** (B) uma `.studio` à parte; (C) o Polar gerado a cada rodada, sem run de referência; medir só a amostra.
+
+**Onde entra no repositório:** spec do 5f; `tools/precisao/` e `CLAUDE.md` (no passo 5f).
+
+## RD-231
+
+**A fixture do Polar, o registro do veredito e os lotes (usuário, 10/12/2026: documentação 5f, D6, a recomendação, com uma condição):**
+
+- **A fixture:** `tools/precisao/fixtures/amostra-polar.json` no formato do Healthchecks, de `PL-001` a `PL-201`, com os campos `artefato_do_recorte` e `registro_5e`.
+- **O registro:** uma tabela por lote, em `docs/reports/passo-05f/lote-N.md`, com a proposta do agente e duas colunas do usuário, "verdade" e "como conferiu" (RD-155: `conferido no fonte` ou `extraído pelo agente, conferido pelo usuário sobre a tabela`). A sessão transcreve para a fixture.
+- **Os 5 lotes:** E1+E6, E2+E7, E3+E4, E8+E10+E11, E5+E9.
+- **Duas sessões:** a validação e o código.
+- **A condição:** "como conferiu = fonte" é obrigatório quando o Librarian e o mypy discordam, quando o mypy não dá alvo, em todo o E1 e o E7 e nas 47; "tabela" só vale onde os dois concordam, fora desses casos. Em cada lote, essas chamadas vêm primeiro.
+
+**Onde entra no repositório:** spec do 5f; `docs/reports/passo-05f/`; `tools/precisao/fixtures/` (no passo 5f).
+
+## RD-232
+
+**A linha cheia falsa achada na validação é parada obrigatória (usuário, 10/12/2026: documentação 5f, antes do commit):**
+
+- **A regra:** uma linha cheia falsa (`link_falso`) achada na validação é parada obrigatória. A sessão registra o caso com `ARQUIVO:linha` e o porquê, e o usuário decide, antes de gravar a linha de base, entre corrigir num passo próprio (o 5g é o candidato) ou aceitar como erro conhecido, com o caso escrito na spec e no `00-estado.md`.
+- **Nenhum `link_falso` entra na linha de base do Polar sem essa decisão.**
+- **Motivo:** a linha de base vira o normal do portão, e "o `link_falso` não sobe" congelaria o erro.
+
+**Onde entra no repositório:** spec do 5f ("Paradas" e "Critério de pronto"); `00-estado.md` (o caso, se for aceito como erro conhecido).
 
 ## Notas para as specs
 

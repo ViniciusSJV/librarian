@@ -128,6 +128,7 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 5d | Endurecer a certeza: as cinco perguntas que ficaram abertas | Rever as etiquetas duvidosas antes de passar a tinta | feito |
 | 5e | Um terceiro projeto de teste: o servidor do Polar (Python, FastAPI) | Testar o catálogo num terceiro acervo antes de passar a tinta | feito |
 | 5f | A verdade do Polar: a amostra validada entra no portão de precisão | O bibliotecário confere as etiquetas do terceiro acervo | planejado |
+| 5g | Os singletons de serviço: o tipo de uma variável de módulo construída uma vez por uma classe do projeto | Ler o nome na estante antes de chutar pelo título | planejado |
 | (a nomear) | Um segundo projeto Rust, grande: medido, corrigido e com a verdade validada | Testar o catálogo num quarto acervo, de outra língua | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
 | 7 | Percurso e entrega pelo contrato | Entregar o pacote pelo formulário | planejado |
