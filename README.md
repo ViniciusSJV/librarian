@@ -24,7 +24,7 @@ Librarian is an **evidence librarian for code**. The code is the collection: eac
 - **dashed line:** "it could be this volume or that one";
 - **gap:** "I don't know this one".
 
-It does not interpret the content, measure, execute, propose changes, or talk to language models. That is the agents' job. What it guarantees is that everything it delivers points to real bytes of the project, and states, alongside, what was left out.
+It does not interpret the content, measure, execute, propose changes, or talk to language models. That is the agents' job. What it guarantees is that everything it delivers points to real bytes of the project. It is built to declare what was left out; the known limits are listed [below](#known-limitations).
  
 The name comes from the Librarian in Neal Stephenson's *Snow Crash*, a program that keeps knowledge and answers from it. The line above adapts one from the same novel.
  
@@ -93,7 +93,9 @@ The whole format is in the [delivery contract v0](docs/plano/contrato/delivery-v
 - **Facts:** keep their full origin and are rechecked on every edition: **current**, **stale** or **revoked**. Current means the cited text is unchanged, not that its meaning was reviewed.
 - **Requests:** every delivery request is recorded with its hash.
 
-Every rule change goes through a **precision gate**: links are compared against a hand-validated truth (samples from Healthchecks, in Python, and from a ray tracer, in Rust). A step is only accepted if the gate approves.
+Every rule change goes through a **precision gate**: links are compared against a hand-validated truth (samples from Healthchecks and the Polar server, in Python, and from a ray tracer, in Rust). A step is only accepted if the gate approves.
+
+**Measured so far (2026-12-15):** no false full line in the validated samples of the three projects (201 calls in Polar). This holds for those samples, not for every call or every project.
  
 ## Components
  
@@ -123,7 +125,7 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 5c | The answer by contract | Check the form that comes back | done |
 | 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | done |
 | 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third collection before inking it | done |
-| 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third collection's labels | planned |
+| 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third collection's labels | done |
 | 5g | Service singletons: the type of a module variable built once from a project class | Read the name on the shelf before guessing by the title | planned |
 | (to name) | A second, large Rust project, measured, fixed and with its truth validated | Try the catalog on a fourth collection, in another language | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
@@ -164,7 +166,8 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 - **Only what is written.** Librarian reads names and types written in the code and does not infer types. Homonyms stay as candidates (dashed). Calls inside macros are not seen; since step 5b the routes declare each macro that may hide one.
 - **Field relations are not computed** (reads and writes), in either language, and in Python today's extractor does not tell a field write from a field read. The delivery declares this.
 - **Control dependence** ("B only runs if a condition in A allows it") is not computed.
-- **Python above roughly 3.12** becomes a diagnostic, until the new reader.
+- **Python syntax newer than the reader knows**, such as `except A, B:` without parentheses in 3.14, turns the whole file into a diagnostic, until the new reader: none of its functions or calls enter the graph. In the Polar server, that is 40 files. A call to a function in one of them comes out as a gap or as a dashed line without the right target, and the answer for that call does not say the file was not read.
+- **Rust workspaces with several crates:** a `use other_crate::…` comes out as a full line out of the project even when that crate is analyzed too. This is a known false full line (48 in Librarian's own workspace, none in the ray tracer), to be fixed in the step of the second Rust project.
 - **Absence in a view does not prove nobody uses it.** Librarian says what it saw and what it could not see.
 - **The 26 facts from the Healthchecks pilot** were approved by an agent's review, not by a person. Since step 5a they carry the seal `FACTS_APPROVED_BY_AGENT`; no fact shows as reviewed by a person until there is a field for who reviewed it.
 - **Platform.** Real use is recorded only on Windows. CI runs `cargo test` on Ubuntu and Windows; the page's screen batteries stay out of it and depend on local data.

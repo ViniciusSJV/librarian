@@ -27,7 +27,7 @@ O Librarian é um **bibliotecário de evidências para código**. O código é o
 - **linha tracejada:** "pode ser este ou aquele volume";
 - **lacuna:** "esta eu não sei".
 
-Ele não interpreta o conteúdo, não mede, não executa, não propõe mudanças e não fala com modelos de linguagem. Isso é trabalho dos agentes. O que ele garante é que tudo o que entrega aponta para bytes reais do projeto e diz, junto, o que ficou de fora.
+Ele não interpreta o conteúdo, não mede, não executa, não propõe mudanças e não fala com modelos de linguagem. Isso é trabalho dos agentes. O que ele garante é que tudo o que entrega aponta para bytes reais do projeto. Ele foi feito para declarar o que ficou de fora; os limites conhecidos estão [abaixo](#limitações-conhecidas).
 
 O nome vem do Bibliotecário de *Snow Crash*, de Neal Stephenson, um programa que guarda conhecimento e responde a partir dele. A frase acima adapta uma linha do mesmo romance.
 
@@ -97,7 +97,9 @@ O formato inteiro está no [contrato de entrega v0](docs/plano/contrato/delivery
 - **Fatos:** guardam a origem completa e são reconferidos a cada edition: **vigente**, **desatualizado** ou **revogado**. Vigente quer dizer que o texto citado continua igual, não que o sentido foi revisto.
 - **Pedidos:** cada pedido de entrega é gravado com o seu hash.
 
-Cada mudança de regra passa por um **portão de precisão**: as ligações são comparadas com uma verdade validada à mão (amostras do Healthchecks, em Python, e de um ray tracer, em Rust). Um passo só é aceito se o portão aprovar.
+Cada mudança de regra passa por um **portão de precisão**: as ligações são comparadas com uma verdade validada à mão (amostras do Healthchecks e do servidor do Polar, em Python, e de um ray tracer, em Rust). Um passo só é aceito se o portão aprovar.
+
+**Medido até aqui (15/12/2026):** nenhuma linha cheia falsa nas amostras validadas dos três projetos (201 chamadas no Polar). Isso vale para essas amostras, não para toda chamada nem para todo projeto.
 
 ## Componentes
 
@@ -127,7 +129,7 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 5c | A resposta por contrato | Conferir o formulário de volta | feito |
 | 5d | Endurecer a certeza: as cinco perguntas que ficaram abertas | Rever as etiquetas duvidosas antes de passar a tinta | feito |
 | 5e | Um terceiro projeto de teste: o servidor do Polar (Python, FastAPI) | Testar o catálogo num terceiro acervo antes de passar a tinta | feito |
-| 5f | A verdade do Polar: a amostra validada entra no portão de precisão | O bibliotecário confere as etiquetas do terceiro acervo | planejado |
+| 5f | A verdade do Polar: a amostra validada entra no portão de precisão | O bibliotecário confere as etiquetas do terceiro acervo | feito |
 | 5g | Os singletons de serviço: o tipo de uma variável de módulo construída uma vez por uma classe do projeto | Ler o nome na estante antes de chutar pelo título | planejado |
 | (a nomear) | Um segundo projeto Rust, grande: medido, corrigido e com a verdade validada | Testar o catálogo num quarto acervo, de outra língua | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
@@ -168,7 +170,8 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 - **Só o que está escrito.** O Librarian lê nomes e tipos escritos no código e não infere tipos. Homônimos ficam como candidatos (tracejada). Chamadas dentro de macros não são vistas; desde o passo 5b as rotas declaram cada macro que pode esconder uma.
 - **Relações de campo não são calculadas** (leitura e escrita), nas duas linguagens, e no Python o extrator de hoje não distingue a escrita da leitura de campo. A entrega declara isso.
 - **Dependência de controle** ("B só roda se uma condição em A deixar") não é calculada.
-- **Python acima de cerca do 3.12** vira diagnóstico, até o leitor novo.
+- **Sintaxe de Python mais nova do que o leitor conhece**, como o `except A, B:` sem parênteses do 3.14, faz o arquivo inteiro virar diagnóstico, até o leitor novo: nenhuma função nem chamada dele entra no grafo. No servidor do Polar, são 40 arquivos. Uma chamada a uma função de um deles sai como lacuna ou como tracejada sem o alvo certo, e a resposta dessa chamada não diz que o arquivo não foi lido.
+- **Workspaces Rust com várias crates:** um `use outra_crate::…` sai como linha cheia para fora do projeto mesmo quando essa crate também é analisada. É uma linha cheia falsa conhecida (48 no workspace do próprio Librarian, nenhuma no ray tracer), a corrigir no passo do segundo projeto Rust.
 - **Ausência numa vista não prova que ninguém usa.** O Librarian diz o que viu e o que não conseguiu ver.
 - **Os 26 fatos do piloto no Healthchecks** foram aprovados pela revisão de um agente, não por uma pessoa. Desde o passo 5a eles saem com o selo `FACTS_APPROVED_BY_AGENT`; nenhum fato sai como revisado por pessoa até existir o campo de quem revisou.
 - **Plataforma.** O uso real está registrado só no Windows. O CI roda `cargo test` em Ubuntu e Windows; as baterias de tela da página ficam fora dele e dependem de dados locais.
