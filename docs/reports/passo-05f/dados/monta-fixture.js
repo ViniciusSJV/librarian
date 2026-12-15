@@ -41,7 +41,7 @@ for (const n of [1, 2, 3, 4, 5]) {
       v = c.verdade; j = c.justificativa;
     } else if (note.correcao) fail.push(`${id}: nota com correção e tabela com ok`);
     if (V.has(id)) fail.push(`${id} em dois lotes`);
-    V.set(id, { v, certeza: note.certeza, j: fill(j, x), lote: n, como, corrigida: verdade !== 'ok',
+    V.set(id, { v, certeza: note.certeza, j: fill(j, x), lote: n, como, grupo: note.grupo_47, corrigida: verdade !== 'ok',
       por: `usuário (${DATA[n]}, lote ${n} do 5f; ${como === 'fonte' ? 'conferido no fonte' : 'extraído pelo agente, conferido pelo usuário sobre a tabela'})` });
   }
 }
@@ -50,7 +50,7 @@ for (const n of [1, 2, 3, 4, 5]) {
 const fora = 'o arquivo do alvo está fora do recorte';
 const MOTIVO = {
   G2a: r => `${fora}: lá sai lacuna; no inteiro o alvo existe, e sai ${r === 'correta' ? 'linha cheia' : 'tracejada com ele entre as candidatas'}`,
-  G2b: () => 'a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há homônimos errados, e sai tracejada sem a verdade',
+  G2b: (_, n) => `a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há ${n === 1 ? 'um homônimo errado' : 'homônimos errados'}, e sai tracejada sem a verdade`,
   G4: () => 'a verdade é de fora do projeto; no recorte sai lacuna sem candidata; no inteiro há mais homônimos que o limite, e sai lacuna acima do limite',
   G3: () => `${fora}: no recorte a tracejada só tem homônimos errados; no inteiro a lista é maior e tem o alvo`,
   G1: () => `${fora}: no recorte a tracejada só tem homônimos errados; no inteiro há mais candidatas que o limite, e sai lacuna acima do limite`,
@@ -70,9 +70,9 @@ AM.chamadas.forEach((s, i) => {
   const int = classify(answerOf(x.inteiro, x.inteiro.alvos_com_local, x.inteiro.alvos_kind, rel), u.v);
   let art = null;
   if (rec !== int) {
-    const g = (x.grupo_47 ?? '').trim();
+    const g = (u.grupo ?? x.grupo_47 ?? '').trim(); // the note wins: PL-192 was moved by hand (documentacao-5f/parada-1.md, section 2.1)
     if (!g) fail.push(`${id}: artefato fora das 47`);
-    art = { grupo: g, recorte: rec, inteiro: int, motivo: PROPRIO[id] ?? MOTIVO[g](int) };
+    art = { grupo: g, recorte: rec, inteiro: int, motivo: PROPRIO[id] ?? MOTIVO[g](int, x.inteiro.alvos_com_local.length) };
     artefatos.push({ id, estrato: x.estrato, local: x.onde, ...art });
   } else if (PROPRIO[id]) fail.push(`${id}: devia ser artefato`);
   if (int === 'link_falso' || rec === 'link_falso') fail.push(`${id}: link_falso (RD-232)`);

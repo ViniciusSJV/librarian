@@ -5,7 +5,7 @@
 ## 1. O que foi entregue
 
 - **[tools/precisao/fixtures/amostra-polar.json](../../../tools/precisao/fixtures/amostra-polar.json):** as 201 chamadas, de `PL-001` a `PL-201`, na ordem da `amostra-5f.json`, no formato da RD-231.
-  - A verdade vem da coluna "verdade" dos lotes: `ok` em 199 e a correção do usuário em 2 (PL-181 e PL-183).
+  - A verdade vem da coluna "verdade" dos lotes: `ok` em 199 e a correção do usuário em 2 (PL-181 e PL-183). **Desde a Parada 7a:** `ok` em 196 e a correção em 5 (mais as PL-103, 106 e 108; [parada-7.md](parada-7.md), seção 1).
   - O `verdade_validada_por` segue a RD-155: 183 conferidas no fonte e 18 sobre a tabela.
   - A certeza é `alta` nas 201.
   - Dois campos novos: `artefato_do_recorte` (`null`, ou o grupo, as duas categorias e o motivo) e `registro_5e` (o mypy e a resposta do inteiro, só registro).
@@ -47,15 +47,15 @@ São **21 das 47**, contra a previsão de cerca de 18 (`docs/reports/documentaca
 | PL-084 | E4 | G1 | `polar/subscription/tasks.py:318` | `candidatos_falsos` | `ambigua` | duas causas: o limite de candidatas (no recorte as homônimas cabem, e sai tracejada; no inteiro passam do limite, e sai lacuna acima do limite) e o arquivo do alvo não lido pelo leitor de Python (RD-227): a verdade não está entre as candidatas do recorte, nem no grafo do inteiro |
 | PL-092 | E4 | G1 | `polar/order/tasks.py:531` | `candidatos_falsos` | `ambigua` | duas causas: o limite de candidatas (no recorte as homônimas cabem, e sai tracejada; no inteiro passam do limite, e sai lacuna acima do limite) e o arquivo do alvo não lido pelo leitor de Python (RD-227): a verdade não está entre as candidatas do recorte, nem no grafo do inteiro |
 | PL-109 | E5 | G4 | `polar/worker/_health.py:225` | `sem_candidato` | `candidatos_falsos` | a verdade é de fora do projeto; no recorte sai lacuna sem candidata; no inteiro há mais homônimos que o limite, e sai lacuna acima do limite |
-| PL-110 | E5 | G2b | `tests/subscription/test_service.py:13070` | `sem_candidato` | `candidatos_falsos` | a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há homônimos errados, e sai tracejada sem a verdade |
+| PL-110 | E5 | G2b | `tests/subscription/test_service.py:13070` | `sem_candidato` | `candidatos_falsos` | a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há um homônimo errado, e sai tracejada sem a verdade |
 | PL-111 | E5 | G2a | `polar/billing_interval/service.py:195` | `sem_candidato` | `ambigua` | o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai tracejada com ele entre as candidatas |
-| PL-112 | E5 | G2b | `polar/worker/_httpx.py:19` | `sem_candidato` | `candidatos_falsos` | a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há homônimos errados, e sai tracejada sem a verdade |
+| PL-112 | E5 | G2b | `polar/worker/_httpx.py:19` | `sem_candidato` | `candidatos_falsos` | a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há um homônimo errado, e sai tracejada sem a verdade |
 | PL-176 | E9 | G2b | `polar/invoice/_renderer_bootstrap.py:12` | `sem_candidato` | `candidatos_falsos` | a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há homônimos errados, e sai tracejada sem a verdade |
 | PL-186 | E10 | G2a | `polar/order/amounts.py:70` | `sem_candidato` | `ambigua` | o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai tracejada com ele entre as candidatas |
 | PL-187 | E10 | G1 | `polar/subscription/service.py:3720` | `candidatos_falsos` | `ambigua` | o arquivo do alvo está fora do recorte: no recorte a tracejada só tem homônimos errados; no inteiro há mais candidatas que o limite, e sai lacuna acima do limite |
 | PL-189 | E10 | G2a | `polar/worker/aws_lambda.py:31` | `sem_candidato` | `correta` | o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia |
 | PL-191 | E10 | G2a | `tests/order/test_endpoints.py:350` | `sem_candidato` | `correta` | o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia |
-| PL-192 | E10 | G2b | `polar/receipt/service.py:43` | `ambigua` | `correta` | a classe do receptor (PaymentRepository, polar/payment/repository.py:28) está fora do recorte, e sai tracejada; no inteiro, linha cheia pelo tipo. O alvo (polar/kit/repository/base.py:243) está nos dois |
+| PL-192 | E10 | G2a | `polar/receipt/service.py:43` | `ambigua` | `correta` | a classe do receptor (PaymentRepository, polar/payment/repository.py:28) está fora do recorte, e sai tracejada; no inteiro, linha cheia pelo tipo. O alvo (polar/kit/repository/base.py:243) está nos dois |
 | PL-193 | E10 | G2a | `tests/subscription/test_service.py:3664` | `sem_candidato` | `correta` | o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia |
 | PL-194 | E10 | G2a | `tests/order/test_service.py:476` | `sem_candidato` | `correta` | o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia |
 | PL-195 | E10 | G2a | `tests/subscription/test_endpoints.py:478` | `sem_candidato` | `correta` | o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia |
@@ -82,6 +82,8 @@ No fim da parada [verificado]:
 
 ## 5. A decisão 233, para o `decisoes.md` no fechamento
 
+> **Nota (15/12/2026):** o texto proposto abaixo **não foi o adotado**. Vale a RD-233 do [decisoes.md](../../plano/decisoes.md), com o texto do usuário: ela tem o protocolo sem corpo (item 2) e a recusa, que faltam aqui, e o item do `save_fixture` vale só para a fixture do pytest.
+
 As decisões do usuário nas Paradas 3, 4 e 5, juntas. O texto abaixo é **proposta do agente**; não mexi no `decisoes.md`.
 
 > **RD-233. A verdade de uma chamada é o corpo que roda (usuário, 15/12/2026: passo 5f, Paradas 3 a 5).**
@@ -100,7 +102,7 @@ As decisões do usuário nas Paradas 3, 4 e 5, juntas. O texto abaixo é **propo
 
 ## 7. Para a sessão de código
 
-- **A estimativa da população não deve usar o E10 nem o E11.** A spec (item 6) deixa adaptar a estimativa. No E10 sobram 3 das 15 chamadas, e as 3 são `fora_certa`: projetar isso diria que as 3.464 chamadas do E10 são todas certas, o que é falso, porque as 12 que saíram são justamente as que não saem certas no recorte. O E11 fica vazio. Recomendo deixar os dois fora da estimativa, com o porquê no relatório [leitura]. É decisão pendente do usuário, anotada no "Próximo trabalho" do `00-estado.md`.
+- **A estimativa da população não deve usar o E10 nem o E11.** A spec (item 6) deixa adaptar a estimativa. No E10 sobram 3 das 15 chamadas, e as 3 são `fora_certa`: projetar isso diria que as 3.464 chamadas do E10 são todas certas, o que é falso, porque as 12 que saíram são justamente as que não saem certas no recorte. O E11 fica vazio. Recomendo deixar os dois fora da estimativa, com o porquê no relatório [leitura]. É decisão pendente do usuário, anotada no "Próximo trabalho" do `00-estado.md`. **Nota (15/12/2026):** decidida depois, como recomendado: RD-234.
 - **A `librarian-5e-vjBMmq`** já não existe em `%TEMP%` (esta sessão não a apagou). Restam a `librarian-5e-rtpiP9` e a `librarian-5e-08BJds` para apagar depois do CI verde (RD-230).
 - **O `CLAUDE.md:44`** continua para ela.
 
@@ -116,7 +118,7 @@ A pedido do usuário (15/12/2026), como no lote 2: PL-188, PL-190, PL-198, o `da
 - **O `00-estado.md`:** a linha "Passo 5f (15/12/2026)", o "Próximo trabalho" e os 3 itens novos de "Para acompanhar".
 - **O texto da RD-233** (seção 5).
 
-**Esta parada ainda não foi validada.** O commit e o push foram autorizados antes da validação (15/12/2026), para o usuário ler pelo sync e validar numa conversa nova.
+**Validada pelo usuário em 15/12/2026**, com as correções da Parada 7a ([parada-7.md](parada-7.md), seção 1). O commit e o push (`a2a5a39`) foram autorizados antes da validação, para o usuário ler pelo sync e validar numa conversa nova.
 
 ## 10. O que mudou em cada crate (RD-91)
 

@@ -24,6 +24,7 @@ for (const g of N.grupos ?? []) for (const id of g.ids) notes[id] = { ...g, ids:
 Object.assign(notes, N.chamadas ?? {});
 const fill = (s, x) => typeof s === 'string' ? s.replace(/\{(\w+)\}/g, (_, k) => x[k] != null ? String(x[k]).replace(/\s+/g, ' ').trim() : `{${k}}`) : s; // uma linha só: o texto da chamada pode ter várias, com \r
 
+for (const x of F) if (notes[x.id]?.grupo_47) x.grupo_47 = notes[x.id].grupo_47; // movida à mão (documentacao-5f/parada-1.md, seção 2.1): o as47.json é a saída do script e não muda
 const mine = F.filter(x => N.estratos.includes(x.estrato));
 const miss = mine.filter(x => !notes[x.id]).map(x => x.id);
 if (miss.length) throw new Error(`sem nota: ${miss.join(', ')}`);

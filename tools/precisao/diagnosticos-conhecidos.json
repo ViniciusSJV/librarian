@@ -1,0 +1,33 @@
+{
+  "sobre": "RD-236: os unicos diagnosticos que a edicao de referencia de um projeto pode ter. No Polar, os 7 arquivos que o leitor de Python nao le (o except A, B: do Python 3.14; RD-227). Um a mais, um a menos ou outro tipo reprova. Um projeto fora daqui nao pode ter nenhum. Muda so com previsao e com a aprovacao do usuario.",
+  "polar": [
+    {
+      "code": "python_parse_error",
+      "path": "polar/kit/http.py"
+    },
+    {
+      "code": "python_parse_error",
+      "path": "polar/models/checkout.py"
+    },
+    {
+      "code": "python_parse_error",
+      "path": "polar/order/export.py"
+    },
+    {
+      "code": "python_parse_error",
+      "path": "polar/order/service.py"
+    },
+    {
+      "code": "python_parse_error",
+      "path": "polar/subscription/export.py"
+    },
+    {
+      "code": "python_parse_error",
+      "path": "polar/worker/_asyncio.py"
+    },
+    {
+      "code": "python_parse_error",
+      "path": "polar/worker/_sqlalchemy.py"
+    }
+  ]
+}

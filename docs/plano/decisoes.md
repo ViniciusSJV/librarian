@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-232)
+# Decisões da reestruturação (RD-1 a RD-236)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2714,6 +2714,58 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **Motivo:** a linha de base vira o normal do portão, e "o `link_falso` não sobe" congelaria o erro.
 
 **Onde entra no repositório:** spec do 5f ("Paradas" e "Critério de pronto"); `00-estado.md` (o caso, se for aceito como erro conhecido).
+
+## RD-233
+
+**A verdade de uma chamada é o corpo que roda (usuário, 15/12/2026: passo 5f, Paradas 3 a 6).**
+
+Na verdade validada, o alvo é o corpo que roda, não o tipo declarado:
+
+1. Um nome que só existe para o verificador de tipos (`if TYPE_CHECKING:`) não é alvo. O caso que criou a regra: `CountryAlpha2(…)` (PL-057, PL-064, PL-067). Em `polar/kit/address.py`, a `class CountryAlpha2(StrEnum)` (`:49`) fica dentro de `if TYPE_CHECKING:` (`:47`) e não existe em execução; no `else:` (`:54-55`), o nome vale `Annotated[StrEnum("CountryAlpha2", […]), …]`, e a chamada roda o `__call__` do alias do `typing` e o `EnumType.__call__` do Python. O mypy e o Librarian dão a classe da `:49`. Verdade `externo`, certeza `alta`; categoria `candidatos_falsos`.
+2. Um protocolo sem corpo (`...`) não é alvo (PL-078: roda `RepositoryBase.get_one_or_none`, `polar/kit/repository/base.py:123`, e não o `RepositoryProtocol` da `:88`, que o mypy dá).
+3. Com `@overload`, o alvo é a definição com corpo; a declaração só com a assinatura não é alvo (PL-174, `polar/kit/repository/base.py:343`; PL-187, `polar/organization/repository.py:141`).
+4. Quando o teste chama o valor de uma fixture do pytest, o alvo é a função que a fixture devolveu (PL-100, PL-107: `save_fixture_factory._save_fixture`, `tests/fixtures/database.py:198`). Vale para a fixture do pytest; o caso geral (qualquer função devolvida por outra e chamada depois) não foi decidido.
+5. Exceção: construir um objeto, `Classe(…)` ou `cls(…)`, aponta para a classe, com `instancia` (DEC-39), mesmo sem `__init__` próprio (PL-117, `BillingEntry`; coerente com o lote 1, os modelos do pydantic e as dataclasses).
+6. Quando a verdade é de fora, ela nomeia o corpo que roda, nunca um método abstrato da base (PL-181, PL-183: `sqlalchemy: orm.strategy_options.Load.options`, e não `_AbstractLoad.options`, que só levanta `NotImplementedError`). O rótulo é a classe que DEFINE o corpo, não a classe do objeto: por isso as PL-177, 179, 180, 182 (`_AbstractLoad.joinedload`) e a PL-184 (`_AbstractLoad.raiseload`) ficam; as PL-103 e PL-108 passaram de `Select.options` a `sqlalchemy: sql.base.Executable.options` (`sqlalchemy/sql/base.py:1553`), e a PL-106, de `Update.where` a `sqlalchemy: sql.dml.DMLWhereBase.where` (`sqlalchemy/sql/dml.py:1541`), conferidos pelo usuário no `venv-polar`.
+
+**Recusada:** o tipo declarado como verdade.
+
+**Para acompanhar:** as `@overload` listadas como candidatas separadas da mesma função (PL-174); o `cls(…)` de um `@classmethod` não ligado à classe em volta (PL-117); o portão conta como `ambigua` uma lacuna acima do limite cuja verdade nem está no grafo (`tools/precisao/portao.js:74`).
+
+**Onde entra no repositório:** `decisoes.md`; spec-05f; a fixture; `00-estado.md`.
+
+## RD-234
+
+**A estimativa da população do Polar sem o E10 e o E11 (usuário, 15/12/2026: passo 5f, Parada 7a, recomendação do agente no `parada-6.md`, seção 7).**
+
+- **A regra:** a estimativa da população do Polar usa os estratos E1 a E9; o E10 e o E11 ficam fora, e o relatório do portão diz por quê.
+- **Motivo:** no E10, tirados os 12 artefatos, sobram 3 das 15 sorteadas, todas `fora_certa`; projetá-las daria por certas as 3.464 chamadas do estrato, e as 12 que saíram são justamente as que não saem certas no recorte. O E11 fica vazio.
+- **Recusadas:** projetar o E10 com um aviso; o Polar sem estimativa nenhuma.
+
+**Onde entra no repositório:** spec-05f (item 6); `tools/precisao/` (a estimativa); `00-estado.md`.
+
+## RD-235
+
+**A limpeza de disco (usuário, 15/12/2026, no chat).**
+
+- **O critério:** pode ser apagado tudo o que não for útil para o 5f, o 5g, o segundo projeto Rust e os passos 6, 7 e 8, em `librarian/`, `librarian-backups/`, `librarian-gabaritos/` e no `%TEMP%`.
+- **Quando:** logo depois do fechamento do 5f, numa sessão própria: inventário só de leitura (o tamanho, para que serve, quem aponta); o usuário confirma a lista; só então apagar.
+- **Fica:** o que está no Git; a `.studio` original e o backup mais recente dela; o clone do Polar e o `venv-polar` até o fim do 5g; o que o portão lê; o que um passo futuro cita.
+- Não é a RD-219 (a limpeza dos `.md` e o Wiki, depois do 8).
+
+**Onde entra no repositório:** `00-estado.md` ("Dados fora do Git" e "Próximo trabalho").
+
+## RD-236
+
+**O portão aceita o `verify-graph` com diagnósticos só no Polar e só os conhecidos (usuário, 15/12/2026: passo 5f, Parada 7b).**
+
+- O código 2 do `verify-graph` ("confere, com diagnósticos", `crates/librarian-ingest/src/cli.rs:48`) passa só no Polar e só se os diagnósticos forem exatamente os 7 arquivos que o leitor de Python não lê (RD-227), conferidos pelo caminho contra uma lista escrita no `tools/precisao/`. Um a mais, um a menos ou outro tipo de diagnóstico reprova. O relatório do portão lista os 7.
+- **A lista vale para a edição guardada e para o run novo de cada rodada.** No run novo, um a mais, um a menos ou outro tipo de diagnóstico também reprova. O porquê: a edição guardada nunca muda; o arquivo que o código deixar de ler só aparece no run novo.
+- O Healthchecks e o ray tracer continuam exigindo o código 0.
+- Quando um passo mudar esses arquivos (o 5g, o parser do Ruff), a lista muda junto, com previsão. O parser do Ruff, quando entrar, trará um run de referência novo ou listas separadas, com previsão: o run novo deixará de ter os 7, e a edição guardada continuará com eles.
+- **Recusadas:** aceitar o código 2 sempre que o grafo confere (deixaria passar calado um arquivo novo não lido, RD-203); mudar o `verify-graph` (`crates/`, proibido neste passo); não conferir a edição antiga do Polar.
+
+**Onde entra no repositório:** `tools/precisao/` (o portão e o README); `decisoes.md`; `00-estado.md`.
 
 ## Notas para as specs
 

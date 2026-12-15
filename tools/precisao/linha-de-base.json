@@ -1,23 +1,23 @@
 {
  "projetos": {
   "hc": {
-   "run_novo": "20261209-154957",
+   "run_novo": "20261215-193816",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 1956,
     "por_resolution": {
-     "out_of_project": 213,
+     "out_of_project": 226,
      "type": 173,
-     "no_candidate_in_project": 1101,
+     "no_candidate_in_project": 1088,
      "unique": 150,
      "above_candidate_limit": 23,
      "homonym": 188,
      "import": 108
     },
     "por_estrato": {
-     "out_of_project": 213,
+     "out_of_project": 226,
      "type": 173,
-     "no_candidate_in_project": 1101,
+     "no_candidate_in_project": 1088,
      "unique->outro": 150,
      "above_candidate_limit": 23,
      "homonym": 188,
@@ -43,8 +43,8 @@
     "link_falso": 0,
     "candidatos_falsos": 136,
     "ambigua": 75,
-    "sem_candidato": 1022,
-    "fora_certa": 92
+    "sem_candidato": 1010,
+    "fora_certa": 91
    },
    "amostra": [
     {
@@ -2243,7 +2243,7 @@
    }
   },
   "rt": {
-   "run_novo": "20261209-155500",
+   "run_novo": "20261215-194319",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 515,
@@ -3259,6 +3259,2157 @@
     "sem_identidade": 0,
     "fora": 0
    }
+  },
+  "polar": {
+   "run_novo": "20261215-194327",
+   "grafo_novo_igual_ao_de_referencia": true,
+   "populacao": {
+    "total": 2501,
+    "por_resolution": {
+     "no_candidate_in_project": 1066,
+     "unique": 407,
+     "out_of_project": 324,
+     "type": 290,
+     "homonym": 408,
+     "import": 6
+    },
+    "por_estrato": {
+     "no_candidate_in_project": 1066,
+     "unique->outro": 407,
+     "out_of_project": 324,
+     "type": 290,
+     "homonym": 408,
+     "import": 6
+    },
+    "metodo_para_funcao": 4
+   },
+   "amostra_contagem": {
+    "correta": 43,
+    "fora_certa": 43,
+    "candidatos_falsos": 33,
+    "ambigua": 26,
+    "sem_candidato": 35
+   },
+   "parte_c_contagem": {},
+   "estimativa_populacao": {
+    "correta": 3131,
+    "link_falso": 0,
+    "candidatos_falsos": 735,
+    "ambigua": 1027,
+    "sem_candidato": 3326,
+    "fora_certa": 5452
+   },
+   "estimativa_estratos": {
+    "usados": {
+     "E1": 3063,
+     "E2": 5420,
+     "E3": 494,
+     "E4": 389,
+     "E5": 3000,
+     "E6": 32,
+     "E7": 79,
+     "E8": 1133,
+     "E9": 61
+    },
+    "fora": [
+     "E10",
+     "E11"
+    ],
+    "chamadas_projetadas": 13671,
+    "chamadas_do_sorteio": 17136,
+    "chamadas_do_grafo": 17136
+   },
+   "amostra": [
+    {
+     "id": "PL-001",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → utc_now (polar/kit/utils.py:5)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-002",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → SubscriptionUpdateContext (polar/subscription/service.py:516) [instancia]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-003",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "scope (1) → decode_unsafe (polar/kit/jwt.py:69)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-004",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → InvoiceHeadingItem (polar/invoice/generator.py:70) [instancia]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-005",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → RepositoryBase.from_session (polar/kit/repository/base.py:243)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-006",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → SubscriptionService._update_meters_from_reducers (polar/subscription/service.py:4275)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-007",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → derive_meter_billing_states (polar/billing_interval/service.py:736)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-008",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "scope (1) → _standard_rated_item (tests/invoice/test_generator.py:333)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-009",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → OrderItem.format_price_label (polar/models/order_item.py:66)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-010",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "scope (1) → assert_hooks_called_once (tests/subscription/test_service.py:169)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-011",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → SubscriptionCreateCustomer (polar/subscription/schemas.py:367) [instancia]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-012",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → utc_now (polar/kit/utils.py:5)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-013",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → MeteredPrice._apply_cap (polar/models/product_price.py:288)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-014",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "scope (1) → create_system_billing_entry (tests/billing_entry/test_service.py:261)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-015",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → InvoiceGenerator._shape_text (polar/invoice/generator.py:571)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-016",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → RepositoryBase.from_session (polar/kit/repository/base.py:243)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-017",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "scope (1) → BelowMinimumSeats (polar/subscription/service.py:334) [instancia]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-018",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → EncryptedStringType (polar/kit/encryption.py:227) [instancia]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-019",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → MeterChargeLine (polar/billing_interval/types.py:20) [instancia]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-020",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "scope (1) → get_amount (polar/billing_interval/service.py:663)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-021",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → Adjustment (polar/billing_entry/comparison.py:50) [instancia]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-022",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "scope (1) → create_graduated_metered_product (tests/billing_entry/test_service.py:95)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-023",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (2) → Receipt.from_order (polar/receipt/generator.py:98)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-024",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → TestOrderCreateDescription._create (tests/order/test_schemas.py:69)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-025",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → SubscriptionService._resolve_trial_end (polar/subscription/service.py:4244)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-026",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "scope (1) → day (tests/billing_interval/test_service.py:482)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-027",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → escape_markdown (polar/invoice/generator.py:59)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-028",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → StringEnum (polar/kit/extensions/sqlalchemy/types.py:34) [instancia]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-029",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → SubscriptionUpdateBase (polar/subscription/schemas.py:462) [instancia]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-030",
+     "estrato": "E1",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "scope (1) → enable_reducer_billing (tests/billing_entry/test_service.py:1681)",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-031",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-032",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-033",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-034",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-035",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-036",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-037",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (3) [fora do projeto, scope]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-038",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, scope]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-039",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-040",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-041",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-042",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, scope]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-043",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, scope]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-044",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-045",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-046",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-047",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, scope]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-048",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-049",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, scope]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-050",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-051",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-052",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-053",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, scope]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-054",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (1) [fora do projeto, scope]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-055",
+     "estrato": "E2",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, scope]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-056",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.flush (polar/worker/_enqueue.py:106) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-057",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → CountryAlpha2 (polar/kit/address.py:49) [instancia] [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-058",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → CustomerComparator.is_ (polar/models/event.py:71) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-059",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.flush (polar/worker/_enqueue.py:106) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-060",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.append (polar/worker/_enqueue.py:99) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-061",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.append (polar/worker/_enqueue.py:99) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-062",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.append (polar/worker/_enqueue.py:99) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-063",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → TimestampedModel.set_deleted_at (polar/kit/db/models/base.py:67) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-064",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → CountryAlpha2 (polar/kit/address.py:49) [instancia] [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-065",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.append (polar/worker/_enqueue.py:99) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-066",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.append (polar/worker/_enqueue.py:99) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-067",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → CountryAlpha2 (polar/kit/address.py:49) [instancia] [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-068",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionUpdate.apply_update (polar/models/subscription_update.py:131) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-069",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.append (polar/worker/_enqueue.py:99) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-070",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.append (polar/worker/_enqueue.py:99) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-071",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → CustomerComparator.is_ (polar/models/event.py:71) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-072",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.append (polar/worker/_enqueue.py:99) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-073",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → JobQueueManager.append (polar/worker/_enqueue.py:99) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-074",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → CustomerComparator.is_ (polar/models/event.py:71) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-075",
+     "estrato": "E3",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → EncryptedString.decrypt (polar/kit/encryption.py:208) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-076",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, RECEIVER_TYPE_NOT_WRITTEN]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-077",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-078",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-079",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-081",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-082",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (3) [tracejada, DISPATCH_BODIES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-083",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-085",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-086",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (3) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-087",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-088",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-089",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-090",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-091",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-093",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-094",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-095",
+     "estrato": "E4",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 3 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-096",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-097",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-098",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-099",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-100",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-101",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-102",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-103",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-104",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-105",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-106",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-107",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-108",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-113",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-114",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-115",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-116",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-117",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-118",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-119",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-120",
+     "estrato": "E5",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-121",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-122",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-123",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-124",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-125",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-126",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-127",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-128",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-129",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-130",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-131",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-132",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-133",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-134",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-135",
+     "estrato": "E6",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (14/12/2026, lote 1 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-136",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [decora] [tracejada, RECEIVER_TYPE_NOT_WRITTEN]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-137",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → actor (polar/worker/__init__.py:76) [decora]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-138",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → enqueue_job (polar/worker/_enqueue.py:388)",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-139",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → enqueue_job (polar/worker/_enqueue.py:388)",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-140",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → enqueue_job (polar/worker/_enqueue.py:388)",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-141",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → enqueue_job (polar/worker/_enqueue.py:388)",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-142",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → actor (polar/worker/__init__.py:76) [decora]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-143",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → actor (polar/worker/__init__.py:76) [decora]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-144",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → enqueue_job (polar/worker/_enqueue.py:388)",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-145",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → actor (polar/worker/__init__.py:76) [decora]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-146",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → actor (polar/worker/__init__.py:76) [decora]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-147",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → actor (polar/worker/__init__.py:76) [decora]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-148",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "candidatos_falsos",
+     "categoria_regra_anterior": "candidatos_falsos",
+     "resposta": "homonym (5) [decora] [tracejada, RECEIVER_TYPE_NOT_WRITTEN]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-149",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → actor (polar/worker/__init__.py:76) [decora]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-150",
+     "estrato": "E7",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "import (1) → actor (polar/worker/__init__.py:76) [decora]",
+     "validada": "usuário (14/12/2026, lote 2 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-151",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-152",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (3) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-153",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → BillingEntryRepository.get_pending_by_subscription (polar/billing_entry/repository.py:73) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-154",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionService.pause (polar/subscription/service.py:3399) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-155",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-156",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (3) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-157",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionService.cycle_meters (polar/subscription/service.py:2031) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-158",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-159",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-160",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionProductPriceRepository.get_by_customers_and_meter (polar/subscription/repository.py:1050) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-161",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionService.update_trial (polar/subscription/service.py:2918) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-162",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → BillingEntryRepository.get_pending_by_subscription (polar/billing_entry/repository.py:73) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-163",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionProductPriceRepository.get_by_customers_and_meter (polar/subscription/repository.py:1050) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-164",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionService._send_webhook (polar/subscription/service.py:4853) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-165",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionService.update_product (polar/subscription/service.py:2532) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-166",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionUpdateRepository.get_unapplied_by_subscription_id (polar/subscription/repository.py:1246) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-167",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-168",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionService.update_product (polar/subscription/service.py:2532) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-169",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → SubscriptionRepository.get_subscriptions_needing_trial_conversion_reminder (polar/subscription/repository.py:845) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-170",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-171",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-172",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-173",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "unique (1) → InvoiceService.compute_order_checksum (polar/invoice/service.py:42) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-174",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "ambigua",
+     "categoria_antes_do_passo4": "ambigua",
+     "categoria_regra_anterior": "ambigua",
+     "resposta": "homonym (3) [tracejada, SAME_NAME_CANDIDATES]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-175",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-177",
+     "estrato": "E9",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-178",
+     "estrato": "E9",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-179",
+     "estrato": "E9",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-180",
+     "estrato": "E9",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-181",
+     "estrato": "E9",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-182",
+     "estrato": "E9",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-183",
+     "estrato": "E9",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-184",
+     "estrato": "E9",
+     "parte_c": false,
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-185",
+     "estrato": "E9",
+     "parte_c": false,
+     "categoria": "candidatos_falsos",
+     "categoria_antes_do_passo4": "link_falso",
+     "categoria_regra_anterior": "link_falso",
+     "resposta": "unique (1) → EncryptedString.encrypt (polar/kit/encryption.py:174) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "validada": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-188",
+     "estrato": "E10",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-190",
+     "estrato": "E10",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-198",
+     "estrato": "E10",
+     "parte_c": false,
+     "categoria": "fora_certa",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "out_of_project (0) [fora do projeto, import]",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    }
+   ],
+   "artefatos": [
+    {
+     "id": "PL-080",
+     "estrato": "E4",
+     "categoria": "candidatos_falsos",
+     "marca": {
+      "grupo": "G1",
+      "recorte": "candidatos_falsos",
+      "inteiro": "ambigua",
+      "motivo": "duas causas: o limite de candidatas (no recorte as homônimas cabem, e sai tracejada; no inteiro passam do limite, e sai lacuna acima do limite) e o arquivo do alvo não lido pelo leitor de Python (RD-227): a verdade não está entre as candidatas do recorte, nem no grafo do inteiro"
+     },
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]"
+    },
+    {
+     "id": "PL-084",
+     "estrato": "E4",
+     "categoria": "candidatos_falsos",
+     "marca": {
+      "grupo": "G1",
+      "recorte": "candidatos_falsos",
+      "inteiro": "ambigua",
+      "motivo": "duas causas: o limite de candidatas (no recorte as homônimas cabem, e sai tracejada; no inteiro passam do limite, e sai lacuna acima do limite) e o arquivo do alvo não lido pelo leitor de Python (RD-227): a verdade não está entre as candidatas do recorte, nem no grafo do inteiro"
+     },
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]"
+    },
+    {
+     "id": "PL-092",
+     "estrato": "E4",
+     "categoria": "candidatos_falsos",
+     "marca": {
+      "grupo": "G1",
+      "recorte": "candidatos_falsos",
+      "inteiro": "ambigua",
+      "motivo": "duas causas: o limite de candidatas (no recorte as homônimas cabem, e sai tracejada; no inteiro passam do limite, e sai lacuna acima do limite) e o arquivo do alvo não lido pelo leitor de Python (RD-227): a verdade não está entre as candidatas do recorte, nem no grafo do inteiro"
+     },
+     "resposta": "homonym (5) [tracejada, SAME_NAME_CANDIDATES]"
+    },
+    {
+     "id": "PL-109",
+     "estrato": "E5",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G4",
+      "recorte": "sem_candidato",
+      "inteiro": "candidatos_falsos",
+      "motivo": "a verdade é de fora do projeto; no recorte sai lacuna sem candidata; no inteiro há mais homônimos que o limite, e sai lacuna acima do limite"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-110",
+     "estrato": "E5",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2b",
+      "recorte": "sem_candidato",
+      "inteiro": "candidatos_falsos",
+      "motivo": "a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há um homônimo errado, e sai tracejada sem a verdade"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-111",
+     "estrato": "E5",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "ambigua",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai tracejada com ele entre as candidatas"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-112",
+     "estrato": "E5",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2b",
+      "recorte": "sem_candidato",
+      "inteiro": "candidatos_falsos",
+      "motivo": "a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há um homônimo errado, e sai tracejada sem a verdade"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-176",
+     "estrato": "E9",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2b",
+      "recorte": "sem_candidato",
+      "inteiro": "candidatos_falsos",
+      "motivo": "a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há homônimos errados, e sai tracejada sem a verdade"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-186",
+     "estrato": "E10",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "ambigua",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai tracejada com ele entre as candidatas"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-187",
+     "estrato": "E10",
+     "categoria": "candidatos_falsos",
+     "marca": {
+      "grupo": "G1",
+      "recorte": "candidatos_falsos",
+      "inteiro": "ambigua",
+      "motivo": "o arquivo do alvo está fora do recorte: no recorte a tracejada só tem homônimos errados; no inteiro há mais candidatas que o limite, e sai lacuna acima do limite"
+     },
+     "resposta": "homonym (6) [tracejada, SAME_NAME_CANDIDATES]"
+    },
+    {
+     "id": "PL-189",
+     "estrato": "E10",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "correta",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-191",
+     "estrato": "E10",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "correta",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-192",
+     "estrato": "E10",
+     "categoria": "ambigua",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "ambigua",
+      "inteiro": "correta",
+      "motivo": "a classe do receptor (PaymentRepository, polar/payment/repository.py:28) está fora do recorte, e sai tracejada; no inteiro, linha cheia pelo tipo. O alvo (polar/kit/repository/base.py:243) está nos dois"
+     },
+     "resposta": "unique (1) → RepositoryBase.from_session (polar/kit/repository/base.py:243) [tracejada, SINGLE_SAME_NAME_CANDIDATE]"
+    },
+    {
+     "id": "PL-193",
+     "estrato": "E10",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "correta",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-194",
+     "estrato": "E10",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "correta",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-195",
+     "estrato": "E10",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "correta",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-196",
+     "estrato": "E10",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "correta",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-197",
+     "estrato": "E10",
+     "categoria": "candidatos_falsos",
+     "marca": {
+      "grupo": "G3",
+      "recorte": "candidatos_falsos",
+      "inteiro": "ambigua",
+      "motivo": "o arquivo do alvo está fora do recorte: no recorte a tracejada só tem homônimos errados; no inteiro a lista é maior e tem o alvo"
+     },
+     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]"
+    },
+    {
+     "id": "PL-199",
+     "estrato": "E10",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "correta",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-200",
+     "estrato": "E10",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "correta",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai linha cheia"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    },
+    {
+     "id": "PL-201",
+     "estrato": "E11",
+     "categoria": "sem_candidato",
+     "marca": {
+      "grupo": "G2a",
+      "recorte": "sem_candidato",
+      "inteiro": "ambigua",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai tracejada com ele entre as candidatas"
+     },
+     "resposta": "no_candidate_in_project (0)"
+    }
+   ],
+   "executores": [],
+   "usos": {
+    "invariante": {
+     "simbolos": 6637,
+     "simbolos_com_calls": 856,
+     "links": 3770,
+     "usos_conferidos": 3770,
+     "excecoes": 0,
+     "exemplos": []
+    },
+    "amostra": null
+   },
+   "ocorrencias": {
+    "fixtures": {
+     "amostra-polar": {
+      "entradas": 201,
+      "occkeys": 201,
+      "fora": [],
+      "sem_identidade": [],
+      "colisoes": [],
+      "repetidas_na_fixture": []
+     },
+     "estrato-unique": {
+      "entradas": 0,
+      "occkeys": 0,
+      "fora": [],
+      "sem_identidade": [],
+      "colisoes": [],
+      "repetidas_na_fixture": []
+     }
+    },
+    "colisoes": 0,
+    "sem_identidade": 0,
+    "fora": 0
+   }
   }
  },
  "editions": [
@@ -3275,6 +5426,22 @@
    "ok": true,
    "detalhe": "",
    "grafo_novo_igual": false
+  },
+  {
+   "projeto": "polar-d2",
+   "run": "20261210-054244",
+   "ok": true,
+   "detalhe": "",
+   "diagnosticos": [
+    "python_parse_error polar/kit/http.py",
+    "python_parse_error polar/models/checkout.py",
+    "python_parse_error polar/order/export.py",
+    "python_parse_error polar/order/service.py",
+    "python_parse_error polar/subscription/export.py",
+    "python_parse_error polar/worker/_asyncio.py",
+    "python_parse_error polar/worker/_sqlalchemy.py"
+   ],
+   "grafo_novo_igual": true
   }
  ],
  "fatos": [
@@ -7956,6 +10123,10 @@
    "raytracer": {
     "files": 43,
     "sha256": "44c30cc5b50d45d98e8a0fdcb9fab8cade18c05e3ed9f73a95f4201c5d4731ca"
+   },
+   "polar-d2": {
+    "files": 266,
+    "sha256": "77d5301bfc834660ff5684bacf42a48f809a9c13e16df25d81392c262e1e1307"
    }
   },
   "depois": {
@@ -7966,6 +10137,10 @@
    "raytracer": {
     "files": 43,
     "sha256": "44c30cc5b50d45d98e8a0fdcb9fab8cade18c05e3ed9f73a95f4201c5d4731ca"
+   },
+   "polar-d2": {
+    "files": 266,
+    "sha256": "77d5301bfc834660ff5684bacf42a48f809a9c13e16df25d81392c262e1e1307"
    }
   },
   "inalterado": true

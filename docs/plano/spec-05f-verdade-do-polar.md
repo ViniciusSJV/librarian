@@ -1,6 +1,6 @@
 # Spec do passo 5f: a verdade do Polar
 
-**Estado:** validada pelo usuário em 10/12/2026 (documentação 5f; RD-226 a RD-232).
+**Estado:** validada pelo usuário em 10/12/2026 (documentação 5f; RD-226 a RD-232). A RD-233 entrou na validação, a RD-234, na Parada 7a, e a RD-236, na Parada 7b (15/12/2026).
 
 **Lê junto:**
 - `CLAUDE.md` e [00-estado.md](00-estado.md);
@@ -15,7 +15,7 @@ O usuário valida a verdade da amostra do Polar sorteada no 5e (201 chamadas, se
 
 ## RD que cumpre
 
-RD-208 (o passo); RD-207, RD-209, RD-218, RD-223. O que a documentação 5f decidiu: RD-226 (a marca de artefato pela categoria), RD-227 (os arquivos não lidos), RD-228 (o `__getattr__`), RD-229 (o 5g), RD-230 (o Polar no portão), RD-231 (a fixture, o registro e os lotes), RD-232 (a linha cheia falsa é parada obrigatória).
+RD-208 (o passo); RD-207, RD-209, RD-218, RD-223. O que a documentação 5f decidiu: RD-226 (a marca de artefato pela categoria), RD-227 (os arquivos não lidos), RD-228 (o `__getattr__`), RD-229 (o 5g), RD-230 (o Polar no portão), RD-231 (a fixture, o registro e os lotes), RD-232 (a linha cheia falsa é parada obrigatória). O que a validação decidiu: RD-233 (a verdade de uma chamada é o corpo que roda, não o tipo declarado). O que a Parada 7a decidiu: RD-234 (a estimativa da população do Polar sem o E10 e o E11). A Parada 7b: RD-236 (o `verify-graph` com diagnósticos só no Polar e só os conhecidos, na edição guardada e no run novo).
 
 ## Dependências
 
@@ -98,7 +98,7 @@ Depende do 5e. Depois dele vem o 5g (os singletons de serviço, RD-229); depois,
    - **A chave `polar-d2` na `.studio` original:** o run `20261210-054244` copiado de `%TEMP%\librarian-5e-rtpiP9\.studio\projects\polar-d2\` (266 arquivos, cerca de 235 MB), com o `project.json` (as 15 pastas e as 6 `package_roots`). **Backup da `.studio` original antes.** O portão confere o `HEAD` do clone (`d15f7e7`) como faz com os outros (`portao.js:522-526`).
    - **O terceiro projeto:** `LANGS` (`portao.js:16`) e `DEFAULTS` (`lib.js:8`); o texto do relatório deixa de dizer "Python ou Rust"; a população inteira é medida, como nos outros.
    - **Os artefatos** não contam na amostra (nem nas contagens, nem na regra de reprovar); o relatório os lista à parte.
-   - **A estimativa da população** (`estimate`, `portao.js:341-350`) é adaptada aos estratos E1 a E11, contados na população do recorte com a regra do `tipos5e.js` (ou o estrato escrito na fixture), ou fica fora do Polar, com o porquê no relatório.
+   - **A estimativa da população** (`estimate`, `portao.js:341-350`) é adaptada aos estratos E1 a E11, contados na população do recorte com a regra do `tipos5e.js` (ou o estrato escrito na fixture), ou fica fora do Polar, com o porquê no relatório. **Decidido (RD-234):** usa os estratos E1 a E9; o E10 e o E11 ficam fora, com o porquê no relatório.
    - **O quarto hash** (`polar-d2`) conferido a cada rodada, como os do Healthchecks e do ray tracer (`withStudio`, `lib.js:178-190`).
    - `CLAUDE.md` (Comandos: o portão, com o terceiro projeto, o tempo e a quarta conferência; e a linha 44, que ainda cita as fontes do 5d, `801faa6b…`, em vez das do 5e, `184761be…`) e `tools/precisao/README.md`.
 7. **A linha de base regravada** (RD-208).

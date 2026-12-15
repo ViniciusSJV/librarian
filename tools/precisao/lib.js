@@ -2,10 +2,10 @@
 // call pool. Nothing here writes to the original .studio: the studio only ever sees a copy.
 'use strict';
 const fs = require('fs'), path = require('path'), os = require('os'), crypto = require('crypto'), net = require('net');
-const { spawn, execFileSync } = require('child_process');
+const { spawn, spawnSync, execFileSync } = require('child_process');
 
 const REPO = path.resolve(__dirname, '../..');
-const DEFAULTS = { hc: 'healthchecks/20261118-061046', rt: 'raytracer/20261118-020654' };
+const DEFAULTS = { hc: 'healthchecks/20261118-061046', rt: 'raytracer/20261118-020654', polar: 'polar-d2/20261210-054244' };
 
 /** `--name value` pairs and bare `--flag`s. */
 function parseArgs(argv) {
@@ -253,6 +253,41 @@ const binaryLine = b => [
   `sha256 librarian_studio ${b.librarian_studio}, librarian_ingest ${b.librarian_ingest} (só registro: muda a cada link)`,
 ].filter(Boolean).join('; ');
 
+/** The diagnostics of an edition, by code and path. */
+function diagnosticsOf(edition) {
+  const list = JSON.parse(fs.readFileSync(path.join(edition, 'diagnostics.json'), 'utf8'));
+  if (!list.length) return [];
+  const paths = new Map(fs.readFileSync(path.join(edition, 'sources.jsonl'), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)).map(s => [s.id, s.path]));
+  return list.map(d => ({ code: d.code, path: (paths.get(d.source_id) ?? `?${d.source_id}`).replace(/\\/g, '/') }));
+}
+
+/** What an edition's diagnostics have beyond the known ones, and what they lack. */
+function againstKnown(found, known) {
+  const name = d => `${d.code} ${d.path}`, a = found.map(name), b = known.map(name);
+  return { a_mais: a.filter((x, i) => !b.includes(x) || a.indexOf(x) !== i), a_menos: b.filter(x => !a.includes(x)) };
+}
+
+/** The diagnostics of the run just generated against the known ones (RD-236): null when they are exactly those. The edition
+ *  kept in the .studio never changes, so a file the code under test stops reading shows only here. */
+function newRunDiagnostics(root, key, run, known = []) {
+  const d = againstKnown(diagnosticsOf(path.join(root, '.studio', 'projects', key, 'runs', run, 'edition')), known);
+  return d.a_mais.length || d.a_menos.length ? d : null;
+}
+
+/** `verify-graph` of a run kept in the .studio. Exit code 2 means "matches, with diagnostics" (cli.rs): it passes only
+ *  for a project with known diagnostics, and only when they are exactly those (step 5f, RD-236); then 0 does not pass
+ *  either (one is missing). Without known ones, only 0 passes. */
+function verifyGraph(exe, dir, known = []) {
+  const r = spawnSync(exe, ['verify-graph', path.join(dir, 'edition'), path.join(dir, 'graph-v2.json')], { encoding: 'utf8' });
+  const said = ((r.stdout ?? '') + (r.stderr ?? '')).trim() || String(r.error ?? ''), matches = said === 'Graph matches verified snapshots';
+  if (!matches || ![0, 2].includes(r.status)) return { ok: false, detalhe: `verify-graph: código ${r.status}; ${said}` };
+  const found = diagnosticsOf(path.join(dir, 'edition')), d = againstKnown(found, known);
+  const wrong = [...d.a_mais.map(x => `a mais: ${x}`), ...d.a_menos.map(x => `a menos: ${x}`)];
+  if (wrong.length) return { ok: false, detalhe: `verify-graph: o grafo confere, código ${r.status}; diagnósticos fora da lista conhecida (RD-236): ${wrong.join('; ')}` };
+  if (r.status !== (known.length ? 2 : 0)) return { ok: false, detalhe: `verify-graph: o grafo confere, mas com o código ${r.status}` };
+  return { ok: true, detalhe: '', diagnosticos: found.map(x => `${x.code} ${x.path}`) };
+}
+
 function gitHead(dir) {
   try { return execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return null; }
 }
@@ -267,4 +302,4 @@ function playwright() {
   }
 }
 
-module.exports = { REPO, DEFAULTS, parseArgs, hashProject, startStudio, copyStudio, loadGraph, occKey, occKeyIdentities, pool, answers, readCalls, reasonOf, withStudio, gitHead, prepareBinaries, sourceHash, binaryLine, playwright };
+module.exports = { REPO, DEFAULTS, parseArgs, hashProject, startStudio, copyStudio, loadGraph, occKey, occKeyIdentities, pool, answers, readCalls, reasonOf, withStudio, diagnosticsOf, againstKnown, newRunDiagnostics, verifyGraph, gitHead, prepareBinaries, sourceHash, binaryLine, playwright };

@@ -348,12 +348,13 @@
    "receptor": "a classe `PaymentRepository`, por `from polar.payment.repository import PaymentRepository` (`polar/receipt/service.py:16`) [verificado].",
    "classe": "`class PaymentRepository` (`polar/payment/repository.py:28-33`), com `RepositoryBase` nas bases, sem `from_session` próprio e sem subclasses. O `from_session` é o `@classmethod` de `RepositoryBase` (`polar/kit/repository/base.py:243`, o `def` em `:244`). Os outros dois `from_session` do `server/` (`polar/authz/repository.py:119`, `polar/user_organization/repository.py:25`) são de classes que ela não herda [verificado].",
    "mypy": "Sem alvo (\"variável\", o `@classmethod`); decide o fonte.",
-   "pergunta": "alguma classe na cadeia de `PaymentRepository` sobrescreve? Não: roda o de `RepositoryBase`. Das 47 (G2b): o alvo (`polar/kit/repository/base.py:243`) está no recorte; o que falta nele é a classe do receptor (`polar/payment/repository.py:28`), e por isso sai tracejada; no inteiro, linha cheia pelo tipo. **Com essa verdade, a conta dá `ambigua` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
+   "pergunta": "alguma classe na cadeia de `PaymentRepository` sobrescreve? Não: roda o de `RepositoryBase`. Das 47 (G2a): o alvo (`polar/kit/repository/base.py:243`) está no recorte; o que falta nele é a classe do receptor (`polar/payment/repository.py:28`), e por isso sai tracejada; no inteiro, linha cheia pelo tipo. **Com essa verdade, a conta dá `ambigua` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
    "verdade": {
     "alvo": "RepositoryBase.from_session (polar/kit/repository/base.py:243)"
    },
    "certeza": "alta",
-   "justificativa": "PaymentRepository (polar/payment/repository.py:28) herda from_session de RepositoryBase (polar/kit/repository/base.py:243, @classmethod), sem sobrescrever. O mypy não dá alvo (classmethod)."
+   "justificativa": "PaymentRepository (polar/payment/repository.py:28) herda from_session de RepositoryBase (polar/kit/repository/base.py:243, @classmethod), sem sobrescrever. O mypy não dá alvo (classmethod).",
+   "grupo_47": "G2a"
   },
   "PL-189": {
    "chamada": "Nome simples `configure_logging(…)`.",

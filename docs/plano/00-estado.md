@@ -1,11 +1,11 @@
 # Estado em uma página
 
-**Atualizado em:** 15/12/2026 (o passo 5f: validação dos 5 lotes feita pelo usuário (201 chamadas; 0 `link_falso`); Parada 6 (a fixture, as 21 marcas, as contagens, o texto proposto da RD-233) feita e aguardando a validação do usuário; depois, a sessão de código).
+**Atualizado em:** 15/12/2026 (o passo 5f: validação dos 5 lotes feita pelo usuário (201 chamadas; 0 `link_falso`); Parada 6 (a fixture, as 21 marcas e as contagens) validada; a sessão de código, Parada 7: o Polar no portão como terceiro projeto e a linha de base regravada com a aprovação do usuário; RD-233 a RD-236; falta o commit, o push e o CI).
 
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 232**, em [decisoes.md](decisoes.md) (RD-1 a RD-232; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 236**, em [decisoes.md](decisoes.md) (RD-1 a RD-236; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -161,16 +161,19 @@
     - O Polar no portão com a chave `polar-d2` na `.studio` original e a população inteira, cerca de 15 min por rodada; as três `.studio` de `%TEMP%` apagadas pela sessão de código do 5f depois do CI verde (RD-230).
     - A fixture `amostra-polar.json` (`PL-001` a `PL-201`), uma tabela por lote em `docs/reports/passo-05f/`, 5 lotes, duas sessões; o fonte obrigatório onde o Librarian e o mypy discordam, onde o mypy não dá alvo, no E1, no E7 e nas 47 (RD-231).
     - Uma linha cheia falsa achada na validação é parada obrigatória: o usuário decide, antes de gravar a linha de base, entre corrigir num passo próprio (o 5g é o candidato) ou aceitar como erro conhecido, escrito na spec e aqui (RD-232).
-- **Passo 5f (15/12/2026):** validação dos 5 lotes feita pelo usuário (201 chamadas; 0 `link_falso`); Parada 6 (a fixture, as 21 marcas, as contagens, o texto proposto da RD-233) feita e aguardando a validação do usuário; depois, a sessão de código ([spec-05f](spec-05f-verdade-do-polar.md), Paradas 1 a 6). Relatórios em `docs/reports/passo-05f/`: `lote-1.md` a `lote-5.md` (as fichas e as duas colunas do usuário) e [parada-6.md](../reports/passo-05f/parada-6.md) (a fixture, os artefatos e as contagens). Nada em `crates/` mudou.
-  - **A fixture** `tools/precisao/fixtures/amostra-polar.json`: `PL-001` a `PL-201`, 183 conferidas no fonte e 18 sobre a tabela (RD-155). O portão ainda não a lê.
+- **Passo 5f (15/12/2026):** validação dos 5 lotes feita pelo usuário (201 chamadas; 0 `link_falso`); Parada 6 (a fixture, as 21 marcas e as contagens) validada pelo usuário em 15/12/2026, com correções (Parada 7a: os rótulos de fora das PL-103, 106 e 108, o motivo das PL-110 e 112, o grupo da PL-192). O commit `a2a5a39` (os lotes, a fixture e este arquivo), com o CI verde em Ubuntu e Windows (run `49598419290`: os jobs `test (ubuntu-latest)` e `test (windows-latest)` `completed`/`success`, conferidos pela API pública em 15/12/2026 [verificado]). A sessão de código está feita, com a linha de base regravada; falta o commit, o push e o CI ([spec-05f](spec-05f-verdade-do-polar.md)). Relatórios em `docs/reports/passo-05f/`: `lote-1.md` a `lote-5.md` (as fichas e as duas colunas do usuário) e [parada-6.md](../reports/passo-05f/parada-6.md) (a fixture, os artefatos e as contagens); a sessão de código em [parada-7.md](../reports/passo-05f/parada-7.md). Nada em `crates/` mudou.
+  - **A fixture** `tools/precisao/fixtures/amostra-polar.json`: `PL-001` a `PL-201`, 183 conferidas no fonte e 18 sobre a tabela (RD-155). O portão a lê desde a Parada 7b.
   - **21 artefatos do recorte** (RD-226), que não contam. Nas outras 180: `correta` 43, `fora_certa` 43, `ambigua` 26, `candidatos_falsos` 33, `sem_candidato` 35. **Nenhum `link_falso`** (RD-232).
-  - **Para o `decisoes.md`, no fechamento:** a decisão 233 (a verdade de uma chamada é o corpo que roda), com o texto proposto no `parada-6.md`, seção 5.
+  - **A RD-233** (a verdade de uma chamada é o corpo que roda, não o tipo declarado), no [decisoes.md](decisoes.md), com o texto do usuário; o proposto no `parada-6.md`, seção 5, não foi o adotado.
+  - **O portão tem três projetos** (RD-230; [parada-7.md](../reports/passo-05f/parada-7.md), seções 7 a 19): a chave `polar-d2` na `.studio` original (266 arquivos, `77d5301b…`), a população inteira, os artefatos à parte, a estimativa pelos estratos E1 a E9 (RD-234), o quarto hash a cada rodada e cerca de 15 min por rodada. A **linha de base** foi regravada com a aprovação do usuário (15/12/2026), e o portão saiu APROVADO contra ela. Com o Polar, entraram as 13 chamadas do Healthchecks que o 5e passou de lacuna a "para fora" (RD-202), que a linha de base do 5d não tinha.
+  - **Os diagnósticos conhecidos** (RD-236): o código 2 do `verify-graph` passa só no Polar e só com exatamente os 7 arquivos da RD-227 (`tools/precisao/diagnosticos-conhecidos.json`); a mesma lista vale para o run novo de cada rodada.
 
 ## Próximo trabalho
 
-1. **A validação da Parada 6 do passo 5f, pelo usuário** ([parada-6.md](../reports/passo-05f/parada-6.md), seção 9); **depois, a sessão de código do 5f** (o portão com o terceiro projeto e a linha de base, Parada 7 e fechamento). **Decisão pendente da sessão de código:** o agente recomenda deixar o E10 e o E11 fora da estimativa da população (no E10 sobram 3 das 15 chamadas, todas `fora_certa`, e projetá-las daria por certas as 3.464 do estrato; o E11 fica vazio; `parada-6.md`, seção 7). As `.studio` do Polar em `%TEMP%` (o recorte e o inteiro; a `librarian-5e-vjBMmq` já não existe) ficam até o fechamento dele (ver "Dados fora do Git"). O passo corrige o `CLAUDE.md:44`, que ainda cita as fontes do 5d (`801faa6b…`, 244 arquivos), e não as do 5e (`184761be…`, 245).
-2. **Depois, o passo 5g, os singletons de serviço** (RD-229): a spec numa sessão própria.
-3. **Depois, o segundo projeto Rust** (RD-210): a documentação que o mede, o passo que corrige e o passo de verdade; o projeto e os nomes a fechar.
+1. **O fim do 5f:** o commit, o push, o CI verde nos dois sistemas e, só então, as `.studio` do Polar de `%TEMP%` apagadas (RD-230). A regra da verdade é a RD-233, no [decisoes.md](decisoes.md). **Decidido pelo usuário (RD-234):** o E10 e o E11 ficam fora da estimativa da população (no E10 sobram 3 das 15 chamadas, todas `fora_certa`, e projetá-las daria por certas as 3.464 do estrato; o E11 fica vazio; `parada-6.md`, seção 7). As `.studio` do Polar em `%TEMP%` (o recorte e o inteiro; a `librarian-5e-vjBMmq` já não existe) ficam até o CI verde (ver "Dados fora do Git").
+2. **Logo depois, a limpeza de disco** (RD-235), numa sessão própria: o inventário só de leitura (o tamanho, para que serve, quem aponta), a lista confirmada pelo usuário, e só então apagar. Não é a RD-219.
+3. **Depois, o passo 5g, os singletons de serviço** (RD-229): a spec numa sessão própria.
+4. **Depois, o segundo projeto Rust** (RD-210): a documentação que o mede, o passo que corrige e o passo de verdade; o projeto e os nomes a fechar.
 
 Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias, 5c, 5d, 5e (o Polar) → 5f (a verdade do Polar) → 5g (os singletons de serviço, RD-229) → o segundo projeto Rust (RD-210) → 6 → 7 → 8 ([PLANO](PLANO.md)).
 
@@ -183,7 +186,7 @@ Ordem dos passos: 1, 2, 3, 4, 4b, 5a, 5b, o passo pequeno das baterias, 5c, 5d, 
 - **A lacuna acima do limite no portão** (passo 5f, `docs/reports/passo-05f/parada-6.md`, seção 6): o `classify` dá `ambigua` a uma lacuna `ABOVE_CANDIDATE_LIMIT` cuja verdade é do projeto, mesmo que a verdade nem esteja no grafo (`tools/precisao/portao.js:74`). São as 3 `SQLAlchemyMiddleware.get()` no Polar inteiro.
 - **As `@overload` como candidatas separadas** (passo 5f): o Librarian lista cada declaração `@overload` e a definição com corpo como candidatas distintas da mesma função (PL-174, o `get_by_id` de `polar/kit/repository/base.py`).
 - **O `cls(…)` de um `@classmethod`** (passo 5f): o Librarian não o liga à classe em volta, e sai lacuna (`polar/models/billing_entry.py:151`; PL-117).
-- **O `CLAUDE.md:44`** ainda cita as fontes do 5d (`801faa6b…`, 244 arquivos); as do 5e são `184761be…` (245). O passo 5f corrige.
+- **Os diagnósticos conhecidos do portão** (RD-236): quando um passo mudar o que o leitor de Python lê (o 5g, o parser do Ruff), a lista muda junto, com previsão; o Ruff trará um run de referência novo ou listas separadas.
 - **O `super()` antes do limite de candidatas** (RD-222): no Polar inteiro, as 4 `super().__init__` de pai de fora (o `APIRoute`) saem lacuna `ABOVE_CANDIDATE_LIMIT` (880 `__init__`), porque o limite decide antes da cadeia; era assim antes do 5e, e a lacuna não afirma nada falso. Olhar a cadeia antes do limite quando o receptor é `super()`.
 
 ## Congelado até o passo 8 (RD-27)
@@ -192,6 +195,7 @@ O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff:
 
 ## Dados fora do Git
 
+- **A limpeza de disco (RD-235)** vem logo depois do 5f, numa sessão própria. Sai o que não serve ao 5f, ao 5g, ao segundo projeto Rust nem aos passos 6 a 8. Fica a `.studio` original e o backup mais recente dela, o clone do Polar e o `venv-polar` (até o fim do 5g), o que o portão lê e o que um passo futuro cita.
 - `.studio/` (os runs; `healthchecks` e `raytracer` desde o passo 3, com o registro da migração em `.studio/migracoes/`): toda sessão trabalha sobre cópia.
 - As pastas com as chaves antigas, movidas no fechamento do passo 3, em `C:\Users\beatl\librarian-backups\2026-12-02\studio-chaves-antigas\` (com `LEIAME.txt`). As rodadas do passo 3 (o ensaio da migração, os portões e as baterias) em `C:\Users\beatl\librarian-gabaritos\passo-03\`.
 - As rodadas do passo 4b (os portões, com o `resultado.json` do final, as medições com o protótipo e com o código, a linha de base candidata e as baterias) em `C:\Users\beatl\librarian-gabaritos\passo-04b\` (com `LEIAME.txt`).
@@ -201,13 +205,14 @@ O léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff:
 - **Passo 5b:** os relatórios do portão (o do binário do 5b, o do binário do 5a e o das fontes finais), as baterias, a medição do tempo das rotas e os hashes do `graph-v2.json` e da edition dos dois binários em `C:\Users\beatl\librarian-gabaritos\passo-05b\` (com `LEIAME.txt`).
 - **Passo 5c:** os relatórios do portão (das fontes `ec3aa0a8…` e das finais), as baterias das duas rodadas, a sonda das perguntas, o ajv e a lista dos `librarian-*` do `%TEMP%` em `C:\Users\beatl\librarian-gabaritos\passo-05c\` (com `LEIAME.txt`).
 - **Documentação 5e:** o clone do Polar em `C:\Users\beatl\librarian-gabaritos\polar\` (`d15f7e7`, só `server/`); os scripts, o protótipo, as saídas do medidor e as análises em `C:\Users\beatl\librarian-gabaritos\documentacao-5e\` (com `LEIAME.txt`). As cópias da `.studio` com os runs do Polar ficam em `%TEMP%` (os nomes no `LEIAME.txt`).
-- **Passo 5e:** o `venv-polar` em `C:\Users\beatl\librarian-gabaritos\venv-polar\` (Python 3.14.10, mypy 2.4.1, 244 pacotes, 485 MB; RD-211); os scripts, as medições, o gabarito de tipos, os portões e as baterias em `C:\Users\beatl\librarian-gabaritos\passo-05e\` (com `LEIAME.txt`). As duas `.studio` finais do Polar ficam em `%TEMP%` para o 5f: o recorte (`librarian-5e-rtpiP9`) e o inteiro (`librarian-5e-08BJds`); a sessão de código do 5f as apaga, com a geração cortada `librarian-5e-vjBMmq`, depois do CI verde (RD-230).
+- **Passo 5e:** o `venv-polar` em `C:\Users\beatl\librarian-gabaritos\venv-polar\` (Python 3.14.10, mypy 2.4.1, 244 pacotes, 485 MB; RD-211); os scripts, as medições, o gabarito de tipos, os portões e as baterias em `C:\Users\beatl\librarian-gabaritos\passo-05e\` (com `LEIAME.txt`). As duas `.studio` finais do Polar ficam em `%TEMP%` para o 5f: o recorte (`librarian-5e-rtpiP9`) e o inteiro (`librarian-5e-08BJds`); a sessão de código do 5f as apaga depois do CI verde (RD-230); a geração cortada `librarian-5e-vjBMmq` já não existe.
 - **Documentação 5f:** os scripts e as saídas (as 47, os arquivos não lidos, a estimativa dos singletons, o tempo do portão numa cópia do recorte) em `C:\Users\beatl\librarian-gabaritos\documentacao-5f\` (com `LEIAME.txt`).
 - **Passo 5f, a validação:** as fichas extraídas, as respostas da API para as 201, as cópias dos lotes de antes do preenchimento e o resumo da Parada 6 em `C:\Users\beatl\librarian-gabaritos\passo-05f\` (com `LEIAME.txt`).
+- **Passo 5f, a sessão de código:** o backup da `.studio` de antes da chave `polar-d2` em `C:\Users\beatl\librarian-backups\2026-12-15\studio\` (o mais recente; Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `facts.jsonl` `57a5546d…`); os relatórios do portão, os testes do caso perigoso e as linhas de base candidatas em `C:\Users\beatl\librarian-gabaritos\passo-05f\`.
 - A rodada do passo 1 (as baterias e o portão) em `C:\Users\beatl\librarian-gabaritos\passo-01\`.
 - Backup do passo 0 em `C:\Users\beatl\librarian-backups\2026-11-30\` (a `.studio` e o gabarito do 2.4e; manifestos e `LEIAME.txt` ao lado).
 - O gabarito do 2.4e em `C:\Users\beatl\librarian-gabaritos\saida`; a rodada do passo 0 em `C:\Users\beatl\librarian-gabaritos\passo-00\` (a saída, as cópias e as rodadas das baterias); as rodadas do passo pequeno das baterias em `C:\Users\beatl\librarian-gabaritos\passo-baterias\`.
-- Projetos analisados: Healthchecks em `6c05a7a`, ray tracer em `e38254b`, congelados.
+- Projetos analisados: Healthchecks em `6c05a7a`, ray tracer em `e38254b`, Polar em `d15f7e7`, congelados.
 
 ## Notas
 

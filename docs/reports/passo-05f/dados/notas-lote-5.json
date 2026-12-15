@@ -166,7 +166,13 @@
     "externo": "sqlalchemy: Select.options"
    },
    "certeza": "alta",
-   "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:261-269), e .where(…) outro; options é do SQLAlchemy. O mypy não dá alvo."
+   "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:261-269), e .where(…) outro; options é do SQLAlchemy. O mypy não dá alvo.",
+   "correcao": {
+    "verdade": {
+     "externo": "sqlalchemy: sql.base.Executable.options"
+    },
+    "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:261-269), e .where(…) outro; o options é definido em Executable (sqlalchemy/sql/base.py:1553, no venv-polar), e o Select o herda. O mypy não dá alvo."
+   }
   },
   "PL-108": {
    "chamada": "`self.get_base_statement(…).where(…).options(*options)`: o último método da cadeia, `options`.",
@@ -178,7 +184,13 @@
     "externo": "sqlalchemy: Select.options"
    },
    "certeza": "alta",
-   "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:251-253 e :261-269), e .where(…) outro; options é do SQLAlchemy. O mypy não dá alvo."
+   "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:251-253 e :261-269), e .where(…) outro; options é do SQLAlchemy. O mypy não dá alvo.",
+   "correcao": {
+    "verdade": {
+     "externo": "sqlalchemy: sql.base.Executable.options"
+    },
+    "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:251-253 e :261-269), e .where(…) outro; o options é definido em Executable (sqlalchemy/sql/base.py:1553, no venv-polar), e o Select o herda. O mypy não dá alvo."
+   }
   },
   "PL-105": {
    "chamada": "`select(func.count()).select_from(BillingEntry)`: o método `select_from`.",
@@ -197,12 +209,18 @@
    "receptor": "`sql.update(self.model)`; o `sql` vem de `.db.postgres` (`polar/kit/services.py:11`), que o reexporta de `polar/kit/extensions/sqlalchemy/sql.py` (`polar/kit/db/postgres.py:16`), e esse módulo do projeto só repassa o `update` do `sqlalchemy.sql` (`polar/kit/extensions/sqlalchemy/sql.py:2`): um `Update` [verificado].",
    "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
    "mypy": "Sem alvo (\"variável\"); decide o fonte.",
-   "pergunta": "o módulo `sql` é do projeto; o método também? Não: ele só repassa o `update` do SQLAlchemy, e o `where` é do `Update`.",
+   "pergunta": "o módulo `sql` é do projeto; o método também? Não: ele só repassa o `update` do SQLAlchemy, e o `where`, que o `Update` herda, é definido em `DMLWhereBase`, também do SQLAlchemy.",
    "verdade": {
     "externo": "sqlalchemy: Update.where"
    },
    "certeza": "alta",
-   "justificativa": "sql.update é o update do sqlalchemy.sql, repassado por polar/kit/extensions/sqlalchemy/sql.py:2; where é do Update do SQLAlchemy. O mypy não dá alvo."
+   "justificativa": "sql.update é o update do sqlalchemy.sql, repassado por polar/kit/extensions/sqlalchemy/sql.py:2; where é do Update do SQLAlchemy. O mypy não dá alvo.",
+   "correcao": {
+    "verdade": {
+     "externo": "sqlalchemy: sql.dml.DMLWhereBase.where"
+    },
+    "justificativa": "sql.update é o update do sqlalchemy.sql, repassado por polar/kit/extensions/sqlalchemy/sql.py:2, e devolve um Update; o where é definido em DMLWhereBase (sqlalchemy/sql/dml.py:1541, no venv-polar), e o Update o herda. O mypy não dá alvo."
+   }
   },
   "PL-100": {
    "chamada": "Nome simples `save_fixture(…)`: o valor do parâmetro é chamado.",

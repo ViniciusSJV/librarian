@@ -4697,10 +4697,10 @@
         "alvos": []
       },
       "verdade": {
-        "externo": "sqlalchemy: Select.options"
+        "externo": "sqlalchemy: sql.base.Executable.options"
       },
       "certeza": "alta",
-      "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:261-269), e .where(…) outro; options é do SQLAlchemy. O mypy não dá alvo.",
+      "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:261-269), e .where(…) outro; o options é definido em Executable (sqlalchemy/sql/base.py:1553, no venv-polar), e o Select o herda. O mypy não dá alvo.",
       "verdade_validada_por": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)",
       "artefato_do_recorte": null,
       "registro_5e": {
@@ -4818,10 +4818,10 @@
         "alvos": []
       },
       "verdade": {
-        "externo": "sqlalchemy: Update.where"
+        "externo": "sqlalchemy: sql.dml.DMLWhereBase.where"
       },
       "certeza": "alta",
-      "justificativa": "sql.update é o update do sqlalchemy.sql, repassado por polar/kit/extensions/sqlalchemy/sql.py:2; where é do Update do SQLAlchemy. O mypy não dá alvo.",
+      "justificativa": "sql.update é o update do sqlalchemy.sql, repassado por polar/kit/extensions/sqlalchemy/sql.py:2, e devolve um Update; o where é definido em DMLWhereBase (sqlalchemy/sql/dml.py:1541, no venv-polar), e o Update o herda. O mypy não dá alvo.",
       "verdade_validada_por": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)",
       "artefato_do_recorte": null,
       "registro_5e": {
@@ -4896,10 +4896,10 @@
         "alvos": []
       },
       "verdade": {
-        "externo": "sqlalchemy: Select.options"
+        "externo": "sqlalchemy: sql.base.Executable.options"
       },
       "certeza": "alta",
-      "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:251-253 e :261-269), e .where(…) outro; options é do SQLAlchemy. O mypy não dá alvo.",
+      "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:251-253 e :261-269), e .where(…) outro; o options é definido em Executable (sqlalchemy/sql/base.py:1553, no venv-polar), e o Select o herda. O mypy não dá alvo.",
       "verdade_validada_por": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)",
       "artefato_do_recorte": null,
       "registro_5e": {
@@ -4992,7 +4992,7 @@
         "grupo": "G2b",
         "recorte": "sem_candidato",
         "inteiro": "candidatos_falsos",
-        "motivo": "a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há homônimos errados, e sai tracejada sem a verdade"
+        "motivo": "a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há um homônimo errado, e sai tracejada sem a verdade"
       },
       "registro_5e": {
         "mypy": {
@@ -5088,7 +5088,7 @@
         "grupo": "G2b",
         "recorte": "sem_candidato",
         "inteiro": "candidatos_falsos",
-        "motivo": "a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há homônimos errados, e sai tracejada sem a verdade"
+        "motivo": "a verdade é de fora do projeto; no recorte não há nenhum homônimo, e sai lacuna; no inteiro há um homônimo errado, e sai tracejada sem a verdade"
       },
       "registro_5e": {
         "mypy": {
@@ -8726,7 +8726,7 @@
       "justificativa": "PaymentRepository (polar/payment/repository.py:28) herda from_session de RepositoryBase (polar/kit/repository/base.py:243, @classmethod), sem sobrescrever. O mypy não dá alvo (classmethod).",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
       "artefato_do_recorte": {
-        "grupo": "G2b",
+        "grupo": "G2a",
         "recorte": "ambigua",
         "inteiro": "correta",
         "motivo": "a classe do receptor (PaymentRepository, polar/payment/repository.py:28) está fora do recorte, e sai tracejada; no inteiro, linha cheia pelo tipo. O alvo (polar/kit/repository/base.py:243) está nos dois"

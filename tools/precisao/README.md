@@ -12,11 +12,11 @@ node tools/precisao/portao.js --studio .studio --base tools/precisao/linha-de-ba
 
 | Parâmetro | Padrão | O que é |
 |---|---|---|
-| `--studio` | (obrigatório) | Pasta `.studio` com `healthchecks` e `raytracer`. Só é lida |
+| `--studio` | (obrigatório) | Pasta `.studio` com `healthchecks`, `raytracer` e, desde o passo 5f, `polar-d2`. Só é lida |
 | `--bin` | `target/release` | Pasta com `librarian_studio` e `librarian_ingest` |
 | `--base` | nenhum | Linha de base para aplicar a regra. Sem ela, o comando só mede |
 | `--saida` | pasta temporária | Onde gravar `relatorio.md` e `resultado.json` |
-| `--refs` | os de `lib.js` (`DEFAULTS`) | Outros runs de referência, `hc=<chave>/<run>,rt=<chave>/<run>` (passo 3: o ensaio da migração numa cópia) |
+| `--refs` | os de `lib.js` (`DEFAULTS`) | Outros runs de referência, `hc=<chave>/<run>,rt=<chave>/<run>,polar=<chave>/<run>` (passo 3: o ensaio da migração numa cópia) |
 | `--gravar-base` | nenhum | Grava o resultado como nova linha de base. Só com aprovação do usuário |
 | `--so-sinteticos` | — | Mede só os níveis N0–N8, sem dados reais. É a parte que pode entrar no CI |
 | `--previsao` | nenhum | Passo 4 (RD-130): o arquivo da previsão aprovada (`previsao-passo-04.json`; no passo 4b, `previsao-passo-04b.json`, RD-140). Toda mudança de categoria contra a linha de base tem de estar nele, com a categoria nova, e uma prevista que não mudar reprova; as cheias certas só caem pelas previstas. A exceção de um passo (DEC-34): sai de uso quando a linha de base for regravada |
@@ -26,16 +26,32 @@ Código de saída: 0 aprovado (ou só medição), 1 reprovado, 2 não conseguiu 
 
 **Baterias de tela (DEC-47):** toda Parada 2 roda também todas as baterias de tela vivas, com `node tools/precisao/telas.js` (antes, uma vez, `npm ci --prefix tools/precisao`), e uma falha conta como falha. Lista, requisitos e código de saída no [README das telas](../../crates/librarian-studio/tests/tela/README.md); as aposentadas em [APOSENTADAS.md](../../crates/librarian-studio/tests/tela/APOSENTADAS.md).
 
-Requisitos: Node 18 ou mais novo. Os projetos-fonte precisam estar no commit dos runs de referência: Healthchecks em `6c05a7a` e o ray tracer em `e38254b`. Se não estiverem, o comando recusa.
+Requisitos: Node 18 ou mais novo. Os projetos-fonte precisam estar no commit dos runs de referência: Healthchecks em `6c05a7a`, o ray tracer em `e38254b` e o Polar em `d15f7e7`. Se não estiverem, o comando recusa.
 
-O Healthchecks leva cerca de 2 minutos, porque `/api/calls` é chamado uma vez por função.
+Uma rodada leva cerca de 15 minutos (passo 5f: 898 s e 943 s): o Healthchecks, cerca de 5; o ray tracer, menos de 1; o Polar, cerca de 10.
+
+## Os três projetos
+
+| Nome interno | Projeto | Chave e run de referência | Amostra |
+|---|---|---|---|
+| `hc` | Healthchecks (Python) | `healthchecks/20261118-061046` | `amostra-hc.json`, 171 |
+| `rt` | ray tracer (Rust) | `raytracer/20261118-020654` | `amostra-rt.json`, 70 |
+| `polar` | um recorte do servidor do Polar (Python), desde o passo 5f (RD-230) | `polar-d2/20261210-054244` | `amostra-polar.json`, 201, das quais 180 contam |
+
+O que é próprio do Polar:
+
+- **Os artefatos do recorte (RD-226).** Nas 21 chamadas com `artefato_do_recorte`, a categoria no recorte difere da categoria no Polar inteiro, com a mesma verdade. Elas não entram nas contagens nem na regra; o relatório as lista à parte, com a categoria de agora ao lado da marca. Uma que sair da marca aparece como **MUDOU**: pede medir o inteiro (RD-221) e atualizar a marca, com a aprovação do usuário.
+- **A estimativa da população (RD-234).** Os estratos são os do sorteio do passo 5e, E1 a E9, com os tamanhos daquele sorteio (`docs/reports/passo-05e/dados/amostra-5f.json`), escritos no `portao.js`. Eles contam todas as chamadas do recorte (17.136), inclusive as dos testes e as de nome simples, e não a população `obj.metodo()`. O E10 e o E11 ficam fora, e o relatório diz por quê. Se o grafo não tiver as 17.136 chamadas, não há estimativa.
+- **Os diagnósticos conhecidos (RD-236).** O `verify-graph` sai com o código 2 quando o grafo confere e a edição tem diagnósticos. Isso passa só no Polar, e só se os diagnósticos forem exatamente os de `diagnosticos-conhecidos.json`, por tipo e caminho: os 7 arquivos que o leitor de Python não lê (RD-227). Um a mais, um a menos ou outro tipo reprova. O Healthchecks e o ray tracer exigem o código 0. A mesma lista vale para o **run novo** de cada rodada: a edição guardada nunca muda, e um arquivo que o código deixar de ler só aparece nele. Um projeto sem lista não pode ter nenhum diagnóstico no run novo. Quando um passo mudar esses arquivos, a lista muda junto, com previsão; o parser do Ruff, quando entrar, trará um run de referência novo ou listas separadas. O teste: `docs/reports/passo-05f/dados/testa-run-novo.js`.
+- **Não há amostra de usos** ("quem usa B"); a invariante do `used_by` vale como nos outros.
+- **O limite de tamanho (RD-230).** O portão lê o grafo inteiro numa string do Node, que para em cerca de 512 MB; o do recorte tem 224 MB.
 
 ## O que o comando faz
 
 0. Com o `--bin` padrão (`target/release` deste repositório), compila antes os dois binários (`cargo build --release --locked -p librarian-studio -p librarian-ingest`): o `cargo test` recompila só o `librarian_ingest`, e um `librarian_studio` velho daria uma medida errada sem aviso. Com outra pasta em `--bin` (um binário antigo guardado para uma prova), usa os binários como estão. Nos dois casos, o relatório e o `resultado.json` registram a pasta, se compilou e o SHA-256 de cada binário (`lib.js`, `prepareBinaries`).
    - **Trava (desde o passo 2.4, Q1).** O hash do binário não identifica o código: o `librarian_studio` carrega o commit e o `dirty` em que foi compilado (`LIBRARIAN_BUILDER`, do `build.rs` do `librarian-evidence`), e o linker do Windows grava data e GUID do `.pdb` a cada link, então dois builds do mesmo código dão hashes diferentes. A trava é o **hash das fontes compiladas** (`fontes`): o SHA-256 da lista `sha256  caminho`, ordenada, de todo arquivo de `crates/`, `Cargo.toml` e `Cargo.lock` que o Git rastreia ou não ignora, menos os `.md` (não são compilados), mais todo arquivo que um `.rs` de `crates/` embute (`include_str!`, `include_bytes!`) e que seja `.md` ou esteja fora de `crates/` (hoje, um só: a resposta de `experiments/claims-camera-20260928-04/`, embutida num teste do `librarian-llm-engine`), lido da pasta (`lib.js`, `sourceHash`). O fim de linha é normalizado (CRLF para LF) antes do hash, que é o mesmo antes e depois do commit e em qualquer checkout (até 24/11/2026, sem a normalização, dependia do `core.autocrlf`). O relatório registra também a identidade embutida no studio (`recorded:<commit>:<dirty>`) e, só como registro, o hash dos binários. A Parada 2 e a linha de base final precisam ter as mesmas fontes (`--fontes`). Com outra pasta em `--bin`, as fontes são desconhecidas.
    - **Limite da trava (registrado em 25/11/2026):** ela conta todo arquivo de `crates/` que não seja `.md`, compilado ou não. As baterias de tela de `crates/librarian-studio/tests/tela/` (`.js`, inclusive o `rodar.js`, aposentado) entram no hash sem serem compiladas: mudar uma delas muda a trava sem mudar o binário. Por isso a arrumação das baterias (25/11/2026) não as alterou, e as fontes continuaram `3aeb2fa7…`. Mudar uma delas pede `--fontes` novo no passo seguinte.
-1. Copia os dois projetos do `.studio` para uma pasta temporária e sobe o `librarian_studio` sobre a cópia, numa porta livre.
+1. Copia os três projetos do `.studio` para uma pasta temporária e sobe o `librarian_studio` sobre a cópia, numa porta livre.
 2. Gera um run novo de cada projeto com o binário em teste. É nele que tudo é medido.
 3. Mede a população de chamadas `obj.metodo()` fora de testes, sem `self.m()`. Dá a contagem por `resolution` e por estrato, e os links de método para função solta.
 4. Classifica a amostra das fixtures contra a verdade validada. Calcula também a estimativa ponderada para a população: a proporção de cada estrato na amostra vezes o tamanho do estrato. É **estimativa**.
@@ -43,8 +59,8 @@ O Healthchecks leva cerca de 2 minutos, porque `/api/calls` é chamado uma vez p
    - **Pendência (25/11/2026):** os estratos da estimativa ponderada são os do sorteio de 18/11/2026 e não têm o estrato `type`, que só cresce (73 → 91 no 2.4d-0). Um erro numa resolução `type` não aparece na estimativa. Decidido em 25/11/2026: a população do estrato `unique` com receptor (UQ-1 a UQ-30) entra junto, refazendo os estratos de uma vez. **Passo próprio desde o lote de 25/11/2026** (CTX seção 36): "estratos", entre o 2.5 e a Fase 2B, no PLANO; sem passo aberto.
 5. Refaz a auditoria dos fatos F1–F26 da Parte E.
 6. Gera os projetos sintéticos N0–N8 e compara a resposta com o resultado registrado e com o alvo da Fase 2.
-7. Roda `librarian_ingest verify-graph` em cada run antigo e confere que os arquivos dele não mudaram durante a medição.
-8. Confere o hash agregado do `.studio` original, antes e depois.
+7. Roda `librarian_ingest verify-graph` em cada run antigo (no Polar, com os diagnósticos conhecidos; acima) e confere que os arquivos dele não mudaram durante a medição.
+8. Confere o hash agregado de cada um dos três projetos do `.studio` original, antes e depois.
 
 ## Categorias da amostra
 
@@ -81,7 +97,7 @@ Desde o passo 4 (RD-130): a classificação lê a certeza da resposta (`certaint
 
 ## Regra do portão
 
-Um passo da Fase 2 reprova se, em Python ou em Rust:
+Um passo reprova se, em qualquer dos três projetos (no Polar, sem contar os artefatos do recorte):
 
 - `link_falso` aumentar;
 - as cheias certas (`correta` + `fora_certa`, desde o passo 4) diminuírem; com `--previsao`, só pelas chamadas previstas;
@@ -89,7 +105,8 @@ Um passo da Fase 2 reprova se, em Python ou em Rust:
 - uma chamada da amostra não for encontrada no run novo;
 - houver qualquer exceção na invariante do `used_by` (passo 2.4d, DEC-46);
 - na amostra "quem usa B" que a linha de base tem, um uso ligado falso aumentar ou um uso da verdade sumir;
-- uma edition antiga falhar no `verify-graph` ou mudar;
+- uma edition antiga falhar no `verify-graph` ou mudar (no Polar, o código 2 só passa com exatamente os diagnósticos conhecidos; RD-236);
+- o run novo tiver um diagnóstico a mais, a menos ou de outro tipo que os conhecidos (RD-236);
 - o `.studio` original mudar.
 
 `candidatos_falsos`, ambíguas, a população, os níveis e a auditoria dos fatos são registrados com a variação, mas não reprovam sozinhos.
@@ -106,12 +123,14 @@ A regra compara só as chamadas que a linha de base também tem. Um estrato acre
 | `package.json`, `package-lock.json` | Só para o `telas.js` e as baterias: `playwright-core` 1.48.2, fixo. `node_modules` fica fora do Git. O portão não usa nenhum pacote |
 | `amostra.js` | Como a amostra foi sorteada: rodado uma vez, sobre a linha de base de 18/11/2026. Não roda no portão |
 | `fixtures/amostra-hc.json`, `fixtures/amostra-rt.json` | 171 chamadas do Healthchecks e 70 do ray tracer (RT-31 a RT-55 vêm do passo 2.1; HC-61 a HC-75 e RT-56 a RT-62, do passo 2.2; HC-76 a HC-87 e RT-63 a RT-65, do passo 2.3a; HC-88 a HC-97, do passo 2.3b; HC-98 a HC-112 e RT-66 e RT-67, do passo 2.3c; HC-113 a HC-123 e RT-68 a RT-70, do passo 2.4a; HC-124 a HC-143, do 2.4b; HC-144 a HC-157, do 2.4c; HC-158 a HC-171, do 2.4d-0), com verdade, certeza, justificativa e `verdade_validada_por` |
+| `fixtures/amostra-polar.json` | As 201 chamadas do Polar, `PL-001` a `PL-201` (passo 5f, RD-231), no mesmo formato, mais `artefato_do_recorte` e `registro_5e` (o mypy e a resposta do Polar inteiro, só registro). Verdade validada pelo usuário em 14 e 15/12/2026, contra o fonte inteiro; a regra da verdade é a RD-233. Montada por `docs/reports/passo-05f/dados/monta-fixture.js` |
+| `diagnosticos-conhecidos.json` | Os diagnósticos que a edição de referência de um projeto pode ter (RD-236): hoje, os 7 do Polar |
 | `estrato-unique.js` | Como o estrato `unique` com receptor (UQ-1 a UQ-30) foi sorteado: rodado em 25/11/2026, semente `estrato-unique-2026-11-25`, sobre runs novos numa cópia do `.studio`. Não roda no portão |
 | `fixtures/estrato-unique.json` | UQ-1 a UQ-30: links `unique` com receptor para método, sorteados (15 Python, 15 Rust), com verdade validada pelo usuário em 25/11/2026 ([folha](../../docs/reports/fase-2/estrato-unique-revisao.md)). **O portão não lê este arquivo.** Ligá-lo (só medir, tabela à parte, com prova de veredito igual sobre a linha de base, sem contar duas vezes UQ-1 = HC-26, UQ-13 = HC-143 e UQ-17 = RT-13) fica para a Parada 1 do 2.4e ou do 2.4f. Fora da estimativa ponderada: entra quando os estratos forem refeitos com o `type` |
 | `fixtures/amostra-usos.json` | UB-1 a UB-28: 16 símbolos escolhidos e 12 sorteados (6 Python, 6 Rust), com a lista dos usos; e `pares`, PH-1 a PH-40, que o portão não lê. Verdade validada pelo usuário em 25/11/2026 |
 | `fixtures/fatos.json` | As chamadas que cada fato F1–F26 afirma, com a verdade |
 | `fixtures/niveis.json` | N0–N8: resultado atual e alvo da Fase 2, com o passo (N4-py-dono, do 2.3b: o `Repo()` do campo, perguntado ao `__init__`; N3c-py-* e N3c-rs-*, do 2.3c: o tipo pelo retorno, o campo de outro arquivo e o que não decide; N0-py-*, N0-rs-*, N8-py-* e N8-rs-tipo, do 2.4a: o escopo da chamada simples e o alias. No 2.4a, o alvo do N3c-py-dois-alvos passou ao do N3c-rs-discordam: o `duplo` do próprio módulo. DP-py-*, do 2.4c: o despacho polimórfico; no 2.4c, o alvo de N5-py-sobrescrita, N5-py-prop e N5-py-prop-herdada passou a ambíguo, aprovado pelo usuário. CN-py-*, do 2.4d-0: a chamada pelo nome da classe) |
 | `sinteticos/py`, `sinteticos/rs` | Projetos dos níveis, copiados de `docs/reports/piloto-1b/dados/tipos/`. O 2.3c acrescentou arquivos novos (`py/pkg/retorno.py`, `py/pkg/requisicao.py`, `rs/src/retorno.rs`, `rs/src/apoio.rs` e duas linhas no fim de `rs/src/lib.rs`), sem mudar nenhuma linha dos níveis anteriores. O 2.4a acrescentou `py/pkg/escopo.py`, `py/pkg/escopo_apoio.py`, `py/pkg/escopo_estrela.py`, `py/pkg/sub/`, `rs/src/escopo.rs`, `rs/src/escopo_apoio.rs` e mais duas linhas no fim de `rs/src/lib.rs`, também sem mudar nenhuma linha anterior. O 2.4b acrescentou `py/pkg/heranca.py`, `heranca_apoio.py` e `heranca_regras.py` (níveis N5-py-*, conferidos num Python de verdade), que o teste `heranca_2_4b.rs` embute. O 2.4c acrescentou `py/pkg/despacho.py` (níveis DP-py-*, conferidos num Python de verdade), que o teste `despacho_2_4c.rs` embute. O 2.4d-0 acrescentou `py/pkg/classe_nome.py`, `classe_nome_fora.py` e `classe_nome_usos.py` (níveis CN-py-*, idem), que o teste `classe_nome_2_4d0.rs` embute |
-| `linha-de-base.json` | Resultado com o binário do passo 4 (fontes `ca8cf3dc…`), sobre as mesmas 171 + 70 chamadas e a amostra de usos, pela régua da RD-130 (com `fora_certa`); aprovada pelo usuário em 02/12/2026, depois da rodada com `--previsao`. A anterior: resultado com o binário do passo 2.4d, sobre as 171 chamadas do Healthchecks, as 70 do ray tracer e a amostra de usos UB-1 a UB-28 (o mesmo conteúdo que `--gravar-base` grava). Aprovada pelo usuário em 25/11/2026 (as anteriores, do passo 2.4d-0, sobre 171 + 70 chamadas, do passo 2.4c, sobre 157 + 70 chamadas, do passo 2.4b, sobre 143 + 70 chamadas, do passo 2.4a, sobre 123 + 70 chamadas, do 2.3c, sobre 112 + 67 chamadas, do 2.3b, sobre 97 + 65 chamadas, do 2.3a, do 2.2 e do 2.1, estão no histórico do git) |
+| `linha-de-base.json` | Desde o passo 5f (15/12/2026): o resultado com as fontes `184761be…` sobre os três projetos, 171 chamadas do Healthchecks, 70 do ray tracer e 180 do Polar (os 21 artefatos à parte), com a amostra de usos; aprovada pelo usuário. Antes dela, as dos passos 5d, 5a, 4b e 4 (no histórico do git). A do passo 4: resultado com o binário do passo 4 (fontes `ca8cf3dc…`), sobre as mesmas 171 + 70 chamadas e a amostra de usos, pela régua da RD-130 (com `fora_certa`); aprovada pelo usuário em 02/12/2026, depois da rodada com `--previsao`. A anterior: resultado com o binário do passo 2.4d, sobre as 171 chamadas do Healthchecks, as 70 do ray tracer e a amostra de usos UB-1 a UB-28 (o mesmo conteúdo que `--gravar-base` grava). Aprovada pelo usuário em 25/11/2026 (as anteriores, do passo 2.4d-0, sobre 171 + 70 chamadas, do passo 2.4c, sobre 157 + 70 chamadas, do passo 2.4b, sobre 143 + 70 chamadas, do passo 2.4a, sobre 123 + 70 chamadas, do 2.3c, sobre 112 + 67 chamadas, do 2.3b, sobre 97 + 65 chamadas, do 2.3a, do 2.2 e do 2.1, estão no histórico do git) |
 
 A amostra é identificada pelo caminho e pelo intervalo de bytes da ocorrência (`arquivo@início-fim`), que são os mesmos em qualquer run do mesmo código-fonte. A verdade é do usuário (DEC-22). Uma verdade nova ou corrigida entra na fixture com `verdade_validada_por` indicando quem validou.
