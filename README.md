@@ -55,6 +55,7 @@ flowchart LR
 2. **The traversal** follows references like a compiler: it follows full lines, follows dashed lines a person confirmed, and **stops** at unconfirmed dashed lines, at gaps and at depth limits. Every stop is declared.
 3. **The delivery**, as requested: the cards without facts, the cards with person-validated facts, or the whole path. Always with **seals** (what holds for the whole evidence), **gaps** (what is not known) and **what was left out**.
 4. **The gap cycle:** the agent may ask for more evidence up to 3 times. With no answer, a person decides, and the fact goes into the collection, where it is reused in later questions.
+
 ### Reviews come only from people
  
 A dashed line becomes a followed path when a person gives it a **review**: "checked, it is this one". The review lives in a separate, append-only log that never erases what the rule said. If the code changes, the review goes back to "to review". The agent proposes; the person validates.
@@ -132,7 +133,7 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
 | 8 | A simple page to search and give reviews | The reference desk | planned |
  
-**After step 8:** the new Python reader (Ruff, for Python 3.12+), with field reads and writes separated; relevance slicing; the Django profile (route → view); search and lexicon back; and the agents.
+**After step 8:** the new Python reader (Ruff), which understands newer Python syntax; a measurement (RD-237) checks whether it fits before step 5g, with field reads and writes separated; relevance slicing; the Django profile (route → view); search and lexicon back; and the agents.
  
 The full plan, the decisions and the report of each step are in [`docs/plano/`](docs/plano/) and [`docs/reports/`](docs/reports/) (in Portuguese).
  
@@ -171,6 +172,7 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 - **Absence in a view does not prove nobody uses it.** Librarian says what it saw and what it could not see.
 - **The 26 facts from the Healthchecks pilot** were approved by an agent's review, not by a person. Since step 5a they carry the seal `FACTS_APPROVED_BY_AGENT`; no fact shows as reviewed by a person until there is a field for who reviewed it.
 - **Platform.** Real use is recorded only on Windows. CI runs `cargo test` on Ubuntu and Windows; the page's screen batteries stay out of it and depend on local data.
+
 ## Technologies
  
 Rust workspace, no database. Extraction with `syn` (Rust) and `rustpython-parser` (Python), behind an extractor boundary with versioned profiles; older editions remain verifiable. The server is minimal HTTP over `std`, and the page is a single `index.html`. No embeddings, no vector search.
