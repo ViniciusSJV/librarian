@@ -1,0 +1,435 @@
+{
+ "lote": 2,
+ "estratos": [
+  "E2",
+  "E7"
+ ],
+ "cabecalho": [
+  "**Sessão de validação do passo 5f, Parada 2** (14/12/2026; spec-05f, itens 1 a 3; RD-226, RD-231). O fonte é o clone do Polar inteiro em `C:\\Users\\beatl\\librarian-gabaritos\\polar\\server\\` (`d15f7e7`, limpo; conferido no começo da parada). As respostas: o recorte (run `20261210-054244`, grafo e medidor `passo-05e\\final3\\pd2.jsonl`), o inteiro (run `20261210-060311`, medidor `final3\\pt.jsonl`, o local do alvo pelo id, RD-226), o mypy 2.4.1 (o registro do 5e, `amostra-5f.json`) e a relação e a lista que a API dá (`api-201.json`, adendo da Parada 1). Gerado por `dados/monta-lote.js` a partir de `dados/extrai.js`, `dados/notas-lote-2.json` e do `api-201.json`.",
+  "",
+  "**E2** (25): linha cheia \"para fora\"; pesa a pergunta 4 (o nome não é do projeto; o caso da RD-202). Na API, as 25 caem na lista `out_of_project`, com certeza `full` [verificado]. **E7** (15): o despacho de tarefas e as rotas; pesam as perguntas 3 e 5 nas linhas cheias. As 8 `@actor(…)` saem `decorates` na API, e só dão `correta` se a verdade disser `relacao: decora` (DEC-40, `tools/precisao/portao.js:49`); as 5 `enqueue_job` saem `calls`; as 2 `@router.get(…)` são tracejadas, das 47.",
+  "",
+  "**A linha do alvo** é a que o portão mostra (`show`, `tools/precisao/portao.js:28`): a do `start_line` da declaração."
+ ],
+ "chamadas": {
+  "PL-031": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca.",
+   "fonte": "`from decimal import Decimal` (`tests/billing_interval/test_service_usage_windows.py:3`), o único vínculo do nome no arquivo; o `server/` não tem módulo com o nome da biblioteca, e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "decimal: Decimal"
+   },
+   "certeza": "alta",
+   "justificativa": "`from decimal import Decimal` (tests/billing_interval/test_service_usage_windows.py:3); nada do projeto com esse nome no arquivo."
+  },
+  "PL-032": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca.",
+   "fonte": "`from sqlalchemy.orm import mapped_column` (`polar/models/oauth2_client.py:6`), o único vínculo do nome no arquivo; o import é absoluto e vai à biblioteca (o pacote do projeto com esse nome, `polar/kit/extensions/sqlalchemy`, só se alcança pelo caminho inteiro ou por import relativo, como em `polar/kit/db/postgres.py:16`), e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "sqlalchemy: orm.mapped_column"
+   },
+   "certeza": "alta",
+   "justificativa": "`from sqlalchemy.orm import mapped_column` (polar/models/oauth2_client.py:6); nada do projeto com esse nome no arquivo."
+  },
+  "PL-033": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca.",
+   "fonte": "`from datetime import timedelta` (`tests/order/test_service.py:3`), o único vínculo do nome no arquivo; o `server/` não tem módulo com o nome da biblioteca, e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "datetime: timedelta"
+   },
+   "certeza": "alta",
+   "justificativa": "`from datetime import timedelta` (tests/order/test_service.py:3); nada do projeto com esse nome no arquivo."
+  },
+  "PL-035": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca.",
+   "fonte": "`from pydantic import (… Field …)` (`polar/subscription/schemas.py:14`, no import entre parênteses aberto em `:7`), o único vínculo do nome no arquivo; o `server/` não tem módulo com o nome da biblioteca, e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "pydantic: Field"
+   },
+   "certeza": "alta",
+   "justificativa": "`from pydantic import Field` (polar/subscription/schemas.py:14); nada do projeto com esse nome no arquivo."
+  },
+  "PL-036": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca.",
+   "fonte": "`from datetime import datetime` (`tests/subscription/test_endpoints.py:2`), o único vínculo do nome no arquivo; o `server/` não tem módulo com o nome da biblioteca, e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "datetime: datetime"
+   },
+   "certeza": "alta",
+   "justificativa": "`from datetime import datetime` (tests/subscription/test_endpoints.py:2); nada do projeto com esse nome no arquivo."
+  },
+  "PL-039": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca.",
+   "fonte": "`from sqlalchemy.orm import mapped_column` (`polar/models/payout_account.py:6`), o único vínculo do nome no arquivo; o import é absoluto e vai à biblioteca (o pacote do projeto com esse nome, `polar/kit/extensions/sqlalchemy`, só se alcança pelo caminho inteiro ou por import relativo, como em `polar/kit/db/postgres.py:16`), e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "sqlalchemy: orm.mapped_column"
+   },
+   "certeza": "alta",
+   "justificativa": "`from sqlalchemy.orm import mapped_column` (polar/models/payout_account.py:6); nada do projeto com esse nome no arquivo."
+  },
+  "PL-040": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca.",
+   "fonte": "`from sqlalchemy.orm import mapped_column` (`polar/models/customer_seat.py:19`), o único vínculo do nome no arquivo; o import é absoluto e vai à biblioteca (o pacote do projeto com esse nome, `polar/kit/extensions/sqlalchemy`, só se alcança pelo caminho inteiro ou por import relativo, como em `polar/kit/db/postgres.py:16`), e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "sqlalchemy: orm.mapped_column"
+   },
+   "certeza": "alta",
+   "justificativa": "`from sqlalchemy.orm import mapped_column` (polar/models/customer_seat.py:19); nada do projeto com esse nome no arquivo."
+  },
+  "PL-041": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca. O receptor é o módulo `time_machine`; o método chamado é `travel`.",
+   "fonte": "`import time_machine` (`tests/subscription/test_service_billing_intervals.py:6`), o único vínculo do nome no arquivo; o `server/` não tem módulo com o nome da biblioteca, e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "time_machine: travel"
+   },
+   "certeza": "alta",
+   "justificativa": "`import time_machine` (tests/subscription/test_service_billing_intervals.py:6); nada do projeto com esse nome no arquivo."
+  },
+  "PL-045": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca. A ocorrência é o `dataclasses.replace(charge, …)` de fora (linhas 438-446); o de dentro, na linha 443, é outra ocorrência.",
+   "fonte": "`import dataclasses` (`polar/billing_entry/service.py:2`), o único vínculo do nome no arquivo; o `server/` não tem módulo com o nome da biblioteca, e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "dataclasses: replace"
+   },
+   "certeza": "alta",
+   "justificativa": "`import dataclasses` (polar/billing_entry/service.py:2); nada do projeto com esse nome no arquivo."
+  },
+  "PL-046": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca. O receptor é o módulo `pytest`.",
+   "fonte": "`import pytest` (`tests/order/test_service.py:8`), o único vínculo do nome no arquivo; o `server/` não tem módulo com o nome da biblioteca, e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "pytest: raises"
+   },
+   "certeza": "alta",
+   "justificativa": "`import pytest` (tests/order/test_service.py:8); nada do projeto com esse nome no arquivo."
+  },
+  "PL-048": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca. O receptor é o módulo `pytest`.",
+   "fonte": "`import pytest` (`tests/subscription/test_service.py:8`), o único vínculo do nome no arquivo; o `server/` não tem módulo com o nome da biblioteca, e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "pytest: raises"
+   },
+   "certeza": "alta",
+   "justificativa": "`import pytest` (tests/subscription/test_service.py:8); nada do projeto com esse nome no arquivo."
+  },
+  "PL-050": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca.",
+   "fonte": "`from sqlalchemy.orm import relationship` (`polar/models/catalog.py:16`), o único vínculo do nome no arquivo; o import é absoluto e vai à biblioteca (o pacote do projeto com esse nome, `polar/kit/extensions/sqlalchemy`, só se alcança pelo caminho inteiro ou por import relativo, como em `polar/kit/db/postgres.py:16`), e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "sqlalchemy: orm.relationship"
+   },
+   "certeza": "alta",
+   "justificativa": "`from sqlalchemy.orm import relationship` (polar/models/catalog.py:16); nada do projeto com esse nome no arquivo."
+  },
+  "PL-051": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca.",
+   "fonte": "`from datetime import UTC, datetime, timedelta` (`tests/subscription/test_service.py:4`), o único vínculo do nome no arquivo; o `server/` não tem módulo com o nome da biblioteca, e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "datetime: timedelta"
+   },
+   "certeza": "alta",
+   "justificativa": "`from datetime import UTC, datetime, timedelta` (tests/subscription/test_service.py:4); nada do projeto com esse nome no arquivo."
+  },
+  "PL-052": {
+   "chamada": "{texto}: a chamada é o nome importado de uma biblioteca.",
+   "fonte": "`from decimal import Decimal` (`tests/subscription/test_service.py:5`), o único vínculo do nome no arquivo; o `server/` não tem módulo com o nome da biblioteca, e nenhum parâmetro do `def` em volta tem esse nome [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do import de fora (pergunta 4).",
+   "verdade": {
+    "externo": "decimal: Decimal"
+   },
+   "certeza": "alta",
+   "justificativa": "`from decimal import Decimal` (tests/subscription/test_service.py:5); nada do projeto com esse nome no arquivo."
+  },
+  "PL-034": {
+   "chamada": "`pytest.mark.skipif(…)` dentro do `pytest.param(…, marks=…)` da lista do `@pytest.mark.parametrize` (linhas 274-277): o método chamado é o `skipif`, o último antes do parêntese; o `InvoiceGenerator.has_cjk_fallback_fonts()` do argumento é outra ocorrência.",
+   "fonte": "`import pytest` (`tests/invoice/test_generator.py:7`); `pytest.mark.skipif` é um `MarkDecorator` do pytest; o `server/` não tem módulo `pytest` [verificado].",
+   "mypy": "Sem alvo (\"variável\": o `mark.skipif` é um atributo do `MarkGenerator`); decide o fonte.",
+   "pergunta": "o receptor `pytest.mark` é de fora? Sim: o módulo `pytest`.",
+   "verdade": {
+    "externo": "pytest: mark.skipif (MarkDecorator)"
+   },
+   "certeza": "alta",
+   "justificativa": "`import pytest` (tests/invoice/test_generator.py:7); pytest.mark.skipif é do pytest. O mypy não dá alvo (atributo do MarkGenerator)."
+  },
+  "PL-044": {
+   "chamada": "`@pytest.mark.parametrize(…)`, decorador do método de teste `test_unchanged_seats` (linhas 10525-10528); o `list(…)` do argumento é outra ocorrência.",
+   "fonte": "`import pytest` (`tests/subscription/test_service.py:8`); o `server/` não tem módulo `pytest` [verificado].",
+   "mypy": "Sem alvo (\"variável\"); decide o fonte.",
+   "pergunta": "o receptor `pytest.mark` é de fora? Sim.",
+   "verdade": {
+    "externo": "pytest: mark.parametrize (MarkDecorator)",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "`import pytest` (tests/subscription/test_service.py:8); decorador do pytest no método de teste. O mypy não dá alvo."
+  },
+  "PL-042": {
+   "chamada": "`super()` na linha 499 (`super().__init__(message)`): a ocorrência é a chamada `super()` em si; o `.__init__(message)` é outra ocorrência.",
+   "receptor": "não há: `super` é nome simples, dentro de `SubscriptionMeterCycleLag.__init__` (`polar/subscription/service.py:489`; a classe em `:486`, `class SubscriptionMeterCycleLag(SubscriptionError)`) [verificado].",
+   "fonte": "Nenhum vínculo de `super` em `polar/subscription/service.py`: é o builtin [verificado].",
+   "mypy": "Sem registro: o gabarito de tipos do 5e não tem esta ocorrência (o mypy registra o `super().__init__`, não o `super()`); decide o fonte.",
+   "pergunta": "o nome `super` é o builtin? Sim.",
+   "verdade": {
+    "externo": "builtins: super"
+   },
+   "certeza": "alta",
+   "justificativa": "`super()` é o builtin; nenhum vínculo de super em polar/subscription/service.py. Não confundir com o `.__init__` da mesma linha (RD-217), que é outra ocorrência."
+  },
+  "PL-037": {
+   "chamada": "Nome simples `list(…)`, num método de teste.",
+   "fonte": "Nenhum vínculo de `list` em `tests/billing_entry/test_service.py` (import, `def`, `class` ou atribuição) e nenhum parâmetro com esse nome no `def` em volta: é o builtin [verificado].",
+   "pergunta": "o nome é um builtin sem nada do projeto que o esconda? Sim (pergunta 4).",
+   "verdade": {
+    "externo": "builtins: list"
+   },
+   "certeza": "alta",
+   "justificativa": "Builtin do Python; nenhum vínculo de `list` em tests/billing_entry/test_service.py."
+  },
+  "PL-038": {
+   "chamada": "Nome simples `any(…)`, num método de teste.",
+   "fonte": "Nenhum vínculo de `any` em `tests/invoice/test_generator.py` (import, `def`, `class` ou atribuição) e nenhum parâmetro com esse nome no `def` em volta: é o builtin [verificado].",
+   "pergunta": "o nome é um builtin sem nada do projeto que o esconda? Sim (pergunta 4).",
+   "verdade": {
+    "externo": "builtins: any"
+   },
+   "certeza": "alta",
+   "justificativa": "Builtin do Python; nenhum vínculo de `any` em tests/invoice/test_generator.py."
+  },
+  "PL-043": {
+   "chamada": "Nome simples `str(…)`, num método de teste.",
+   "fonte": "Nenhum vínculo de `str` em `tests/subscription/test_endpoints.py` (import, `def`, `class` ou atribuição) e nenhum parâmetro com esse nome no `def` em volta: é o builtin [verificado].",
+   "pergunta": "o nome é um builtin sem nada do projeto que o esconda? Sim (pergunta 4).",
+   "verdade": {
+    "externo": "builtins: str"
+   },
+   "certeza": "alta",
+   "justificativa": "Builtin do Python; nenhum vínculo de `str` em tests/subscription/test_endpoints.py."
+  },
+  "PL-047": {
+   "chamada": "Nome simples `str(…)`, em `SubscriptionService._compute_change_preview` (`:3983`).",
+   "fonte": "Nenhum vínculo de `str` em `polar/subscription/service.py` (import, `def`, `class` ou atribuição) e nenhum parâmetro com esse nome no `def` em volta: é o builtin [verificado].",
+   "pergunta": "o nome é um builtin sem nada do projeto que o esconda? Sim (pergunta 4).",
+   "verdade": {
+    "externo": "builtins: str"
+   },
+   "certeza": "alta",
+   "justificativa": "Builtin do Python; nenhum vínculo de `str` em polar/subscription/service.py."
+  },
+  "PL-049": {
+   "chamada": "Nome simples `isinstance(…)`, em `CustomerComparator.__eq__` (`:56`).",
+   "fonte": "Nenhum vínculo de `isinstance` em `polar/models/event.py` (import, `def`, `class` ou atribuição) e nenhum parâmetro com esse nome no `def` em volta: é o builtin [verificado].",
+   "pergunta": "o nome é um builtin sem nada do projeto que o esconda? Sim (pergunta 4).",
+   "verdade": {
+    "externo": "builtins: isinstance"
+   },
+   "certeza": "alta",
+   "justificativa": "Builtin do Python; nenhum vínculo de `isinstance` em polar/models/event.py."
+  },
+  "PL-053": {
+   "chamada": "Nome simples `len(…)`, num método de teste.",
+   "fonte": "Nenhum vínculo de `len` em `tests/subscription/test_service.py` (import, `def`, `class` ou atribuição) e nenhum parâmetro com esse nome no `def` em volta: é o builtin [verificado].",
+   "pergunta": "o nome é um builtin sem nada do projeto que o esconda? Sim (pergunta 4).",
+   "verdade": {
+    "externo": "builtins: len"
+   },
+   "certeza": "alta",
+   "justificativa": "Builtin do Python; nenhum vínculo de `len` em tests/subscription/test_service.py."
+  },
+  "PL-054": {
+   "chamada": "Nome simples `set(…)`, em `BillingIntervalService.seal_usage` (`:357`).",
+   "fonte": "Nenhum vínculo de `set` em `polar/billing_interval/service.py` (import, `def`, `class` ou atribuição) e nenhum parâmetro com esse nome no `def` em volta: é o builtin [verificado].",
+   "pergunta": "o nome é um builtin sem nada do projeto que o esconda? Sim (pergunta 4).",
+   "verdade": {
+    "externo": "builtins: set"
+   },
+   "certeza": "alta",
+   "justificativa": "Builtin do Python; nenhum vínculo de `set` em polar/billing_interval/service.py."
+  },
+  "PL-055": {
+   "chamada": "Nome simples `int(…)`, no nível do módulo.",
+   "fonte": "Nenhum vínculo de `int` em `polar/worker/_health.py` (import, `def`, `class` ou atribuição) e nenhum parâmetro com esse nome no `def` em volta: é o builtin [verificado].",
+   "pergunta": "o nome é um builtin sem nada do projeto que o esconda? Sim (pergunta 4).",
+   "verdade": {
+    "externo": "builtins: int"
+   },
+   "certeza": "alta",
+   "justificativa": "Builtin do Python; nenhum vínculo de `int` em polar/worker/_health.py."
+  },
+  "PL-137": {
+   "chamada": "`@actor(…)`, decorador da função `order_created`: a chamada é a fábrica `actor`, que roda quando o módulo carrega e devolve o decorador (DEC-40).",
+   "fonte": "`from polar.worker import actor` (`polar/order/tasks.py:29`, no import entre parênteses aberto em `:24`); `def actor[**P, R](` no nível do módulo em `polar/worker/__init__.py:76`, a função do próprio Polar que embrulha o `dramatiq.actor` (importado como `_actor`, `:9`). Os outros `def actor` do `server/` são métodos do SDK em `packages/sdk/` [verificado].",
+   "pergunta": "o nome é a função do projeto, e a chamada está num decorador? Sim e sim: a verdade leva `relacao: decora` (DEC-40); sem ela, a conta do portão daria `link_falso` (`portao.js:49`).",
+   "verdade": {
+    "alvo": "actor (polar/worker/__init__.py:76)",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import actor` (polar/order/tasks.py:29); a fábrica de decorador do Polar em polar/worker/__init__.py:76, chamada no decorador de order_created. A API dá `decorates`. O mypy concorda com o alvo."
+  },
+  "PL-142": {
+   "chamada": "`@actor(…)`, decorador da função `scan_trial_conversion_reminders`: a chamada é a fábrica `actor`, que roda quando o módulo carrega e devolve o decorador (DEC-40).",
+   "fonte": "`from polar.worker import actor` (`polar/subscription/tasks.py:21`, no import entre parênteses aberto em `:16`); `def actor[**P, R](` no nível do módulo em `polar/worker/__init__.py:76`, a função do próprio Polar que embrulha o `dramatiq.actor` (importado como `_actor`, `:9`). Os outros `def actor` do `server/` são métodos do SDK em `packages/sdk/` [verificado].",
+   "pergunta": "o nome é a função do projeto, e a chamada está num decorador? Sim e sim: a verdade leva `relacao: decora` (DEC-40); sem ela, a conta do portão daria `link_falso` (`portao.js:49`).",
+   "verdade": {
+    "alvo": "actor (polar/worker/__init__.py:76)",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import actor` (polar/subscription/tasks.py:21); a fábrica de decorador do Polar em polar/worker/__init__.py:76, chamada no decorador de scan_trial_conversion_reminders. A API dá `decorates`. O mypy concorda com o alvo."
+  },
+  "PL-143": {
+   "chamada": "`@actor(…)`, decorador da função `update_product_benefits_grants`: a chamada é a fábrica `actor`, que roda quando o módulo carrega e devolve o decorador (DEC-40).",
+   "fonte": "`from polar.worker import actor` (`polar/order/tasks.py:29`, no import entre parênteses aberto em `:24`); `def actor[**P, R](` no nível do módulo em `polar/worker/__init__.py:76`, a função do próprio Polar que embrulha o `dramatiq.actor` (importado como `_actor`, `:9`). Os outros `def actor` do `server/` são métodos do SDK em `packages/sdk/` [verificado].",
+   "pergunta": "o nome é a função do projeto, e a chamada está num decorador? Sim e sim: a verdade leva `relacao: decora` (DEC-40); sem ela, a conta do portão daria `link_falso` (`portao.js:49`).",
+   "verdade": {
+    "alvo": "actor (polar/worker/__init__.py:76)",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import actor` (polar/order/tasks.py:29); a fábrica de decorador do Polar em polar/worker/__init__.py:76, chamada no decorador de update_product_benefits_grants. A API dá `decorates`. O mypy concorda com o alvo."
+  },
+  "PL-145": {
+   "chamada": "`@actor(…)`, decorador da função `receipt_render`: a chamada é a fábrica `actor`, que roda quando o módulo carrega e devolve o decorador (DEC-40).",
+   "fonte": "`from polar.worker import actor` (`polar/receipt/tasks.py:16`, no import entre parênteses aberto em `:11`); `def actor[**P, R](` no nível do módulo em `polar/worker/__init__.py:76`, a função do próprio Polar que embrulha o `dramatiq.actor` (importado como `_actor`, `:9`). Os outros `def actor` do `server/` são métodos do SDK em `packages/sdk/` [verificado].",
+   "pergunta": "o nome é a função do projeto, e a chamada está num decorador? Sim e sim: a verdade leva `relacao: decora` (DEC-40); sem ela, a conta do portão daria `link_falso` (`portao.js:49`).",
+   "verdade": {
+    "alvo": "actor (polar/worker/__init__.py:76)",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import actor` (polar/receipt/tasks.py:16); a fábrica de decorador do Polar em polar/worker/__init__.py:76, chamada no decorador de receipt_render. A API dá `decorates`. O mypy concorda com o alvo."
+  },
+  "PL-146": {
+   "chamada": "`@actor(…)`, decorador da função `create_subscription_order`: a chamada é a fábrica `actor`, que roda quando o módulo carrega e devolve o decorador (DEC-40).",
+   "fonte": "`from polar.worker import actor` (`polar/order/tasks.py:29`, no import entre parênteses aberto em `:24`); `def actor[**P, R](` no nível do módulo em `polar/worker/__init__.py:76`, a função do próprio Polar que embrulha o `dramatiq.actor` (importado como `_actor`, `:9`). Os outros `def actor` do `server/` são métodos do SDK em `packages/sdk/` [verificado].",
+   "pergunta": "o nome é a função do projeto, e a chamada está num decorador? Sim e sim: a verdade leva `relacao: decora` (DEC-40); sem ela, a conta do portão daria `link_falso` (`portao.js:49`).",
+   "verdade": {
+    "alvo": "actor (polar/worker/__init__.py:76)",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import actor` (polar/order/tasks.py:29); a fábrica de decorador do Polar em polar/worker/__init__.py:76, chamada no decorador de create_subscription_order. A API dá `decorates`. O mypy concorda com o alvo."
+  },
+  "PL-147": {
+   "chamada": "`@actor(…)`, decorador da função `trigger_payment`: a chamada é a fábrica `actor`, que roda quando o módulo carrega e devolve o decorador (DEC-40).",
+   "fonte": "`from polar.worker import actor` (`polar/order/tasks.py:29`, no import entre parênteses aberto em `:24`); `def actor[**P, R](` no nível do módulo em `polar/worker/__init__.py:76`, a função do próprio Polar que embrulha o `dramatiq.actor` (importado como `_actor`, `:9`). Os outros `def actor` do `server/` são métodos do SDK em `packages/sdk/` [verificado].",
+   "pergunta": "o nome é a função do projeto, e a chamada está num decorador? Sim e sim: a verdade leva `relacao: decora` (DEC-40); sem ela, a conta do portão daria `link_falso` (`portao.js:49`).",
+   "verdade": {
+    "alvo": "actor (polar/worker/__init__.py:76)",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import actor` (polar/order/tasks.py:29); a fábrica de decorador do Polar em polar/worker/__init__.py:76, chamada no decorador de trigger_payment. A API dá `decorates`. O mypy concorda com o alvo."
+  },
+  "PL-149": {
+   "chamada": "`@actor(…)`, decorador da função `cancel_expired_trial_ended`: a chamada é a fábrica `actor`, que roda quando o módulo carrega e devolve o decorador (DEC-40).",
+   "fonte": "`from polar.worker import actor` (`polar/subscription/tasks.py:21`, no import entre parênteses aberto em `:16`); `def actor[**P, R](` no nível do módulo em `polar/worker/__init__.py:76`, a função do próprio Polar que embrulha o `dramatiq.actor` (importado como `_actor`, `:9`). Os outros `def actor` do `server/` são métodos do SDK em `packages/sdk/` [verificado].",
+   "pergunta": "o nome é a função do projeto, e a chamada está num decorador? Sim e sim: a verdade leva `relacao: decora` (DEC-40); sem ela, a conta do portão daria `link_falso` (`portao.js:49`).",
+   "verdade": {
+    "alvo": "actor (polar/worker/__init__.py:76)",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import actor` (polar/subscription/tasks.py:21); a fábrica de decorador do Polar em polar/worker/__init__.py:76, chamada no decorador de cancel_expired_trial_ended. A API dá `decorates`. O mypy concorda com o alvo."
+  },
+  "PL-150": {
+   "chamada": "`@actor(…)`, decorador da função `process_dunning`: a chamada é a fábrica `actor`, que roda quando o módulo carrega e devolve o decorador (DEC-40).",
+   "fonte": "`from polar.worker import actor` (`polar/order/tasks.py:29`, no import entre parênteses aberto em `:24`); `def actor[**P, R](` no nível do módulo em `polar/worker/__init__.py:76`, a função do próprio Polar que embrulha o `dramatiq.actor` (importado como `_actor`, `:9`). Os outros `def actor` do `server/` são métodos do SDK em `packages/sdk/` [verificado].",
+   "pergunta": "o nome é a função do projeto, e a chamada está num decorador? Sim e sim: a verdade leva `relacao: decora` (DEC-40); sem ela, a conta do portão daria `link_falso` (`portao.js:49`).",
+   "verdade": {
+    "alvo": "actor (polar/worker/__init__.py:76)",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import actor` (polar/order/tasks.py:29); a fábrica de decorador do Polar em polar/worker/__init__.py:76, chamada no decorador de process_dunning. A API dá `decorates`. O mypy concorda com o alvo."
+  },
+  "PL-138": {
+   "chamada": "Nome simples `enqueue_job(…)`, em `SubscriptionService._enqueue_meter_cycle_order` (`:1981`).",
+   "fonte": "`from polar.worker import enqueue_job` (`polar/subscription/service.py:149`); `polar/worker/__init__.py:20-26` reexporta `enqueue_job` de `._enqueue`, sem redefinir; `def enqueue_job(` no nível do módulo em `polar/worker/_enqueue.py:388`, o único no nível do módulo; há um método homônimo em `JobQueueManager` (`:86`), que o import de `polar.worker` não alcança [verificado].",
+   "pergunta": "pelo reexporte, qual corpo roda? O de `polar/worker/_enqueue.py:388`. A API conta 1 candidata, e o medidor 2 (o método `JobQueueManager.enqueue_job` entra na conta do nome, mas não numa chamada de nome simples).",
+   "verdade": {
+    "alvo": "enqueue_job (polar/worker/_enqueue.py:388)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import enqueue_job` (polar/subscription/service.py:149), reexportado de polar/worker/_enqueue.py:388 (polar/worker/__init__.py:20-26). O mypy concorda."
+  },
+  "PL-139": {
+   "chamada": "Nome simples `enqueue_job(…)`, em `subscription_cancel_for_organization` (`:129`).",
+   "fonte": "`from polar.worker import enqueue_job` (`polar/subscription/tasks.py:22`, no import entre parênteses aberto em `:16`); `polar/worker/__init__.py:20-26` reexporta `enqueue_job` de `._enqueue`, sem redefinir; `def enqueue_job(` no nível do módulo em `polar/worker/_enqueue.py:388`, o único no nível do módulo; há um método homônimo em `JobQueueManager` (`:86`), que o import de `polar.worker` não alcança [verificado].",
+   "pergunta": "pelo reexporte, qual corpo roda? O de `polar/worker/_enqueue.py:388`. A API conta 1 candidata, e o medidor 2 (o método `JobQueueManager.enqueue_job` entra na conta do nome, mas não numa chamada de nome simples).",
+   "verdade": {
+    "alvo": "enqueue_job (polar/worker/_enqueue.py:388)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import enqueue_job` (polar/subscription/tasks.py:22), reexportado de polar/worker/_enqueue.py:388 (polar/worker/__init__.py:20-26). O mypy concorda."
+  },
+  "PL-140": {
+   "chamada": "Nome simples `enqueue_job(…)`, em `SubscriptionService._after_subscription_updated` (`:4389`).",
+   "fonte": "`from polar.worker import enqueue_job` (`polar/subscription/service.py:149`); `polar/worker/__init__.py:20-26` reexporta `enqueue_job` de `._enqueue`, sem redefinir; `def enqueue_job(` no nível do módulo em `polar/worker/_enqueue.py:388`, o único no nível do módulo; há um método homônimo em `JobQueueManager` (`:86`), que o import de `polar.worker` não alcança [verificado].",
+   "pergunta": "pelo reexporte, qual corpo roda? O de `polar/worker/_enqueue.py:388`. A API conta 1 candidata, e o medidor 2 (o método `JobQueueManager.enqueue_job` entra na conta do nome, mas não numa chamada de nome simples).",
+   "verdade": {
+    "alvo": "enqueue_job (polar/worker/_enqueue.py:388)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import enqueue_job` (polar/subscription/service.py:149), reexportado de polar/worker/_enqueue.py:388 (polar/worker/__init__.py:20-26). O mypy concorda."
+  },
+  "PL-141": {
+   "chamada": "Nome simples `enqueue_job(…)`, em `_run_receipt_render` (`:36`).",
+   "fonte": "`from polar.worker import enqueue_job` (`polar/receipt/tasks.py:17`, no import entre parênteses aberto em `:11`); `polar/worker/__init__.py:20-26` reexporta `enqueue_job` de `._enqueue`, sem redefinir; `def enqueue_job(` no nível do módulo em `polar/worker/_enqueue.py:388`, o único no nível do módulo; há um método homônimo em `JobQueueManager` (`:86`), que o import de `polar.worker` não alcança [verificado].",
+   "pergunta": "pelo reexporte, qual corpo roda? O de `polar/worker/_enqueue.py:388`. A API conta 1 candidata, e o medidor 2 (o método `JobQueueManager.enqueue_job` entra na conta do nome, mas não numa chamada de nome simples).",
+   "verdade": {
+    "alvo": "enqueue_job (polar/worker/_enqueue.py:388)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import enqueue_job` (polar/receipt/tasks.py:17), reexportado de polar/worker/_enqueue.py:388 (polar/worker/__init__.py:20-26). O mypy concorda."
+  },
+  "PL-144": {
+   "chamada": "Nome simples `enqueue_job(…)`, em `SubscriptionService._after_subscription_updated` (`:4389`).",
+   "fonte": "`from polar.worker import enqueue_job` (`polar/subscription/service.py:149`); `polar/worker/__init__.py:20-26` reexporta `enqueue_job` de `._enqueue`, sem redefinir; `def enqueue_job(` no nível do módulo em `polar/worker/_enqueue.py:388`, o único no nível do módulo; há um método homônimo em `JobQueueManager` (`:86`), que o import de `polar.worker` não alcança [verificado].",
+   "pergunta": "pelo reexporte, qual corpo roda? O de `polar/worker/_enqueue.py:388`. A API conta 1 candidata, e o medidor 2 (o método `JobQueueManager.enqueue_job` entra na conta do nome, mas não numa chamada de nome simples).",
+   "verdade": {
+    "alvo": "enqueue_job (polar/worker/_enqueue.py:388)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import enqueue_job` (polar/subscription/service.py:149), reexportado de polar/worker/_enqueue.py:388 (polar/worker/__init__.py:20-26). O mypy concorda."
+  },
+  "PL-136": {
+   "chamada": "`@router.get(…)`, decorador do endpoint `get_meter_charge_preview`: o método chamado é o `get` do `router`.",
+   "receptor": "`router = APIRouter(prefix=\"/subscriptions\", …)` (`polar/subscription/endpoints.py:64`), com `from polar.routing import APIRouter` (`:26`) [verificado].",
+   "classe": "`APIRouter = get_api_router_class(APIRoute)` (`polar/routing.py:23`), que devolve `class _CustomAPIRouter(_APIRouter)` (`polar/kit/routing.py:185`), subclasse do `fastapi.APIRouter` (`polar/kit/routing.py:7`) que só redefine o `__init__` (`:186-190`). Nenhum `get` no projeto nessa classe: roda o `fastapi.routing.APIRouter.get` [verificado]. **As candidatas:** a API dá `candidates` 5, as 5 da lista (o número que o portão lê, `tools/precisao/lib.js:164`, e o que vai para a fixture). O medidor dá 7: todas as declarações chamadas `get` no grafo do recorte (`crates/librarian-ingest/src/graph/v2.rs:202`, \"how many declarations the written name matched\"), com as 5 da lista e mais 2 funções de endpoint, `get (polar/subscription/endpoints.py:151)` e `get (polar/order/endpoints.py:159)` (as duas, `@router.get(\"/{id}\", …)` sobre `async def get(`), que uma chamada com receptor não alcança. Não falta candidata na lista, e nenhuma das 7 é o `get` do FastAPI: o grafo só tem declarações do projeto [verificado].",
+   "mypy": "O mypy dá `fastapi.routing.APIRouter.get`, de fora, e o Librarian, 5 candidatas `get` do projeto: discordam; o fonte dá razão ao mypy.",
+   "pergunta": "a classe do `router` (ou alguma base do projeto) define `get`? Não: só o `__init__`; o `get` é do FastAPI. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois, e não é artefato.",
+   "verdade": {
+    "externo": "fastapi: routing.APIRouter.get",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "router = APIRouter(...) (polar/subscription/endpoints.py:64); APIRouter é o _CustomAPIRouter de polar/kit/routing.py:185, subclasse do fastapi.APIRouter que só redefine __init__. O get é do FastAPI; as 5 candidatas do Librarian são outros get do projeto. O mypy concorda."
+  },
+  "PL-148": {
+   "chamada": "`@router.get(…)`, decorador do endpoint `export`: o método chamado é o `get` do `router`.",
+   "receptor": "`router = APIRouter(prefix=\"/subscriptions\", …)` (`polar/subscription/endpoints.py:64`), com `from polar.routing import APIRouter` (`:26`) [verificado].",
+   "classe": "`APIRouter = get_api_router_class(APIRoute)` (`polar/routing.py:23`), que devolve `class _CustomAPIRouter(_APIRouter)` (`polar/kit/routing.py:185`), subclasse do `fastapi.APIRouter` (`polar/kit/routing.py:7`) que só redefine o `__init__` (`:186-190`). Nenhum `get` no projeto nessa classe: roda o `fastapi.routing.APIRouter.get` [verificado]. **As candidatas:** a API dá `candidates` 5, as 5 da lista (o número que o portão lê, `tools/precisao/lib.js:164`, e o que vai para a fixture). O medidor dá 7: todas as declarações chamadas `get` no grafo do recorte (`crates/librarian-ingest/src/graph/v2.rs:202`, \"how many declarations the written name matched\"), com as 5 da lista e mais 2 funções de endpoint, `get (polar/subscription/endpoints.py:151)` e `get (polar/order/endpoints.py:159)` (as duas, `@router.get(\"/{id}\", …)` sobre `async def get(`), que uma chamada com receptor não alcança. Não falta candidata na lista, e nenhuma das 7 é o `get` do FastAPI: o grafo só tem declarações do projeto [verificado].",
+   "mypy": "O mypy dá `fastapi.routing.APIRouter.get`, de fora, e o Librarian, 5 candidatas `get` do projeto: discordam; o fonte dá razão ao mypy.",
+   "pergunta": "a classe do `router` (ou alguma base do projeto) define `get`? Não: só o `__init__`; o `get` é do FastAPI. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois, e não é artefato.",
+   "verdade": {
+    "externo": "fastapi: routing.APIRouter.get",
+    "relacao": "decora"
+   },
+   "certeza": "alta",
+   "justificativa": "router = APIRouter(...) (polar/subscription/endpoints.py:64); APIRouter é o _CustomAPIRouter de polar/kit/routing.py:185, subclasse do fastapi.APIRouter que só redefine __init__. O get é do FastAPI; as 5 candidatas do Librarian são outros get do projeto. O mypy concorda."
+  }
+ }
+}

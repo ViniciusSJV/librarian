@@ -1,0 +1,487 @@
+{
+ "lote": 3,
+ "estratos": [
+  "E3",
+  "E4"
+ ],
+ "cabecalho": [
+  "**Sessão de validação do passo 5f, Parada 3** (14/12/2026; spec-05f, itens 1 a 3; RD-226, RD-231). O fonte é o clone do Polar inteiro em `C:\\Users\\beatl\\librarian-gabaritos\\polar\\server\\` (`d15f7e7`, limpo; conferido no começo da parada). As respostas: o recorte (run `20261210-054244`, grafo e medidor `passo-05e\\final3\\pd2.jsonl`), o inteiro (run `20261210-060311`, medidor `final3\\pt.jsonl`, o local do alvo pelo id, RD-226), o mypy 2.4.1 (o registro do 5e) e a resposta da API (`api-201-v2.json`: a lista, a relação e o `candidates`). Gerado por `dados/monta-lote.js` a partir de `dados/extrai.js` e `dados/notas-lote-3.json`. As linhas dos imports são as do nome, com o `vinculo.js` corrigido na Parada 2.",
+  "",
+  "**E3** (20) e **E4** (20): as tracejadas. Pesam as perguntas 3 (o tipo do receptor, com o `isinstance` e o `assert`) e 5 (alguma subclasse sobrescreve). Numa tracejada, a conta dá `ambigua` se a verdade está entre as candidatas, e `candidatos_falsos` se não está (`tools/precisao/portao.js:75-78`); o `link_falso` não acontece aqui. **N** marca as 3 `SQLAlchemyMiddleware.get()` do arquivo não lido (RD-227).",
+  "",
+  "**A linha do alvo** é a que o portão mostra (`show`, `tools/precisao/portao.js:28`): a do `start_line` da declaração, a do decorador num método decorado."
+ ],
+ "chamadas": {
+  "PL-060": {
+   "chamada": "`items.append(…)`: o método `append`.",
+   "receptor": "`items: list[InvoiceHeadingItem] = []` (`polar/receipt/generator.py:60`), em `Receipt.heading_items` [verificado].",
+   "fonte": "O Librarian dá uma tracejada pelo nome (`unique`, `SINGLE_SAME_NAME_CANDIDATE`) para `JobQueueManager.append (polar/worker/_enqueue.py:99)`, o único `append` do projeto; o objeto nunca é um `JobQueueManager`.",
+   "pergunta": "o receptor é uma lista? Sim: o `append` é o de `list` (pergunta 3), de fora.",
+   "verdade": {
+    "externo": "builtins: list.append"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é uma lista (items: list[InvoiceHeadingItem] = [] (polar/receipt/generator.py:60), em Receipt.heading_items); list.append é do Python. A candidata JobQueueManager.append não roda. O mypy concorda."
+  },
+  "PL-061": {
+   "chamada": "`items.append(…)`: o método `append`.",
+   "receptor": "`items = [InvoiceItem(…), …]`, uma lista literal (`polar/invoice/service.py:126`), em `InvoiceService.create_payout_invoice` [verificado].",
+   "fonte": "O Librarian dá uma tracejada pelo nome (`unique`, `SINGLE_SAME_NAME_CANDIDATE`) para `JobQueueManager.append (polar/worker/_enqueue.py:99)`, o único `append` do projeto; o objeto nunca é um `JobQueueManager`.",
+   "pergunta": "o receptor é uma lista? Sim: o `append` é o de `list` (pergunta 3), de fora.",
+   "verdade": {
+    "externo": "builtins: list.append"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é uma lista (items = [InvoiceItem(…), …], uma lista literal (polar/invoice/service.py:126), em InvoiceService.create_payout_invoice); list.append é do Python. A candidata JobQueueManager.append não roda. O mypy concorda."
+  },
+  "PL-062": {
+   "chamada": "`usages.append(…)`: o método `append`.",
+   "receptor": "`usages: list[IntervalUsage] = []` (`polar/billing_interval/service.py:252`), em `BillingIntervalService._get_meter_usage` [verificado].",
+   "fonte": "O Librarian dá uma tracejada pelo nome (`unique`, `SINGLE_SAME_NAME_CANDIDATE`) para `JobQueueManager.append (polar/worker/_enqueue.py:99)`, o único `append` do projeto; o objeto nunca é um `JobQueueManager`.",
+   "pergunta": "o receptor é uma lista? Sim: o `append` é o de `list` (pergunta 3), de fora.",
+   "verdade": {
+    "externo": "builtins: list.append"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é uma lista (usages: list[IntervalUsage] = [] (polar/billing_interval/service.py:252), em BillingIntervalService._get_meter_usage); list.append é do Python. A candidata JobQueueManager.append não roda. O mypy concorda."
+  },
+  "PL-066": {
+   "chamada": "`param_names.append(…)`: o método `append`.",
+   "receptor": "`param_names = []` (`polar/kit/pagination.py:158`), em `ListResource.model_parametrized_name` [verificado].",
+   "fonte": "O Librarian dá uma tracejada pelo nome (`unique`, `SINGLE_SAME_NAME_CANDIDATE`) para `JobQueueManager.append (polar/worker/_enqueue.py:99)`, o único `append` do projeto; o objeto nunca é um `JobQueueManager`.",
+   "pergunta": "o receptor é uma lista? Sim: o `append` é o de `list` (pergunta 3), de fora.",
+   "verdade": {
+    "externo": "builtins: list.append"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é uma lista (param_names = [] (polar/kit/pagination.py:158), em ListResource.model_parametrized_name); list.append é do Python. A candidata JobQueueManager.append não roda. O mypy concorda."
+  },
+  "PL-069": {
+   "chamada": "`subscription_product_prices.append(…)`: o método `append`.",
+   "receptor": "`subscription_product_prices: list[SubscriptionProductPrice] = []` (`polar/subscription/service.py:964`), em `SubscriptionService.create` [verificado].",
+   "fonte": "O Librarian dá uma tracejada pelo nome (`unique`, `SINGLE_SAME_NAME_CANDIDATE`) para `JobQueueManager.append (polar/worker/_enqueue.py:99)`, o único `append` do projeto; o objeto nunca é um `JobQueueManager`.",
+   "pergunta": "o receptor é uma lista? Sim: o `append` é o de `list` (pergunta 3), de fora.",
+   "verdade": {
+    "externo": "builtins: list.append"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é uma lista (subscription_product_prices: list[SubscriptionProductPrice] = [] (polar/subscription/service.py:964), em SubscriptionService.create); list.append é do Python. A candidata JobQueueManager.append não roda. O mypy concorda."
+  },
+  "PL-070": {
+   "chamada": "`subscriptions.append(…)`: o método `append`.",
+   "receptor": "`subscriptions = []` (`tests/billing_interval/test_service_usage_windows.py:47`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada pelo nome (`unique`, `SINGLE_SAME_NAME_CANDIDATE`) para `JobQueueManager.append (polar/worker/_enqueue.py:99)`, o único `append` do projeto; o objeto nunca é um `JobQueueManager`.",
+   "pergunta": "o receptor é uma lista? Sim: o `append` é o de `list` (pergunta 3), de fora.",
+   "verdade": {
+    "externo": "builtins: list.append"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é uma lista (subscriptions = [] (tests/billing_interval/test_service_usage_windows.py:47)); list.append é do Python. A candidata JobQueueManager.append não roda. O mypy concorda."
+  },
+  "PL-072": {
+   "chamada": "`results.append(…)`: o método `append`.",
+   "receptor": "`results: list[Any] = []` (`polar/kit/pagination.py:81`), em `paginate` [verificado].",
+   "fonte": "O Librarian dá uma tracejada pelo nome (`unique`, `SINGLE_SAME_NAME_CANDIDATE`) para `JobQueueManager.append (polar/worker/_enqueue.py:99)`, o único `append` do projeto; o objeto nunca é um `JobQueueManager`.",
+   "pergunta": "o receptor é uma lista? Sim: o `append` é o de `list` (pergunta 3), de fora.",
+   "verdade": {
+    "externo": "builtins: list.append"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é uma lista (results: list[Any] = [] (polar/kit/pagination.py:81), em paginate); list.append é do Python. A candidata JobQueueManager.append não roda. O mypy concorda."
+  },
+  "PL-073": {
+   "chamada": "`groups_by_interval[interval.id].append(…)`: o método `append`.",
+   "receptor": "`groups_by_interval: dict[UUID, list[…]] = defaultdict(list)` (`polar/billing_interval/service.py:217-219`): o valor de cada chave é uma lista [verificado].",
+   "fonte": "O Librarian dá uma tracejada pelo nome (`unique`, `SINGLE_SAME_NAME_CANDIDATE`) para `JobQueueManager.append (polar/worker/_enqueue.py:99)`, o único `append` do projeto; o objeto nunca é um `JobQueueManager`.",
+   "pergunta": "o receptor é uma lista? Sim: o `append` é o de `list` (pergunta 3), de fora.",
+   "verdade": {
+    "externo": "builtins: list.append"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é uma lista (groups_by_interval: dict[UUID, list[…]] = defaultdict(list) (polar/billing_interval/service.py:217-219): o valor de cada chave é uma lista); list.append é do Python. A candidata JobQueueManager.append não roda. O mypy concorda."
+  },
+  "PL-065": {
+   "chamada": "`product.prices.append(seat_price)`: o método `append` da coleção `product.prices`.",
+   "receptor": "`product.prices`, a relação `Product.prices` (`polar/models/product.py:189`, `@declared_attr` que devolve `relationship(\"ProductPrice\", …)` com `Mapped[list[\"ProductPrice\"]]`). Em tempo de execução é a lista instrumentada do SQLAlchemy (`InstrumentedList`, subclasse de `list`) [verificado o tipo; a classe da coleção, leitura da documentação do SQLAlchemy].",
+   "fonte": "O Librarian dá uma tracejada pelo nome (`unique`, `SINGLE_SAME_NAME_CANDIDATE`) para `JobQueueManager.append (polar/worker/_enqueue.py:99)`, o único `append` do projeto; o objeto nunca é um `JobQueueManager`.",
+   "pergunta": "o receptor é uma coleção de fora? Sim: a lista da relação do SQLAlchemy.",
+   "verdade": {
+    "externo": "sqlalchemy: orm.collections.InstrumentedList.append (list)"
+   },
+   "certeza": "alta",
+   "justificativa": "product.prices é a relação Product.prices (polar/models/product.py:189), uma lista do SQLAlchemy; o append é de fora. O mypy dá builtins.list.append, do mesmo lado de fora."
+  },
+  "PL-058": {
+   "chamada": "`BenefitGrant.deleted_at.is_(None)`: o método `is_` da coluna.",
+   "receptor": "`BenefitGrant.deleted_at`, o atributo de classe de um modelo do SQLAlchemy (o import em `polar/subscription/repository.py:54`), dentro de `SubscriptionRepository.get_grace_expired_past_due_ids` (`:921`); a coluna `deleted_at` vem de `TimestampedModel` (`polar/kit/db/models/base.py:60`) [verificado].",
+   "classe": "A coluna é um `Mapped[… | None] = mapped_column(…)`: o atributo de classe é um `InstrumentedAttribute`, e o `is_` é do `ColumnOperators` do SQLAlchemy. A candidata do Librarian, `CustomerComparator.is_ (polar/models/event.py:71)`, é de um `Comparator` de `hybrid_property` de outro modelo [verificado].",
+   "mypy": "O mypy dá `SQLCoreOperations.is_`, de fora, e discorda do Librarian; o fonte dá razão ao mypy.",
+   "pergunta": "o receptor é uma coluna do SQLAlchemy? Sim: o `is_` é de fora (pergunta 4).",
+   "verdade": {
+    "externo": "sqlalchemy: ColumnOperators.is_"
+   },
+   "certeza": "alta",
+   "justificativa": "BenefitGrant.deleted_at é uma coluna mapeada; is_ é do SQLAlchemy. A candidata CustomerComparator.is_ (polar/models/event.py:71) é de outro tipo e não roda. O mypy concorda."
+  },
+  "PL-071": {
+   "chamada": "`SubscriptionUpdate.applied_at.is_(None)`: o método `is_` da coluna.",
+   "receptor": "`SubscriptionUpdate.applied_at`, o atributo de classe de um modelo do SQLAlchemy (o import em `polar/subscription/repository.py:65`), dentro de `SubscriptionRepository.count_catalog_migration_by_product` (`:140`); a coluna em `polar/models/subscription_update.py:53` [verificado].",
+   "classe": "A coluna é um `Mapped[… | None] = mapped_column(…)`: o atributo de classe é um `InstrumentedAttribute`, e o `is_` é do `ColumnOperators` do SQLAlchemy. A candidata do Librarian, `CustomerComparator.is_ (polar/models/event.py:71)`, é de um `Comparator` de `hybrid_property` de outro modelo [verificado].",
+   "mypy": "O mypy dá `SQLCoreOperations.is_`, de fora, e discorda do Librarian; o fonte dá razão ao mypy.",
+   "pergunta": "o receptor é uma coluna do SQLAlchemy? Sim: o `is_` é de fora (pergunta 4).",
+   "verdade": {
+    "externo": "sqlalchemy: ColumnOperators.is_"
+   },
+   "certeza": "alta",
+   "justificativa": "SubscriptionUpdate.applied_at é uma coluna mapeada; is_ é do SQLAlchemy. A candidata CustomerComparator.is_ (polar/models/event.py:71) é de outro tipo e não roda. O mypy concorda."
+  },
+  "PL-074": {
+   "chamada": "`Payment.deleted_at.is_(None)`: o método `is_` da coluna.",
+   "receptor": "`Payment.deleted_at`, o atributo de classe de um modelo do SQLAlchemy (o import em `polar/order/repository.py:54`), dentro de `OrderRepository.get_pending_with_succeeded_payment_ids` (`:527`); a coluna `deleted_at` vem de `TimestampedModel` (`polar/kit/db/models/base.py:60`) [verificado].",
+   "classe": "A coluna é um `Mapped[… | None] = mapped_column(…)`: o atributo de classe é um `InstrumentedAttribute`, e o `is_` é do `ColumnOperators` do SQLAlchemy. A candidata do Librarian, `CustomerComparator.is_ (polar/models/event.py:71)`, é de um `Comparator` de `hybrid_property` de outro modelo [verificado].",
+   "mypy": "O mypy dá `SQLCoreOperations.is_`, de fora, e discorda do Librarian; o fonte dá razão ao mypy.",
+   "pergunta": "o receptor é uma coluna do SQLAlchemy? Sim: o `is_` é de fora (pergunta 4).",
+   "verdade": {
+    "externo": "sqlalchemy: ColumnOperators.is_"
+   },
+   "certeza": "alta",
+   "justificativa": "Payment.deleted_at é uma coluna mapeada; is_ é do SQLAlchemy. A candidata CustomerComparator.is_ (polar/models/event.py:71) é de outro tipo e não roda. O mypy concorda."
+  },
+  "PL-056": {
+   "chamada": "`session.flush()`.",
+   "receptor": "o parâmetro `session: AsyncSession` (`tests/subscription/test_service.py:7304`, em `TestUpdateProduct.test_meters_remove_multiple`), com `from polar.postgres import AsyncSession` (`:87`) [verificado].",
+   "classe": "`polar.postgres` reexporta o `AsyncSession` de `polar/kit/db/postgres.py:28`, um `NewType` sobre o `sqlalchemy.ext.asyncio.AsyncSession` (`:10`, `:18`, `:28`): o objeto é o do SQLAlchemy, e o `flush` é de fora. A candidata do Librarian, `JobQueueManager.flush (polar/worker/_enqueue.py:106)`, é de outra classe [verificado].",
+   "mypy": "O mypy dá `AsyncSession.flush` do SQLAlchemy e discorda do Librarian; o fonte dá razão ao mypy.",
+   "pergunta": "o tipo do receptor é do projeto? Não: o `NewType` não cria classe; o `flush` é do SQLAlchemy. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "sqlalchemy: ext.asyncio.AsyncSession.flush"
+   },
+   "certeza": "alta",
+   "justificativa": "session: AsyncSession, NewType sobre o AsyncSession do SQLAlchemy (polar/kit/db/postgres.py:28); flush é do SQLAlchemy. A candidata JobQueueManager.flush não roda. O mypy concorda."
+  },
+  "PL-059": {
+   "chamada": "`session.flush()`.",
+   "receptor": "o parâmetro `session: AsyncSession` (`tests/subscription/test_service.py:10254`, em `TestUpdateSeats.test_seat_decrease_successful`), com `from polar.postgres import AsyncSession` (`:87`) [verificado].",
+   "classe": "`polar.postgres` reexporta o `AsyncSession` de `polar/kit/db/postgres.py:28`, um `NewType` sobre o `sqlalchemy.ext.asyncio.AsyncSession` (`:10`, `:18`, `:28`): o objeto é o do SQLAlchemy, e o `flush` é de fora. A candidata do Librarian, `JobQueueManager.flush (polar/worker/_enqueue.py:106)`, é de outra classe [verificado].",
+   "mypy": "O mypy dá `AsyncSession.flush` do SQLAlchemy e discorda do Librarian; o fonte dá razão ao mypy.",
+   "pergunta": "o tipo do receptor é do projeto? Não: o `NewType` não cria classe; o `flush` é do SQLAlchemy. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "sqlalchemy: ext.asyncio.AsyncSession.flush"
+   },
+   "certeza": "alta",
+   "justificativa": "session: AsyncSession, NewType sobre o AsyncSession do SQLAlchemy (polar/kit/db/postgres.py:28); flush é do SQLAlchemy. A candidata JobQueueManager.flush não roda. O mypy concorda."
+  },
+  "PL-057": {
+   "chamada": "Nome simples `CountryAlpha2(\"US\")`.",
+   "fonte": "`from polar.kit.address import CountryAlpha2` (`tests/invoice/test_render.py:16`). Em `polar/kit/address.py`, a `class CountryAlpha2(StrEnum)` da linha 49 está dentro de `if TYPE_CHECKING:` (`:47`): só o verificador de tipos a vê. Em tempo de execução vale o `else:` (`:54`): `CountryAlpha2 = Annotated[StrEnum(\"CountryAlpha2\", […]), WithJsonSchema(…)]` (`:55`), uma variável do projeto com uma enum montada pelo `StrEnum` de fora. Chamar o `Annotated` roda primeiro o `__call__` do alias do `typing`, que chama o `EnumType.__call__` do Python, e este procura o membro `\"US\"`; os dois são de fora. No grafo há os dois: a classe de `:49` e a variável de `:55` [verificado].",
+   "mypy": "O mypy dá a classe de `:49`, porque lê o ramo do `TYPE_CHECKING`; concorda com o Librarian, mas contra o que roda.",
+   "pergunta": "que corpo roda? Nenhum do projeto: a classe de `:49` não existe em tempo de execução; roda a máquina da `enum` do Python sobre uma enum que o projeto monta na variável de `:55`. **Decisão do usuário (15/12/2026):** a verdade é o que roda; um nome que só existe para o verificador de tipos (`if TYPE_CHECKING:`) não é alvo.",
+   "verdade": {
+    "externo": "enum: EnumType.__call__ sobre a StrEnum montada em CountryAlpha2 (polar/kit/address.py:55; Annotated)"
+   },
+   "certeza": "alta",
+   "justificativa": "A class CountryAlpha2 de polar/kit/address.py:49 fica sob `if TYPE_CHECKING:` e não existe em tempo de execução; o nome vale Annotated[StrEnum(\"CountryAlpha2\", …)] (:55), e a chamada roda o __call__ do alias do typing, que chama o EnumType.__call__ do Python; os dois são de fora. Pela decisão do usuário (15/12/2026), um nome que só existe para o verificador de tipos não é alvo. O mypy dá a classe de :49 (o ramo do TYPE_CHECKING)."
+  },
+  "PL-064": {
+   "chamada": "Nome simples `CountryAlpha2(\"FR\")`.",
+   "fonte": "`from polar.kit.address import CountryAlpha2` (`tests/order/test_service.py:52`). Em `polar/kit/address.py`, a `class CountryAlpha2(StrEnum)` da linha 49 está dentro de `if TYPE_CHECKING:` (`:47`): só o verificador de tipos a vê. Em tempo de execução vale o `else:` (`:54`): `CountryAlpha2 = Annotated[StrEnum(\"CountryAlpha2\", […]), WithJsonSchema(…)]` (`:55`), uma variável do projeto com uma enum montada pelo `StrEnum` de fora. Chamar o `Annotated` roda primeiro o `__call__` do alias do `typing`, que chama o `EnumType.__call__` do Python, e este procura o membro `\"FR\"`; os dois são de fora. No grafo há os dois: a classe de `:49` e a variável de `:55` [verificado].",
+   "mypy": "O mypy dá a classe de `:49`, porque lê o ramo do `TYPE_CHECKING`; concorda com o Librarian, mas contra o que roda.",
+   "pergunta": "que corpo roda? Nenhum do projeto: a classe de `:49` não existe em tempo de execução; roda a máquina da `enum` do Python sobre uma enum que o projeto monta na variável de `:55`. **Decisão do usuário (15/12/2026):** a verdade é o que roda; um nome que só existe para o verificador de tipos (`if TYPE_CHECKING:`) não é alvo.",
+   "verdade": {
+    "externo": "enum: EnumType.__call__ sobre a StrEnum montada em CountryAlpha2 (polar/kit/address.py:55; Annotated)"
+   },
+   "certeza": "alta",
+   "justificativa": "A class CountryAlpha2 de polar/kit/address.py:49 fica sob `if TYPE_CHECKING:` e não existe em tempo de execução; o nome vale Annotated[StrEnum(\"CountryAlpha2\", …)] (:55), e a chamada roda o __call__ do alias do typing, que chama o EnumType.__call__ do Python; os dois são de fora. Pela decisão do usuário (15/12/2026), um nome que só existe para o verificador de tipos não é alvo. O mypy dá a classe de :49 (o ramo do TYPE_CHECKING)."
+  },
+  "PL-067": {
+   "chamada": "Nome simples `CountryAlpha2(\"FR\")`.",
+   "fonte": "`from polar.kit.address import CountryAlpha2` (`tests/order/test_service.py:52`). Em `polar/kit/address.py`, a `class CountryAlpha2(StrEnum)` da linha 49 está dentro de `if TYPE_CHECKING:` (`:47`): só o verificador de tipos a vê. Em tempo de execução vale o `else:` (`:54`): `CountryAlpha2 = Annotated[StrEnum(\"CountryAlpha2\", […]), WithJsonSchema(…)]` (`:55`), uma variável do projeto com uma enum montada pelo `StrEnum` de fora. Chamar o `Annotated` roda primeiro o `__call__` do alias do `typing`, que chama o `EnumType.__call__` do Python, e este procura o membro `\"FR\"`; os dois são de fora. No grafo há os dois: a classe de `:49` e a variável de `:55` [verificado].",
+   "mypy": "O mypy dá a classe de `:49`, porque lê o ramo do `TYPE_CHECKING`; concorda com o Librarian, mas contra o que roda.",
+   "pergunta": "que corpo roda? Nenhum do projeto: a classe de `:49` não existe em tempo de execução; roda a máquina da `enum` do Python sobre uma enum que o projeto monta na variável de `:55`. **Decisão do usuário (15/12/2026):** a verdade é o que roda; um nome que só existe para o verificador de tipos (`if TYPE_CHECKING:`) não é alvo.",
+   "verdade": {
+    "externo": "enum: EnumType.__call__ sobre a StrEnum montada em CountryAlpha2 (polar/kit/address.py:55; Annotated)"
+   },
+   "certeza": "alta",
+   "justificativa": "A class CountryAlpha2 de polar/kit/address.py:49 fica sob `if TYPE_CHECKING:` e não existe em tempo de execução; o nome vale Annotated[StrEnum(\"CountryAlpha2\", …)] (:55), e a chamada roda o __call__ do alias do typing, que chama o EnumType.__call__ do Python; os dois são de fora. Pela decisão do usuário (15/12/2026), um nome que só existe para o verificador de tipos não é alvo. O mypy dá a classe de :49 (o ramo do TYPE_CHECKING)."
+  },
+  "PL-063": {
+   "chamada": "`payment_method.set_deleted_at()`.",
+   "receptor": "`payment_method = await create_payment_method(save_fixture, customer=customer)` (`tests/order/test_service.py:5910`); `create_payment_method` devolve `PaymentMethod` (`tests/fixtures/random_objects.py:2571-2579`) [verificado].",
+   "classe": "`class PaymentMethod(RecordModel)` (`polar/models/payment_method.py:26`); `class RecordModel(IDModel, TimestampedModel)` (`polar/kit/db/models/base.py:107`); `TimestampedModel.set_deleted_at` (`:67`), o único `def set_deleted_at` do `server/` [verificado].",
+   "pergunta": "alguma classe no caminho sobrescreve? Não: há um corpo só.",
+   "verdade": {
+    "alvo": "TimestampedModel.set_deleted_at (polar/kit/db/models/base.py:67)"
+   },
+   "certeza": "alta",
+   "justificativa": "payment_method é um PaymentMethod (tests/fixtures/random_objects.py:2579), que herda de RecordModel e TimestampedModel; set_deleted_at só existe em polar/kit/db/models/base.py:67. O mypy concorda."
+  },
+  "PL-068": {
+   "chamada": "`pending.apply_update()`.",
+   "receptor": "`pending = subscription.pending_update` (`tests/subscription/test_service_units.py:519`), com `assert pending is not None` (`:520`); `Subscription.pending_update` é a relação `Mapped[\"SubscriptionUpdate | None\"]` (`polar/models/subscription.py:394-395`) [verificado].",
+   "classe": "`class SubscriptionUpdate(RecordModel)` (`polar/models/subscription_update.py:22`), sem subclasses no `server/`; `apply_update` em `:131`, o único do `server/` [verificado].",
+   "pergunta": "o tipo, depois do `assert`, é `SubscriptionUpdate`? Sim; há um corpo só.",
+   "verdade": {
+    "alvo": "SubscriptionUpdate.apply_update (polar/models/subscription_update.py:131)"
+   },
+   "certeza": "alta",
+   "justificativa": "pending = subscription.pending_update, relação Mapped[\"SubscriptionUpdate | None\"] (polar/models/subscription.py:394-395), estreitada pelo assert (tests/subscription/test_service_units.py:519-520); apply_update só em polar/models/subscription_update.py:131. O mypy concorda."
+  },
+  "PL-075": {
+   "chamada": "`self.refresh_token_encrypted.decrypt(id=str(self.id))`.",
+   "receptor": "`self.refresh_token_encrypted`, em `OAuthAccount.get_refresh_token` (`polar/models/user.py:121`), depois de `if self.refresh_token_encrypted is None:` (`:122`); o campo é `Mapped[EncryptedString | None] = mapped_column(…)` (`:84`) [verificado].",
+   "classe": "`class EncryptedString:` (`polar/kit/encryption.py:151`), sem subclasses no `server/`; `decrypt` em `:208`, o único `def decrypt` do `server/` [verificado].",
+   "pergunta": "o tipo, depois do `None`, é `EncryptedString`? Sim; há um corpo só.",
+   "verdade": {
+    "alvo": "EncryptedString.decrypt (polar/kit/encryption.py:208)"
+   },
+   "certeza": "alta",
+   "justificativa": "refresh_token_encrypted é Mapped[EncryptedString | None] (polar/models/user.py:84), com o None tirado antes (:122); decrypt só em polar/kit/encryption.py:208. O mypy concorda."
+  },
+  "PL-077": {
+   "chamada": "`self.meta.get(…)`: o método `get`.",
+   "receptor": "`self.meta`, em `User.signup_attribution` (`polar/models/user.py:272`); o campo é `meta: Mapped[dict[str, Any]] = mapped_column(JSONB, …)` (`:248`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `dict.get` e discorda do Librarian; o fonte dá razão ao mypy.",
+   "pergunta": "o receptor é um dicionário? Sim: um JSONB mapeado como `dict`. O `get` é o do `dict`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "builtins: dict.get"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é um dict (um JSONB mapeado como dict.); dict.get é do Python. Nenhuma das 5 candidatas get do projeto roda."
+  },
+  "PL-079": {
+   "chamada": "`self.properties.get(…)`: o método `get`.",
+   "receptor": "`self.properties`, em `CustomFieldDate.get_field_definition` (`polar/models/custom_field.py:216`); o campo é `Mapped[CustomFieldDateProperties]` (`:207`), um `TypedDict` (`:77`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `Mapping.get` (o `TypedDict`), de fora, e discorda do Librarian.",
+   "pergunta": "o receptor é um dicionário? Sim: um `TypedDict` sobre JSONB é um `dict` em tempo de execução. O `get` é o do `dict`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "builtins: dict.get"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é um dict (um TypedDict sobre JSONB é um dict em tempo de execução.); dict.get é do Python. Nenhuma das 5 candidatas get do projeto roda."
+  },
+  "PL-093": {
+   "chamada": "`self.properties.get(…)`: o método `get`.",
+   "receptor": "`self.properties`, em `CustomFieldNumber.get_field_definition` (`polar/models/custom_field.py:190`); o campo é `Mapped[CustomFieldNumberProperties]` (`:181`), um `TypedDict` (`:73`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `Mapping.get` (o `TypedDict`), de fora, e discorda do Librarian.",
+   "pergunta": "o receptor é um dicionário? Sim: um `TypedDict` sobre JSONB é um `dict` em tempo de execução. O `get` é o do `dict`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "builtins: dict.get"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é um dict (um TypedDict sobre JSONB é um dict em tempo de execução.); dict.get é do Python. Nenhuma das 5 candidatas get do projeto roda."
+  },
+  "PL-081": {
+   "chamada": "`event.get(…)`: o método `get`.",
+   "receptor": "o parâmetro `event: dict[str, Any]` de `handler` (`polar/worker/aws_lambda.py:48`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `dict.get` e discorda do Librarian.",
+   "pergunta": "o receptor é um dicionário? Sim: anotado `dict[str, Any]`. O `get` é o do `dict`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "builtins: dict.get"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é um dict (anotado dict[str, Any].); dict.get é do Python. Nenhuma das 5 candidatas get do projeto roda."
+  },
+  "PL-083": {
+   "chamada": "`self.feature_settings.get(…)`: o método `get`.",
+   "receptor": "`self.feature_settings`, em `Organization.is_dispute_auto_accept_enabled` (`polar/models/organization.py:806`); o campo é `Mapped[dict[str, Any]]` (`:797`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `dict.get` e discorda do Librarian.",
+   "pergunta": "o receptor é um dicionário? Sim: um JSONB mapeado como `dict`. O `get` é o do `dict`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "builtins: dict.get"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é um dict (um JSONB mapeado como dict.); dict.get é do Python. Nenhuma das 5 candidatas get do projeto roda."
+  },
+  "PL-085": {
+   "chamada": "`self.order.organization.feature_settings.get(…)`: o método `get`.",
+   "receptor": "a cadeia `self.order.organization.feature_settings`, em `Dispute.merchant_evidence_due_by` (`polar/models/dispute.py:178`); o último campo é `Organization.feature_settings: Mapped[dict[str, Any]]` (`polar/models/organization.py:797`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `dict.get` e discorda do Librarian.",
+   "pergunta": "o receptor é um dicionário? Sim: o último elo é o `dict` de `Organization.feature_settings`. O `get` é o do `dict`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "builtins: dict.get"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é um dict (o último elo é o dict de Organization.feature_settings.); dict.get é do Python. Nenhuma das 5 candidatas get do projeto roda."
+  },
+  "PL-090": {
+   "chamada": "`self.source_credentials.get(…)`: o método `get`.",
+   "receptor": "`self.source_credentials`, em `MerchantMigration.source` (`polar/models/merchant_migration.py:174`); o campo é `Mapped[dict[str, Any]]` (`:103`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `dict.get` e discorda do Librarian.",
+   "pergunta": "o receptor é um dicionário? Sim: um JSONB mapeado como `dict`. O `get` é o do `dict`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "builtins: dict.get"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é um dict (um JSONB mapeado como dict.); dict.get é do Python. Nenhuma das 5 candidatas get do projeto roda."
+  },
+  "PL-094": {
+   "chamada": "`self._oauth_accounts.get(…)`: o método `get`.",
+   "receptor": "`self._oauth_accounts`, em `Member.get_oauth_account` (`polar/models/member.py:93`); o campo é `Mapped[dict[str, dict[str, Any]]]` (`:85`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `dict.get` e discorda do Librarian.",
+   "pergunta": "o receptor é um dicionário? Sim: um JSONB mapeado como `dict`. O `get` é o do `dict`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "builtins: dict.get"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é um dict (um JSONB mapeado como dict.); dict.get é do Python. Nenhuma das 5 candidatas get do projeto roda."
+  },
+  "PL-076": {
+   "chamada": "`data.get(…)`: o método `get`.",
+   "receptor": "`data = json.loads(body)` (`polar/worker/_sqs.py:193`), em `parse_envelope`, com `import json` (`:2`); a linha de antes já lê `data[\"actor\"]` [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "Sem alvo (`any`: o `json.loads` devolve `Any`); decide o fonte.",
+   "pergunta": "o receptor é um dicionário? Sim: o `json.loads` do corpo de um envelope (um objeto JSON) devolve um `dict`. O `get` é o do `dict`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "builtins: dict.get"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é um dict (o json.loads do corpo de um envelope (um objeto JSON) devolve um dict.); dict.get é do Python. Nenhuma das 5 candidatas get do projeto roda."
+  },
+  "PL-087": {
+   "chamada": "`response.get(…)`: o método `get`.",
+   "receptor": "`response = await asyncio.to_thread(client.receive_message, …)` (`polar/worker/sqs.py:45-50`), em `_poll_loop`: a resposta do `receive_message` do cliente SQS do boto3 [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `Mapping.get` (o `TypedDict` do stub do boto3), de fora, e discorda do Librarian.",
+   "pergunta": "o receptor é um dicionário? Sim: a resposta do boto3 é um `dict` (o mypy a lê como um `TypedDict`). O `get` é o do `dict`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "builtins: dict.get"
+   },
+   "certeza": "alta",
+   "justificativa": "O receptor é um dict (a resposta do boto3 é um dict (o mypy a lê como um TypedDict).); dict.get é do Python. Nenhuma das 5 candidatas get do projeto roda."
+  },
+  "PL-088": {
+   "chamada": "`client.get(…)`: o método `get` do cliente HTTP do teste.",
+   "receptor": "o parâmetro `client: AsyncClient` (`tests/subscription/test_endpoints.py:185`, em `TestListSubscriptions.test_external_product_id`), com `from httpx2 import AsyncClient` (`:7`) [verificado]. O objeto real vem do fixture `client` (`tests/fixtures/base.py:62`), que cria um `IsolatedSessionTestClient` (`:81`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `httpx2._client.AsyncClient.get`, de fora, e discorda do Librarian; o fonte dá razão ao mypy.",
+   "pergunta": "alguma subclasse do projeto sobrescreve o `get`? Não: o objeto é um `IsolatedSessionTestClient`, que só sobrescreve o `request`; o `get` é o do `httpx2`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "httpx2: AsyncClient.get"
+   },
+   "certeza": "alta",
+   "justificativa": "client: AsyncClient, de `from httpx2 import AsyncClient` (tests/subscription/test_endpoints.py:7); o objeto é um IsolatedSessionTestClient (tests/fixtures/base.py:16, criado em :81), subclasse do projeto que sobrescreve request (:34) e não get; roda o get do httpx2. Nenhuma das 5 candidatas get do projeto roda. O mypy concorda.",
+   "classe": "`class IsolatedSessionTestClient(httpx2.AsyncClient)` (`tests/fixtures/base.py:16`), uma subclasse do projeto. Ela define só o `__init__` (`:27`) e o `request` (`:34`), não o `get`: roda o `get` do `httpx2` [verificado]."
+  },
+  "PL-091": {
+   "chamada": "`client.get(…)`: o método `get` do cliente HTTP do teste.",
+   "receptor": "o parâmetro `client: AsyncClient` (`tests/order/test_endpoints.py:88`, em `TestListOrders.test_fixed_discount`), com `from httpx2 import AsyncClient` (`:6`) [verificado]. O objeto real vem do fixture `client` (`tests/fixtures/base.py:62`), que cria um `IsolatedSessionTestClient` (`:81`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com as 5 candidatas `get` do projeto que um receptor pode alcançar (a API conta 5; o medidor, 7, com as 2 funções de endpoint, parada-2.md, seção 7).",
+   "mypy": "O mypy dá `httpx2._client.AsyncClient.get`, de fora, e discorda do Librarian; o fonte dá razão ao mypy.",
+   "pergunta": "alguma subclasse do projeto sobrescreve o `get`? Não: o objeto é um `IsolatedSessionTestClient`, que só sobrescreve o `request`; o `get` é o do `httpx2`, de fora. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade `externo`, a conta dá `candidatos_falsos` nos dois.",
+   "verdade": {
+    "externo": "httpx2: AsyncClient.get"
+   },
+   "certeza": "alta",
+   "justificativa": "client: AsyncClient, de `from httpx2 import AsyncClient` (tests/order/test_endpoints.py:6); o objeto é um IsolatedSessionTestClient (tests/fixtures/base.py:16, criado em :81), subclasse do projeto que sobrescreve request (:34) e não get; roda o get do httpx2. Nenhuma das 5 candidatas get do projeto roda. O mypy concorda.",
+   "classe": "`class IsolatedSessionTestClient(httpx2.AsyncClient)` (`tests/fixtures/base.py:16`), uma subclasse do projeto. Ela define só o `__init__` (`:27`) e o `request` (`:34`), não o `get`: roda o `get` do `httpx2` [verificado]."
+  },
+  "PL-080": {
+   "chamada": "`SQLAlchemyMiddleware.get()`: o método `get`, chamado pela classe, em `wallet_order`.",
+   "receptor": "a classe `SQLAlchemyMiddleware`, por `from polar.worker import SQLAlchemyMiddleware` (`polar/order/tasks.py:26`, no import entre parênteses aberto em `:24`), reexportada de `polar/worker/_sqlalchemy.py` (`polar/worker/__init__.py:30`) [verificado].",
+   "classe": "`class SQLAlchemyMiddleware(dramatiq.Middleware)` (`polar/worker/_sqlalchemy.py:101`); `get` é `@classmethod` (`:106`, o `def` em `:107`, `-> AsyncSession`). **O arquivo não é lido** pelo leitor de Python (o `except A, B:` da `:33`, RD-227): a classe e o método não estão no grafo, nem no recorte nem no inteiro. As 5 candidatas do Librarian são outros `get` do projeto [verificado].",
+   "mypy": "Sem alvo (\"variável\", o `@classmethod`); decide o fonte.",
+   "pergunta": "qual corpo roda? O `SQLAlchemyMiddleware.get` do projeto, num arquivo que o Librarian não lê. Das 47 (G1): no inteiro, lacuna acima do limite. **Com a verdade no projeto, a conta dá `candidatos_falsos` no recorte (a tracejada não tem a verdade) e `ambigua` no inteiro (a lacuna acima do limite com verdade no projeto, `tools/precisao/portao.js:74`): pela RD-226, é artefato do recorte.** A previsão da documentação 5f (`docs/reports/documentacao-5f/parada-1.md:65`, \"`candidatos_falsos` nos dois\") não valia para essa verdade.",
+   "verdade": {
+    "alvo": "SQLAlchemyMiddleware.get (polar/worker/_sqlalchemy.py:106)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import SQLAlchemyMiddleware` (polar/order/tasks.py:26), reexportado de polar/worker/_sqlalchemy.py; o classmethod get em :106-107. O arquivo não é lido (RD-227), e o alvo não está no grafo. O mypy não dá alvo (classmethod)."
+  },
+  "PL-084": {
+   "chamada": "`SQLAlchemyMiddleware.get()`: o método `get`, chamado pela classe, em `scan_grace_expired_revocations`.",
+   "receptor": "a classe `SQLAlchemyMiddleware`, por `from polar.worker import SQLAlchemyMiddleware` (`polar/subscription/tasks.py:19`, no import entre parênteses aberto em `:16`), reexportada de `polar/worker/_sqlalchemy.py` (`polar/worker/__init__.py:30`) [verificado].",
+   "classe": "`class SQLAlchemyMiddleware(dramatiq.Middleware)` (`polar/worker/_sqlalchemy.py:101`); `get` é `@classmethod` (`:106`, o `def` em `:107`, `-> AsyncSession`). **O arquivo não é lido** pelo leitor de Python (o `except A, B:` da `:33`, RD-227): a classe e o método não estão no grafo, nem no recorte nem no inteiro. As 5 candidatas do Librarian são outros `get` do projeto [verificado].",
+   "mypy": "Sem alvo (\"variável\", o `@classmethod`); decide o fonte.",
+   "pergunta": "qual corpo roda? O `SQLAlchemyMiddleware.get` do projeto, num arquivo que o Librarian não lê. Das 47 (G1): no inteiro, lacuna acima do limite. **Com a verdade no projeto, a conta dá `candidatos_falsos` no recorte (a tracejada não tem a verdade) e `ambigua` no inteiro (a lacuna acima do limite com verdade no projeto, `tools/precisao/portao.js:74`): pela RD-226, é artefato do recorte.** A previsão da documentação 5f (`docs/reports/documentacao-5f/parada-1.md:65`, \"`candidatos_falsos` nos dois\") não valia para essa verdade.",
+   "verdade": {
+    "alvo": "SQLAlchemyMiddleware.get (polar/worker/_sqlalchemy.py:106)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import SQLAlchemyMiddleware` (polar/subscription/tasks.py:19), reexportado de polar/worker/_sqlalchemy.py; o classmethod get em :106-107. O arquivo não é lido (RD-227), e o alvo não está no grafo. O mypy não dá alvo (classmethod)."
+  },
+  "PL-092": {
+   "chamada": "`SQLAlchemyMiddleware.get()`: o método `get`, chamado pela classe, em `process_stale_payment_lock`.",
+   "receptor": "a classe `SQLAlchemyMiddleware`, por `from polar.worker import SQLAlchemyMiddleware` (`polar/order/tasks.py:26`, no import entre parênteses aberto em `:24`), reexportada de `polar/worker/_sqlalchemy.py` (`polar/worker/__init__.py:30`) [verificado].",
+   "classe": "`class SQLAlchemyMiddleware(dramatiq.Middleware)` (`polar/worker/_sqlalchemy.py:101`); `get` é `@classmethod` (`:106`, o `def` em `:107`, `-> AsyncSession`). **O arquivo não é lido** pelo leitor de Python (o `except A, B:` da `:33`, RD-227): a classe e o método não estão no grafo, nem no recorte nem no inteiro. As 5 candidatas do Librarian são outros `get` do projeto [verificado].",
+   "mypy": "Sem alvo (\"variável\", o `@classmethod`); decide o fonte.",
+   "pergunta": "qual corpo roda? O `SQLAlchemyMiddleware.get` do projeto, num arquivo que o Librarian não lê. Das 47 (G1): no inteiro, lacuna acima do limite. **Com a verdade no projeto, a conta dá `candidatos_falsos` no recorte (a tracejada não tem a verdade) e `ambigua` no inteiro (a lacuna acima do limite com verdade no projeto, `tools/precisao/portao.js:74`): pela RD-226, é artefato do recorte.** A previsão da documentação 5f (`docs/reports/documentacao-5f/parada-1.md:65`, \"`candidatos_falsos` nos dois\") não valia para essa verdade.",
+   "verdade": {
+    "alvo": "SQLAlchemyMiddleware.get (polar/worker/_sqlalchemy.py:106)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.worker import SQLAlchemyMiddleware` (polar/order/tasks.py:26), reexportado de polar/worker/_sqlalchemy.py; o classmethod get em :106-107. O arquivo não é lido (RD-227), e o alvo não está no grafo. O mypy não dá alvo (classmethod)."
+  },
+  "PL-078": {
+   "chamada": "`self.get_one_or_none(statement)` (o exemplo da documentação 5f, seção 8.2).",
+   "receptor": "`self`, anotado `self: RepositorySoftDeletionProtocol[MODEL_DELETED_AT_ID]` (`polar/kit/repository/base.py:344`), em `RepositorySoftDeletionIDMixin.get_by_id` (`:343`; a classe em `:318`) [verificado].",
+   "classe": "O mixin não define `get_one_or_none`. Os dois `def get_one_or_none` do `server/` são o do protocolo `RepositoryProtocol` (`:88`, só a assinatura, `...`) e o de `RepositoryBase` (`:123`). O mixin entra em classes que herdam também de `RepositoryBase` (ex.: `SubscriptionRepository`, `polar/subscription/repository.py:104-109`), e nenhuma o sobrescreve: roda o de `RepositoryBase` [verificado]. Das 63 linhas com o mixin, uma é a definição (`:318`) e as outras 62 são classes que têm `RepositoryBase` nas bases [verificado].",
+   "mypy": "O mypy dá `RepositoryProtocol.get_one_or_none` (o protocolo, `:88`), e o Librarian `RepositoryBase.get_one_or_none` (`:123`): discordam. O corpo que roda é o da classe, não o do protocolo.",
+   "pergunta": "o corpo que roda é o do protocolo ou o da classe? O da classe: o protocolo só declara a assinatura.",
+   "verdade": {
+    "alvo": "RepositoryBase.get_one_or_none (polar/kit/repository/base.py:123)"
+   },
+   "certeza": "alta",
+   "justificativa": "self é anotado com o protocolo (polar/kit/repository/base.py:344), mas o objeto é um repositório que herda de RepositoryBase, cujo get_one_or_none (:123) é o único corpo; o do protocolo (:88) é só a assinatura. O mypy dá o protocolo."
+  },
+  "PL-082": {
+   "chamada": "`self.set_metadata()`.",
+   "receptor": "`self`, em `InvoiceGenerator.generate` (`polar/invoice/generator.py:657`; a classe em `:285`) [verificado].",
+   "classe": "`set_metadata` existe em `InvoiceGenerator` (`:871`), `CreditNoteGenerator(InvoiceGenerator)` (`polar/credit_note/generator.py:136`, o método em `:137`) e `ReceiptGenerator(InvoiceGenerator)` (`polar/receipt/generator.py:173`, o método em `:286`). As duas subclasses não sobrescrevem `generate`: um `CreditNoteGenerator` ou um `ReceiptGenerator` roda esta linha com o próprio `set_metadata`. Não há outras subclasses de `InvoiceGenerator` no `server/` [verificado].",
+   "mypy": "O mypy dá `InvoiceGenerator.set_metadata` (o tipo estático) e não vê o despacho; o Librarian dá as 3 (`DISPATCH_BODIES`).",
+   "pergunta": "alguma subclasse sobrescreve? Sim, duas, e herdam o `generate`: os 3 corpos podem rodar (pergunta 5). É uma das 3 linhas da RD-209 (`:658`), que já saem tracejadas.",
+   "verdade": {
+    "ambigua": [
+     "InvoiceGenerator.set_metadata (polar/invoice/generator.py:871)",
+     "CreditNoteGenerator.set_metadata (polar/credit_note/generator.py:137)",
+     "ReceiptGenerator.set_metadata (polar/receipt/generator.py:286)"
+    ],
+    "observacao": "despacho polimórfico: as duas subclasses sobrescrevem set_metadata e herdam generate"
+   },
+   "certeza": "alta",
+   "justificativa": "self em InvoiceGenerator.generate (polar/invoice/generator.py:657); CreditNoteGenerator e ReceiptGenerator sobrescrevem set_metadata e herdam generate, então os 3 corpos podem rodar. O mypy dá só o tipo estático."
+  },
+  "PL-086": {
+   "chamada": "`comparisons[meter_id].to_dict()`.",
+   "receptor": "`comparisons: dict[uuid.UUID, Comparison] = {}` (`polar/billing_entry/service.py:182`), em `BillingEntryService._create_order_items` [verificado].",
+   "classe": "`class Comparison` (dataclass, `polar/billing_entry/comparison.py:73-74`), sem subclasses no `server/`; `to_dict` em `:91`. As outras candidatas, `Quantities.to_dict` (`:42`) e `Address.to_dict` (`polar/kit/address.py:273`), são de outras classes [verificado].",
+   "pergunta": "qual é o tipo do valor do dicionário? `Comparison`; há um corpo só.",
+   "verdade": {
+    "alvo": "Comparison.to_dict (polar/billing_entry/comparison.py:91)"
+   },
+   "certeza": "alta",
+   "justificativa": "comparisons: dict[uuid.UUID, Comparison] (polar/billing_entry/service.py:182); Comparison.to_dict em polar/billing_entry/comparison.py:91, sem subclasses. O mypy concorda."
+  },
+  "PL-089": {
+   "chamada": "`token.encode(\"ascii\")`.",
+   "receptor": "o parâmetro `token: str` de `_digest` (`polar/kit/crypto.py:35`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada com `JSONEncoder.encode (polar/worker/_encoder.py:18)`, o único método `encode` do projeto (há também a função `encode` em `polar/kit/jwt.py:49`, no nível do módulo); o objeto é uma `str` [verificado].",
+   "mypy": "O mypy dá `str.encode` e discorda do Librarian; o fonte dá razão ao mypy.",
+   "pergunta": "o receptor é uma `str`? Sim: o `encode` é de fora.",
+   "verdade": {
+    "externo": "builtins: str.encode"
+   },
+   "certeza": "alta",
+   "justificativa": "token: str (polar/kit/crypto.py:35); str.encode é do Python. A candidata JSONEncoder.encode não roda. O mypy concorda."
+  },
+  "PL-095": {
+   "chamada": "`price.calculate_amount(units)` (o exemplo 2 da documentação 5f, seção 8.3).",
+   "receptor": "o parâmetro `price: ProductPrice` de `OrderItem.from_price` (`polar/models/order_item.py:90`), estreitado por `elif isinstance(price, ProductPriceUnit):` (`:104`) [verificado].",
+   "classe": "`class ProductPriceUnit(TieredPrice, ProductPrice)` (`polar/models/product_price.py:452`), com `calculate_amount` em `:488`; nenhuma subclasse de `ProductPriceUnit` no `server/`. A outra candidata, `ProductPriceSeatUnit.calculate_amount` (`:432`), é de uma classe irmã (`:405`), que o `isinstance` exclui [verificado].",
+   "mypy": "O mypy dá `ProductPriceUnit.calculate_amount`, pelo estreitamento; o Librarian não lê o `isinstance` e dá as duas.",
+   "pergunta": "depois do `isinstance`, qual corpo roda? O de `ProductPriceUnit` (pergunta 3).",
+   "verdade": {
+    "alvo": "ProductPriceUnit.calculate_amount (polar/models/product_price.py:488)"
+   },
+   "certeza": "alta",
+   "justificativa": "O isinstance de polar/models/order_item.py:104 estreita price para ProductPriceUnit (polar/models/product_price.py:452), cujo calculate_amount está em :488, sem subclasses. O mypy concorda."
+  }
+ }
+}

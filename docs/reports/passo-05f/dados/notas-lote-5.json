@@ -1,0 +1,453 @@
+{
+ "lote": 5,
+ "estratos": [
+  "E5",
+  "E9"
+ ],
+ "cabecalho": [
+  "**Sessão de validação do passo 5f, Parada 5** (15/12/2026; spec-05f, itens 1 a 3; RD-226, RD-231). O último lote. O fonte é o clone do Polar inteiro em `C:\\Users\\beatl\\librarian-gabaritos\\polar\\server\\` (`d15f7e7`, limpo). As respostas são as mesmas dos lotes anteriores: o recorte (run `20261210-054244`), o inteiro (run `20261210-060311`, o local do alvo pelo id), o mypy 2.4.1 (o registro do 5e) e a API (`api-201-v2.json`). Gerado por `dados/monta-lote.js` a partir de `dados/extrai.js` e `dados/notas-lote-5.json`.",
+  "",
+  "**E5** (25): as lacunas. **E9** (10): as cadeias (`a(…).b(…)`), em que a chamada é a do último método. Numa lacuna fora do limite, a conta dá `sem_candidato` com qualquer verdade (`tools/precisao/portao.js:74`): a verdade aqui serve à fixture e aos artefatos.",
+  "",
+  "**A linha do alvo** é a que o portão mostra (`show`, `tools/precisao/portao.js:28`): a do `start_line` da declaração."
+ ],
+ "chamadas": {
+  "PL-096": {
+   "chamada": "`enqueue_job_mock.assert_any_call(…)`: o método `assert_any_call`.",
+   "receptor": "o parâmetro `enqueue_job_mock: MagicMock` (`tests/subscription/test_service.py:2806`), do fixture de `:272`, que devolve `mocker.patch(\"polar.subscription.service.enqueue_job\")` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "unittest.mock: NonCallableMock.assert_any_call"
+   },
+   "certeza": "alta",
+   "justificativa": "enqueue_job_mock é um MagicMock (tests/subscription/test_service.py:2806, fixture em :272); assert_any_call é do unittest.mock. O mypy concorda."
+  },
+  "PL-099": {
+   "chamada": "`enqueue_job_mock.assert_has_calls(…)`: o método `assert_has_calls`.",
+   "receptor": "`enqueue_job_mock = mocker.patch(\"polar.subscription.service.enqueue_job\")` (`tests/subscription/test_service.py:5665`), um mock do `unittest.mock` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "unittest.mock: NonCallableMock.assert_has_calls"
+   },
+   "certeza": "alta",
+   "justificativa": "enqueue_job_mock vem de mocker.patch (tests/subscription/test_service.py:5665); assert_has_calls é do unittest.mock. O mypy concorda."
+  },
+  "PL-116": {
+   "chamada": "`send_webhook_mock.assert_any_await(…)`: o método `assert_any_await`.",
+   "receptor": "`send_webhook_mock = mocker.patch.object(order_service, \"send_webhook\")` (`tests/order/test_service.py:2923`); o método trocado é `async`, e o mock é um `AsyncMock` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "unittest.mock: AsyncMockMixin.assert_any_await"
+   },
+   "certeza": "alta",
+   "justificativa": "send_webhook_mock vem de mocker.patch.object (tests/order/test_service.py:2923); assert_any_await é do unittest.mock. O mypy concorda."
+  },
+  "PL-097": {
+   "chamada": "`raw.startswith(\"{\")`: o método `startswith`.",
+   "receptor": "`raw = value.strip()` (`polar/kit/jwk.py:25`), com `value: str` (`:23`) [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "builtins: str.startswith"
+   },
+   "certeza": "alta",
+   "justificativa": "raw é uma str (polar/kit/jwk.py:23, :25); str.startswith é do Python. O mypy concorda."
+  },
+  "PL-115": {
+   "chamada": "`value.strip()`: o método `strip`.",
+   "receptor": "o parâmetro `value: str` de `load_jwks` (`polar/kit/jwk.py:23`) [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "builtins: str.strip"
+   },
+   "certeza": "alta",
+   "justificativa": "value: str (polar/kit/jwk.py:23); str.strip é do Python. O mypy concorda."
+  },
+  "PL-113": {
+   "chamada": "`message.options.pop(…)`: o método `pop`.",
+   "receptor": "`message.options`, com `message: dramatiq.MessageProxy` (`polar/worker/_metrics.py:52`): o `options` da mensagem do dramatiq, um `dict` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "builtins: dict.pop"
+   },
+   "certeza": "alta",
+   "justificativa": "message é uma mensagem do dramatiq (polar/worker/_metrics.py:52), e options é um dict; dict.pop é do Python. O mypy concorda."
+  },
+  "PL-101": {
+   "chamada": "`response.json()`: o método `json`.",
+   "receptor": "`response = await client.get(…)` (`tests/subscription/test_endpoints.py:2728`), a resposta do cliente HTTP do teste. O `client` é um `IsolatedSessionTestClient` (`tests/fixtures/base.py:16`), cujo `request` (`:34-38`) devolve o `httpx2.Response` do `super().request(…)` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "httpx2: Response.json"
+   },
+   "certeza": "alta",
+   "justificativa": "response é um httpx2.Response, devolvido pelo request do IsolatedSessionTestClient (tests/fixtures/base.py:34-38) (tests/subscription/test_endpoints.py:2728); json é do httpx2. O mypy concorda."
+  },
+  "PL-102": {
+   "chamada": "`response.json()`: o método `json`.",
+   "receptor": "`response = await client.post(…)` (`tests/subscription/test_endpoints.py:644`), a resposta do cliente HTTP do teste. O `client` é um `IsolatedSessionTestClient` (`tests/fixtures/base.py:16`), cujo `request` (`:34-38`) devolve o `httpx2.Response` do `super().request(…)` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "httpx2: Response.json"
+   },
+   "certeza": "alta",
+   "justificativa": "response é um httpx2.Response, devolvido pelo request do IsolatedSessionTestClient (tests/fixtures/base.py:34-38) (tests/subscription/test_endpoints.py:644); json é do httpx2. O mypy concorda."
+  },
+  "PL-120": {
+   "chamada": "`response.json()`: o método `json`.",
+   "receptor": "`response = await client.post(…)` (`tests/order/test_endpoints.py:1169`), a resposta do cliente HTTP do teste. O `client` é um `IsolatedSessionTestClient` (`tests/fixtures/base.py:16`), cujo `request` (`:34-38`) devolve o `httpx2.Response` do `super().request(…)` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "httpx2: Response.json"
+   },
+   "certeza": "alta",
+   "justificativa": "response é um httpx2.Response, devolvido pelo request do IsolatedSessionTestClient (tests/fixtures/base.py:34-38) (tests/order/test_endpoints.py:1169); json é do httpx2. O mypy concorda."
+  },
+  "PL-098": {
+   "chamada": "`result.scalars().unique().all()`: o último método da cadeia, `all` (o `scalars` e o `unique` são outras chamadas).",
+   "receptor": "`result = await self.session.execute(statement)` (`polar/subscription/repository.py:1187`); o `.scalars().unique()` dá um `ScalarResult` do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: ScalarResult.all"
+   },
+   "certeza": "alta",
+   "justificativa": "result vem de session.execute (polar/subscription/repository.py:1187), e .scalars().unique() dá um ScalarResult; all é do SQLAlchemy. O mypy concorda."
+  },
+  "PL-104": {
+   "chamada": "`result.scalars().all()`: o último método da cadeia, `all`.",
+   "receptor": "`result = await session.execute(…)` (`tests/billing_entry/test_repository_benchmark.py:463`); o `.scalars()` dá um `ScalarResult` do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: ScalarResult.all"
+   },
+   "certeza": "alta",
+   "justificativa": "result vem de session.execute (tests/billing_entry/test_repository_benchmark.py:463); .scalars().all() é do SQLAlchemy. O mypy concorda."
+  },
+  "PL-114": {
+   "chamada": "`(await self.session.scalars(statement)).all()`: o último método, `all`.",
+   "receptor": "`await self.session.scalars(statement)`: o `self.session` é o `AsyncSession` do `RepositoryBase` (`polar/kit/repository/base.py:116-117`), e o `scalars` devolve um `ScalarResult` do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: ScalarResult.all"
+   },
+   "certeza": "alta",
+   "justificativa": "self.session é o AsyncSession (polar/kit/repository/base.py:116-117); (await …scalars(…)).all() é de um ScalarResult do SQLAlchemy. O mypy concorda."
+  },
+  "PL-103": {
+   "chamada": "`self.get_base_statement().where(…).options(*options)`: o último método da cadeia, `options` (o `get_base_statement` e o `where` são outras chamadas).",
+   "receptor": "o resultado de `self.get_base_statement().where(…)`; o `get_base_statement` do projeto devolve um `Select` do SQLAlchemy (`polar/kit/repository/base.py:261-269`), e o `where` devolve outro `Select` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "Sem alvo (\"variável\"); decide o fonte.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: Select.options"
+   },
+   "certeza": "alta",
+   "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:261-269), e .where(…) outro; options é do SQLAlchemy. O mypy não dá alvo."
+  },
+  "PL-108": {
+   "chamada": "`self.get_base_statement(…).where(…).options(*options)`: o último método da cadeia, `options`.",
+   "receptor": "o resultado de `self.get_base_statement(…).where(…)`; o `get_base_statement` devolve um `Select` do SQLAlchemy (o protocolo em `polar/kit/repository/base.py:251-253`, o corpo em `:261-269`) [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "Sem alvo (\"variável\"); decide o fonte.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: Select.options"
+   },
+   "certeza": "alta",
+   "justificativa": "get_base_statement devolve um Select (polar/kit/repository/base.py:251-253 e :261-269), e .where(…) outro; options é do SQLAlchemy. O mypy não dá alvo."
+  },
+  "PL-105": {
+   "chamada": "`select(func.count()).select_from(BillingEntry)`: o método `select_from`.",
+   "receptor": "`select(func.count())`, com `from sqlalchemy import select` (`tests/subscription/test_endpoints_change_preview.py:5`): um `Select` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "Sem alvo (\"variável\"); decide o fonte.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: Select.select_from"
+   },
+   "certeza": "alta",
+   "justificativa": "select vem do sqlalchemy (tests/subscription/test_endpoints_change_preview.py:5); select_from é do Select do SQLAlchemy. O mypy não dá alvo."
+  },
+  "PL-106": {
+   "chamada": "`sql.update(self.model).where(…)`: o método `where` (o `sql.update` e o `.values(…)` que vem depois são outras chamadas).",
+   "receptor": "`sql.update(self.model)`; o `sql` vem de `.db.postgres` (`polar/kit/services.py:11`), que o reexporta de `polar/kit/extensions/sqlalchemy/sql.py` (`polar/kit/db/postgres.py:16`), e esse módulo do projeto só repassa o `update` do `sqlalchemy.sql` (`polar/kit/extensions/sqlalchemy/sql.py:2`): um `Update` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "Sem alvo (\"variável\"); decide o fonte.",
+   "pergunta": "o módulo `sql` é do projeto; o método também? Não: ele só repassa o `update` do SQLAlchemy, e o `where` é do `Update`.",
+   "verdade": {
+    "externo": "sqlalchemy: Update.where"
+   },
+   "certeza": "alta",
+   "justificativa": "sql.update é o update do sqlalchemy.sql, repassado por polar/kit/extensions/sqlalchemy/sql.py:2; where é do Update do SQLAlchemy. O mypy não dá alvo."
+  },
+  "PL-100": {
+   "chamada": "Nome simples `save_fixture(…)`: o valor do parâmetro é chamado.",
+   "receptor": "o parâmetro `save_fixture: SaveFixture` (`tests/order/test_service.py:4371`), com o tipo em `tests/fixtures/database.py:194`, um `Callable`. O pytest o preenche com o fixture `save_fixture` (`:205-207`), que devolve `save_fixture_factory(session)`, e essa função devolve a função interna `_save_fixture` (`:198`, devolvida em `:202`). Nenhum `conftest.py` de `tests/order` ou de `tests/subscription` o redefine: os outros `save_fixture` são de `tests/oauth2` e de `benchmarks/conftest.py:121`, que não alcançam este teste [verificado].",
+   "fonte": "O Librarian dá lacuna: um parâmetro chamado não aponta para nenhuma declaração. O arquivo do alvo está fora do recorte, mas no inteiro, onde ele está, a resposta é a mesma: não é artefato.",
+   "mypy": "Sem alvo (\"variável\"); decide o fonte.",
+   "pergunta": "que corpo roda? A função interna `_save_fixture`: o fixture devolve a função, e a chamada a executa. Não é o fixture `save_fixture` (`:206`), que o pytest já chamou antes.",
+   "verdade": {
+    "alvo": "save_fixture_factory._save_fixture (tests/fixtures/database.py:198)"
+   },
+   "certeza": "alta",
+   "justificativa": "save_fixture é o valor do fixture (tests/fixtures/database.py:206), que devolve save_fixture_factory(session); a chamada roda a função interna _save_fixture (:198). O mypy não dá alvo (um Callable)."
+  },
+  "PL-107": {
+   "chamada": "Nome simples `save_fixture(…)`: o valor do parâmetro é chamado.",
+   "receptor": "o parâmetro `save_fixture: SaveFixture` (`tests/subscription/test_tasks.py:687`), com o tipo em `tests/fixtures/database.py:194`, um `Callable`. O pytest o preenche com o fixture `save_fixture` (`:205-207`), que devolve `save_fixture_factory(session)`, e essa função devolve a função interna `_save_fixture` (`:198`, devolvida em `:202`). Nenhum `conftest.py` de `tests/order` ou de `tests/subscription` o redefine: os outros `save_fixture` são de `tests/oauth2` e de `benchmarks/conftest.py:121`, que não alcançam este teste [verificado].",
+   "fonte": "O Librarian dá lacuna: um parâmetro chamado não aponta para nenhuma declaração. O arquivo do alvo está fora do recorte, mas no inteiro, onde ele está, a resposta é a mesma: não é artefato.",
+   "mypy": "Sem alvo (\"variável\"); decide o fonte.",
+   "pergunta": "que corpo roda? A função interna `_save_fixture`: o fixture devolve a função, e a chamada a executa. Não é o fixture `save_fixture` (`:206`), que o pytest já chamou antes.",
+   "verdade": {
+    "alvo": "save_fixture_factory._save_fixture (tests/fixtures/database.py:198)"
+   },
+   "certeza": "alta",
+   "justificativa": "save_fixture é o valor do fixture (tests/fixtures/database.py:206), que devolve save_fixture_factory(session); a chamada roda a função interna _save_fixture (:198). O mypy não dá alvo (um Callable)."
+  },
+  "PL-117": {
+   "chamada": "Nome simples `cls(…)`: cria um objeto da classe recebida.",
+   "receptor": "`cls`, o primeiro parâmetro do `@classmethod` `BillingEntry.from_metered_event` (`polar/models/billing_entry.py:144-146`), que devolve `Self` [verificado].",
+   "classe": "`class BillingEntry(RecordModel)` (`polar/models/billing_entry.py:39`), sem subclasses no `server/`: `cls` só pode ser `BillingEntry`. Nem ela nem `Model` (`polar/kit/db/models/base.py:39`) define `__init__`; o construtor é o do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: não liga o `cls` à classe em volta.",
+   "mypy": "Sem alvo (\"variável\"); decide o fonte.",
+   "pergunta": "que classe é criada? `BillingEntry`. Pela convenção das criações de objeto (DEC-39), o alvo é a classe, com a relação `instancia`, como no lote 1, mesmo sem `__init__` próprio.",
+   "verdade": {
+    "alvo": "BillingEntry (polar/models/billing_entry.py:39)",
+    "relacao": "instancia"
+   },
+   "certeza": "alta",
+   "justificativa": "cls no classmethod from_metered_event (polar/models/billing_entry.py:144-146) é BillingEntry (:39), sem subclasses; a chamada cria um objeto dela. O mypy não dá alvo."
+  },
+  "PL-118": {
+   "chamada": "`self.set_text_color(…)`: o método `set_text_color`.",
+   "receptor": "`self`, em `InvoiceGenerator._render_page_footer` (`polar/invoice/generator.py:624`) [verificado].",
+   "classe": "`class InvoiceGenerator(FPDF)` (`polar/invoice/generator.py:285`), com `from fpdf import FPDF` (`:15`). Nem ela nem as subclasses `CreditNoteGenerator` e `ReceiptGenerator` definem `set_text_color`; não há nenhum no `server/` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "alguma classe do projeto sobrescreve? Não: roda o do `FPDF`, de fora.",
+   "verdade": {
+    "externo": "fpdf: FPDF.set_text_color"
+   },
+   "certeza": "alta",
+   "justificativa": "InvoiceGenerator herda de FPDF (polar/invoice/generator.py:285, import em :15); set_text_color é do fpdf, e nenhuma classe do projeto o define. O mypy concorda."
+  },
+  "PL-119": {
+   "chamada": "`AddressInput.model_validate(…)`: o método `model_validate`, chamado pela classe.",
+   "receptor": "a classe `AddressInput`, por `from polar.kit.address import AddressInput` (`tests/order/test_service.py:51`) [verificado].",
+   "classe": "`class AddressInput(Address)` (`polar/kit/address.py:350`), `class Address(BaseModel)` (`:242`). Não há nenhum `def model_validate` em `polar/`, `tests/` e `scripts/` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "Sem alvo (\"variável\"); decide o fonte.",
+   "pergunta": "alguma classe do projeto sobrescreve? Não: roda o do `BaseModel`, de fora.",
+   "verdade": {
+    "externo": "pydantic: BaseModel.model_validate"
+   },
+   "certeza": "alta",
+   "justificativa": "AddressInput (polar/kit/address.py:350) herda de Address e de BaseModel; model_validate é do pydantic, e o projeto não o sobrescreve. O mypy não dá alvo."
+  },
+  "PL-109": {
+   "chamada": "`server.run()`: o método `run`.",
+   "receptor": "`server = uvicorn.Server(config)` (`polar/worker/_health.py:223`), com `import uvicorn` (`:15`) [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora. Das 47 (G4): no inteiro há mais declarações `run` que o limite, e sai lacuna `ABOVE_CANDIDATE_LIMIT` (`tools/precisao/portao.js:74`). **Com a verdade de fora, a conta dá `sem_candidato` no recorte e `candidatos_falsos` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "externo": "uvicorn: Server.run"
+   },
+   "certeza": "alta",
+   "justificativa": "server é um uvicorn.Server (polar/worker/_health.py:223); run é do uvicorn. O mypy concorda."
+  },
+  "PL-110": {
+   "chamada": "`mocker.patch(\"…\")`: chama o atributo `patch` do `mocker`.",
+   "receptor": "`mocker: MockerFixture` (`tests/subscription/test_service.py:13063`), com `from pytest_mock import MockerFixture` (`:13`). No `pytest_mock`, `self.patch` é um objeto `_Patcher`, e a chamada roda o `__call__` dele (`pytest_mock/plugin.py:119`, `:289` e `:435-487`, no `venv-polar`) [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "Sem alvo (\"variável\"); decide o fonte.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora. Das 47 (G2b): no inteiro aparece um homônimo errado, `FileService.patch` (`polar/file/service.py:91`), e sai tracejada. **Com a verdade de fora, a conta dá `sem_candidato` no recorte e `candidatos_falsos` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "externo": "pytest_mock: MockerFixture._Patcher.__call__"
+   },
+   "certeza": "alta",
+   "justificativa": "mocker é um MockerFixture do pytest_mock (tests/subscription/test_service.py:13063, :13); mocker.patch(…) roda o __call__ do _Patcher, de fora. O mypy não dá alvo (um atributo)."
+  },
+  "PL-112": {
+   "chamada": "`_httpx.aclose()`: o método `aclose`.",
+   "receptor": "a variável do módulo `_httpx: httpx2.AsyncClient | None` (`polar/worker/_httpx.py:13`), com o `None` tirado em `:18`; o objeto é criado em `:27`, direto do `httpx2` [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora. Das 47 (G2b): no inteiro aparece um homônimo errado, `SlackClient.aclose` (`polar/integrations/slack/client.py:221`), e sai tracejada. **Com a verdade de fora, a conta dá `sem_candidato` no recorte e `candidatos_falsos` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "externo": "httpx2: AsyncClient.aclose"
+   },
+   "certeza": "alta",
+   "justificativa": "_httpx é um httpx2.AsyncClient (polar/worker/_httpx.py:13, criado em :27); aclose é do httpx2. O mypy concorda."
+  },
+  "PL-176": {
+   "chamada": "`Path(__file__).resolve()`: o método `resolve` (o `Path(…)` é outra chamada).",
+   "receptor": "`Path(__file__)`, com `from pathlib import Path` (`polar/invoice/_renderer_bootstrap.py:5`) [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora. Das 47 (G2b): no inteiro aparecem dois homônimos errados, `DisputeCaseService.resolve` e `CatalogService.resolve`, e sai tracejada. **Com a verdade de fora, a conta dá `sem_candidato` no recorte e `candidatos_falsos` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "externo": "pathlib: Path.resolve"
+   },
+   "certeza": "alta",
+   "justificativa": "Path vem do pathlib (polar/invoice/_renderer_bootstrap.py:5); resolve é do Python. O mypy concorda."
+  },
+  "PL-111": {
+   "chamada": "`ReducerBucketRepository.from_session(session).get_window_totals(…)`: o último método da cadeia, `get_window_totals` (o `from_session` é outra chamada).",
+   "receptor": "`ReducerBucketRepository.from_session(session)`, com o import em `polar/billing_interval/service.py:27`; o `from_session` de `RepositoryBase` devolve `cls(session)` (`polar/kit/repository/base.py:243-245`), um `ReducerBucketRepository` [verificado].",
+   "classe": "`class ReducerBucketRepository(RepositoryBase[ReducerBucket])` (`polar/reducer/bucket_repository.py:257`), sem subclasses; `get_window_totals` em `:477`, o único do `server/`. O arquivo está fora do recorte: a resposta traz `module_not_analysed` `polar.reducer.bucket_repository` (RD-211) [verificado].",
+   "mypy": "O mypy dá o mesmo alvo, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "qual é a classe do objeto? `ReducerBucketRepository`; há um corpo só. Das 47 (G2a): o alvo não está no recorte. **Com essa verdade, a conta dá `sem_candidato` no recorte e `ambigua` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "ReducerBucketRepository.get_window_totals (polar/reducer/bucket_repository.py:477)"
+   },
+   "certeza": "alta",
+   "justificativa": "from_session devolve um ReducerBucketRepository (polar/billing_interval/service.py:27, :195); get_window_totals só existe em polar/reducer/bucket_repository.py:477, fora do recorte. O mypy concorda."
+  },
+  "PL-177": {
+   "chamada": "`selectinload(…).joinedload(…).joinedload(…)`: o último método da cadeia, `joinedload`.",
+   "receptor": "o resultado de `selectinload(…).joinedload(…)`, com `selectinload` importado de `sqlalchemy.orm` (`polar/order/repository.py:19`): uma opção de carga do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: orm.strategy_options._AbstractLoad.joinedload"
+   },
+   "certeza": "alta",
+   "justificativa": "selectinload vem do sqlalchemy (polar/order/repository.py:19); joinedload é da opção de carga do SQLAlchemy. O mypy concorda."
+  },
+  "PL-182": {
+   "chamada": "`selectinload(…).joinedload(…).joinedload(…)`: o último método da cadeia, `joinedload`.",
+   "receptor": "o resultado de `selectinload(…).joinedload(…)`, com `selectinload` importado de `sqlalchemy.orm` (`polar/order/repository.py:19`): uma opção de carga do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: orm.strategy_options._AbstractLoad.joinedload"
+   },
+   "certeza": "alta",
+   "justificativa": "selectinload vem do sqlalchemy (polar/order/repository.py:19); joinedload é da opção de carga do SQLAlchemy. O mypy concorda."
+  },
+  "PL-179": {
+   "chamada": "`selectinload(…).joinedload(…)`: o último método da cadeia, `joinedload`.",
+   "receptor": "o resultado de `selectinload(…)`, com `selectinload` importado de `sqlalchemy.orm` (`polar/subscription/tasks.py:7`): uma opção de carga do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: orm.strategy_options._AbstractLoad.joinedload"
+   },
+   "certeza": "alta",
+   "justificativa": "selectinload vem do sqlalchemy (polar/subscription/tasks.py:7); joinedload é da opção de carga do SQLAlchemy. O mypy concorda."
+  },
+  "PL-180": {
+   "chamada": "`joinedload(…).joinedload(…)`: o último método da cadeia, `joinedload`.",
+   "receptor": "o resultado de `joinedload(…)`, com `joinedload` importado de `sqlalchemy.orm` (`sqlalchemy.orm.strategy_options`) (`polar/subscription/repository.py:22`): uma opção de carga do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: orm.strategy_options._AbstractLoad.joinedload"
+   },
+   "certeza": "alta",
+   "justificativa": "joinedload vem do sqlalchemy (polar/subscription/repository.py:22); joinedload é da opção de carga do SQLAlchemy. O mypy concorda."
+  },
+  "PL-181": {
+   "chamada": "`contains_eager(…).options(…)`: o último método da cadeia, `options`.",
+   "receptor": "o resultado de `contains_eager(…)`, com `contains_eager` importado de `sqlalchemy.orm` (`polar/subscription/service.py:15`): uma opção de carga do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: orm.strategy_options._AbstractLoad.options"
+   },
+   "certeza": "alta",
+   "justificativa": "contains_eager vem do sqlalchemy (polar/subscription/service.py:15); options é da opção de carga do SQLAlchemy. O mypy concorda.",
+   "correcao": {
+    "verdade": {
+     "externo": "sqlalchemy: orm.strategy_options.Load.options"
+    },
+    "justificativa": "contains_eager (polar/subscription/service.py:745) devolve um Load; o _AbstractLoad.options só levanta NotImplementedError (sqlalchemy/orm/strategy_options.py:876-883, no venv-polar), e roda o Load.options (:1194-1195). O mypy dá a declaração abstrata da base."
+   }
+  },
+  "PL-183": {
+   "chamada": "`contains_eager(…).options(…)`: o último método da cadeia, `options`.",
+   "receptor": "o resultado de `contains_eager(…)`, com `contains_eager` importado de `sqlalchemy.orm` (`polar/subscription/repository.py:20`): uma opção de carga do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: orm.strategy_options._AbstractLoad.options"
+   },
+   "certeza": "alta",
+   "justificativa": "contains_eager vem do sqlalchemy (polar/subscription/repository.py:20); options é da opção de carga do SQLAlchemy. O mypy concorda.",
+   "correcao": {
+    "verdade": {
+     "externo": "sqlalchemy: orm.strategy_options.Load.options"
+    },
+    "justificativa": "contains_eager (polar/subscription/repository.py:1111) devolve um Load; o _AbstractLoad.options só levanta NotImplementedError (sqlalchemy/orm/strategy_options.py:876-883, no venv-polar), e roda o Load.options (:1194-1195). O mypy dá a declaração abstrata da base."
+   }
+  },
+  "PL-184": {
+   "chamada": "`joinedload(…).raiseload(…)`: o último método da cadeia, `raiseload`.",
+   "receptor": "o resultado de `joinedload(…)`, com `joinedload` importado de `sqlalchemy.orm` (`sqlalchemy.orm.strategy_options`) (`polar/subscription/repository.py:22`): uma opção de carga do SQLAlchemy [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "sqlalchemy: orm.strategy_options._AbstractLoad.raiseload"
+   },
+   "certeza": "alta",
+   "justificativa": "joinedload vem do sqlalchemy (polar/subscription/repository.py:22); raiseload é da opção de carga do SQLAlchemy. O mypy concorda."
+  },
+  "PL-178": {
+   "chamada": "`dramatiq.get_broker().get_actor(actor_name)`: o último método da cadeia, `get_actor`.",
+   "receptor": "`dramatiq.get_broker()`, com `import dramatiq` (`polar/worker/_runner.py:11`): o broker real é um `RoutingRedisBroker` do projeto (`polar/worker/_broker.py:184`, criado em `:287` e registrado em `polar/worker/__init__.py:69`) [verificado].",
+   "fonte": "O Librarian dá lacuna: nenhuma declaração do projeto com esse nome cabe aqui. Ele não afirma que o alvo é de fora, e a conta dá `sem_candidato`.",
+   "mypy": "O mypy dá o alvo de fora; o fonte lhe dá razão. A discordância é só esta: o Librarian diz que não sabe.",
+   "pergunta": "a subclasse do projeto sobrescreve o `get_actor`? Não: roda o do dramatiq, de fora.",
+   "verdade": {
+    "externo": "dramatiq: Broker.get_actor"
+   },
+   "certeza": "alta",
+   "justificativa": "dramatiq.get_broker() devolve um RoutingRedisBroker (polar/worker/_broker.py:184), subclasse do projeto que só sobrescreve enqueue; roda o get_actor do dramatiq. O mypy concorda.",
+   "classe": "`class RoutingRedisBroker(RedisBroker)` (`polar/worker/_broker.py:184`) só sobrescreve o `enqueue` (`:193`): roda o `get_actor` do dramatiq, que está em `Broker` (`dramatiq/broker.py:246`, no `venv-polar`) [verificado]."
+  },
+  "PL-185": {
+   "chamada": "`AESGCM(data_key).encrypt(…)`: o método `encrypt` (o `AESGCM(…)` é outra chamada).",
+   "receptor": "`AESGCM(data_key)`, com `from cryptography.hazmat.primitives.ciphers.aead import AESGCM` (`polar/kit/encryption.py:24`) [verificado].",
+   "fonte": "O Librarian dá uma tracejada para `EncryptedString.encrypt` (`polar/kit/encryption.py:174`), o único `encrypt` do projeto e da própria classe em volta, mas o objeto é um `AESGCM`: a candidata está errada, e a conta dá `candidatos_falsos` [verificado].",
+   "mypy": "O mypy dá o `encrypt` do `cryptography` e discorda do Librarian; o fonte dá razão ao mypy.",
+   "pergunta": "o receptor é do projeto? Não: o método é de fora.",
+   "verdade": {
+    "externo": "cryptography: AESGCM.encrypt"
+   },
+   "certeza": "alta",
+   "justificativa": "AESGCM vem do cryptography (polar/kit/encryption.py:24); encrypt é dele. A candidata EncryptedString.encrypt (:174) não roda. O mypy concorda."
+  }
+ }
+}

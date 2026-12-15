@@ -1,0 +1,429 @@
+{
+ "lote": 1,
+ "estratos": [
+  "E1",
+  "E6"
+ ],
+ "cabecalho": [
+  "**Sessão de validação do passo 5f, Parada 1** (10/12/2026; spec-05f, itens 1 a 3; RD-226, RD-231). O fonte é o clone do Polar inteiro em `C:\\Users\\beatl\\librarian-gabaritos\\polar\\server\\` (`d15f7e7`, limpo; conferido no começo da sessão). As respostas: o recorte (run `20261210-054244`, grafo e medidor `passo-05e\\final3\\pd2.jsonl`), o inteiro (run `20261210-060311`, medidor `final3\\pt.jsonl`, o local do alvo pelo id, RD-226) e o mypy 2.4.1 (o registro do 5e, `amostra-5f.json`). Gerado por `dados/monta-lote.js` a partir de `dados/extrai.js` e `dados/notas-lote-1.json`.",
+  "",
+  "**E1** (30): linha cheia para o projeto, onde mora o `link_falso`; pesam as perguntas 3 (o tipo do receptor no ponto da chamada) e 5 (alguma subclasse sobrescreve, no Polar inteiro). **E6** (15): o `Depends` do FastAPI, \"para fora\"; pesa a pergunta 4 (o nome não é do projeto).",
+  "",
+  "**Como li o \"para fora\" do E6:** o medidor grava `certainty: dashed` com `out: import`, mas o portão lê a certeza da lista `out_of_project` da API (`tools/precisao/lib.js:155-156`), linha cheia para fora (RD-123); no Healthchecks, a mesma forma do medidor sai `fora_certa` na linha de base (HC-05) [verificado]. **A relação (DEC-39, DEC-40)** não está no medidor: vem do `/api/calls` do studio das fontes `184761be…`, pedido para as 201 numa cópia da `.studio` do recorte (adendo da Parada 1, `parada-1.md`, seção 7): as 9 construções de classe deste lote saem `instantiates`, as outras 21 do E1 `calls`, e as 15 do E6 na lista `out_of_project` [verificado].",
+  "",
+  "**A linha do alvo** é a que o portão mostra (`show`, `tools/precisao/portao.js:28`; `start_line` da declaração, `tools/precisao/lib.js:87`): num método decorado ou numa dataclass, é a linha do decorador (ex.: `RepositoryBase.from_session (polar/kit/repository/base.py:243)`, o `@classmethod`; o `def` está em `:244`)."
+ ],
+ "chamadas": {
+  "PL-001": {
+   "chamada": "Nome simples `utc_now()`, sem receptor.",
+   "fonte": "`from polar.kit.utils import utc_now` (`tests/subscription/test_service.py:43`), o único vínculo do nome no arquivo; `def utc_now() -> datetime:` no nível do módulo (`polar/kit/utils.py:5`); nenhum parâmetro `utc_now` no `def` em volta [verificado].",
+   "pergunta": "o nome vem do import? Sim.",
+   "verdade": {
+    "alvo": "utc_now (polar/kit/utils.py:5)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.kit.utils import utc_now` (tests/subscription/test_service.py:43); função do módulo em polar/kit/utils.py:5. O mypy concorda."
+  },
+  "PL-002": {
+   "chamada": "Nome simples `SubscriptionUpdateContext(…)`, a construção de uma classe (o `async with` usa o objeto construído).",
+   "fonte": "`from polar.subscription.service import SubscriptionUpdateContext` (`tests/subscription/test_service.py:124`, no import entre parênteses); `class SubscriptionUpdateContext:` (`polar/subscription/service.py:516`) [verificado].",
+   "pergunta": "o nome vem do import e é uma classe? Sim: a relação é construção (DEC-39).",
+   "verdade": {
+    "alvo": "SubscriptionUpdateContext (polar/subscription/service.py:516)",
+    "relacao": "instancia"
+   },
+   "certeza": "alta",
+   "justificativa": "Import de polar.subscription.service (tests/subscription/test_service.py:124); a classe em polar/subscription/service.py:516, construída no `async with`. O mypy concorda."
+  },
+  "PL-003": {
+   "chamada": "Nome simples `decode_unsafe(…)`.",
+   "fonte": "`def decode_unsafe(` no nível do módulo (`polar/kit/jwt.py:69`), no mesmo arquivo da chamada, que está em `decode_sync` (`:87`); nenhum outro vínculo do nome no arquivo [verificado].",
+   "pergunta": "o nome é a função do próprio módulo? Sim.",
+   "verdade": {
+    "alvo": "decode_unsafe (polar/kit/jwt.py:69)"
+   },
+   "certeza": "alta",
+   "justificativa": "Função do próprio módulo (polar/kit/jwt.py:69). O mypy concorda."
+  },
+  "PL-004": {
+   "chamada": "Nome simples `InvoiceHeadingItem(…)`, a construção de uma classe.",
+   "fonte": "`from polar.invoice.generator import InvoiceHeadingItem` (`polar/receipt/generator.py:12`); `class InvoiceHeadingItem(BaseModel):` (`polar/invoice/generator.py:70`), um modelo do pydantic [verificado].",
+   "pergunta": "o nome vem do import e é uma classe? Sim.",
+   "verdade": {
+    "alvo": "InvoiceHeadingItem (polar/invoice/generator.py:70)",
+    "relacao": "instancia"
+   },
+   "certeza": "alta",
+   "justificativa": "Import de polar.invoice.generator (polar/receipt/generator.py:12); a classe em polar/invoice/generator.py:70, construída. O mypy concorda."
+  },
+  "PL-005": {
+   "chamada": "`SubscriptionRepository.from_session(session)`: o método `from_session`, chamado pela classe.",
+   "receptor": "a classe `SubscriptionRepository`, por `from .repository import SubscriptionRepository` (`polar/subscription/service.py:151`) [verificado].",
+   "classe": "`class SubscriptionRepository(RepositorySortingMixin[…], RepositorySoftDeletionIDMixin[…], RepositorySoftDeletionMixin[…], RepositoryBase[Subscription])` (`polar/subscription/repository.py:104-109`). `grep 'def from_session'` no `server/` inteiro: 3, em `RepositoryBase` (`polar/kit/repository/base.py:244`, o `@classmethod` em `:243`), `AuthzRepository` (`polar/authz/repository.py:119`) e `UserOrganizationRepository` (`polar/user_organization/repository.py:25`); os dois últimos não estão nas bases. Nem a classe nem os mixins o definem: roda o de `RepositoryBase` [verificado].",
+   "mypy": "Sem alvo: o mypy dá \"variável\" para um método decorado (o `@classmethod`); decide o fonte.",
+   "pergunta": "pela ordem das bases, quem define `from_session`? Só `RepositoryBase`.",
+   "verdade": {
+    "alvo": "RepositoryBase.from_session (polar/kit/repository/base.py:243)"
+   },
+   "certeza": "alta",
+   "justificativa": "SubscriptionRepository (polar/subscription/repository.py:104) herda de três mixins e de RepositoryBase; só RepositoryBase define from_session (polar/kit/repository/base.py:243-245, `return cls(session)`). O mypy não dá alvo (classmethod)."
+  },
+  "PL-006": {
+   "chamada": "`self._update_meters_from_reducers(session, redis, subscription)`.",
+   "receptor": "`self`, em `SubscriptionService.update_meters` (`polar/subscription/service.py:3727`) [verificado].",
+   "classe": "`class SubscriptionService:` sem bases (`polar/subscription/service.py:636`); o método em `:4275`, o único `def _update_meters_from_reducers` do `server/`; nenhuma subclasse de `SubscriptionService` no `server/` (`grep 'class \\w+(.*SubscriptionService'`: 0) [verificado].",
+   "pergunta": "alguma subclasse sobrescreve? Não há subclasse.",
+   "verdade": {
+    "alvo": "SubscriptionService._update_meters_from_reducers (polar/subscription/service.py:4275)"
+   },
+   "certeza": "alta",
+   "justificativa": "`self` em SubscriptionService (polar/subscription/service.py:636), sem subclasses no server/; o método só existe em :4275. O mypy concorda."
+  },
+  "PL-007": {
+   "chamada": "Nome simples `derive_meter_billing_states(subscription)`.",
+   "fonte": "`from polar.billing_interval.service import derive_meter_billing_states` (`tests/billing_interval/test_service.py:6`); `def derive_meter_billing_states(` no nível do módulo (`polar/billing_interval/service.py:736`) [verificado].",
+   "pergunta": "o nome vem do import? Sim.",
+   "verdade": {
+    "alvo": "derive_meter_billing_states (polar/billing_interval/service.py:736)"
+   },
+   "certeza": "alta",
+   "justificativa": "Import de polar.billing_interval.service (tests/billing_interval/test_service.py:6); função em polar/billing_interval/service.py:736. O mypy concorda."
+  },
+  "PL-008": {
+   "chamada": "Nome simples `_standard_rated_item(\"County Tax\", 100.3)`, a segunda das três da lista (a da linha 369).",
+   "fonte": "`def _standard_rated_item(` no nível do módulo (`tests/invoice/test_generator.py:333`), o único vínculo do nome no arquivo [verificado].",
+   "pergunta": "o nome é a função do próprio módulo? Sim.",
+   "verdade": {
+    "alvo": "_standard_rated_item (tests/invoice/test_generator.py:333)"
+   },
+   "certeza": "alta",
+   "justificativa": "Função do próprio módulo de teste (tests/invoice/test_generator.py:333). O mypy concorda."
+  },
+  "PL-009": {
+   "chamada": "`cls.format_price_label(price.product, price, seats=seats, units=units)`.",
+   "receptor": "`cls`, no `@classmethod` `OrderItem.from_price` (`polar/models/order_item.py:88`, que termina em `return cls(…)`) [verificado].",
+   "classe": "`class OrderItem(RecordModel):` (`polar/models/order_item.py:23`); `format_price_label` é `@classmethod` da própria classe (`:66`, o `def` em `:67`), o único `def format_price_label` do `server/`; nenhuma subclasse de `OrderItem` no `server/` [verificado].",
+   "mypy": "Sem alvo (`sem_no`); decide o fonte.",
+   "pergunta": "`cls` pode ser uma subclasse que sobrescreve? Não há subclasse.",
+   "verdade": {
+    "alvo": "OrderItem.format_price_label (polar/models/order_item.py:66)"
+   },
+   "certeza": "alta",
+   "justificativa": "`cls` no classmethod OrderItem.from_price (polar/models/order_item.py:88); format_price_label só existe em OrderItem (:66-67), sem subclasses no server/. O mypy não dá alvo."
+  },
+  "PL-010": {
+   "chamada": "Nome simples `assert_hooks_called_once(…)`.",
+   "fonte": "`def assert_hooks_called_once(` no nível do módulo (`tests/subscription/test_service.py:169`), o único vínculo do nome no arquivo [verificado].",
+   "pergunta": "o nome é a função do próprio módulo? Sim.",
+   "verdade": {
+    "alvo": "assert_hooks_called_once (tests/subscription/test_service.py:169)"
+   },
+   "certeza": "alta",
+   "justificativa": "Função do próprio módulo de teste (tests/subscription/test_service.py:169). O mypy concorda."
+  },
+  "PL-011": {
+   "chamada": "Nome simples `SubscriptionCreateCustomer(…)`, a construção de uma classe.",
+   "fonte": "`from polar.subscription.schemas import (… SubscriptionCreateCustomer …)` (`tests/subscription/test_service.py:101`, o import entre parênteses); `class SubscriptionCreateCustomer(SubscriptionCreateBase):` (`polar/subscription/schemas.py:367`) [verificado].",
+   "pergunta": "o nome vem do import e é uma classe? Sim.",
+   "verdade": {
+    "alvo": "SubscriptionCreateCustomer (polar/subscription/schemas.py:367)",
+    "relacao": "instancia"
+   },
+   "certeza": "alta",
+   "justificativa": "Import de polar.subscription.schemas (tests/subscription/test_service.py:101); a classe em polar/subscription/schemas.py:367, construída. O mypy concorda."
+  },
+  "PL-012": {
+   "chamada": "Nome simples `utc_now()`.",
+   "fonte": "`from polar.kit.utils import utc_now` (`tests/order/test_tasks.py:13`), o único vínculo do nome no arquivo; `def utc_now()` em `polar/kit/utils.py:5` [verificado].",
+   "pergunta": "o nome vem do import? Sim.",
+   "verdade": {
+    "alvo": "utc_now (polar/kit/utils.py:5)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.kit.utils import utc_now` (tests/order/test_tasks.py:13); função em polar/kit/utils.py:5. O mypy concorda."
+  },
+  "PL-013": {
+   "chamada": "`self._apply_cap(self.unit_amount * billable_units, label)` (o exemplo 1 da documentação 5f, seção 8.3).",
+   "receptor": "`self`, em `ProductPriceMeteredUnit.get_amount_and_label` (`polar/models/product_price.py:311`) [verificado].",
+   "classe": "`class ProductPriceMeteredUnit(MeteredPrice, ProductPrice):` (`polar/models/product_price.py:298`); pela ordem das bases, `MeteredPrice` (`:249`) define `_apply_cap` (`:288`), o único `def _apply_cap` do `server/`; nenhuma subclasse de `ProductPriceMeteredUnit` no `server/` [verificado].",
+   "pergunta": "alguma subclasse sobrescreve? Não há subclasse; o método só existe em `MeteredPrice`.",
+   "verdade": {
+    "alvo": "MeteredPrice._apply_cap (polar/models/product_price.py:288)"
+   },
+   "certeza": "alta",
+   "justificativa": "`self` em ProductPriceMeteredUnit(MeteredPrice, ProductPrice) (polar/models/product_price.py:298); _apply_cap só em MeteredPrice (:288), sem subclasses no server/. O mypy concorda."
+  },
+  "PL-014": {
+   "chamada": "Nome simples `create_system_billing_entry(…)` (com `await`).",
+   "fonte": "`async def create_system_billing_entry(` no nível do módulo (`tests/billing_entry/test_service.py:261`), o único vínculo do nome no arquivo [verificado].",
+   "pergunta": "o nome é a função do próprio módulo? Sim.",
+   "verdade": {
+    "alvo": "create_system_billing_entry (tests/billing_entry/test_service.py:261)"
+   },
+   "certeza": "alta",
+   "justificativa": "Função do próprio módulo de teste (tests/billing_entry/test_service.py:261). O mypy concorda."
+  },
+  "PL-015": {
+   "chamada": "`generator._shape_text(\"John Doe\")`.",
+   "receptor": "`generator = InvoiceGenerator(invoice)` (`tests/invoice/test_generator.py:413`), com `from polar.invoice.generator import InvoiceGenerator` (`:10`) [verificado].",
+   "classe": "O objeto é construído como `InvoiceGenerator`; `_shape_text` em `polar/invoice/generator.py:571`, o único `def _shape_text` do `server/`. As subclasses `CreditNoteGenerator` (`polar/credit_note/generator.py:136`) e `ReceiptGenerator` (`polar/receipt/generator.py:173`) não o sobrescrevem e não são o objeto daqui [verificado].",
+   "pergunta": "o tipo no ponto da chamada é exatamente `InvoiceGenerator`? Sim, construído duas linhas acima.",
+   "verdade": {
+    "alvo": "InvoiceGenerator._shape_text (polar/invoice/generator.py:571)"
+   },
+   "certeza": "alta",
+   "justificativa": "generator = InvoiceGenerator(invoice) (tests/invoice/test_generator.py:413); _shape_text só existe em polar/invoice/generator.py:571. O mypy concorda."
+  },
+  "PL-016": {
+   "chamada": "`BillingEntryRepository.from_session(session)`: o método `from_session`, chamado pela classe.",
+   "receptor": "a classe `BillingEntryRepository`, por `from polar.billing_entry.repository import BillingEntryRepository` (`tests/subscription/test_service.py:16`) [verificado].",
+   "classe": "`class BillingEntryRepository(RepositorySoftDeletionIDMixin[…], RepositorySoftDeletionMixin[…], RepositoryBase[BillingEntry])` (`polar/billing_entry/repository.py:29-33`); só `RepositoryBase` define `from_session` (`polar/kit/repository/base.py:243`; os outros dois `def from_session` do `server/` são de classes fora das bases, como no PL-005) [verificado].",
+   "mypy": "Sem alvo: \"variável\" (o `@classmethod`); decide o fonte.",
+   "pergunta": "pela ordem das bases, quem define `from_session`? Só `RepositoryBase`.",
+   "verdade": {
+    "alvo": "RepositoryBase.from_session (polar/kit/repository/base.py:243)"
+   },
+   "certeza": "alta",
+   "justificativa": "BillingEntryRepository (polar/billing_entry/repository.py:29) herda de dois mixins e de RepositoryBase; só RepositoryBase define from_session (polar/kit/repository/base.py:243). O mypy não dá alvo (classmethod)."
+  },
+  "PL-017": {
+   "chamada": "Nome simples `BelowMinimumSeats(…)`, a construção de uma exceção no `raise`.",
+   "fonte": "`class BelowMinimumSeats(PolarRequestValidationError):` no nível do módulo (`polar/subscription/service.py:334`), o único vínculo do nome no arquivo [verificado].",
+   "pergunta": "o nome é a classe do próprio módulo? Sim.",
+   "verdade": {
+    "alvo": "BelowMinimumSeats (polar/subscription/service.py:334)",
+    "relacao": "instancia"
+   },
+   "certeza": "alta",
+   "justificativa": "Classe do próprio módulo (polar/subscription/service.py:334), construída no raise. O mypy concorda."
+  },
+  "PL-018": {
+   "chamada": "Nome simples `EncryptedStringType(…)`, a construção de uma classe dentro do `mapped_column(…)` do corpo da classe do modelo (roda ao carregar o módulo).",
+   "fonte": "`from polar.kit.encryption import EncryptedString, EncryptedStringType` (`polar/models/organization_sso_connection.py:10`); `class EncryptedStringType(TypeDecorator):` (`polar/kit/encryption.py:227`) [verificado].",
+   "pergunta": "o nome vem do import e é uma classe? Sim.",
+   "verdade": {
+    "alvo": "EncryptedStringType (polar/kit/encryption.py:227)",
+    "relacao": "instancia"
+   },
+   "certeza": "alta",
+   "justificativa": "Import de polar.kit.encryption (polar/models/organization_sso_connection.py:10); a classe em polar/kit/encryption.py:227, construída. O mypy concorda."
+  },
+  "PL-019": {
+   "chamada": "Nome simples `MeterChargeLine(old_price_id, …)`, a primeira das duas da tupla (a da linha 543).",
+   "fonte": "`from polar.billing_interval.types import MeterCharge, MeterChargeLine` (`tests/billing_interval/test_service_usage_windows.py:19`); `@dataclass(frozen=True)` (`polar/billing_interval/types.py:20`) sobre `class MeterChargeLine:` (`:21`) [verificado].",
+   "pergunta": "o nome vem do import e é uma classe? Sim (uma dataclass).",
+   "verdade": {
+    "alvo": "MeterChargeLine (polar/billing_interval/types.py:20)",
+    "relacao": "instancia"
+   },
+   "certeza": "alta",
+   "justificativa": "Import de polar.billing_interval.types (tests/billing_interval/test_service_usage_windows.py:19); a dataclass em polar/billing_interval/types.py:20-21, construída. O mypy concorda."
+  },
+  "PL-020": {
+   "chamada": "Nome simples `get_amount(interval, units)`.",
+   "fonte": "`def get_amount(interval: BillingInterval, units: Decimal) -> int:` no nível do módulo (`polar/billing_interval/service.py:663`); a chamada está em `get_interval_generation` (`:671`), que não tem parâmetro nem variável com esse nome [verificado].",
+   "pergunta": "o nome é a função do próprio módulo? Sim.",
+   "verdade": {
+    "alvo": "get_amount (polar/billing_interval/service.py:663)"
+   },
+   "certeza": "alta",
+   "justificativa": "Função do próprio módulo (polar/billing_interval/service.py:663). O mypy concorda."
+  },
+  "PL-021": {
+   "chamada": "Nome simples `Adjustment(usage=Decimal(-10))`, a construção de uma classe.",
+   "fonte": "`from polar.billing_entry.comparison import Adjustment, Quantities, compare, explain` (`tests/billing_entry/test_comparison.py:8`); `@dataclasses.dataclass(frozen=True)` (`polar/billing_entry/comparison.py:50`) sobre `class Adjustment:` (`:51`) [verificado].",
+   "pergunta": "o nome vem do import e é uma classe? Sim (uma dataclass).",
+   "verdade": {
+    "alvo": "Adjustment (polar/billing_entry/comparison.py:50)",
+    "relacao": "instancia"
+   },
+   "certeza": "alta",
+   "justificativa": "Import de polar.billing_entry.comparison (tests/billing_entry/test_comparison.py:8); a dataclass em polar/billing_entry/comparison.py:50-51, construída. O mypy concorda."
+  },
+  "PL-022": {
+   "chamada": "Nome simples `create_graduated_metered_product(…)` (com `await`), na fixture `product_metered_tiers`.",
+   "fonte": "`async def create_graduated_metered_product(` no nível do módulo (`tests/billing_entry/test_service.py:95`), o único vínculo do nome no arquivo [verificado].",
+   "pergunta": "o nome é a função do próprio módulo? Sim.",
+   "verdade": {
+    "alvo": "create_graduated_metered_product (tests/billing_entry/test_service.py:95)"
+   },
+   "certeza": "alta",
+   "justificativa": "Função do próprio módulo de teste (tests/billing_entry/test_service.py:95). O mypy concorda."
+  },
+  "PL-023": {
+   "chamada": "`Receipt.from_order(order, payments, refunds)`: o método `from_order`, chamado pela classe.",
+   "receptor": "a classe `Receipt`, por `from .generator import Receipt` (`polar/receipt/service.py:20`) [verificado].",
+   "classe": "`class Receipt(Invoice):` (`polar/receipt/generator.py:51`); `Receipt.from_order` é `@classmethod` (`:98`, o `def` em `:99`, `# type: ignore[override]`) e sobrescreve `Invoice.from_order` (`polar/invoice/generator.py:247`). Nenhuma subclasse de `Receipt` no `server/` [verificado].",
+   "mypy": "Sem alvo: \"variável\" (o `@classmethod`); decide o fonte.",
+   "pergunta": "chamado pela própria classe `Receipt`, qual corpo roda? O de `Receipt`, que sobrescreve o da base.",
+   "verdade": {
+    "alvo": "Receipt.from_order (polar/receipt/generator.py:98)"
+   },
+   "certeza": "alta",
+   "justificativa": "Receipt (polar/receipt/generator.py:51) define o próprio from_order (:98-99), que sobrescreve Invoice.from_order (polar/invoice/generator.py:247); sem subclasses no server/. O mypy não dá alvo (classmethod)."
+  },
+  "PL-024": {
+   "chamada": "`self._create(\"a\" * 501)`.",
+   "receptor": "`self`, em `TestOrderCreateDescription.test_genuine_over_length_rejected` (`tests/order/test_schemas.py:87`) [verificado].",
+   "classe": "`class TestOrderCreateDescription:` sem bases (`tests/order/test_schemas.py:66`); `_create` em `:69`; nenhuma subclasse (o outro `def _create` do `server/`, `polar/merchant_migration/benefits.py:235`, é de outra classe) [verificado].",
+   "pergunta": "alguma subclasse sobrescreve? Não. O inteiro chega ao mesmo alvo pelo `receiver` em vez do `type` (grupo G4, só a base).",
+   "verdade": {
+    "alvo": "TestOrderCreateDescription._create (tests/order/test_schemas.py:69)"
+   },
+   "certeza": "alta",
+   "justificativa": "`self` em TestOrderCreateDescription (tests/order/test_schemas.py:66), sem subclasses; _create em :69. O mypy concorda; o inteiro dá o mesmo alvo, só com outra base."
+  },
+  "PL-025": {
+   "chamada": "`self._resolve_trial_end(subscription, product)`.",
+   "receptor": "`self`, em `SubscriptionService._compute_change_preview` (`polar/subscription/service.py:3983`) [verificado].",
+   "classe": "`class SubscriptionService:` sem bases (`:636`), sem subclasses no `server/`; `_resolve_trial_end` em `:4244`, o único `def _resolve_trial_end` do `server/` [verificado].",
+   "pergunta": "alguma subclasse sobrescreve? Não há subclasse.",
+   "verdade": {
+    "alvo": "SubscriptionService._resolve_trial_end (polar/subscription/service.py:4244)"
+   },
+   "certeza": "alta",
+   "justificativa": "`self` em SubscriptionService (polar/subscription/service.py:636), sem subclasses; o método só existe em :4244. O mypy concorda."
+  },
+  "PL-026": {
+   "chamada": "Nome simples `day(2)` (o `cutoff=day(2)`, a única chamada da linha 544).",
+   "fonte": "`def day(number: int) -> datetime:` no nível do módulo (`tests/billing_interval/test_service.py:482`), o único vínculo do nome no arquivo [verificado].",
+   "pergunta": "o nome é a função do próprio módulo? Sim.",
+   "verdade": {
+    "alvo": "day (tests/billing_interval/test_service.py:482)"
+   },
+   "certeza": "alta",
+   "justificativa": "Função do próprio módulo de teste (tests/billing_interval/test_service.py:482). O mypy concorda."
+  },
+  "PL-027": {
+   "chamada": "Nome simples `escape_markdown(…)`.",
+   "fonte": "`from polar.invoice.generator import escape_markdown` (`polar/credit_note/generator.py:6`); `def escape_markdown(text: str) -> str:` no nível do módulo (`polar/invoice/generator.py:59`) [verificado].",
+   "pergunta": "o nome vem do import? Sim.",
+   "verdade": {
+    "alvo": "escape_markdown (polar/invoice/generator.py:59)"
+   },
+   "certeza": "alta",
+   "justificativa": "Import de polar.invoice.generator (polar/credit_note/generator.py:6); função em polar/invoice/generator.py:59. O mypy concorda."
+  },
+  "PL-028": {
+   "chamada": "Nome simples `StringEnum(PaymentTrigger)`, a construção de uma classe dentro do `mapped_column(…)` do corpo da classe do modelo.",
+   "fonte": "`from polar.kit.extensions.sqlalchemy.types import StringEnum` (`polar/models/payment.py:12`); `class StringEnum(EnumType):` (`polar/kit/extensions/sqlalchemy/types.py:34`) [verificado].",
+   "pergunta": "o nome vem do import e é uma classe? Sim.",
+   "verdade": {
+    "alvo": "StringEnum (polar/kit/extensions/sqlalchemy/types.py:34)",
+    "relacao": "instancia"
+   },
+   "certeza": "alta",
+   "justificativa": "Import de polar.kit.extensions.sqlalchemy.types (polar/models/payment.py:12); a classe em types.py:34, construída. O mypy concorda."
+  },
+  "PL-029": {
+   "chamada": "Nome simples `SubscriptionUpdateBase(…)`, a construção de uma classe no argumento `update=`.",
+   "fonte": "`from polar.subscription.schemas import (… SubscriptionUpdateBase …)` (`tests/subscription/test_service.py:103`); `class SubscriptionUpdateBase(MetadataInputMixin, Schema):` (`polar/subscription/schemas.py:462`) [verificado].",
+   "pergunta": "o nome vem do import e é uma classe? Sim.",
+   "verdade": {
+    "alvo": "SubscriptionUpdateBase (polar/subscription/schemas.py:462)",
+    "relacao": "instancia"
+   },
+   "certeza": "alta",
+   "justificativa": "Import de polar.subscription.schemas (tests/subscription/test_service.py:103); a classe em polar/subscription/schemas.py:462, construída. O mypy concorda."
+  },
+  "PL-030": {
+   "chamada": "Nome simples `enable_reducer_billing(…)` (com `await`).",
+   "fonte": "`async def enable_reducer_billing(` no nível do módulo (`tests/billing_entry/test_service.py:1681`), o único vínculo do nome no arquivo [verificado].",
+   "pergunta": "o nome é a função do próprio módulo? Sim.",
+   "verdade": {
+    "alvo": "enable_reducer_billing (tests/billing_entry/test_service.py:1681)"
+   },
+   "certeza": "alta",
+   "justificativa": "Função do próprio módulo de teste (tests/billing_entry/test_service.py:1681). O mypy concorda."
+  }
+ },
+ "grupos": [
+  {
+   "ids": [
+    "PL-121",
+    "PL-123",
+    "PL-129",
+    "PL-131"
+   ],
+   "chamada": "Nome simples `Depends(…)`, no valor padrão de um parâmetro (roda quando o `def` é avaliado).",
+   "fonte": "`from fastapi import Depends` (`polar/subscription/endpoints.py:6`), o único vínculo do nome no arquivo; nenhum `def Depends`, `class Depends` ou `Depends =` no `server/` inteiro [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do FastAPI (pergunta 4).",
+   "verdade": {
+    "externo": "fastapi: Depends"
+   },
+   "certeza": "alta",
+   "justificativa": "`from fastapi import Depends` (polar/subscription/endpoints.py:6); nenhum Depends no projeto. O mypy concorda (fastapi.param_functions.Depends)."
+  },
+  {
+   "ids": [
+    "PL-122",
+    "PL-124",
+    "PL-125",
+    "PL-132",
+    "PL-133",
+    "PL-135"
+   ],
+   "chamada": "Nome simples `Depends(…)`, no valor padrão de um parâmetro (roda quando o `def` é avaliado).",
+   "fonte": "`from fastapi import Depends` (`polar/order/endpoints.py:5`), o único vínculo do nome no arquivo; nenhum `Depends` definido no `server/` inteiro [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do FastAPI.",
+   "verdade": {
+    "externo": "fastapi: Depends"
+   },
+   "certeza": "alta",
+   "justificativa": "`from fastapi import Depends` (polar/order/endpoints.py:5); nenhum Depends no projeto. O mypy concorda (fastapi.param_functions.Depends)."
+  },
+  {
+   "ids": [
+    "PL-126",
+    "PL-127"
+   ],
+   "chamada": "Nome simples `Depends(…)` (no PL-126, dentro do `Annotated[…]` de uma atribuição do módulo; no PL-127, no valor padrão de um parâmetro).",
+   "fonte": "`from fastapi import Depends` (`polar/order/auth.py:4`), o único vínculo do nome no arquivo; nenhum `Depends` definido no `server/` inteiro [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do FastAPI.",
+   "verdade": {
+    "externo": "fastapi: Depends"
+   },
+   "certeza": "alta",
+   "justificativa": "`from fastapi import Depends` (polar/order/auth.py:4); nenhum Depends no projeto. O mypy concorda (fastapi.param_functions.Depends)."
+  },
+  {
+   "ids": [
+    "PL-128"
+   ],
+   "chamada": "Nome simples `Depends(_get_metadata_query)`, dentro do `Annotated[…]` de uma atribuição do módulo.",
+   "fonte": "`from fastapi import Depends` (`polar/kit/metadata.py:5`), o único vínculo do nome no arquivo; nenhum `Depends` definido no `server/` inteiro [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do FastAPI.",
+   "verdade": {
+    "externo": "fastapi: Depends"
+   },
+   "certeza": "alta",
+   "justificativa": "`from fastapi import Depends` (polar/kit/metadata.py:5); nenhum Depends no projeto. O mypy concorda (fastapi.param_functions.Depends)."
+  },
+  {
+   "ids": [
+    "PL-130"
+   ],
+   "chamada": "Nome simples `Depends(SortingGetter(…))`, dentro do `Annotated[…]` de uma atribuição do módulo; a ocorrência é o `Depends`, não o `SortingGetter`.",
+   "fonte": "`from fastapi import Depends` (`polar/subscription/sorting.py:4`), o único vínculo do nome no arquivo; nenhum `Depends` definido no `server/` inteiro [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do FastAPI.",
+   "verdade": {
+    "externo": "fastapi: Depends"
+   },
+   "certeza": "alta",
+   "justificativa": "`from fastapi import Depends` (polar/subscription/sorting.py:4); nenhum Depends no projeto. O mypy concorda (fastapi.param_functions.Depends)."
+  },
+  {
+   "ids": [
+    "PL-134"
+   ],
+   "chamada": "Nome simples `Depends(_SubscriptionsRead)`, dentro do `Annotated[…]` de uma atribuição do módulo.",
+   "fonte": "`from fastapi import Depends` (`polar/subscription/auth.py:3`), o único vínculo do nome no arquivo; nenhum `Depends` definido no `server/` inteiro [verificado].",
+   "pergunta": "o nome é do projeto? Não: vem do FastAPI.",
+   "verdade": {
+    "externo": "fastapi: Depends"
+   },
+   "certeza": "alta",
+   "justificativa": "`from fastapi import Depends` (polar/subscription/auth.py:3); nenhum Depends no projeto. O mypy concorda (fastapi.param_functions.Depends)."
+  }
+ ]
+}

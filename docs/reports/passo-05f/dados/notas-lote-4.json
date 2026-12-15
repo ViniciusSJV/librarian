@@ -1,0 +1,477 @@
+{
+ "lote": 4,
+ "estratos": [
+  "E8",
+  "E10",
+  "E11"
+ ],
+ "cabecalho": [
+  "**Sessão de validação do passo 5f, Parada 4** (15/12/2026; spec-05f, itens 1 a 3; RD-226, RD-227, RD-231). O fonte é o clone do Polar inteiro em `C:\\Users\\beatl\\librarian-gabaritos\\polar\\server\\` (`d15f7e7`, limpo). As respostas são as mesmas dos lotes anteriores: o recorte (run `20261210-054244`), o inteiro (run `20261210-060311`, o local do alvo pelo id), o mypy 2.4.1 (o registro do 5e) e a API (`api-201-v2.json`). Gerado por `dados/monta-lote.js` a partir de `dados/extrai.js` e `dados/notas-lote-4.json`. As linhas dos imports são as do nome.",
+  "",
+  "**E8** (25): os receptores `*_service` e de repositório. **E10** (15) e **E11** (1): pesam os alvos fora do recorte, e é aqui que aparecem quase todos os artefatos (RD-226): a ficha diz a categoria nos dois lados. **N** marca as 6 `order_service.…`, cujo arquivo o leitor de Python não lê (RD-227).",
+  "",
+  "**A linha do alvo** é a que o portão mostra (`show`, `tools/precisao/portao.js:28`): a do `start_line` da declaração, a do decorador num método decorado. Num método com `@overload`, é a do corpo, que é o que roda."
+ ],
+ "chamadas": {
+  "PL-152": {
+   "chamada": "`subscription_service.update(…)`: o método `update`.",
+   "receptor": "`subscription_service`, por `from polar.subscription.service import subscription as subscription_service` (`tests/subscription/test_service.py:127`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `update` em `:2156` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade no projeto, a conta dá `ambigua` nos dois.",
+   "verdade": {
+    "alvo": "SubscriptionService.update (polar/subscription/service.py:2156)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; update em polar/subscription/service.py:2156, sem subclasses. O mypy concorda."
+  },
+  "PL-154": {
+   "chamada": "`subscription_service.pause(…)`: o método `pause`.",
+   "receptor": "`subscription_service`, por `from polar.subscription.service import subscription as subscription_service` (`tests/subscription/test_service.py:127`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `pause` em `:3399` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. O Librarian não lê o tipo do objeto importado e responde pelo nome.",
+   "verdade": {
+    "alvo": "SubscriptionService.pause (polar/subscription/service.py:3399)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; pause em polar/subscription/service.py:3399, sem subclasses. O mypy concorda."
+  },
+  "PL-155": {
+   "chamada": "`subscription_service.list(…)`: o método `list`.",
+   "receptor": "`subscription_service`, por `from polar.subscription.service import subscription as subscription_service` (`tests/subscription/test_service.py:127`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `list` em `:637` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade no projeto, a conta dá `ambigua` nos dois.",
+   "verdade": {
+    "alvo": "SubscriptionService.list (polar/subscription/service.py:637)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; list em polar/subscription/service.py:637, sem subclasses. O mypy concorda."
+  },
+  "PL-156": {
+   "chamada": "`subscription_service.create(…)`: o método `create`.",
+   "receptor": "`subscription_service`, por `from polar.subscription.service import subscription as subscription_service` (`tests/subscription/test_service.py:127`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `create` em `:783` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade no projeto, a conta dá `ambigua` nos dois.",
+   "verdade": {
+    "alvo": "SubscriptionService.create (polar/subscription/service.py:783)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; create em polar/subscription/service.py:783, sem subclasses. O mypy concorda."
+  },
+  "PL-157": {
+   "chamada": "`subscription_service.cycle_meters(…)`: o método `cycle_meters`.",
+   "receptor": "`subscription_service`, por `from polar.subscription.service import subscription as subscription_service` (`tests/subscription/test_service.py:127`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `cycle_meters` em `:2031` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. O Librarian não lê o tipo do objeto importado e responde pelo nome.",
+   "verdade": {
+    "alvo": "SubscriptionService.cycle_meters (polar/subscription/service.py:2031)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; cycle_meters em polar/subscription/service.py:2031, sem subclasses. O mypy concorda."
+  },
+  "PL-159": {
+   "chamada": "`subscription_service.list(…)`: o método `list`.",
+   "receptor": "`subscription_service`, por `from polar.subscription.service import subscription as subscription_service` (`tests/subscription/test_service.py:127`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `list` em `:637` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade no projeto, a conta dá `ambigua` nos dois.",
+   "verdade": {
+    "alvo": "SubscriptionService.list (polar/subscription/service.py:637)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; list em polar/subscription/service.py:637, sem subclasses. O mypy concorda."
+  },
+  "PL-161": {
+   "chamada": "`subscription_service.update_trial(…)`: o método `update_trial`.",
+   "receptor": "`subscription_service`, por `from polar.subscription.service import subscription as subscription_service` (`tests/subscription/test_service.py:127`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `update_trial` em `:2918` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. O Librarian não lê o tipo do objeto importado e responde pelo nome.",
+   "verdade": {
+    "alvo": "SubscriptionService.update_trial (polar/subscription/service.py:2918)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; update_trial em polar/subscription/service.py:2918, sem subclasses. O mypy concorda."
+  },
+  "PL-164": {
+   "chamada": "`subscription_service._send_webhook(…)`: o método `_send_webhook`.",
+   "receptor": "`subscription_service`, por `from polar.subscription.service import subscription as subscription_service` (`tests/subscription/test_service.py:127`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `_send_webhook` em `:4853` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. Das 47 (G3): no inteiro há mais candidatas, e a verdade está nas duas listas: `ambigua` nos dois. Nenhum mock de `_send_webhook` neste teste (os 2 do arquivo ficam em outros testes, `:13069` e `:13096`).",
+   "verdade": {
+    "alvo": "SubscriptionService._send_webhook (polar/subscription/service.py:4853)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; _send_webhook em polar/subscription/service.py:4853, sem subclasses. O mypy concorda."
+  },
+  "PL-165": {
+   "chamada": "`subscription_service.update_product(…)`: o método `update_product`.",
+   "receptor": "`subscription_service`, por `from polar.subscription.service import subscription as subscription_service` (`tests/subscription/test_service.py:127`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `update_product` em `:2532` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. Das 47 (G3): no inteiro há mais candidatas, e a verdade está nas duas listas: `ambigua` nos dois.",
+   "verdade": {
+    "alvo": "SubscriptionService.update_product (polar/subscription/service.py:2532)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; update_product em polar/subscription/service.py:2532, sem subclasses. O mypy concorda."
+  },
+  "PL-168": {
+   "chamada": "`subscription_service.update_product(…)`: o método `update_product`.",
+   "receptor": "`subscription_service`, por `from polar.subscription.service import subscription as subscription_service` (`tests/subscription/test_service_prorations.py:43`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `update_product` em `:2532` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. Das 47 (G3): no inteiro há mais candidatas, e a verdade está nas duas listas: `ambigua` nos dois.",
+   "verdade": {
+    "alvo": "SubscriptionService.update_product (polar/subscription/service.py:2532)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service_prorations.py:43; update_product em polar/subscription/service.py:2532, sem subclasses. O mypy concorda."
+  },
+  "PL-171": {
+   "chamada": "`subscription_service.cycle(…)`: o método `cycle`.",
+   "receptor": "`subscription_service`, por `from .service import subscription as subscription_service` (`polar/subscription/tasks.py:29`); em `polar/subscription/service.py:5482`, o objeto é `subscription = SubscriptionService()` [verificado].",
+   "classe": "`class SubscriptionService` (`polar/subscription/service.py:636`), sem bases e sem subclasses no `server/`; `cycle` em `:1359` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionService`, criado no próprio módulo; há um corpo só. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade no projeto, a conta dá `ambigua` nos dois.",
+   "verdade": {
+    "alvo": "SubscriptionService.cycle (polar/subscription/service.py:1359)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em polar/subscription/tasks.py:29; cycle em polar/subscription/service.py:1359, sem subclasses. O mypy concorda."
+  },
+  "PL-173": {
+   "chamada": "`invoice_service.compute_order_checksum(…)`: o método `compute_order_checksum`.",
+   "receptor": "`invoice_service`, por `from polar.invoice.service import invoice as invoice_service` (`tests/invoice/test_service.py:5`); em `polar/invoice/service.py:217`, o objeto é `invoice = InvoiceService()` [verificado].",
+   "classe": "`class InvoiceService` (`polar/invoice/service.py:41`), sem bases e sem subclasses no `server/`; `compute_order_checksum` em `:42` [verificado].",
+   "pergunta": "qual é a classe do objeto? `InvoiceService`, criado no próprio módulo; há um corpo só. O Librarian não lê o tipo do objeto importado e responde pelo nome.",
+   "verdade": {
+    "alvo": "InvoiceService.compute_order_checksum (polar/invoice/service.py:42)"
+   },
+   "certeza": "alta",
+   "justificativa": "invoice_service é InvoiceService() (polar/invoice/service.py:217), importado em tests/invoice/test_service.py:5; compute_order_checksum em polar/invoice/service.py:42, sem subclasses. O mypy concorda."
+  },
+  "PL-151": {
+   "chamada": "`order_service.void_pending_orders_for_subscription(…)`: o método `void_pending_orders_for_subscription`.",
+   "receptor": "`order_service`, por `from .service import order as order_service` (`polar/order/tasks.py:40`); em `polar/order/service.py:4028`, o objeto é `order = OrderService()` [verificado].",
+   "classe": "`class OrderService` (`polar/order/service.py:396`), sem bases e sem subclasses no `server/`; `void_pending_orders_for_subscription` em `:3471` [verificado]. **O arquivo não é lido** pelo leitor de Python (o `except A, B:` da `:2775`, RD-227): a classe e o método não estão no grafo, nem no recorte nem no inteiro. A função do mesmo nome em `polar/order/tasks.py:570`, que contém esta chamada, é outra [verificado].",
+   "pergunta": "qual é a classe do objeto? `OrderService`, criado no próprio módulo; há um corpo só. O Librarian dá lacuna porque o arquivo não é lido: a conta dá `sem_candidato` nos dois, e não é artefato.",
+   "verdade": {
+    "alvo": "OrderService.void_pending_orders_for_subscription (polar/order/service.py:3471)"
+   },
+   "certeza": "alta",
+   "justificativa": "order_service é OrderService() (polar/order/service.py:4028), importado em polar/order/tasks.py:40; void_pending_orders_for_subscription em polar/order/service.py:3471, sem subclasses. O mypy concorda.",
+   "mypy": "O mypy dá o alvo, num arquivo que o Librarian não lê; o fonte lhe dá razão."
+  },
+  "PL-158": {
+   "chamada": "`order_service.handle_payment_failure(…)`: o método `handle_payment_failure`.",
+   "receptor": "`order_service`, por `from polar.order.service import order as order_service` (`tests/order/test_service.py:117`); em `polar/order/service.py:4028`, o objeto é `order = OrderService()`. Nenhum mock desse método no corpo deste teste [verificado].",
+   "classe": "`class OrderService` (`polar/order/service.py:396`), sem bases e sem subclasses no `server/`; `handle_payment_failure` em `:3664` [verificado]. **O arquivo não é lido** pelo leitor de Python (o `except A, B:` da `:2775`, RD-227): a classe e o método não estão no grafo, nem no recorte nem no inteiro.",
+   "pergunta": "qual é a classe do objeto? `OrderService`, criado no próprio módulo; há um corpo só. O Librarian dá lacuna porque o arquivo não é lido: a conta dá `sem_candidato` nos dois, e não é artefato.",
+   "verdade": {
+    "alvo": "OrderService.handle_payment_failure (polar/order/service.py:3664)"
+   },
+   "certeza": "alta",
+   "justificativa": "order_service é OrderService() (polar/order/service.py:4028), importado em tests/order/test_service.py:117; handle_payment_failure em polar/order/service.py:3664, sem subclasses. O mypy concorda.",
+   "mypy": "O mypy dá o alvo, num arquivo que o Librarian não lê; o fonte lhe dá razão."
+  },
+  "PL-167": {
+   "chamada": "`order_service.trigger_payment(…)`: o método `trigger_payment`.",
+   "receptor": "`order_service`, por `from polar.order.service import order as order_service` (`tests/order/test_service.py:117`); em `polar/order/service.py:4028`, o objeto é `order = OrderService()`. Nenhum mock desse método no corpo deste teste [verificado].",
+   "classe": "`class OrderService` (`polar/order/service.py:396`), sem bases e sem subclasses no `server/`; `trigger_payment` em `:2135` [verificado]. **O arquivo não é lido** pelo leitor de Python (o `except A, B:` da `:2775`, RD-227): a classe e o método não estão no grafo, nem no recorte nem no inteiro.",
+   "pergunta": "qual é a classe do objeto? `OrderService`, criado no próprio módulo; há um corpo só. O Librarian dá lacuna porque o arquivo não é lido: a conta dá `sem_candidato` nos dois, e não é artefato.",
+   "verdade": {
+    "alvo": "OrderService.trigger_payment (polar/order/service.py:2135)"
+   },
+   "certeza": "alta",
+   "justificativa": "order_service é OrderService() (polar/order/service.py:4028), importado em tests/order/test_service.py:117; trigger_payment em polar/order/service.py:2135, sem subclasses. O mypy concorda.",
+   "mypy": "O mypy dá o alvo, num arquivo que o Librarian não lê; o fonte lhe dá razão."
+  },
+  "PL-170": {
+   "chamada": "`order_service._on_order_paid(…)`: o método `_on_order_paid`.",
+   "receptor": "`order_service`, por `from polar.order.service import order as order_service` (`tests/order/test_service.py:117`); em `polar/order/service.py:4028`, o objeto é `order = OrderService()`. Nenhum mock desse método no corpo deste teste [verificado].",
+   "classe": "`class OrderService` (`polar/order/service.py:396`), sem bases e sem subclasses no `server/`; `_on_order_paid` em `:3515` [verificado]. **O arquivo não é lido** pelo leitor de Python (o `except A, B:` da `:2775`, RD-227): a classe e o método não estão no grafo, nem no recorte nem no inteiro.",
+   "pergunta": "qual é a classe do objeto? `OrderService`, criado no próprio módulo; há um corpo só. O Librarian dá lacuna porque o arquivo não é lido: a conta dá `sem_candidato` nos dois, e não é artefato.",
+   "verdade": {
+    "alvo": "OrderService._on_order_paid (polar/order/service.py:3515)"
+   },
+   "certeza": "alta",
+   "justificativa": "order_service é OrderService() (polar/order/service.py:4028), importado em tests/order/test_service.py:117; _on_order_paid em polar/order/service.py:3515, sem subclasses. O mypy concorda.",
+   "mypy": "O mypy dá o alvo, num arquivo que o Librarian não lê; o fonte lhe dá razão."
+  },
+  "PL-172": {
+   "chamada": "`order_service.trigger_payment(…)`: o método `trigger_payment`.",
+   "receptor": "`order_service`, por `from polar.order.service import order as order_service` (`tests/order/test_service.py:117`); em `polar/order/service.py:4028`, o objeto é `order = OrderService()`. Nenhum mock desse método no corpo deste teste [verificado].",
+   "classe": "`class OrderService` (`polar/order/service.py:396`), sem bases e sem subclasses no `server/`; `trigger_payment` em `:2135` [verificado]. **O arquivo não é lido** pelo leitor de Python (o `except A, B:` da `:2775`, RD-227): a classe e o método não estão no grafo, nem no recorte nem no inteiro.",
+   "pergunta": "qual é a classe do objeto? `OrderService`, criado no próprio módulo; há um corpo só. O Librarian dá lacuna porque o arquivo não é lido: a conta dá `sem_candidato` nos dois, e não é artefato.",
+   "verdade": {
+    "alvo": "OrderService.trigger_payment (polar/order/service.py:2135)"
+   },
+   "certeza": "alta",
+   "justificativa": "order_service é OrderService() (polar/order/service.py:4028), importado em tests/order/test_service.py:117; trigger_payment em polar/order/service.py:2135, sem subclasses. O mypy concorda.",
+   "mypy": "O mypy dá o alvo, num arquivo que o Librarian não lê; o fonte lhe dá razão."
+  },
+  "PL-175": {
+   "chamada": "`order_service.trigger_payment(…)`: o método `trigger_payment`.",
+   "receptor": "`order_service`, por `from polar.order.service import order as order_service` (`tests/order/test_service.py:117`); em `polar/order/service.py:4028`, o objeto é `order = OrderService()`. Nenhum mock desse método no corpo deste teste [verificado].",
+   "classe": "`class OrderService` (`polar/order/service.py:396`), sem bases e sem subclasses no `server/`; `trigger_payment` em `:2135` [verificado]. **O arquivo não é lido** pelo leitor de Python (o `except A, B:` da `:2775`, RD-227): a classe e o método não estão no grafo, nem no recorte nem no inteiro.",
+   "pergunta": "qual é a classe do objeto? `OrderService`, criado no próprio módulo; há um corpo só. O Librarian dá lacuna porque o arquivo não é lido: a conta dá `sem_candidato` nos dois, e não é artefato.",
+   "verdade": {
+    "alvo": "OrderService.trigger_payment (polar/order/service.py:2135)"
+   },
+   "certeza": "alta",
+   "justificativa": "order_service é OrderService() (polar/order/service.py:4028), importado em tests/order/test_service.py:117; trigger_payment em polar/order/service.py:2135, sem subclasses. O mypy concorda.",
+   "mypy": "O mypy dá o alvo, num arquivo que o Librarian não lê; o fonte lhe dá razão."
+  },
+  "PL-153": {
+   "chamada": "`billing_entry_repository.get_pending_by_subscription(…)`: o método `get_pending_by_subscription`.",
+   "receptor": "`billing_entry_repository = BillingEntryRepository.from_session(…)` (`tests/subscription/test_service.py:2551`), com o import em `tests/subscription/test_service.py:16`; o `from_session` (`polar/kit/repository/base.py:243-245`) devolve `cls(session)`, um `BillingEntryRepository` [verificado].",
+   "classe": "`class BillingEntryRepository` (`polar/billing_entry/repository.py:29`), sem subclasses no `server/`; `get_pending_by_subscription` em `:73`, o único do `server/` [verificado].",
+   "pergunta": "qual é a classe do objeto? `BillingEntryRepository`, pelo `from_session`; há um corpo só.",
+   "verdade": {
+    "alvo": "BillingEntryRepository.get_pending_by_subscription (polar/billing_entry/repository.py:73)"
+   },
+   "certeza": "alta",
+   "justificativa": "billing_entry_repository é um BillingEntryRepository, pelo from_session (tests/subscription/test_service.py:2551); get_pending_by_subscription só existe em polar/billing_entry/repository.py:73. O mypy concorda."
+  },
+  "PL-162": {
+   "chamada": "`billing_entry_repository.get_pending_by_subscription(…)`: o método `get_pending_by_subscription`.",
+   "receptor": "`billing_entry_repository = BillingEntryRepository.from_session(…)` (`tests/subscription/test_service.py:2093`), com o import em `tests/subscription/test_service.py:16`; o `from_session` (`polar/kit/repository/base.py:243-245`) devolve `cls(session)`, um `BillingEntryRepository` [verificado].",
+   "classe": "`class BillingEntryRepository` (`polar/billing_entry/repository.py:29`), sem subclasses no `server/`; `get_pending_by_subscription` em `:73`, o único do `server/` [verificado].",
+   "pergunta": "qual é a classe do objeto? `BillingEntryRepository`, pelo `from_session`; há um corpo só.",
+   "verdade": {
+    "alvo": "BillingEntryRepository.get_pending_by_subscription (polar/billing_entry/repository.py:73)"
+   },
+   "certeza": "alta",
+   "justificativa": "billing_entry_repository é um BillingEntryRepository, pelo from_session (tests/subscription/test_service.py:2093); get_pending_by_subscription só existe em polar/billing_entry/repository.py:73. O mypy concorda."
+  },
+  "PL-160": {
+   "chamada": "`repository.get_by_customers_and_meter(…)`: o método `get_by_customers_and_meter`.",
+   "receptor": "`repository = SubscriptionProductPriceRepository.from_session(…)` (`tests/subscription/test_repository.py:308`), com o import em `tests/subscription/test_repository.py:20`; o `from_session` (`polar/kit/repository/base.py:243-245`) devolve `cls(session)`, um `SubscriptionProductPriceRepository` [verificado].",
+   "classe": "`class SubscriptionProductPriceRepository` (`polar/subscription/repository.py:1028`), sem subclasses no `server/`; `get_by_customers_and_meter` em `:1050`, o único do `server/` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionProductPriceRepository`, pelo `from_session`; há um corpo só.",
+   "verdade": {
+    "alvo": "SubscriptionProductPriceRepository.get_by_customers_and_meter (polar/subscription/repository.py:1050)"
+   },
+   "certeza": "alta",
+   "justificativa": "repository é um SubscriptionProductPriceRepository, pelo from_session (tests/subscription/test_repository.py:308); get_by_customers_and_meter só existe em polar/subscription/repository.py:1050. O mypy concorda."
+  },
+  "PL-163": {
+   "chamada": "`repository.get_by_customers_and_meter(…)`: o método `get_by_customers_and_meter`.",
+   "receptor": "`repository = SubscriptionProductPriceRepository.from_session(…)` (`tests/subscription/test_repository.py:154`), com o import em `tests/subscription/test_repository.py:20`; o `from_session` (`polar/kit/repository/base.py:243-245`) devolve `cls(session)`, um `SubscriptionProductPriceRepository` [verificado].",
+   "classe": "`class SubscriptionProductPriceRepository` (`polar/subscription/repository.py:1028`), sem subclasses no `server/`; `get_by_customers_and_meter` em `:1050`, o único do `server/` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionProductPriceRepository`, pelo `from_session`; há um corpo só.",
+   "verdade": {
+    "alvo": "SubscriptionProductPriceRepository.get_by_customers_and_meter (polar/subscription/repository.py:1050)"
+   },
+   "certeza": "alta",
+   "justificativa": "repository é um SubscriptionProductPriceRepository, pelo from_session (tests/subscription/test_repository.py:154); get_by_customers_and_meter só existe em polar/subscription/repository.py:1050. O mypy concorda."
+  },
+  "PL-166": {
+   "chamada": "`subscription_update_repository.get_unapplied_by_subscription_id(…)`: o método `get_unapplied_by_subscription_id`.",
+   "receptor": "`subscription_update_repository = SubscriptionUpdateRepository.from_session(…)` (`tests/subscription/test_service.py:11688`), com o import em `tests/subscription/test_service.py:99`; o `from_session` (`polar/kit/repository/base.py:243-245`) devolve `cls(session)`, um `SubscriptionUpdateRepository` [verificado].",
+   "classe": "`class SubscriptionUpdateRepository` (`polar/subscription/repository.py:1207`), sem subclasses no `server/`; `get_unapplied_by_subscription_id` em `:1246`, o único do `server/` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionUpdateRepository`, pelo `from_session`; há um corpo só.",
+   "verdade": {
+    "alvo": "SubscriptionUpdateRepository.get_unapplied_by_subscription_id (polar/subscription/repository.py:1246)"
+   },
+   "certeza": "alta",
+   "justificativa": "subscription_update_repository é um SubscriptionUpdateRepository, pelo from_session (tests/subscription/test_service.py:11688); get_unapplied_by_subscription_id só existe em polar/subscription/repository.py:1246. O mypy concorda."
+  },
+  "PL-169": {
+   "chamada": "`repository.get_subscriptions_needing_trial_conversion_reminder(…)`: o método `get_subscriptions_needing_trial_conversion_reminder`.",
+   "receptor": "`repository = SubscriptionRepository.from_session(…)` (`tests/subscription/test_repository.py:510`), com o import em `tests/subscription/test_repository.py:21`; o `from_session` (`polar/kit/repository/base.py:243-245`) devolve `cls(session)`, um `SubscriptionRepository` [verificado].",
+   "classe": "`class SubscriptionRepository` (`polar/subscription/repository.py:104`), sem subclasses no `server/`; `get_subscriptions_needing_trial_conversion_reminder` em `:845`, o único do `server/` [verificado].",
+   "pergunta": "qual é a classe do objeto? `SubscriptionRepository`, pelo `from_session`; há um corpo só.",
+   "verdade": {
+    "alvo": "SubscriptionRepository.get_subscriptions_needing_trial_conversion_reminder (polar/subscription/repository.py:845)"
+   },
+   "certeza": "alta",
+   "justificativa": "repository é um SubscriptionRepository, pelo from_session (tests/subscription/test_repository.py:510); get_subscriptions_needing_trial_conversion_reminder só existe em polar/subscription/repository.py:845. O mypy concorda."
+  },
+  "PL-174": {
+   "chamada": "`repository.get_by_id(order_id, options=…)`: o método `get_by_id` (o `repository.get_eager_options()` do argumento é outra chamada).",
+   "receptor": "`repository = OrderRepository.from_session(session)` (`polar/order/tasks.py:411`), com `from .repository import OrderRepository` (`:34`) [verificado].",
+   "classe": "`class OrderRepository(RepositorySortingMixin, RepositorySoftDeletionIDMixin, RepositorySoftDeletionMixin, RepositoryBase)` (`polar/order/repository.py:88-93`), sem `get_by_id` próprio e sem subclasses. O `get_by_id` vem de `RepositorySoftDeletionIDMixin`: em `polar/kit/repository/base.py`, `:322` e `:332` são `@overload` (só a assinatura, `...`), e o corpo está em `:343` [verificado].",
+   "mypy": "O mypy dá a primeira `@overload` (`:322`), que é a primeira linha da função para ele; não roda.",
+   "pergunta": "qual das três declarações roda? A de `:343`: as duas `@overload` são só assinaturas, e a última definição é a que fica na classe. **Decisão do usuário (15/12/2026):** a verdade é a definição com corpo; uma declaração `@overload` não é alvo. Das 47 (G1): no inteiro, lacuna acima do limite; com a verdade no projeto, a conta dá `ambigua` nos dois.",
+   "verdade": {
+    "alvo": "RepositorySoftDeletionIDMixin.get_by_id (polar/kit/repository/base.py:343)"
+   },
+   "certeza": "alta",
+   "justificativa": "repository é um OrderRepository (polar/order/tasks.py:411), que herda get_by_id de RepositorySoftDeletionIDMixin; o corpo está em polar/kit/repository/base.py:343, e :322 e :332 são @overload, sem corpo. O mypy dá a primeira @overload."
+  },
+  "PL-187": {
+   "chamada": "`organization_repository.get_by_id(…, include_deleted=True, include_blocked=True)`: o método `get_by_id`.",
+   "receptor": "`organization_repository = OrganizationRepository.from_session(session)` (`polar/subscription/service.py:3719`), com o import em `:132` [verificado].",
+   "classe": "`class OrganizationRepository` (`polar/organization/repository.py:110`) tem o próprio `get_by_id`, com o `include_blocked` que os mixins não têm: os dois `@overload` estão em `:118` e `:129` (os `def` em `:119` e `:130`), e o corpo está em `:141`. Não tem subclasses no `server/`. O arquivo está fora do recorte; as 6 candidatas do Librarian são as dos dois mixins, e nenhuma roda [verificado].",
+   "mypy": "O mypy dá `OrganizationRepository.get_by_id`, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "a classe sobrescreve o `get_by_id` do mixin? Sim, e roda o dela (`:141`). **Decisão do usuário (15/12/2026):** a verdade é a definição com corpo; uma declaração `@overload` não é alvo. Das 47 (G1): no inteiro, lacuna acima do limite. **Com essa verdade, a conta dá `candidatos_falsos` no recorte e `ambigua` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "OrganizationRepository.get_by_id (polar/organization/repository.py:141)"
+   },
+   "certeza": "alta",
+   "justificativa": "organization_repository é um OrganizationRepository (polar/subscription/service.py:3719), que sobrescreve get_by_id; o corpo está em polar/organization/repository.py:141 (os @overload em :118 e :129 são só a assinatura). O arquivo está fora do recorte. O mypy concorda."
+  },
+  "PL-197": {
+   "chamada": "`customer_repository.get_readable_by_id(…)`: o método `get_readable_by_id`.",
+   "receptor": "`customer_repository = CustomerRepository.from_session(session)` (`polar/subscription/service.py:892`), com o import em `:36` [verificado].",
+   "classe": "`class CustomerRepository` (`polar/customer/repository.py:85`), sem subclasses no `server/`; `get_readable_by_id` em `:376`. O arquivo está fora do recorte; as 2 candidatas do recorte são de outros repositórios [verificado].",
+   "mypy": "O mypy dá `CustomerRepository.get_readable_by_id`, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "qual é a classe do objeto? `CustomerRepository`. Das 47 (G3): no inteiro, a tracejada tem 6 candidatas, e a verdade é uma delas. **Com essa verdade, a conta dá `candidatos_falsos` no recorte e `ambigua` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "CustomerRepository.get_readable_by_id (polar/customer/repository.py:376)"
+   },
+   "certeza": "alta",
+   "justificativa": "customer_repository é um CustomerRepository (polar/subscription/service.py:892); get_readable_by_id em polar/customer/repository.py:376, fora do recorte. O mypy concorda."
+  },
+  "PL-186": {
+   "chamada": "`tax_calculation_service.calculate(…)`: o método `calculate`.",
+   "receptor": "`tax_calculation_service`, por `from polar.tax.calculation import tax_calculation as tax_calculation_service` (`polar/order/amounts.py:15`); em `polar/tax/calculation/__init__.py:362`, `tax_calculation = TaxCalculationService()` [verificado].",
+   "classe": "`class TaxCalculationService` (`polar/tax/calculation/__init__.py:83`), sem bases e sem subclasses; `calculate` em `:86`. O arquivo está fora do recorte. No inteiro, a verdade é uma das 5 candidatas [verificado].",
+   "mypy": "O mypy dá `TaxCalculationService.calculate`, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "qual é a classe do objeto? `TaxCalculationService`. Das 47 (G2a): o alvo não está no recorte. **Com essa verdade, a conta dá `sem_candidato` no recorte e `ambigua` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "TaxCalculationService.calculate (polar/tax/calculation/__init__.py:86)"
+   },
+   "certeza": "alta",
+   "justificativa": "tax_calculation_service é TaxCalculationService() (polar/tax/calculation/__init__.py:362), importado em polar/order/amounts.py:15; calculate em :86, sem subclasses, fora do recorte. O mypy concorda."
+  },
+  "PL-201": {
+   "chamada": "`effective_proration_behavior.is_immediate()`: o método `is_immediate`.",
+   "receptor": "`effective_proration_behavior = subscription_update.get_effective_proration_behavior()` (`polar/subscription/service.py:2646-2648`), que devolve `SubscriptionProrationBehavior` (`polar/models/subscription_update.py:120`) [verificado].",
+   "classe": "`class SubscriptionProrationBehavior(StrEnum)` (`polar/enums.py:107`), sem subclasses; `is_immediate` em `:121`, o único do `server/`. O `polar/enums.py` está fora do recorte [verificado].",
+   "mypy": "O mypy dá `SubscriptionProrationBehavior.is_immediate`, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "qual é o tipo do retorno? `SubscriptionProrationBehavior`; há um corpo só. Das 47 (G2a): o alvo não está no recorte. **Com essa verdade, a conta dá `sem_candidato` no recorte e `ambigua` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "SubscriptionProrationBehavior.is_immediate (polar/enums.py:121)"
+   },
+   "certeza": "alta",
+   "justificativa": "get_effective_proration_behavior devolve SubscriptionProrationBehavior (polar/models/subscription_update.py:120); is_immediate só existe em polar/enums.py:121, fora do recorte. O mypy concorda."
+  },
+  "PL-192": {
+   "chamada": "`PaymentRepository.from_session(session)`: o método `from_session`, chamado pela classe.",
+   "receptor": "a classe `PaymentRepository`, por `from polar.payment.repository import PaymentRepository` (`polar/receipt/service.py:16`) [verificado].",
+   "classe": "`class PaymentRepository` (`polar/payment/repository.py:28-33`), com `RepositoryBase` nas bases, sem `from_session` próprio e sem subclasses. O `from_session` é o `@classmethod` de `RepositoryBase` (`polar/kit/repository/base.py:243`, o `def` em `:244`). Os outros dois `from_session` do `server/` (`polar/authz/repository.py:119`, `polar/user_organization/repository.py:25`) são de classes que ela não herda [verificado].",
+   "mypy": "Sem alvo (\"variável\", o `@classmethod`); decide o fonte.",
+   "pergunta": "alguma classe na cadeia de `PaymentRepository` sobrescreve? Não: roda o de `RepositoryBase`. Das 47 (G2b): o alvo (`polar/kit/repository/base.py:243`) está no recorte; o que falta nele é a classe do receptor (`polar/payment/repository.py:28`), e por isso sai tracejada; no inteiro, linha cheia pelo tipo. **Com essa verdade, a conta dá `ambigua` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "RepositoryBase.from_session (polar/kit/repository/base.py:243)"
+   },
+   "certeza": "alta",
+   "justificativa": "PaymentRepository (polar/payment/repository.py:28) herda from_session de RepositoryBase (polar/kit/repository/base.py:243, @classmethod), sem sobrescrever. O mypy não dá alvo (classmethod)."
+  },
+  "PL-189": {
+   "chamada": "Nome simples `configure_logging(…)`.",
+   "fonte": "`from polar.logging import configure as configure_logging` (`polar/worker/aws_lambda.py:13`); `def configure` em `polar/logging.py:197`, no nível do módulo. O arquivo está fora do recorte. [verificado]",
+   "mypy": "O mypy dá a mesma função, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "o que o nome vale? A função importada. Das 47 (G2a): no recorte falta o arquivo do alvo, e sai lacuna; no inteiro, linha cheia pelo import. **Com essa verdade, a conta dá `sem_candidato` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "configure (polar/logging.py:197)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.logging import configure as configure_logging` (polar/worker/aws_lambda.py:13); configure em polar/logging.py:197, fora do recorte. O mypy concorda."
+  },
+  "PL-191": {
+   "chamada": "Nome simples `create_order(…)`.",
+   "fonte": "`from tests.fixtures.random_objects import create_order` (`tests/order/test_endpoints.py:22`); `def create_order` em `tests/fixtures/random_objects.py:1125`, no nível do módulo. O arquivo está fora do recorte. [verificado]",
+   "mypy": "O mypy dá a mesma função, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "o que o nome vale? A função importada. Das 47 (G2a): no recorte falta o arquivo do alvo, e sai lacuna; no inteiro, linha cheia pelo import. **Com essa verdade, a conta dá `sem_candidato` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "create_order (tests/fixtures/random_objects.py:1125)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from tests.fixtures.random_objects import create_order` (tests/order/test_endpoints.py:22); create_order em tests/fixtures/random_objects.py:1125, fora do recorte. O mypy concorda."
+  },
+  "PL-193": {
+   "chamada": "Nome simples `create_active_subscription(…)`.",
+   "fonte": "`from tests.fixtures.random_objects import create_active_subscription` (`tests/subscription/test_service.py:135`); `def create_active_subscription` em `tests/fixtures/random_objects.py:1454`, no nível do módulo. O arquivo está fora do recorte. [verificado]",
+   "mypy": "O mypy dá a mesma função, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "o que o nome vale? A função importada. Das 47 (G2a): no recorte falta o arquivo do alvo, e sai lacuna; no inteiro, linha cheia pelo import. **Com essa verdade, a conta dá `sem_candidato` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "create_active_subscription (tests/fixtures/random_objects.py:1454)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from tests.fixtures.random_objects import create_active_subscription` (tests/subscription/test_service.py:135); create_active_subscription em tests/fixtures/random_objects.py:1454, fora do recorte. O mypy concorda."
+  },
+  "PL-194": {
+   "chamada": "Nome simples `create_order(…)`.",
+   "fonte": "`from tests.fixtures.random_objects import create_order` (`tests/order/test_service.py:153`); `def create_order` em `tests/fixtures/random_objects.py:1125`, no nível do módulo. O arquivo está fora do recorte. [verificado]",
+   "mypy": "O mypy dá a mesma função, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "o que o nome vale? A função importada. Das 47 (G2a): no recorte falta o arquivo do alvo, e sai lacuna; no inteiro, linha cheia pelo import. **Com essa verdade, a conta dá `sem_candidato` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "create_order (tests/fixtures/random_objects.py:1125)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from tests.fixtures.random_objects import create_order` (tests/order/test_service.py:153); create_order em tests/fixtures/random_objects.py:1125, fora do recorte. O mypy concorda."
+  },
+  "PL-195": {
+   "chamada": "Nome simples `create_product(…)`.",
+   "fonte": "`from tests.fixtures.random_objects import create_product` (`tests/subscription/test_endpoints.py:54`); `def create_product` em `tests/fixtures/random_objects.py:562`, no nível do módulo. O arquivo está fora do recorte. [verificado]",
+   "mypy": "O mypy dá a mesma função, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "o que o nome vale? A função importada. Das 47 (G2a): no recorte falta o arquivo do alvo, e sai lacuna; no inteiro, linha cheia pelo import. **Com essa verdade, a conta dá `sem_candidato` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "create_product (tests/fixtures/random_objects.py:562)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from tests.fixtures.random_objects import create_product` (tests/subscription/test_endpoints.py:54); create_product em tests/fixtures/random_objects.py:562, fora do recorte. O mypy concorda."
+  },
+  "PL-196": {
+   "chamada": "Nome simples `create_canceled_subscription(…)`.",
+   "fonte": "`from tests.fixtures.random_objects import create_canceled_subscription` (`tests/subscription/test_endpoints.py:48`); `def create_canceled_subscription` em `tests/fixtures/random_objects.py:1494`, no nível do módulo. O arquivo está fora do recorte. [verificado]",
+   "mypy": "O mypy dá a mesma função, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "o que o nome vale? A função importada. Das 47 (G2a): no recorte falta o arquivo do alvo, e sai lacuna; no inteiro, linha cheia pelo import. **Com essa verdade, a conta dá `sem_candidato` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "create_canceled_subscription (tests/fixtures/random_objects.py:1494)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from tests.fixtures.random_objects import create_canceled_subscription` (tests/subscription/test_endpoints.py:48); create_canceled_subscription em tests/fixtures/random_objects.py:1494, fora do recorte. O mypy concorda."
+  },
+  "PL-200": {
+   "chamada": "Nome simples `create_subscription(…)`.",
+   "fonte": "`from tests.fixtures.random_objects import create_subscription` (`tests/subscription/test_endpoints.py:57`); `def create_subscription` em `tests/fixtures/random_objects.py:1308`, no nível do módulo. O arquivo está fora do recorte. Há outra `create_subscription` em `scripts/create_subscription.py:70`, que este import não alcança. [verificado]",
+   "mypy": "O mypy dá a mesma função, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "o que o nome vale? A função importada. Das 47 (G2a): no recorte falta o arquivo do alvo, e sai lacuna; no inteiro, linha cheia pelo import. **Com essa verdade, a conta dá `sem_candidato` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "create_subscription (tests/fixtures/random_objects.py:1308)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from tests.fixtures.random_objects import create_subscription` (tests/subscription/test_endpoints.py:57); create_subscription em tests/fixtures/random_objects.py:1308, fora do recorte. O mypy concorda."
+  },
+  "PL-199": {
+   "chamada": "Nome simples `is_seat_price(…)`.",
+   "fonte": "`from polar.product.guard import is_seat_price` (`polar/subscription/service.py:139`); `def is_seat_price` em `polar/product/guard.py:61`, no nível do módulo. O arquivo está fora do recorte. [verificado]",
+   "mypy": "O mypy dá a mesma função, fora do recorte; o fonte lhe dá razão.",
+   "pergunta": "o que o nome vale? A função importada. Das 47 (G2a): no recorte falta o arquivo do alvo, e sai lacuna; no inteiro, linha cheia pelo import. **Com essa verdade, a conta dá `sem_candidato` no recorte e `correta` no inteiro: pela RD-226, é artefato do recorte.**",
+   "verdade": {
+    "alvo": "is_seat_price (polar/product/guard.py:61)"
+   },
+   "certeza": "alta",
+   "justificativa": "`from polar.product.guard import is_seat_price` (polar/subscription/service.py:139); is_seat_price em polar/product/guard.py:61, fora do recorte. O mypy concorda."
+  },
+  "PL-188": {
+   "chamada": "Nome simples `TIMESTAMP(…)`, em `Pledge.disputed_at`.",
+   "fonte": "`from sqlalchemy import TIMESTAMP` (`polar/models/pledge.py:6`, a linha do nome num import de várias linhas). O import é absoluto e vai à biblioteca: o pacote do projeto com esse nome, `polar/kit/extensions/sqlalchemy`, só se alcança pelo caminho inteiro ou por import relativo, como em `polar/kit/db/postgres.py:16`. O arquivo não redefine o nome [verificado].",
+   "pergunta": "o nome vem de fora do projeto? Sim, do SQLAlchemy.",
+   "verdade": {
+    "externo": "sqlalchemy: TIMESTAMP"
+   },
+   "certeza": "alta",
+   "justificativa": "`from sqlalchemy import TIMESTAMP` (polar/models/pledge.py:6); é do SQLAlchemy. O mypy concorda."
+  },
+  "PL-190": {
+   "chamada": "Nome simples `ForeignKey(…)`, em `SupportCase.backoffice_assigned_user_id`.",
+   "fonte": "`from sqlalchemy import ForeignKey` (`polar/models/support_case.py:9`, a linha do nome num import de várias linhas). O import é absoluto e vai à biblioteca: o pacote do projeto com esse nome, `polar/kit/extensions/sqlalchemy`, só se alcança pelo caminho inteiro ou por import relativo, como em `polar/kit/db/postgres.py:16`. O arquivo não redefine o nome [verificado].",
+   "pergunta": "o nome vem de fora do projeto? Sim, do SQLAlchemy.",
+   "verdade": {
+    "externo": "sqlalchemy: ForeignKey"
+   },
+   "certeza": "alta",
+   "justificativa": "`from sqlalchemy import ForeignKey` (polar/models/support_case.py:9); é do SQLAlchemy. O mypy concorda."
+  },
+  "PL-198": {
+   "chamada": "Nome simples `ForeignKey(…)`, em `Discount.organization_id`.",
+   "fonte": "`from sqlalchemy import ForeignKey` (`polar/models/discount.py:13`, a linha do nome num import de várias linhas). O import é absoluto e vai à biblioteca: o pacote do projeto com esse nome, `polar/kit/extensions/sqlalchemy`, só se alcança pelo caminho inteiro ou por import relativo, como em `polar/kit/db/postgres.py:16`. O arquivo não redefine o nome [verificado].",
+   "pergunta": "o nome vem de fora do projeto? Sim, do SQLAlchemy.",
+   "verdade": {
+    "externo": "sqlalchemy: ForeignKey"
+   },
+   "certeza": "alta",
+   "justificativa": "`from sqlalchemy import ForeignKey` (polar/models/discount.py:13); é do SQLAlchemy. O mypy concorda."
+  }
+ }
+}
