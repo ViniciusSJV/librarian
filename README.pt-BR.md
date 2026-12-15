@@ -136,7 +136,7 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 7 | Percurso e entrega pelo contrato | Entregar o pacote pelo formulário | planejado |
 | 8 | Uma página simples para buscar e dar o visto | O balcão de consulta | planejado |
 
-**Depois do passo 8:** o leitor de Python novo (Ruff), que entende a sintaxe mais nova do Python; uma medição (RD-237) vê se ele cabe antes do 5g, com leitura e escrita de campo separadas; o recorte por relevância; o perfil do Django (rota → view); a busca e o léxico de volta; e os agentes.
+**Depois do passo 8:** o leitor de Python novo (Ruff), que entende a sintaxe mais nova do Python, com leitura e escrita de campo separadas (uma medição, a RD-237, vê se ele cabe antes do 5g); o recorte por relevância; o perfil do Django (rota → view); a busca e o léxico de volta; e os agentes.
 
 O plano completo, as decisões e os relatórios de cada passo estão em [`docs/plano/`](docs/plano/) e [`docs/reports/`](docs/reports/).
 

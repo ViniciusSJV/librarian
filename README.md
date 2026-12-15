@@ -133,7 +133,7 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
 | 8 | A simple page to search and give reviews | The reference desk | planned |
  
-**After step 8:** the new Python reader (Ruff), which understands newer Python syntax; a measurement (RD-237) checks whether it fits before step 5g, with field reads and writes separated; relevance slicing; the Django profile (route → view); search and lexicon back; and the agents.
+**After step 8:** the new Python reader (Ruff), which understands newer Python syntax, with field reads and writes separated (a measurement, RD-237, checks whether it fits before step 5g); relevance slicing; the Django profile (route → view); search and lexicon back; and the agents.
  
 The full plan, the decisions and the report of each step are in [`docs/plano/`](docs/plano/) and [`docs/reports/`](docs/reports/) (in Portuguese).
  
