@@ -18,11 +18,13 @@
 
 ---
  
-Librarian is an **evidence librarian for code**. The code is the collection: each function is a book, and each call is a reference from one book to another. Agents are the researchers who come to the desk with a question. The librarian's job is to find the right books, follow the references, and hand over the material with honest labels:
+Librarian is an **evidence librarian for code**. The code is the shelves: each file is a shelf, each class (in Rust, the type with its `impl`) is a collection, each function or method is a book, and each call is a reference from one book to another. Modules are the sections, and each project is a library with its own catalog. Agents are the researchers who come to the desk with a question. The librarian's job is to find the right books, follow the references and hand over the material with honest labels:
  
 - **full line:** "this reference is certain", because the code says so (a written type, an import, the scope);
 - **dashed line:** "it could be this volume or that one";
 - **gap:** "I don't know this one".
+
+When a reference points to a book by the name of its parent collection, the librarian checks which collection it was actually printed in. A shelf it could not open shows up as locked, never as empty. And the holdings are the notes on the books that people have checked: what is learned in one question is kept for the next ones.
 
 It does not interpret the content, measure, execute, propose changes, or talk to language models. That is the agents' job. What it guarantees is that everything it delivers points to real bytes of the project. It is built to declare what was left out; the known limits are listed [below](#known-limitations).
  
@@ -47,14 +49,14 @@ flowchart LR
     A -->|gap| C{More evidence?}
     C -->|up to 3 requests| P
     C -->|no answer| H[A person decides]
-    H --> F[Fact collection]
+    H --> F[Fact holdings]
     F -.reused.-> E
 ```
  
 1. **The question** arrives in natural language, and Librarian finds the entry node or nodes in the graph. *Today entry nodes are given by hand; lexicon search comes back after the restructuring.*
 2. **The traversal** follows references like a compiler: it follows full lines, follows dashed lines a person confirmed, and **stops** at unconfirmed dashed lines, at gaps and at depth limits. Every stop is declared.
 3. **The delivery**, as requested: the cards without facts, the cards with person-validated facts, or the whole path. Always with **seals** (what holds for the whole evidence), **gaps** (what is not known) and **what was left out**.
-4. **The gap cycle:** the agent may ask for more evidence up to 3 times. With no answer, a person decides, and the fact goes into the collection, where it is reused in later questions.
+4. **The gap cycle:** the agent may ask for more evidence up to 3 times. With no answer, a person decides, and the fact goes into the holdings, where it is reused in later questions.
 
 ### Reviews come only from people
  
@@ -125,10 +127,10 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 5b | What it does not see, declared on the routes: macros, dynamic access, why a call has no link, the node limit; seals on every node and link | Say what was left off the shelf | done |
 | 5c | The answer by contract | Check the form that comes back | done |
 | 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | done |
-| 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third collection before inking it | done |
-| 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third collection's labels | done |
+| 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third library before inking it | done |
+| 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third library's labels | done |
 | 5g | Service singletons: the type of a module variable built once from a project class | Read the name on the shelf before guessing by the title | planned |
-| (to name) | A second, large Rust project, measured, fixed and with its truth validated | Try the catalog on a fourth collection, in another language | planned |
+| (to name) | A second, large Rust project, measured, fixed and with its truth validated | Try the catalog on a fourth library, in another language | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
 | 8 | A simple page to search and give reviews | The reference desk | planned |

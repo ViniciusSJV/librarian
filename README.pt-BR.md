@@ -21,11 +21,13 @@
 
 ---
 
-O Librarian é um **bibliotecário de evidências para código**. O código é o acervo: cada função é um livro, e cada chamada é uma referência de um livro para outro. Os agentes são os pesquisadores que chegam ao balcão com uma pergunta. O trabalho do bibliotecário é achar os livros certos, seguir as referências e entregar o material com etiquetas honestas:
+O Librarian é um **bibliotecário de evidências para código**. O código são as estantes: cada arquivo é uma estante, cada classe (no Rust, o tipo com o seu `impl`) é uma coleção, cada função ou método é um livro, e cada chamada é uma referência de um livro para outro. Os módulos são as seções, e cada projeto é uma biblioteca com o seu próprio catálogo. Os agentes são os pesquisadores que chegam ao balcão com uma pergunta. O trabalho do bibliotecário é achar os livros certos, seguir as referências e entregar o material com etiquetas honestas:
 
 - **linha cheia:** "esta referência é certa", porque o código diz (um tipo escrito, um import, o escopo);
 - **linha tracejada:** "pode ser este ou aquele volume";
 - **lacuna:** "esta eu não sei".
+
+Quando uma referência aponta para um livro pelo nome da coleção de origem, o bibliotecário confere em qual coleção ele foi impresso de fato. Uma estante que ele não conseguiu abrir aparece como trancada, nunca como vazia. E o acervo são as anotações sobre os livros que pessoas conferiram: o que se aprende numa pergunta fica guardado para as próximas.
 
 Ele não interpreta o conteúdo, não mede, não executa, não propõe mudanças e não fala com modelos de linguagem. Isso é trabalho dos agentes. O que ele garante é que tudo o que entrega aponta para bytes reais do projeto. Ele foi feito para declarar o que ficou de fora; os limites conhecidos estão [abaixo](#limitações-conhecidas).
 
@@ -128,10 +130,10 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 5b | O que não vê, declarado nas rotas: macros, acesso dinâmico, por que uma chamada não tem ligação, o limite de nós; selos em cada nó e ligação | Avisar o que ficou fora da estante | feito |
 | 5c | A resposta por contrato | Conferir o formulário de volta | feito |
 | 5d | Endurecer a certeza: as cinco perguntas que ficaram abertas | Rever as etiquetas duvidosas antes de passar a tinta | feito |
-| 5e | Um terceiro projeto de teste: o servidor do Polar (Python, FastAPI) | Testar o catálogo num terceiro acervo antes de passar a tinta | feito |
-| 5f | A verdade do Polar: a amostra validada entra no portão de precisão | O bibliotecário confere as etiquetas do terceiro acervo | feito |
+| 5e | Um terceiro projeto de teste: o servidor do Polar (Python, FastAPI) | Testar o catálogo numa terceira biblioteca antes de passar a tinta | feito |
+| 5f | A verdade do Polar: a amostra validada entra no portão de precisão | O bibliotecário confere as etiquetas da terceira biblioteca | feito |
 | 5g | Os singletons de serviço: o tipo de uma variável de módulo construída uma vez por uma classe do projeto | Ler o nome na estante antes de chutar pelo título | planejado |
-| (a nomear) | Um segundo projeto Rust, grande: medido, corrigido e com a verdade validada | Testar o catálogo num quarto acervo, de outra língua | planejado |
+| (a nomear) | Um segundo projeto Rust, grande: medido, corrigido e com a verdade validada | Testar o catálogo numa quarta biblioteca, de outra língua | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
 | 7 | Percurso e entrega pelo contrato | Entregar o pacote pelo formulário | planejado |
 | 8 | Uma página simples para buscar e dar o visto | O balcão de consulta | planejado |
