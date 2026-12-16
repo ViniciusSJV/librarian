@@ -52,6 +52,8 @@ flowchart LR
     H --> F[Fact holdings]
     F -.reused.-> E
 ```
+
+_This is the full flow. Today Librarian already builds and checks the links; storing, traversing and delivering them are steps 6 and 7._
  
 1. **The question** arrives in natural language, and Librarian finds the entry node or nodes in the graph. *Today entry nodes are given by hand; lexicon search comes back after the restructuring.*
 2. **The traversal** follows references like a compiler: it follows full lines, follows dashed lines a person confirmed, and **stops** at unconfirmed dashed lines, at gaps and at depth limits. Every stop is declared.
@@ -78,6 +80,38 @@ Each link also states **what kind of relation** it is (`call`, `field_read`, `fi
  
 The whole format is in the [delivery contract v0](docs/plano/contrato/delivery-v0.schema.json), with [examples](docs/plano/contrato/exemplos/).
  
+### What works today
+
+#### How a call becomes a link
+
+```mermaid
+flowchart LR
+  A["Project code<br/>Rust and Python"] --> B["Readers<br/>syn and rustpython-parser"]
+  B --> C["Immutable edition<br/>with hashes"]
+  C --> D["Symbol graph<br/>functions, methods, classes"]
+  D --> E{"Each call:<br/>what is the target?"}
+  E -->|"the type says"| F["Full line"]
+  E -->|"the type says, and it is<br/>in a library"| G["Full line<br/>out of the project"]
+  E -->|"could be A or B"| H["Dashed line<br/>with the candidates"]
+  E -->|"cannot tell"| I["Gap with the reason<br/>no candidate, above the limit,<br/>dynamic access, macro"]
+  B -.->|"file it could not read"| K["File declared<br/>as not read"]
+```
+
+#### How a link is checked
+
+```mermaid
+flowchart LR
+  A["Sample checked by a person<br/>in the source code"] --> B["The precision gate runs<br/>Librarian on 3 projects"]
+  B --> C["Each call gets a category<br/>correct, ambiguous, no candidate..."]
+  C --> D{"Worse, or changed<br/>outside the forecast?"}
+  D -->|"no"| E["Passed"]
+  D -->|"yes"| F["Failed:<br/>back to the code"]
+  E -.->|"if it changed, a person approves"| H["New baseline"]
+  C -.->|"false link"| J["Does not enter the baseline<br/>without a decision"]
+```
+
+_Approving the baseline is a working rule of the project: the program does not enforce it._
+
 ## What Librarian does not do
  
 | Does not | Who does |

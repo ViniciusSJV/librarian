@@ -56,6 +56,8 @@ flowchart LR
     F -.reaproveitado.-> E
 ```
 
+_Este é o fluxo completo. Hoje o Librarian já monta e confere as ligações; guardar, percorrer e entregar são os passos 6 e 7._
+
 1. **A pergunta** chega em linguagem natural, e o Librarian acha o nó ou os nós de entrada no grafo. *Hoje os nós de entrada são informados à mão; a busca pelo léxico volta depois da reestruturação.*
 2. **O percurso** segue as referências como um compilador: segue as linhas cheias, segue as tracejadas que uma pessoa confirmou, e **para** nas tracejadas sem confirmação, nas lacunas e nos limites de profundidade. Cada parada é declarada.
 3. **A entrega**, conforme o pedido: as fichas sem acervo, as fichas com os fatos validados por pessoas, ou o caminho inteiro. Sempre com **selos** (o que vale para a evidência inteira), **lacunas** (o que não se sabe) e **o que ficou de fora**.
@@ -80,6 +82,38 @@ Cada ligação da entrega diz o que o percurso fez com ela, como as placas de um
 Cada ligação também diz **que tipo de relação** é (`call`, `field_read`, `field_write`, `control_dependence`). Os tipos que o Librarian ainda não calcula são declarados em toda entrega, para o silêncio não parecer "não existe".
 
 O formato inteiro está no [contrato de entrega v0](docs/plano/contrato/delivery-v0.schema.json), com [exemplos](docs/plano/contrato/exemplos/).
+
+### O que já funciona hoje
+
+#### Como uma chamada vira ligação
+
+```mermaid
+flowchart LR
+  A["Código do projeto<br/>Rust e Python"] --> B["Leitores<br/>syn e rustpython-parser"]
+  B --> C["Edição imutável<br/>com hashes"]
+  C --> D["Grafo de símbolos<br/>funções, métodos, classes"]
+  D --> E{"Cada chamada:<br/>qual é o alvo?"}
+  E -->|"o tipo diz"| F["Linha cheia"]
+  E -->|"o tipo diz, e é<br/>de uma biblioteca"| G["Linha cheia<br/>para fora do projeto"]
+  E -->|"pode ser A ou B"| H["Linha tracejada<br/>com as candidatas"]
+  E -->|"não dá para saber"| I["Lacuna com o motivo<br/>sem candidata, acima do limite,<br/>acesso dinâmico, macro"]
+  B -.->|"arquivo que não conseguiu ler"| K["Arquivo declarado<br/>como não lido"]
+```
+
+#### Como se confere que a ligação está certa
+
+```mermaid
+flowchart LR
+  A["Amostra conferida por pessoa<br/>no código-fonte"] --> B["Portão roda o Librarian<br/>em 3 projetos"]
+  B --> C["Cada chamada ganha uma categoria<br/>correta, ambígua, sem candidato..."]
+  C --> D{"Piorou ou mudou<br/>fora do previsto?"}
+  D -->|"não"| E["Aprovado"]
+  D -->|"sim"| F["Reprovado:<br/>volta para o código"]
+  E -.->|"se mudou, a pessoa aprova"| H["Linha de base nova"]
+  C -.->|"ligação falsa"| J["Não entra na base<br/>sem decisão"]
+```
+
+_A aprovação da linha de base é uma regra de trabalho do projeto: o programa não a impõe._
 
 ## O que o Librarian não faz
 
