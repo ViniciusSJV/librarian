@@ -14,7 +14,14 @@ const L = require('./lib');
 
 const FIX = path.join(__dirname, 'fixtures');
 const LANGS = { hc: 'Python (Healthchecks)', rt: 'Rust (ray tracer)', polar: 'Python (Polar, recorte)' };
-const CATS = ['correta', 'link_falso', 'candidatos_falsos', 'ambigua', 'sem_candidato', 'fora_certa'];
+/** Step 5f2 (RD-241): a gap ABOVE_CANDIDATE_LIMIT, split by its truth: in the project (within a rule's reach) or out of it. */
+const ABOVE = { project: 'lacuna_acima_do_limite_projeto', outside: 'lacuna_acima_do_limite_fora' };
+/** The categories of the sample, with their column in the report. */
+const COLUMNS = { correta: 'Corretas', link_falso: 'link_falso', candidatos_falsos: 'candidatos_falsos', ambigua: 'Ambíguas', sem_candidato: 'Sem candidato', fora_certa: 'Fora certa',
+  [ABOVE.project]: 'Lacuna acima do limite, projeto', [ABOVE.outside]: 'Lacuna acima do limite, fora' };
+const CATS = Object.keys(COLUMNS);
+/** Fewer calls of the sample than this in a slice of `ABOVE`: the estimate does not project it. */
+const MIN_SLICE = 5;
 // `scope` (step 2.4a, DEC-42): a plain call settled by a definition in the caller's own module or
 // block. A single-target link like the others.
 const LINKED = new Set(['unique', 'receiver', 'type', 'trait_default', 'import', 'scope', 'chosen']);
@@ -68,10 +75,17 @@ function certaintyOf(a) {
   if (LINKED.has(a.resolution)) return 'full';
   throw new Error(`resolução desconhecida: ${a.resolution}`);
 }
-function classify(a, truth) {
+/** Step 5f2 (RD-241): the slice of a gap above the limit. A truth `ambigua` is of the project with at least one body
+ *  of it, and `mixed` when it also has one from outside. A body is of the project when the path it is written with,
+ *  `Name (path:line)`, is one of the project's `files` (`L.projectFiles`): the form alone does not say it. */
+function aboveLimit(truth, files) {
+  const inside = (truth.ambigua ?? []).filter(t => files.has(/ \(([^()]+):\d+\)$/.exec(t)?.[1])).length;
+  return { category: truth.alvo || inside ? ABOVE.project : ABOVE.outside, mixed: inside > 0 && inside < truth.ambigua.length };
+}
+function classify(a, truth, files) {
   const cert = certaintyOf(a), shown = a.targets.map(show);
   if (cert === 'full' && a.out_of_project) return truth.externo ? 'fora_certa' : 'link_falso';
-  if (cert === 'gap') return a.resolution === 'above_candidate_limit' ? (truth.ambigua || truth.alvo ? 'ambigua' : 'candidatos_falsos') : 'sem_candidato';
+  if (cert === 'gap') return a.resolution === 'above_candidate_limit' ? aboveLimit(truth, files).category : 'sem_candidato';
   if (cert === 'dashed') {
     const any = truth.ambigua ? truth.ambigua.some(t => shown.includes(t)) : truth.alvo && shown.includes(truth.alvo);
     return any ? 'ambigua' : 'candidatos_falsos';
@@ -279,19 +293,20 @@ async function project(ask, root, lang, key, run) {
     }
     for (const [id, a] of await L.answers(api, key, run, G, extra)) A.set(id, a);
   }
+  const files = L.projectFiles(readJson(path.join(root, '.studio', 'projects', key, 'runs', run, 'run.json')).root);
   const all = fx.chamadas.map(c => {
     const p = byKey.get(c.ocorrencia), a = p && A.get(p.occ.id);
     if (!a) return { id: c.id, estrato: c.estrato, categoria: 'ocorrência não encontrada', resposta: null };
     const tag = ({ instantiates: ' [instancia]', decorates: ' [decora]' }[a.relation] ?? '')
       + (a.certainty === 'dashed' ? ` [tracejada${a.reason ? ', ' + a.reason : ''}]` : '') + (a.out_of_project ? ` [fora do projeto, ${a.basis}]` : '');
-    return { id: c.id, estrato: c.estrato, parte_c: c.parte_c, categoria: classify(a, c.verdade), categoria_antes_do_passo4: classifyBefore4(before4(a), c.verdade), categoria_regra_anterior: classifyBefore40(before4(a), c.verdade),
-      resposta: `${a.resolution} (${a.candidates})${a.targets.length && a.resolution !== 'homonym' ? ' → ' + a.targets.map(show).join(' | ') : ''}${tag}`, validada: c.verdade_validada_por };
+    return { id: c.id, estrato: c.estrato, parte_c: c.parte_c, categoria: classify(a, c.verdade, files), categoria_antes_do_passo4: classifyBefore4(before4(a), c.verdade), categoria_regra_anterior: classifyBefore40(before4(a), c.verdade),
+      resposta: `${a.resolution} (${a.candidates})${a.targets.length && a.resolution !== 'homonym' ? ' → ' + a.targets.map(show).join(' | ') : ''}${tag}`, validada: c.verdade_validada_por, ...(a.resolution === 'above_candidate_limit' && aboveLimit(c.verdade, files).mixed ? { mista: true } : {}) };
   });
   // Step 5f (RD-226): an artifact of the cut (the category differs from the one over the whole project) stays in the
   // fixture and is listed apart: neither the counts nor the rule see it.
   const mark = new Map(fx.chamadas.filter(c => c.artefato_do_recorte).map(c => [c.id, c.artefato_do_recorte]));
   const sample = all.filter(s => !mark.has(s.id));
-  const artefatos = all.filter(s => mark.has(s.id)).map(s => ({ id: s.id, estrato: s.estrato, categoria: s.categoria, marca: mark.get(s.id), resposta: s.resposta }));
+  const artefatos = all.filter(s => mark.has(s.id)).map(s => ({ id: s.id, estrato: s.estrato, categoria: s.categoria, marca: mark.get(s.id), resposta: s.resposta, ...(s.mista ? { mista: true } : {}) }));
   // DEC-40: the declaration that runs the call (`executor`), when the truth names one: whether its
   // own answer shows the occurrence (step 5d, RD-194: in `out_of_project` too). Recorded; never rejects.
   const executores = [];
@@ -344,15 +359,17 @@ function hashRuns(root, key, runs) {
 
 const count = (rows, field) => { const c = {}; for (const r of rows) c[r[field]] = (c[r[field]] ?? 0) + 1; return c; };
 
-/** Weighted estimate: each stratum's sample proportions times its size in the population. */
+/** Weighted estimate: each stratum's sample proportions times its size in the population. The slices of `ABOVE` (step
+ *  5f2) go with the calls of the sample that weighed in them, and are not projected (null) under `MIN_SLICE`. */
 function estimate(sample, strata) {
-  const est = Object.fromEntries(CATS.map(c => [c, 0]));
+  const est = Object.fromEntries(CATS.map(c => [c, 0])), n_lacunas = Object.fromEntries(Object.values(ABOVE).map(c => [c, 0]));
   for (const [s, n] of Object.entries(strata)) {
     const rows = sample.filter(r => r.estrato === s && CATS.includes(r.categoria));
     if (!rows.length) continue;
     for (const c of CATS) est[c] += n * rows.filter(r => r.categoria === c).length / rows.length;
+    for (const c of Object.values(ABOVE)) n_lacunas[c] += rows.filter(r => r.categoria === c).length;
   }
-  return Object.fromEntries(Object.entries(est).map(([k, v]) => [k, Math.round(v)]));
+  return { estimativa_populacao: Object.fromEntries(Object.entries(est).map(([k, v]) => [k, n_lacunas[k] < MIN_SLICE ? null : Math.round(v)])), estimativa_n_lacunas: n_lacunas };
 }
 
 /** Step 5f (RD-230, RD-234): the Polar's sample was drawn by the strata E1 to E11 over every call of the cut (tests and
@@ -366,11 +383,11 @@ const STRATA = { polar: { sizes: { E1: 3063, E2: 5420, E3: 494, E4: 389, E5: 300
  *  many calls; if the graph no longer has the calls of the draw, there is no estimate. */
 function estimateOf(lang, sample, pop, G) {
   const own = STRATA[lang];
-  if (!own) return { estimativa_populacao: estimate(sample, pop.por_estrato) };
+  if (!own) return estimate(sample, pop.por_estrato);
   const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
   const used = Object.fromEntries(Object.entries(own.sizes).filter(([s]) => !own.out.includes(s)));
   const calls = G.g.edges.filter(e => e.kind === 'observes' && /call_observed$/.test(G.g.nodes[e.to].kind)).length;
-  return { estimativa_populacao: calls === sum(own.sizes) ? estimate(sample, used) : null,
+  return { ...(calls === sum(own.sizes) ? estimate(sample, used) : { estimativa_populacao: null }),
     estimativa_estratos: { usados: used, fora: own.out, chamadas_projetadas: sum(used), chamadas_do_sorteio: sum(own.sizes), chamadas_do_grafo: calls } };
 }
 
@@ -425,17 +442,17 @@ function report(r, base, fail) {
   const delta = (a, b) => b === undefined ? '' : a === b ? '' : ` (${a > b ? '+' : ''}${a - b})`;
   L1.push(`# Portão de precisão da Fase 2`, '', `Binário: ${typeof r.binario === 'string' ? r.binario : L.binaryLine(r.binario)}. Gerado em ${r.quando}.`, '');
   if (r.projetos) {
-    L1.push('## Amostra (contagens reais)', '', '| | Corretas | link_falso | candidatos_falsos | Ambíguas | Sem candidato | Fora certa | Não encontradas |', '|---|---|---|---|---|---|---|---|');
+    L1.push('## Amostra (contagens reais)', '', `| | ${Object.values(COLUMNS).join(' | ')} | Não encontradas |`, `|---|${CATS.map(() => '---|').join('')}---|`);
     const added = {};
     for (const [lang, p] of Object.entries(r.projetos)) {
       const b = base?.projetos?.[lang]?.amostra_contagem, n = base?.projetos?.[lang] ? base.projetos[lang].amostra.length : p.amostra.length;
       const c = base?.projetos?.[lang] ? comparable(r, base, lang) : p.amostra_contagem;
       if (n < p.amostra.length) added[lang] = p;
-      L1.push(`| ${LANGS[lang]} (${n}) | ${c.correta ?? 0}${delta(c.correta ?? 0, b && (b.correta ?? 0))} | ${c.link_falso ?? 0}${delta(c.link_falso ?? 0, b && (b.link_falso ?? 0))} | ${c.candidatos_falsos ?? 0}${delta(c.candidatos_falsos ?? 0, b && (b.candidatos_falsos ?? 0))} | ${c.ambigua ?? 0}${delta(c.ambigua ?? 0, b && (b.ambigua ?? 0))} | ${c.sem_candidato ?? 0}${delta(c.sem_candidato ?? 0, b && (b.sem_candidato ?? 0))} | ${c.fora_certa ?? 0}${delta(c.fora_certa ?? 0, b && (b.fora_certa ?? 0))} | ${c['ocorrência não encontrada'] ?? 0} |`);
+      L1.push(`| ${LANGS[lang]} (${n}) | ${CATS.map(k => `${c[k] ?? 0}${delta(c[k] ?? 0, b && (b[k] ?? 0))}`).join(' | ')} | ${c['ocorrência não encontrada'] ?? 0} |`);
     }
     if (Object.keys(added).length) {
-      L1.push('', 'A tabela acima compara só as chamadas que a linha de base tem. A amostra inteira, com os estratos novos:', '', '| | Corretas | link_falso | candidatos_falsos | Ambíguas | Sem candidato | Não encontradas |', '|---|---|---|---|---|---|---|');
-      for (const [lang, p] of Object.entries(added)) { const c = p.amostra_contagem; L1.push(`| ${LANGS[lang]} (${p.amostra.length}) | ${c.correta ?? 0} | ${c.link_falso ?? 0} | ${c.candidatos_falsos ?? 0} | ${c.ambigua ?? 0} | ${c.sem_candidato ?? 0} | ${c['ocorrência não encontrada'] ?? 0} |`); }
+      L1.push('', 'A tabela acima compara só as chamadas que a linha de base tem. A amostra inteira, com os estratos novos:', '', `| | ${Object.values(COLUMNS).join(' | ')} | Não encontradas |`, `|---|${CATS.map(() => '---|').join('')}---|`);
+      for (const [lang, p] of Object.entries(added)) { const c = p.amostra_contagem; L1.push(`| ${LANGS[lang]} (${p.amostra.length}) | ${CATS.map(k => c[k] ?? 0).join(' | ')} | ${c['ocorrência não encontrada'] ?? 0} |`); }
       for (const [lang, p] of Object.entries(added)) {
         const ids = new Set(base.projetos[lang].amostra.map(s => s.id));
         const byStratum = {};
@@ -444,12 +461,25 @@ function report(r, base, fail) {
       }
     }
     for (const lang of Object.keys(r.projetos)) if (base && !base.projetos?.[lang]) L1.push('', `**${LANGS[lang]}: a linha de base não o tem.** Só medição: a regra do portão não compara nada dele nesta rodada.`);
+    // Step 5f2 (RD-241): the gaps above the limit, call by call; an artifact is listed and does not count.
+    const gaps = Object.values(r.projetos).flatMap(p => [...p.amostra, ...(p.artefatos ?? []).map(a => ({ ...a, artefato: true }))]).filter(s => Object.values(ABOVE).includes(s.categoria));
+    L1.push('', `Lacunas acima do limite na amostra (RD-241): ${gaps.map(s => `${s.id}, ${s.categoria}${s.mista ? ' (**mista**: corpo do projeto e corpo de fora)' : ''}${s.artefato ? ' (artefato, não conta)' : ''}`).join('; ') || 'nenhuma'}.`);
     L1.push('', 'Parte C (as 30 originais, dentro da amostra):', '');
     for (const [lang, p] of Object.entries(r.projetos)) if (Object.keys(p.parte_c_contagem).length) L1.push(`- ${LANGS[lang]}: ${Object.entries(p.parte_c_contagem).map(([k, v]) => `${k} ${v}`).join(', ')}`);
-    L1.push('', '## Estimativa para a população (ponderada pelo peso de cada estrato; é **estimativa**, não contagem)', '', '| | População | Corretas | link_falso | candidatos_falsos | Ambíguas | Sem candidato | Fora certa |', '|---|---|---|---|---|---|---|---|');
+    L1.push('', '## Estimativa para a população (ponderada pelo peso de cada estrato; é **estimativa**, não contagem)', '', `| | População | ${Object.values(COLUMNS).join(' | ')} |`, `|---|---|${CATS.map(() => '---|').join('')}`);
+    // Step 5f2: the stratum above the limit is projected by the calls drawn from it on 18/11, most of them answered since.
+    const drawn = p => p.estimativa_estratos ? [] : p.amostra.filter(s => s.estrato === 'above_candidate_limit' && CATS.includes(s.categoria));
+    const gapsOf = p => p.populacao.por_resolution.above_candidate_limit ?? 0;
+    const gapsIn = (p, c) => { const d = drawn(p), n = d.length && Math.round(gapsOf(p) * d.filter(s => s.categoria === c).length / d.length); return n ? ` (~${n} são lacunas acima do limite)` : ''; };
     for (const [lang, p] of Object.entries(r.projetos)) {
       const e = p.estimativa_populacao, x = p.estimativa_estratos;
-      L1.push(`| ${LANGS[lang]} | ${x ? `${x.chamadas_projetadas} de ${x.chamadas_do_sorteio} (${Object.keys(x.usados)[0]} a ${Object.keys(x.usados).at(-1)})` : p.populacao.total} | ${e ? ['correta', 'link_falso', 'candidatos_falsos', 'ambigua', 'sem_candidato', 'fora_certa'].map(c => `~${e[c]}`).join(' | ') : 'não estimada | | | | | '} |`);
+      L1.push(`| ${LANGS[lang]} | ${x ? `${x.chamadas_projetadas} de ${x.chamadas_do_sorteio} (${Object.keys(x.usados)[0]} a ${Object.keys(x.usados).at(-1)})` : p.populacao.total} | ${e ? CATS.map(c => c in p.estimativa_n_lacunas ? (e[c] === null ? `poucas (${p.estimativa_n_lacunas[c]} na amostra)` : `~${e[c]}, de ${p.estimativa_n_lacunas[c]} na amostra`) : `~${e[c]}${gapsIn(p, c)}`).join(' | ') : `não estimada${' |'.repeat(CATS.length - 1)}`} |`);
+    }
+    L1.push('', `As duas lacunas acima do limite (RD-241): com menos de ${MIN_SLICE} chamadas da amostra numa fatia, ela não é projetada. O N é o das chamadas que pesam na estimativa.`, '', 'Total real das lacunas acima do limite (contagem, não estimativa; as duas fatias juntas):', '');
+    for (const [lang, p] of Object.entries(r.projetos)) L1.push(`- ${LANGS[lang]}: **${gapsOf(p)}** das ${p.populacao.total} chamadas obj.metodo() de produção (sem testes, sem self.m())${p.estimativa_estratos ? `. Não são as chamadas da projeção, que é sobre ${p.estimativa_estratos.chamadas_projetadas} chamadas de todos os tipos, testes inclusive` : ', a mesma população da projeção'}.`);
+    for (const [lang, p] of Object.entries(r.projetos)) {
+      const wrong = drawn(p).filter(s => !Object.values(ABOVE).includes(s.categoria));
+      if (gapsOf(p) && wrong.length) L1.push('', `${LANGS[lang]}: **a estimativa acima conta em outras categorias ~${Math.round(gapsOf(p) * wrong.length / drawn(p).length)} destas ${gapsOf(p)} lacunas.** Ela projeta o estrato pelas chamadas sorteadas nele em 18/11/2026, e ${wrong.length} das ${drawn(p).length} hoje já têm resposta (${wrong.map(s => `${s.id} ${s.categoria}`).join(', ')}). Para as lacunas, vale o total.`);
     }
     for (const [lang, p] of Object.entries(r.projetos)) if (p.estimativa_estratos) {
       const x = p.estimativa_estratos;
@@ -479,7 +509,7 @@ function report(r, base, fail) {
   if (r.projetos) {
     const differ = [];
     let all = 0;
-    for (const p of Object.values(r.projetos)) for (const s of p.amostra.filter(s => s.categoria_antes_do_passo4)) { all++; if (s.categoria !== s.categoria_antes_do_passo4) differ.push(`- ${s.id}: ${s.categoria_antes_do_passo4} pela regra anterior → ${s.categoria} pela do passo 4 (${s.resposta})`); }
+    for (const p of Object.values(r.projetos)) for (const s of p.amostra.filter(s => s.categoria_antes_do_passo4)) { all++; if (s.categoria !== s.categoria_antes_do_passo4) differ.push(`- ${s.id}: ${s.categoria_antes_do_passo4} pela regra anterior → ${s.categoria} pela de agora (${s.resposta})`); }
     L1.push('', '## Classificação do passo 4 contra a anterior', '', `Chamadas classificadas pelas duas: ${all}. Com categoria diferente:`, '', ...(differ.length ? differ : ['Nenhuma.']));
   }
   // DEC-40: every call of the sample by the rule before it, and the declaration that runs it.
@@ -490,7 +520,7 @@ function report(r, base, fail) {
       all++;
       const inBase = !base?.projetos?.[lang] || base.projetos[lang].amostra.some(x => x.id === s.id);
       if (inBase) base40.push(s.id);
-      if (s.categoria !== s.categoria_regra_anterior) differ.push(`- ${s.id}${inBase ? ' (na linha de base)' : ''}: ${s.categoria_regra_anterior} pela regra anterior → ${s.categoria} pela DEC-40 (${s.resposta})`);
+      if (s.categoria !== s.categoria_regra_anterior) differ.push(`- ${s.id}${inBase ? ' (na linha de base)' : ''}: ${s.categoria_regra_anterior} pela regra anterior → ${s.categoria} pela de agora (${s.resposta})`);
     }
     L1.push('', '## Regra da DEC-40 contra a anterior', '', `Chamadas classificadas pelas duas regras: ${all}, das quais ${base40.length} estão na linha de base. Com veredito diferente:`, '', ...(differ.length ? differ : ['Nenhuma.']));
     const ex = Object.values(r.projetos).flatMap(p => p.executores ?? []);
@@ -535,13 +565,13 @@ function report(r, base, fail) {
     for (const [lang, p] of Object.entries(r.projetos ?? {})) { const d = p.diagnosticos_do_run_novo; L1.push(`- ${LANGS[lang]}, diagnósticos do run novo: ${d ? `**diferentes da lista conhecida** (a mais: ${d.a_mais.join(', ') || '—'}; a menos: ${d.a_menos.join(', ') || '—'}); reprova` : 'os da lista conhecida (nenhum, se o projeto não tem lista)'}`); }
     L1.push(`- .studio original: ${r.studio_original.inalterado ? 'inalterado' : 'MUDOU'} (${Object.entries(r.studio_original.depois).map(([k, v]) => `${k}: ${v.files} arquivos, ${v.sha256.slice(0, 12)}…`).join('; ')})`);
   }
-  L1.push('', '## Regra do portão', '', 'Reprova se, em qualquer dos projetos (menos nos artefatos do recorte, que não contam; passo 5f, RD-226): link_falso aumentar; as cheias certas (corretas, no projeto ou para fora: correta + fora_certa; passo 4, RD-130) diminuírem; com `--previsao` (a exceção de um passo, aprovada pelo usuário), uma chamada mudar de categoria fora da previsão ou uma prevista não mudar, e aí as cheias certas só caem pelas previstas; uma chamada da amostra sumir do run novo; houver exceção na invariante do used_by (2.4d); um uso ligado falso aumentar ou um uso da verdade sumir na amostra de usos que a linha de base tem; uma edition antiga falhar no verify-graph (o código 2, "confere, com diagnósticos", passa só no Polar e só com exatamente os da lista conhecida; passo 5f, RD-236) ou mudar; o run novo tiver um diagnóstico a mais, a menos ou de outro tipo que os da lista conhecida (nenhum, se o projeto não tem lista; RD-236); o .studio original mudar; ou, desde o passo 3, uma `occKey` das fixtures não cair numa chamada só com identidade, ou duas `occKey` distintas terem a mesma identidade. candidatos_falsos, ambíguas, a população, os níveis e a auditoria dos fatos são registrados com a variação. Uma exceção só vale com justificativa caso a caso e aprovação do usuário.', '');
+  L1.push('', '## Regra do portão', '', 'Reprova se, em qualquer dos projetos (menos nos artefatos do recorte, que não contam; passo 5f, RD-226): link_falso aumentar; as cheias certas (corretas, no projeto ou para fora: correta + fora_certa; passo 4, RD-130) diminuírem; com `--previsao` (a exceção de um passo, aprovada pelo usuário), uma chamada mudar de categoria fora da previsão ou uma prevista não mudar, e aí as cheias certas só caem pelas previstas; uma chamada da amostra sumir do run novo; houver exceção na invariante do used_by (2.4d); um uso ligado falso aumentar ou um uso da verdade sumir na amostra de usos que a linha de base tem; uma edition antiga falhar no verify-graph (o código 2, "confere, com diagnósticos", passa só no Polar e só com exatamente os da lista conhecida; passo 5f, RD-236) ou mudar; o run novo tiver um diagnóstico a mais, a menos ou de outro tipo que os da lista conhecida (nenhum, se o projeto não tem lista; RD-236); o .studio original mudar; ou, desde o passo 3, uma `occKey` das fixtures não cair numa chamada só com identidade, ou duas `occKey` distintas terem a mesma identidade. candidatos_falsos, ambíguas, as lacunas acima do limite (RD-241), a população, os níveis e a auditoria dos fatos são registrados com a variação. Uma exceção só vale com justificativa caso a caso e aprovação do usuário.', '');
   if (base) L1.push(fail.length ? `**REPROVADO**\n\n${fail.map(f => `- ${f}`).join('\n')}` : '**APROVADO** contra a linha de base.');
   else L1.push('Sem `--base`: só medição, sem decisão.');
   return L1.join('\n') + '\n';
 }
 
-if (require.main !== module) module.exports = { gate, report }; // a test calls the rule itself
+if (require.main !== module) module.exports = { gate, report, classify, aboveLimit, estimate }; // a test calls the rule itself
 else (async () => {
   const opt = L.parseArgs(process.argv.slice(2));
   const bin = path.resolve(opt.bin ?? path.join(L.REPO, 'target/release'));

@@ -1,0 +1,8 @@
+{
+ "descricao": "Passo 5f2, P1 (RD-241; a exceção da DEC-34, como na RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base do passo 5f, prevista na Parada 1a (docs/reports/passo-05f2/parada-1.md), validada pelo usuário em 17/12/2026. O grafo é o mesmo; muda só o nome da lacuna acima do limite. Lida pelo portão com --previsao; sai de uso quando a linha de base for regravada.",
+ "hc": {},
+ "rt": {
+  "RT-25": "lacuna_acima_do_limite_projeto"
+ },
+ "polar": {}
+}

@@ -288,6 +288,12 @@ function verifyGraph(exe, dir, known = []) {
   return { ok: true, detalhe: '', diagnosticos: found.map(x => `${x.code} ${x.path}`) };
 }
 
+/** Step 5f2 (RD-241): the project's files, as Git tracks them at the run's root. The graph's list is not enough: in a cut,
+ *  a body of the project can be in a folder the run did not read. */
+function projectFiles(root) {
+  return new Set(execFileSync('git', ['-C', root, 'ls-files', '-z'], { encoding: 'utf8', maxBuffer: 1 << 28 }).split('\0').filter(Boolean));
+}
+
 function gitHead(dir) {
   try { return execFileSync('git', ['-C', dir, 'rev-parse', 'HEAD'], { encoding: 'utf8' }).trim(); } catch { return null; }
 }
@@ -302,4 +308,4 @@ function playwright() {
   }
 }
 
-module.exports = { REPO, DEFAULTS, parseArgs, hashProject, startStudio, copyStudio, loadGraph, occKey, occKeyIdentities, pool, answers, readCalls, reasonOf, withStudio, diagnosticsOf, againstKnown, newRunDiagnostics, verifyGraph, gitHead, prepareBinaries, sourceHash, binaryLine, playwright };
+module.exports = { REPO, DEFAULTS, parseArgs, hashProject, startStudio, copyStudio, loadGraph, occKey, occKeyIdentities, pool, answers, readCalls, reasonOf, withStudio, diagnosticsOf, againstKnown, newRunDiagnostics, verifyGraph, gitHead, projectFiles, prepareBinaries, sourceHash, binaryLine, playwright };

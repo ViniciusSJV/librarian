@@ -1,7 +1,7 @@
 {
  "projetos": {
   "hc": {
-   "run_novo": "20261215-193816",
+   "run_novo": "20261217-043126",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 1956,
@@ -44,7 +44,13 @@
     "candidatos_falsos": 136,
     "ambigua": 75,
     "sem_candidato": 1010,
-    "fora_certa": 91
+    "fora_certa": 91,
+    "lacuna_acima_do_limite_projeto": null,
+    "lacuna_acima_do_limite_fora": null
+   },
+   "estimativa_n_lacunas": {
+    "lacuna_acima_do_limite_projeto": 0,
+    "lacuna_acima_do_limite_fora": 0
    },
    "amostra": [
     {
@@ -2243,7 +2249,7 @@
    }
   },
   "rt": {
-   "run_novo": "20261215-194319",
+   "run_novo": "20261217-043615",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 515,
@@ -2270,7 +2276,8 @@
    "amostra_contagem": {
     "correta": 52,
     "sem_candidato": 10,
-    "ambigua": 2,
+    "ambigua": 1,
+    "lacuna_acima_do_limite_projeto": 1,
     "candidatos_falsos": 1,
     "fora_certa": 5
    },
@@ -2282,9 +2289,15 @@
     "correta": 189,
     "link_falso": 0,
     "candidatos_falsos": 0,
-    "ambigua": 3,
+    "ambigua": 2,
     "sem_candidato": 315,
-    "fora_certa": 0
+    "fora_certa": 0,
+    "lacuna_acima_do_limite_projeto": null,
+    "lacuna_acima_do_limite_fora": null
+   },
+   "estimativa_n_lacunas": {
+    "lacuna_acima_do_limite_projeto": 1,
+    "lacuna_acima_do_limite_fora": 0
    },
    "amostra": [
     {
@@ -2531,7 +2544,7 @@
      "id": "RT-25",
      "estrato": "above_candidate_limit",
      "parte_c": false,
-     "categoria": "ambigua",
+     "categoria": "lacuna_acima_do_limite_projeto",
      "categoria_antes_do_passo4": "ambigua",
      "categoria_regra_anterior": "ambigua",
      "resposta": "above_candidate_limit (9)",
@@ -3261,7 +3274,7 @@
    }
   },
   "polar": {
-   "run_novo": "20261215-194327",
+   "run_novo": "20261217-043623",
    "grafo_novo_igual_ao_de_referencia": true,
    "populacao": {
     "total": 2501,
@@ -3297,7 +3310,13 @@
     "candidatos_falsos": 735,
     "ambigua": 1027,
     "sem_candidato": 3326,
-    "fora_certa": 5452
+    "fora_certa": 5452,
+    "lacuna_acima_do_limite_projeto": null,
+    "lacuna_acima_do_limite_fora": null
+   },
+   "estimativa_n_lacunas": {
+    "lacuna_acima_do_limite_projeto": 0,
+    "lacuna_acima_do_limite_fora": 0
    },
    "estimativa_estratos": {
     "usados": {
