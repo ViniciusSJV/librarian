@@ -1,6 +1,6 @@
 # Librarian
 
-**Comece por [docs/plano/00-estado.md](docs/plano/00-estado.md)**: onde estamos, o próximo passo e o que está congelado. O plano é [docs/plano/PLANO.md](docs/plano/PLANO.md); as decisões, [docs/plano/decisoes.md](docs/plano/decisoes.md) (RD-1 a RD-237).
+**Comece por [docs/plano/00-estado.md](docs/plano/00-estado.md)**: onde estamos, o próximo passo e o que está congelado. O plano é [docs/plano/PLANO.md](docs/plano/PLANO.md); as decisões, [docs/plano/decisoes.md](docs/plano/decisoes.md) (RD-1 a RD-242).
 
 ## O que o Librarian é
 
@@ -58,7 +58,7 @@ Códigos de saída do portão: 0 aprovado (ou só medição), 1 reprovado, 2 nã
 
 ## Congelado até o passo 8 (RD-27)
 
-O código fica e funciona, **sem melhora**: o léxico, a busca, o acervo, os agentes, o perfil do Django e o parser do Ruff. A tradução do passo 2 os alcança (RD-61); nada mais. O Medir, a Escada, a Régua e o portão de mudanças saíram da superfície no passo 1 e ficam compilados e sem rota até a fase dos agentes (RD-23, RD-81). As instruções ao modelo e o campo `language` ficam até o passo 5 (RD-82).
+O código fica e funciona, **sem melhora**: o léxico, a busca, o acervo, os agentes e o perfil do Django. A exceção é o parser do Ruff, que entra no passo 5f2, sem regra nova; a reescrita do extrator de Python continua para depois do 8 (RD-238, RD-239). A tradução do passo 2 os alcança (RD-61); nada mais. O Medir, a Escada, a Régua e o portão de mudanças saíram da superfície no passo 1 e ficam compilados e sem rota até a fase dos agentes (RD-23, RD-81). As instruções ao modelo e o campo `language` ficam até o passo 5 (RD-82).
 
 ## Não editar
 

@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-237)
+# Decisões da reestruturação (RD-1 a RD-242)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; RD-238 a RD-241, a troca do leitor de Python, do chat de 16/12/2026, com os ajustes da Parada 1 da documentação do leitor (a RD-241 com o texto refeito), e RD-242 na mesma parada, 16/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2777,6 +2777,83 @@ Na verdade validada, o alvo é o corpo que roda, não o tipo declarado:
 - **Por que antes do 6:** depois do 6 há ligações guardadas e vistos apoiados nelas; trocar o leitor ali custa mais.
 
 **Onde entra no repositório:** `00-estado.md` ("Próximo trabalho" e "Para acompanhar"); o relatório da sessão de medição; se adiantar, `PLANO.md` e uma spec própria.
+
+## RD-238
+
+**Adiantar a troca do leitor de Python, num passo próprio entre o 5f e o 5g (usuário, 16/12/2026, 22:00; recomendação do Claude e da sessão de medição).**
+
+- **Base:** a medição da RD-237 (commit `f7befc4`, run 49917266961), com as três validações do usuário: as 385 `occKey` com 1 1 1 no `as385.tsv`; `polar/kit/metadata.py:55` em CRLF com f-string de aspas triplas; o `00-estado.md`.
+- **A decisão:** o leitor passa a ser a `ruff_python_parser` oficial, fixada em `=0.0.24`, num passo próprio, separado do 5g para não misturar leitor novo com regra nova. Ordem: 5f → o passo do leitor (o 5f2) → 5g → o segundo projeto Rust → 6 → 7 → 8.
+- **Por que antes do 6:** no 6, as verdades das fixtures viram os primeiros vistos (spec-06, item 6), com a lista de candidatas como prova; trocar depois poria em `to_review` cada visto cuja chamada ganhou candidata (pelo menos 28 da amostra do Polar, estimativa). Antes do 6, a verdade não muda; são regravadas a linha de base e, se a medição pedir, as marcas de artefato da `amostra-polar.json`, com a aprovação do usuário (RD-226, condição 1). Também: o `order_service` do 5g está num dos 7 arquivos não lidos (6 chamadas da amostra), e o erro do CRLF some.
+- **Reabre a RD-27 só para o parser:** o léxico, a busca, o acervo, os agentes e o perfil do Django continuam congelados até o 8. A exceção vale porque o leitor decide o que vira ligação guardada e visto no 6.
+- **Atualiza a RD-33:** a premissa "nenhum piloto usa essa sintaxe" caiu (Polar: 40 arquivos no inteiro, 7 no recorte); a forma de depender fica decidida (a crate oficial no crates.io, desde 23/06/2026, API instável, fixada com `=`); a condição "antes de usar numa empresa" fica cumprida mais cedo.
+- **Substitui a recusa (b) da RD-227** ("adiantar o parser do Ruff"), feita em 10/12 sem números.
+- **A RD-45 continua:** a reescrita do extrator de Python e a separação de leitura e escrita de campo ficam para depois do 8. A troca da dependência (agora) e a reescrita do extrator (depois) são dois momentos; o extrator continua mexido de verdade uma vez só.
+- **Condições para a spec do passo:**
+  1. nenhuma regra nova; o que o ensaio pedir de regra (a classe antes do limite, os singletons) vai para o 5g ou para um passo próprio;
+  2. um ensaio numa cópia, com a regra e o portão rodando no leitor novo, antes de o usuário aprovar a linha de base;
+  3. as 346 chamadas do recorte que passam do limite de 8 medidas contra o mypy: quantas tinham o alvo certo na lista de hoje (perda de alcance) e quantas não tinham (ganho de honestidade);
+  4. uma tabela de transição obrigatória: para cada chamada que muda, a categoria antes, a depois, o motivo e o tipo da verdade (projeto ou fora; RD-241);
+  5. o que o leitor novo lê e a AST de hoje não representa (t-string; qualquer default de parâmetro de tipo, com ou sem chamada) vira diagnóstico declarado, nunca silêncio (RD-203), com um teste por construção. O default sem chamada (`class C[T = Foo]`) entra porque a citação de `Foo` sumiria em silêncio; o leitor de hoje já recusa o arquivo (usuário, 16/12/2026, Parada 2). **Como declarar (usuário, 16/12/2026, D3 da Parada 1):** se um aviso que já existe no catálogo e no contrato disser a verdade para "o arquivo foi lido; esta construção não foi extraída", a spec usa esse aviso, com o arquivo lido normalmente. Se nenhum servir, o arquivo com a construção é recusado inteiro, e o `FILE_NOT_READ` continua verdadeiro. **Conferido na Parada 2: nenhum serve; vale a recusa do arquivo** (`docs/reports/documentacao-leitor/parada-2.md`, seção 2). O porquê: do fim do passo 2 em diante, qualquer mudança no contrato é versão nova (spec-02, item 1); um aviso próprio pediria o contrato v1 agora, por 0 casos nos três projetos. Ele entra quando o contrato ganhar versão nova por outro motivo;
+  6. a correção dos "37 pelo `except`" da RD-227 para 39 + 1, por RD nova (a RD-242).
+- **Cai a decisão (3) da medição** (o CRLF como limite conhecido): o erro sai no passo.
+
+**Onde entra no repositório:** `decisoes.md`; `PLANO.md`; [spec-05f2](spec-05f2-leitor-python.md); `00-estado.md`; `CLAUDE.md`.
+
+## RD-239
+
+**A troca por um módulo tradutor, não pelo porte direto (usuário, 16/12/2026, 22:01; recomendação do Claude e da sessão de medição).**
+
+- Um módulo novo transforma a árvore do Ruff na de hoje (`rustpython-ast`), e o extrator de Python não muda (`python.rs:767-769`, 2 linhas por 7). Ponto de partida: o `tradutor.rs` de 262 linhas da medição (`C:\Users\beatl\librarian-gabaritos\medicao-237\copia\`, fora do Git), com o perfil novo e os testes.
+- **Por quê:** medido, zero diferenças nos arquivos que os dois leitores leem, fora o erro do CRLF do leitor de hoje (3 nomes no recorte, 7 chamadas no inteiro); o passo muda só o que os 7 arquivos trazem e esses 3 nomes do `polar/kit/metadata.py`. O porte direto mexeria em cerca de 540 linhas e nos 94 métodos de visita, com o visitante do Ruff descendo sozinho em argumentos, `with`, `case` e compreensões (efeito não medido), e seriam duas reescritas do extrator contra o espírito da RD-45.
+- **Aceito:** a dependência da `rustpython-ast` (parada desde 2024) enquanto o tradutor existir; o arquivo com t-string ou com qualquer default de parâmetro de tipo recusado inteiro, com diagnóstico (RD-238, condição 5, que substitui o "t-string tratada como f-string" do primeiro texto).
+- **Depois do 8:** o porte direto entra junto da RD-45, e o tradutor serve de régua; com o leitor antigo fora, sai a `rustpython-ast`.
+- **Recusada:** o porte direto agora.
+
+**Onde entra no repositório:** spec-05f2; `PLANO.md` ("Depois do passo 8").
+
+## RD-240
+
+**Os dois leitores lado a lado; as edições guardadas não são geradas de novo (usuário, 16/12/2026, 22:03; recomendação do Claude e da sessão de medição).**
+
+- O leitor de hoje (`rustpython-parser 0.4.0`) fica para os perfis antigos e, no v12, para a anotação escrita como texto (`"T"`; `crates/librarian-ingest/src/extractors/python_types.rs:87`); o novo entra com um perfil novo (v12). O `load` de uma edição antiga continua extraindo com o leitor daquele perfil (`crates/librarian-ingest/src/lib.rs:462`, `:517`, `:527-531`).
+- **Não muda:** os quatro hashes da `.studio` original (Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `polar-d2` `77d5301bfc83…`, `facts.jsonl` `57a5546d7f89…`); o run de referência; a verdade e as `occKey` das fixtures; os 26 fatos; as edições antigas.
+- **Muda:** a lista da RD-236 vira duas, com previsão (a edição guardada do Polar com os 7, o run novo com 0; `portao.js:587`, `:592`); a linha de base do Polar, regravada com previsão; 40 crates a mais (de 72 para 112).
+- **Por quê:** não toca na `.studio` original nem deixa texto falso nos perfis (na opção (b), os perfis antigos continuariam dizendo `rustpython-parser/0.4.0` com o leitor novo); a opção (b) pode vir depois sem retrabalho.
+- **Fica aberto:** tirar o leitor antigo, junto do porte direto depois do 8. Isso inclui passar para o leitor novo a anotação escrita como texto.
+- **Recusada:** (b) gerar de novo as edições guardadas.
+
+**Onde entra no repositório:** spec-05f2; `PLANO.md` ("Depois do passo 8"); `tools/precisao/` (no passo).
+
+## RD-241
+
+**Categorias próprias no portão para a lacuna acima do limite, antes da troca do leitor (usuário, 16/12/2026, 22:05, com o texto refeito na Parada 1 da documentação do leitor).**
+
+- **O caso:** o portão dá `ambigua` a uma lacuna `ABOVE_CANDIDATE_LIMIT` com verdade no projeto, mesmo que a verdade nem esteja no grafo, e `candidatos_falsos` a uma com verdade de fora (`tools/precisao/portao.js:74`). Uma lacuna não lista candidata nenhuma; os dois nomes enganam o placar. (O motivo do primeiro texto, "as 17 `get` sairiam de `candidatos_falsos` para `ambigua`", estava errado: só 3 têm a verdade no projeto.)
+- **A decisão:** toda lacuna `ABOVE_CANDIDATE_LIMIT` ganha categoria própria, dividida em duas pela verdade:
+  - `lacuna_acima_do_limite_projeto`, verdade no projeto: não respondeu, mas a resposta estava ao alcance de uma regra;
+  - `lacuna_acima_do_limite_fora`, verdade de fora: não respondeu, e a resposta era de biblioteca.
+- **Por quê:** nenhuma lacuna leva nome de erro, e o placar mostra quanto do "não sei" uma regra pode recuperar (a primeira deve encolher no 5g). A divisão pela verdade não cria artefato a mais que uma categoria só, porque a verdade é a mesma no recorte e no inteiro.
+- **A verdade `ambigua` mista** (corpo do projeto e corpo de fora; hoje, só a HC-79) entra em `lacuna_acima_do_limite_projeto`, bastando um corpo do projeto, com a marca "mista" no relatório (usuário, 16/12/2026, Parada 2). Só com corpos de fora, entra em `lacuna_acima_do_limite_fora`. Por quê: a resposta certa do Librarian seria uma tracejada com o corpo do projeto e "fora do projeto" como opção (`out_of_project_possible`), ao alcance de uma regra. Recusada: o portão parar com erro e o usuário decidir o caso.
+- **A ordem:** a P1 do 5f2, antes da troca, com o grafo de hoje. Só a RT-25 muda, para a primeira das duas. O `gate` não usa `ambigua` (`portao.js:384-421`). A linha de base é regravada com a aprovação do usuário, e só depois entra o leitor novo.
+- **As marcas de artefato (RD-226) não mudam na P1.** São medidas uma vez só, na P3, com o leitor novo e as categorias novas, no Polar inteiro, e o usuário valida as que mudarem. **Condição:** o relatório da P3 lista à parte os artefatos novos que vieram das categorias, marcando quais estão entre as 12 do E8 (RD-229); essa lista vai para a spec do 5g, que mede o inteiro para trazê-los de volta (RD-226, condição 1).
+- **Recusadas:** só a verdade no projeto (as de fora continuariam `candidatos_falsos`); uma categoria só (perderia a separação entre o que uma regra pode recuperar e o que é de biblioteca); comparar as marcas pela classificação antiga.
+
+**Onde entra no repositório:** spec-05f2; `tools/precisao/` (o portão e o README, no passo); `PLANO.md` (o 5g); a spec do 5g.
+
+## RD-242
+
+**A contagem dos arquivos não lidos no Polar inteiro é 39 + 1, não 37 + 3 (usuário, 16/12/2026: documentação do leitor de Python, Parada 1; corrige a RD-227).**
+
+- **O que corrige:** a RD-227 diz "40 no Polar inteiro (37 pelo `except`…)", e o relatório da documentação 5f diz "37 pelo `except A, B:` e 3 por outros erros" (`docs/reports/documentacao-5f/parada-1.md:128`).
+- **O certo:** dos 40, **39** falham pelo `except A, B:` do Python 3.14 (PEP 758). **1** falha por uma f-string com quebra de linha dentro das chaves, do Python 3.12 (PEP 701): `polar/backoffice/orders/endpoints.py`. Medido na RD-237, com o leitor de hoje, o novo e o Python 3.14 (`docs/reports/medicao-237/parada-2.md`, seção 2).
+- **Não muda:** os 40 no inteiro, os 7 no recorte (todos pelo `except`) e a decisão da RD-227.
+- **Os outros dois números da RD-227, com a fonte e o método** (refeitos em 16/12/2026):
+  - **1.198 `def`/`class`:** as linhas que começam por `def`, `async def` ou `class` nos 40 arquivos. O leitor novo e o Python 3.14 dão as mesmas 1.198 declarações.
+  - **8.872 chamadas:** os registros do mypy dentro dos 40 arquivos (`passo-05e\tipos\tipos-polar-hoje.jsonl`, contados pelo `naolidos.js` da documentação 5f), em 8.869 posições distintas. **Pela sintaxe, as chamadas são 8.419,** no leitor novo e no Python 3.14 (139.668 − 131.249; `medicao-237/parada-2.md`, seção 3). São duas réguas; para o que entra no grafo, vale a da sintaxe.
+- O texto da RD-227 e o do relatório ficam como estão.
+
+**Onde entra no repositório:** `decisoes.md`; spec-05f2; `00-estado.md`, "Para acompanhar".
 
 ## Notas para as specs
 
