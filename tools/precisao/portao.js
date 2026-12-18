@@ -375,20 +375,26 @@ function estimate(sample, strata) {
 /** Step 5f (RD-230, RD-234): the Polar's sample was drawn by the strata E1 to E11 over every call of the cut (tests and
  *  plain calls too), not by resolution over the obj.method() population. Their sizes are those of the draw
  *  (docs/reports/passo-05e/dados/amostra-5f.json, `populacao`): the source is frozen, so a call keeps the stratum it was
- *  drawn from. E10 and E11 stay out of the estimate. */
+ *  drawn from. E10 and E11 stay out of the estimate.
+ *  Step 5f2 (RD-240): the draw did not see the 7 files the old Python reader did not read (RD-227); the new reader reads
+ *  them, and their calls (about 1,067) stay out of the estimate, which counts only the calls outside them (`unread`). */
 const STRATA = { polar: { sizes: { E1: 3063, E2: 5420, E3: 494, E4: 389, E5: 3000, E6: 32, E7: 79, E8: 1133, E9: 61, E10: 3464, E11: 1 }, out: ['E10', 'E11'],
+  unread: ['polar/kit/http.py', 'polar/models/checkout.py', 'polar/order/export.py', 'polar/order/service.py', 'polar/subscription/export.py', 'polar/worker/_asyncio.py', 'polar/worker/_sqlalchemy.py'],
   why: 'O E10 e o E11 ficam fora (RD-234): no E10, tirados os 12 artefatos do recorte, sobram 3 das 15 sorteadas, todas `fora_certa`, e projetá-las daria por certas as 3.464 chamadas do estrato, quando as 12 que saíram são justamente as que não saem certas no recorte; o E11 fica vazio.' } };
 
 /** The fields of a project's estimate. A project with its own strata (`STRATA`) also says which ones it used and over how
- *  many calls; if the graph no longer has the calls of the draw, there is no estimate. */
+ *  many calls; if the graph no longer has the calls of the draw (outside the files the draw did not see), there is no
+ *  estimate. */
 function estimateOf(lang, sample, pop, G) {
   const own = STRATA[lang];
   if (!own) return estimate(sample, pop.por_estrato);
   const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
   const used = Object.fromEntries(Object.entries(own.sizes).filter(([s]) => !own.out.includes(s)));
-  const calls = G.g.edges.filter(e => e.kind === 'observes' && /call_observed$/.test(G.g.nodes[e.to].kind)).length;
-  return { ...(calls === sum(own.sizes) ? estimate(sample, used) : { estimativa_populacao: null }),
-    estimativa_estratos: { usados: used, fora: own.out, chamadas_projetadas: sum(used), chamadas_do_sorteio: sum(own.sizes), chamadas_do_grafo: calls } };
+  const calls = G.g.edges.filter(e => e.kind === 'observes' && /call_observed$/.test(G.g.nodes[e.to].kind));
+  const unread = new Set(own.unread ?? []), outside = calls.filter(e => !unread.has(e.evidence.path.replace(/\\/g, '/'))).length;
+  return { ...(outside === sum(own.sizes) ? estimate(sample, used) : { estimativa_populacao: null }),
+    estimativa_estratos: { usados: used, fora: own.out, chamadas_projetadas: sum(used), chamadas_do_sorteio: sum(own.sizes), chamadas_do_grafo: calls.length,
+      chamadas_fora_dos_nao_lidos: outside, chamadas_nos_nao_lidos: calls.length - outside, nao_lidos_no_sorteio: [...unread] } };
 }
 
 /** The sample's counts over the entries the baseline also has: a stratum added later is not
@@ -427,10 +433,11 @@ function gate(now, base) {
       if (x.nao_aparece.length > old.nao_aparece.length) fail.push(`${LANGS[lang]}: ${x.id}: uso da verdade sumiu (${x.nao_aparece.join(', ')})`);
     }
   }
-  // Step 5f (RD-236): the run just generated has exactly the known diagnostics (none, without a list).
+  // Step 5f (RD-236): the run just generated has exactly the known diagnostics of the new run (none, without a list;
+  // step 5f2, RD-240: a list of its own, apart from the kept edition's).
   for (const [lang, p] of Object.entries(now.projetos ?? {})) {
     const d = p.diagnosticos_do_run_novo;
-    if (d) fail.push(`${LANGS[lang]}: diagnósticos do run novo fora da lista conhecida (RD-236): ${[...d.a_mais.map(x => `a mais: ${x}`), ...d.a_menos.map(x => `a menos: ${x}`)].join('; ')}`);
+    if (d) fail.push(`${LANGS[lang]}: diagnósticos do run novo fora da lista do run novo (RD-236, RD-240): ${[...d.a_mais.map(x => `a mais: ${x}`), ...d.a_menos.map(x => `a menos: ${x}`)].join('; ')}`);
   }
   for (const e of now.editions ?? []) if (!e.ok) fail.push(`edition antiga alterada ou não verificada: ${e.projeto}/${e.run} (${e.detalhe})`);
   if (now.studio_original && !now.studio_original.inalterado) fail.push('o .studio original mudou');
@@ -484,7 +491,9 @@ function report(r, base, fail) {
     for (const [lang, p] of Object.entries(r.projetos)) if (p.estimativa_estratos) {
       const x = p.estimativa_estratos;
       L1.push('', `${LANGS[lang]}: os estratos são os do sorteio (passo 5e), sobre todas as chamadas do projeto, inclusive as dos testes e as de nome simples, e não sobre a população obj.metodo() da tabela abaixo. ${STRATA[lang].why} Nos outros estratos, a proporção é a das chamadas que contam, sem os artefatos.`);
-      if (!p.estimativa_populacao) L1.push('', `Não estimada: o grafo tem ${x.chamadas_do_grafo} chamadas, e o sorteio foi sobre ${x.chamadas_do_sorteio}.`);
+      const naoLidos = x.nao_lidos_no_sorteio?.length ? `fora dos ${x.nao_lidos_no_sorteio.length} arquivos que o sorteio não viu` : '';
+      if (!p.estimativa_populacao) L1.push('', `Não estimada: o grafo tem ${x.chamadas_fora_dos_nao_lidos ?? x.chamadas_do_grafo} chamadas${naoLidos ? ' ' + naoLidos : ''}, e o sorteio foi sobre ${x.chamadas_do_sorteio}.`);
+      if (x.nao_lidos_no_sorteio?.length) L1.push('', `${LANGS[lang]}: **as ${x.chamadas_nos_nao_lidos} chamadas dos ${x.nao_lidos_no_sorteio.length} arquivos que o leitor de Python não lia no sorteio ficam fora da estimativa** (passo 5f2, RD-240): o sorteio não as viu. A estimativa conta só as ${x.chamadas_fora_dos_nao_lidos} chamadas fora deles (o grafo tem ${x.chamadas_do_grafo}). Os arquivos: ${x.nao_lidos_no_sorteio.map(f => '`' + f + '`').join(', ')}.`);
     }
     for (const [lang, p] of Object.entries(r.projetos)) if (p.artefatos?.length) {
       L1.push('', `## Artefatos do recorte: ${LANGS[lang]} (${p.artefatos.length}; RD-226)`, '', 'A categoria no recorte difere da categoria no projeto inteiro, com a mesma verdade. Não entram nas contagens nem na regra. A marca vale para o código do passo 5e; uma categoria diferente da marca pede a medição do inteiro e a marca atualizada, com a aprovação do usuário.', '', '| Id | Estrato | Grupo | Agora | Na marca (recorte) | Na marca (inteiro) | |', '|---|---|---|---|---|---|---|');
@@ -561,17 +570,17 @@ function report(r, base, fail) {
   if (r.editions) {
     L1.push('', '## Editions antigas e .studio original', '');
     for (const e of r.editions) L1.push(`- ${e.projeto}/${e.run}: ${e.ok ? 'verify-graph ok, arquivos iguais' : 'FALHOU: ' + e.detalhe}; grafo do run novo ${e.grafo_novo_igual ? 'igual' : 'diferente'} ao antigo`);
-    for (const e of r.editions) if (e.ok && e.diagnosticos) L1.push('', `${e.projeto}/${e.run}: o \`verify-graph\` confere com o código 2, pelos ${e.diagnosticos.length} diagnósticos conhecidos, e só por eles (RD-227, RD-236):`, '', ...e.diagnosticos.map(x => `- \`${x}\``), '');
-    for (const [lang, p] of Object.entries(r.projetos ?? {})) { const d = p.diagnosticos_do_run_novo; L1.push(`- ${LANGS[lang]}, diagnósticos do run novo: ${d ? `**diferentes da lista conhecida** (a mais: ${d.a_mais.join(', ') || '—'}; a menos: ${d.a_menos.join(', ') || '—'}); reprova` : 'os da lista conhecida (nenhum, se o projeto não tem lista)'}`); }
+    for (const e of r.editions) if (e.ok && e.diagnosticos) L1.push('', `${e.projeto}/${e.run}: o \`verify-graph\` confere com o código 2, pelos ${e.diagnosticos.length} diagnósticos da lista da edição guardada, e só por eles (RD-227, RD-236, RD-240):`, '', ...e.diagnosticos.map(x => `- \`${x}\``), '');
+    for (const [lang, p] of Object.entries(r.projetos ?? {})) { const d = p.diagnosticos_do_run_novo; L1.push(`- ${LANGS[lang]}, diagnósticos do run novo: ${d ? `**diferentes da lista do run novo** (a mais: ${d.a_mais.join(', ') || '—'}; a menos: ${d.a_menos.join(', ') || '—'}); reprova` : 'os da lista do run novo (nenhum, se o projeto não tem lista)'}`); }
     L1.push(`- .studio original: ${r.studio_original.inalterado ? 'inalterado' : 'MUDOU'} (${Object.entries(r.studio_original.depois).map(([k, v]) => `${k}: ${v.files} arquivos, ${v.sha256.slice(0, 12)}…`).join('; ')})`);
   }
-  L1.push('', '## Regra do portão', '', 'Reprova se, em qualquer dos projetos (menos nos artefatos do recorte, que não contam; passo 5f, RD-226): link_falso aumentar; as cheias certas (corretas, no projeto ou para fora: correta + fora_certa; passo 4, RD-130) diminuírem; com `--previsao` (a exceção de um passo, aprovada pelo usuário), uma chamada mudar de categoria fora da previsão ou uma prevista não mudar, e aí as cheias certas só caem pelas previstas; uma chamada da amostra sumir do run novo; houver exceção na invariante do used_by (2.4d); um uso ligado falso aumentar ou um uso da verdade sumir na amostra de usos que a linha de base tem; uma edition antiga falhar no verify-graph (o código 2, "confere, com diagnósticos", passa só no Polar e só com exatamente os da lista conhecida; passo 5f, RD-236) ou mudar; o run novo tiver um diagnóstico a mais, a menos ou de outro tipo que os da lista conhecida (nenhum, se o projeto não tem lista; RD-236); o .studio original mudar; ou, desde o passo 3, uma `occKey` das fixtures não cair numa chamada só com identidade, ou duas `occKey` distintas terem a mesma identidade. candidatos_falsos, ambíguas, as lacunas acima do limite (RD-241), a população, os níveis e a auditoria dos fatos são registrados com a variação. Uma exceção só vale com justificativa caso a caso e aprovação do usuário.', '');
+  L1.push('', '## Regra do portão', '', 'Reprova se, em qualquer dos projetos (menos nos artefatos do recorte, que não contam; passo 5f, RD-226): link_falso aumentar; as cheias certas (corretas, no projeto ou para fora: correta + fora_certa; passo 4, RD-130) diminuírem; com `--previsao` (a exceção de um passo, aprovada pelo usuário), uma chamada mudar de categoria fora da previsão ou uma prevista não mudar, e aí as cheias certas só caem pelas previstas; uma chamada da amostra sumir do run novo; houver exceção na invariante do used_by (2.4d); um uso ligado falso aumentar ou um uso da verdade sumir na amostra de usos que a linha de base tem; uma edition antiga falhar no verify-graph (o código 2, "confere, com diagnósticos", passa só no Polar e só com exatamente os da lista da edição guardada; passo 5f, RD-236) ou mudar; o run novo tiver um diagnóstico a mais, a menos ou de outro tipo que os da lista do run novo (nenhum, se o projeto não tem lista; RD-236; as duas listas desde o passo 5f2, RD-240); o .studio original mudar; ou, desde o passo 3, uma `occKey` das fixtures não cair numa chamada só com identidade, ou duas `occKey` distintas terem a mesma identidade. candidatos_falsos, ambíguas, as lacunas acima do limite (RD-241), a população, os níveis e a auditoria dos fatos são registrados com a variação. Uma exceção só vale com justificativa caso a caso e aprovação do usuário.', '');
   if (base) L1.push(fail.length ? `**REPROVADO**\n\n${fail.map(f => `- ${f}`).join('\n')}` : '**APROVADO** contra a linha de base.');
   else L1.push('Sem `--base`: só medição, sem decisão.');
   return L1.join('\n') + '\n';
 }
 
-if (require.main !== module) module.exports = { gate, report, classify, aboveLimit, estimate }; // a test calls the rule itself
+if (require.main !== module) module.exports = { gate, report, classify, aboveLimit, estimate, estimateOf }; // a test calls the rule itself
 else (async () => {
   const opt = L.parseArgs(process.argv.slice(2));
   const bin = path.resolve(opt.bin ?? path.join(L.REPO, 'target/release'));
@@ -606,7 +615,9 @@ else (async () => {
       const oldRuns = Object.fromEntries(keys.map(k => [k, fs.readdirSync(path.join(root, '.studio', 'projects', k, 'runs'))]));
       const hashesBefore = Object.fromEntries(keys.map(k => [k, hashRuns(root, k, oldRuns[k])]));
       result.projetos = {}; result.editions = [];
+      // Step 5f2 (RD-240): two lists, the kept edition's and the new run's; an older file with one list is refused.
       const known = readJson(path.join(__dirname, 'diagnosticos-conhecidos.json'));
+      if (!known.edicao_guardada || !known.run_novo) throw new Error('diagnosticos-conhecidos.json sem as duas listas (edicao_guardada e run_novo; RD-240)');
       for (const [lang, [key, run]] of Object.entries(refs)) {
         const fresh = await api('POST', '/api/generate', { key });
         const old = readJson(path.join(root, '.studio', 'projects', key, 'runs', run, 'run.json'));
@@ -614,12 +625,12 @@ else (async () => {
         const { pop, sample, artefatos, estimativa, executores, usos, ocorrencias } = await project(api, root, lang, key, fresh.id);
         result.projetos[lang] = { run_novo: fresh.id, grafo_novo_igual_ao_de_referencia: fresh.graph_sha256 === old.graph_sha256, populacao: pop,
           amostra_contagem: count(sample, 'categoria'), parte_c_contagem: count(sample.filter(s => s.parte_c), 'categoria'), ...estimativa, amostra: sample, ...(artefatos.length ? { artefatos } : {}), executores, usos, ocorrencias };
-        const diag = L.newRunDiagnostics(root, key, fresh.id, known[lang]);
+        const diag = L.newRunDiagnostics(root, key, fresh.id, known.run_novo[lang]);
         if (diag) result.projetos[lang].diagnosticos_do_run_novo = diag;
         if (lang === 'hc') result.fatos = await facts(api, root, key, fresh.id);
         for (const r of oldRuns[key]) {
           const dir = path.join(root, '.studio', 'projects', key, 'runs', r);
-          const { ok, detalhe, diagnosticos } = L.verifyGraph(exe('librarian_ingest'), dir, known[lang]);
+          const { ok, detalhe, diagnosticos } = L.verifyGraph(exe('librarian_ingest'), dir, known.edicao_guardada[lang]);
           result.editions.push({ projeto: key, run: r, ok, detalhe, ...(diagnosticos?.length ? { diagnosticos } : {}), grafo_novo_igual: fresh.graph_sha256 === readJson(path.join(dir, 'run.json')).graph_sha256 });
         }
       }

@@ -59,11 +59,16 @@ pub const EXTRACTOR_V9: &str =
 /// are schema version 2.
 pub const EXTRACTOR_V10: &str =
     "librarian-ingest/0.10.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v8;python-structural-v6";
-/// Current profile (step 4): v10 plus the test mark by place, with the criterion that marked each
-/// symbol (RD-16, RD-131), and a Python module symbol owning what no declaration holds (RD-126).
-/// Its editions are schema version 3.
+/// Step 4: v10 plus the test mark by place, with the criterion that marked each symbol (RD-16,
+/// RD-131), and a Python module symbol owning what no declaration holds (RD-126). Its editions are
+/// schema version 3.
 pub const EXTRACTOR_V11: &str =
     "librarian-ingest/0.11.0;syn/3.0.5;rustpython-parser/0.4.0;rust-structural-v9;python-structural-v7";
+/// Current profile (step 5f2, RD-238 to RD-240): v11 with Python files read by ruff_python_parser and
+/// written as the old tree; an annotation written as text is still read by rustpython-parser, so the
+/// name cites both readers. A file with a t-string or a type parameter default is refused, with a
+/// diagnostic. Rust is as in v11. Its editions are schema version 3.
+pub const EXTRACTOR_V12: &str = "librarian-ingest/0.12.0;syn/3.0.5;ruff_python_parser/0.0.24;rustpython-parser/0.4.0;rust-structural-v9;python-structural-v8";
 const RECORDS: [&str; 4] = [
     "sources.jsonl",
     "symbols.jsonl",

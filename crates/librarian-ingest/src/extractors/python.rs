@@ -1,4 +1,4 @@
-//! Python adapter (rustpython-parser). Only syntactic declarations and occurrences.
+//! Python adapter (rustpython-parser; from profile v12, ruff_python_parser through `tradutor`). Only syntactic declarations and occurrences.
 //! No import resolution, dynamic dispatch, decorator evaluation or runtime behavior.
 use super::{Extraction, Extractor, Occurrence, OwnerSyntax};
 use crate::resolve::{Binding, Bound as Binds, CallFacts, Import, NameScope};
@@ -24,15 +24,20 @@ pub(crate) struct Python {
     /// Step 4 (profile v11): the test mark by place, with its criterion (RD-16, RD-131), and a module
     /// symbol that owns what no declaration of the file holds (RD-113, RD-126).
     v11: bool,
+    /// Step 5f2 (profile v12, RD-238 to RD-240): the file is read by ruff_python_parser and written as
+    /// the old tree by `tradutor`; a construction the old tree does not hold refuses the file. An
+    /// annotation written as text is still read by rustpython-parser (`python_types.rs`).
+    v12: bool,
 }
 
-pub(crate) static PYTHON: Python = Python { g6: false, v5: false, v6: false, v9: false, v10: false, v11: false };
-pub(crate) static PYTHON_V3: Python = Python { g6: true, v5: false, v6: false, v9: false, v10: false, v11: false };
-pub(crate) static PYTHON_V5: Python = Python { g6: true, v5: true, v6: false, v9: false, v10: false, v11: false };
-pub(crate) static PYTHON_V6: Python = Python { g6: true, v5: true, v6: true, v9: false, v10: false, v11: false };
-pub(crate) static PYTHON_V9: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: false, v11: false };
-pub(crate) static PYTHON_V10: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: true, v11: false };
-pub(crate) static PYTHON_V11: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: true, v11: true };
+pub(crate) static PYTHON: Python = Python { g6: false, v5: false, v6: false, v9: false, v10: false, v11: false, v12: false };
+pub(crate) static PYTHON_V3: Python = Python { g6: true, v5: false, v6: false, v9: false, v10: false, v11: false, v12: false };
+pub(crate) static PYTHON_V5: Python = Python { g6: true, v5: true, v6: false, v9: false, v10: false, v11: false, v12: false };
+pub(crate) static PYTHON_V6: Python = Python { g6: true, v5: true, v6: true, v9: false, v10: false, v11: false, v12: false };
+pub(crate) static PYTHON_V9: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: false, v11: false, v12: false };
+pub(crate) static PYTHON_V10: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: true, v11: false, v12: false };
+pub(crate) static PYTHON_V11: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: true, v11: true, v12: false };
+pub(crate) static PYTHON_V12: Python = Python { g6: true, v5: true, v6: true, v9: true, v10: true, v11: true, v12: true };
 
 impl Extractor for Python {
     fn extract(&self, source: &Source, bytes: &[u8]) -> Extraction {
@@ -49,9 +54,9 @@ impl Extractor for Python {
             Ok(text) => text,
             Err(error) => return failure("invalid_utf8", error.to_string()),
         };
-        let (suite, offset) = match parse(text) {
+        let (suite, offset) = match self.parse(text) {
             Ok(parsed) => parsed,
-            Err(error) => return failure("python_parse_error", error.to_string()),
+            Err(unread) => return failure(unread.code, unread.message),
         };
         let mut walker = Walker::new(self, Some(source), bytes, offset);
         for stmt in suite {
@@ -83,7 +88,7 @@ impl Extractor for Python {
         let Ok(text) = std::str::from_utf8(bytes) else {
             return vec![];
         };
-        let Ok((suite, offset)) = parse(text) else {
+        let Ok((suite, offset)) = self.parse(text) else {
             return vec![];
         };
         let typed = self.v9.then(|| super::python_types::read(&suite, offset).typed);
@@ -111,7 +116,7 @@ impl Extractor for Python {
             return vec![];
         }
         let Ok(text) = std::str::from_utf8(bytes) else { return vec![] };
-        let Ok((suite, offset)) = parse(text) else { return vec![] };
+        let Ok((suite, offset)) = self.parse(text) else { return vec![] };
         let mut found = Reads { offset, ..Default::default() };
         for stmt in suite {
             found.visit_stmt(stmt);
@@ -180,7 +185,7 @@ impl Extractor for Python {
     /// Step 2.2: the file's name scopes, with what each binds to an import and otherwise.
     fn call_facts(&self, bytes: &[u8]) -> CallFacts {
         let Ok(text) = std::str::from_utf8(bytes) else { return CallFacts::default() };
-        let Ok((suite, offset)) = parse(text) else { return CallFacts::default() };
+        let Ok((suite, offset)) = self.parse(text) else { return CallFacts::default() };
         let suite_for_types = if self.v9 { suite.clone() } else { vec![] };
         // Step 5b (D3): the dynamic accesses, read for every profile (the call occurrence is in each).
         let mut reads = Reads { offset, ..Default::default() };
@@ -763,10 +768,30 @@ impl Visitor for Reads {
     }
 }
 
-/// The parser does not skip a UTF-8 BOM; the offset restores original bytes.
-fn parse(text: &str) -> Result<(ast::Suite, usize), rustpython_parser::ParseError> {
-    let offset = if text.starts_with('\u{feff}') { 3 } else { 0 };
-    Ok((ast::Suite::parse(&text[offset..], "<source>")?, offset))
+/// Why a file was not read: the code and the message of its diagnostic.
+struct Unread {
+    code: &'static str,
+    message: String,
+}
+
+impl Python {
+    /// The parser does not skip a UTF-8 BOM; the offset restores original bytes. The profile picks
+    /// the reader (RD-240): rustpython-parser up to v11, ruff_python_parser through `tradutor` in v12.
+    /// In v12, a construction the old tree does not hold is `python_construct_not_supported`, with the
+    /// construction and its line in the message (RD-238, condition 5).
+    fn parse(&self, text: &str) -> Result<(ast::Suite, usize), Unread> {
+        let offset = if text.starts_with('\u{feff}') { 3 } else { 0 };
+        let text = &text[offset..];
+        let failed = |error: String| Unread { code: "python_parse_error", message: error };
+        if !self.v12 {
+            return ast::Suite::parse(text, "<source>").map(|suite| (suite, offset)).map_err(|e| failed(e.to_string()));
+        }
+        let read = ruff_python_parser::parse_module(text).map_err(|e| failed(e.to_string()))?;
+        super::tradutor::suite(text, read.suite()).map(|suite| (suite, offset)).map_err(|u| Unread {
+            code: "python_construct_not_supported",
+            message: format!("{} at line {}", u.construct, u.line),
+        })
+    }
 }
 
 /// One pass collects declarations (when a source is given) and occurrences.

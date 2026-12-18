@@ -12,5 +12,9 @@ syn = { version = "=3.0.5", features = ["full", "visit"] }
 proc-macro2 = { version = "1", features = ["span-locations"] }
 rustpython-parser = { version = "=0.4.0", default-features = false, features = ["num-bigint"] }
 rustpython-ast = { version = "=0.4.0", default-features = false, features = ["num-bigint", "visitor"] }
+# Step 5f2 (RD-238, RD-239): the reader of the v12 profile; the API is unstable, so the version is pinned.
+ruff_python_parser = "=0.0.24"
+ruff_python_ast = "=0.0.24"
+ruff_text_size = "=0.0.24"
 librarian-core = { path = "../librarian-core" }
 librarian-graph-engine = { path = "../librarian-graph-engine" }

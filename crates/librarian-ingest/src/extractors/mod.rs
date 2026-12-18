@@ -5,6 +5,7 @@ use std::path::Path;
 mod python;
 mod python_types;
 mod rust;
+mod tradutor;
 
 /// Records derived from one source's preserved bytes; nothing else is read.
 pub(crate) struct Extraction {
@@ -543,6 +544,35 @@ const V11_LIMITS: &[&str] = &[
     "Hashes establish consistency, not authenticity; manifest is not signed.",
 ];
 
+/// Step 5f2 (RD-245): the v11 texts plus three limits of the v12 profile, so its editions say them: the
+/// constructions that refuse a file, and two limits of annotations written as strings that v11 already had.
+const V12_LIMITS: &[&str] = &[
+    "Structural declarations only; no behavioral claims or executed-test evidence.",
+    "Rust: no macro expansion, cfg evaluation, cross-file name resolution or call graph.",
+    "Python: no import resolution, dynamic dispatch, decorator evaluation or runtime behavior; files that do not parse are diagnostics.",
+    "Fields: Rust named struct fields; Python class-body assignments and self.<name> assignments in __init__. Python module variables: names assigned at module level, declared by their first assignment.",
+    "Calls, attribute accesses, base classes, names used as values, keyword arguments and patterns link to same-named declarations as candidates; receivers and types are not resolved.",
+    "Rust: struct literals, the fields they fill, field writes (x.f = ..., x.f += ...) and the type written in an impl are candidates by name.",
+    "A plain name is a use only when it is not bound in its function (parameters, assignments, patterns) and matches a declaration; names in macros, getattr or strings are not seen.",
+    "Python: a plain name used as a value or written links only to the top-level declaration of its own file when there is one (module scope); otherwise to every same-named declaration. Imports are not followed.",
+    "Python module writes: assignment to a name declared global, and to an item of a module name (x[k] = v); mutating calls (x.update(...)) are reads of the name.",
+    "Rust: a closure passed to for_each, map, filter, fold and the like on a written iterator chain (iter(), par_bridge(), a range, ...) is a loop; one passed to a method on anything else (Option::map) is not.",
+    "Rust: a method call receiver gets a receiver_type when its type is written: self in an impl, an annotated parameter or let, T::f(..), T { .. }, a field or the element of a collection field declared in the same file, a tuple variant pattern of an enum declared in the same file; the base of a field access or write gets one the same way. A later binding of a name replaces the earlier in the whole function; blocks are not scopes.",
+    "Each receiver_type records the rule that gave the type (type_rule); the rule reads what is written, never inferred as a compiler would.",
+    "Python: a method call receiver gets a receiver_type when its type is written in the file: an annotated parameter or variable (T, m.T, \"T\", T | None, Optional[T]; an annotation holds for the whole function), self in a method, a constructor call (x = T(..), x = m.T(..), T(..).m(); every assignment of x in the function agreeing, None ignored), or a field of a class of the same file (self.x = T(..) or self.x = p with p: T in __init__, self.x: T, x: T in the class body). Which class the name means is read at query time from the file's imports.",
+    "Loops and with blocks are structure: being inside one says nothing about how many times or for how long the code runs.",
+    "Python: parameters, `x in name` comparisons and names bound to a list literal, list comprehension, list(...) or sorted(...) in a function are recorded as written; a list built otherwise (append, a call's result) is not seen as a list.",
+    "A name with more than 8 same-language declarations of a candidate kind gets no candidate edges; the occurrence records the count.",
+    "Test markers are observations (Rust #[test] and #[cfg(test)]; Python test*/Test* names; test_*.py, *_test.py, *_tests.py and conftest.py files; tests/ folders; and what a marked declaration holds), each with the criterion that marked it, not evidence that tests ran.",
+    "File-local scopes; ordinary comments are preserved in snapshots, not attached to declarations.",
+    "Files read individually; no atomic repository snapshot or Git/author authentication.",
+    "Parse failures preserve bytes and diagnostics; completeness requires inspecting diagnostics.",
+    "Python (v12): files are read by ruff_python_parser 0.0.24; a file with a t-string or a type parameter default (with or without a call) is refused whole, as a python_construct_not_supported diagnostic.",
+    "Python: an annotation written as a string is read by rustpython-parser 0.4.0; when that parser does not read it, its type is dropped without a diagnostic.",
+    "Python: an annotation written as a string gives a type reference only when it is a plain name (\"Foo\"); any other string (\"Foo | None\", \"m.Foo\") gives none, without a diagnostic; the receiver type is still read as above.",
+    "Hashes establish consistency, not authenticity; manifest is not signed.",
+];
+
 /// Step 2.3a: v8 plus the rule that gave each receiver_type, recorded on its node (`type_rule`);
 /// in Python, the written type of a method call's receiver (receiver_type) and a class as a
 /// candidate of a method call (`modulo.Classe(..)`).
@@ -588,20 +618,34 @@ static V11: Registry = Registry {
     owner_context: true,
 };
 
+/// Step 5f2 (RD-238 to RD-240): v11 with Python read by ruff_python_parser through `tradutor`; the
+/// records keep v11's shape and graph version (RD-244); the limits add three (RD-245). Older editions keep their own reader.
+static V12: Registry = Registry {
+    identity: crate::EXTRACTOR_V12,
+    languages: &[("rs", "rust"), ("py", "python")],
+    extractors: &[("rust", &rust::RUST_V10), ("python", &python::PYTHON_V12)],
+    limits: V12_LIMITS,
+    graph_version: "rust-python-syntax-graph-v8",
+    search_limits: V9_SEARCH_LIMITS,
+    skipped_dirs: V9_SKIPPED_DIRS,
+    max_candidates: Some(8),
+    owner_context: true,
+};
+
 impl Registry {
     /// Profile used for new editions.
     pub fn current() -> &'static Self {
-        &V11
+        &V12
     }
 
     /// Whether editions of this profile record identities (step 3); they are schema version 2 or more.
     pub fn identities(&self) -> bool {
-        std::ptr::eq(self, &V10) || std::ptr::eq(self, &V11)
+        std::ptr::eq(self, &V10) || std::ptr::eq(self, &V11) || std::ptr::eq(self, &V12)
     }
 
     /// Whether editions of this profile mark test code by place, with the criterion (step 4).
     pub fn marks_tests(&self) -> bool {
-        std::ptr::eq(self, &V11)
+        std::ptr::eq(self, &V11) || std::ptr::eq(self, &V12)
     }
 
     /// Edition format version this profile writes and accepts.
@@ -611,7 +655,7 @@ impl Registry {
 
     /// Profile that produced an edition; unknown identities are refused, never upgraded.
     pub fn for_identity(identity: &str) -> Option<&'static Self> {
-        [&V1, &V2, &V3, &V4, &V5, &V6, &V7, &V8, &V9, &V10, &V11].into_iter().find(|r| r.identity == identity)
+        [&V1, &V2, &V3, &V4, &V5, &V6, &V7, &V8, &V9, &V10, &V11, &V12].into_iter().find(|r| r.identity == identity)
     }
 
     /// Unlisted extensions are auxiliary: preserved and hashed, never extracted.

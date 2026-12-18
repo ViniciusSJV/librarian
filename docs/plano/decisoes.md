@@ -1,4 +1,4 @@
-# Decisões da reestruturação (RD-1 a RD-243)
+# Decisões da reestruturação (RD-1 a RD-246)
 
 **Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; RD-238 a RD-241, a troca do leitor de Python, do chat de 16/12/2026, com os ajustes da Parada 1 da documentação do leitor (a RD-241 com o texto refeito), e RD-242 na mesma parada, 16/12/2026; RD-243, as escolhas da P1 do passo 5f2, validadas na Parada 1a e no fechamento da P1, 17/12/2026, transcrita na Parada 2a, 18/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
@@ -2867,6 +2867,42 @@ Validadas pelo usuário na Parada 1a e no fechamento da P1 (`docs/reports/passo-
 4. Um corpo é do projeto quando o caminho escrito nele é um arquivo que o Git rastreia na raiz do projeto (`lib.js`, `projectFiles`), e não pela lista do grafo (no recorte, um arquivo do projeto fora dele contaria como "de fora") nem só pela forma `Nome (caminho:linha)`. Condição para a P2 e a P3: a raiz de cada run num clone com o `.git` do projeto (numa cópia sem `.git` dentro de outro repositório, a lista vem vazia e tudo conta como "de fora", sem aviso; o `portao.js` recusa antes pelo commit da raiz, quem chama as funções por fora não). Limites escritos: arquivo não rastreado e caminho com parênteses contam como "de fora".
 
 **Onde entra no repositório:** `decisoes.md`; `tools/precisao/` (o portão, o `lib.js` e o README, no commit `2c1ba95`); `docs/reports/passo-05f2/`; `00-estado.md`.
+
+## RD-244
+
+**A versão do grafo do perfil v12 (usuário, 18/12/2026, 19:49: passo 5f2, Parada 2b, seção 9, item 1; recomendação da sessão e do Claude).**
+
+- O perfil v12 mantém a versão do grafo `rust-python-syntax-graph-v8` (`crates/librarian-ingest/src/extractors/mod.rs:599`). O formato do grafo não muda com o leitor novo; o precedente são os perfis v6 a v8, que mantiveram o `graph-v5`.
+- A troca do leitor fica registrada no nome do perfil (`EXTRACTOR_V12`, `lib.rs:71`, que cita `ruff_python_parser/0.0.24` e `rustpython-parser/0.4.0`), gravado no `graph-v2.json`; por isso o hash do grafo muda em todo run novo (spec-05f2, item 3), e a conferência compara os nós e as ligações.
+- **Recusada:** subir a versão do grafo para v9 sem mudança de formato.
+
+**Onde entra no repositório:** `decisoes.md`; spec-05f2 (item 3), se citar a versão do grafo.
+
+## RD-245
+
+**Os limites próprios do perfil v12 no manifesto (usuário, 18/12/2026, 19:53: passo 5f2, Parada 2b, seção 9, item 2; recomendação do Claude).**
+
+- As edições v12 ganham, nos limites do manifesto (o registro V12, `crates/librarian-ingest/src/extractors/mod.rs:598`), o texto fixo, em inglês, dos três limites:
+  1. o arquivo com t-string ou com default de parâmetro de tipo (com ou sem chamada) é recusado inteiro, com o diagnóstico `python_construct_not_supported` (spec-05f2, item 4);
+  2. a anotação escrita como texto que o leitor antigo não entende perde o tipo sem aviso (`python_types.rs:87`);
+  3. a anotação escrita como texto composta (`"Foo | None"`) não gera a citação da classe (`python.rs:1040-1045`; 104 no recorte do Polar, 159 no inteiro).
+- **Por quê:** silêncio é pior que lacuna (RD-203); o comportamento não muda, só a etiqueta passa a dizer a verdade. Os itens 2 e 3 já valiam no v11; as edições antigas não mudam.
+- **Condição:** antes de escrever, a sessão confere se os limites do manifesto fazem parte do contrato v0 ou do catálogo. Se fizerem (o que pediria versão nova do contrato, spec-02 item 1), vale a opção (a): nenhum texto novo, e os três ficam só em "Para acompanhar".
+- Um teste confere os limites do v12, e os do v1 ao v11 ficam intactos. Os três continuam em "Para acompanhar" no `00-estado.md`: o limite escrito não os resolve.
+- **Recusadas:** (a) não escrever nada (fora da condição acima); (b) só os itens 1 e 2.
+
+**Onde entra no repositório:** `decisoes.md`; spec-05f2 ("Os limites que ficam"); `00-estado.md` ("Para acompanhar").
+
+## RD-246
+
+**A chamada no default de um parâmetro de lambda (usuário, 18/12/2026, 19:55: passo 5f2, Parada 2b, seção 9, item 3; recomendação do Claude).**
+
+- **O achado:** em `lambda a=f(1): …`, a chamada `f(1)` não vira ocorrência, sem aviso (`construcoes\28-lambda-compreensao.py`, bytes 13-14). É igual no v11 e no v12: limite do extrator, não do leitor. Está escrito no teste (`crates/librarian-ingest/src/extractors/tradutor/tests.rs:88`, `EXTRACTOR_GAPS`).
+- Vai para "Para acompanhar" no `00-estado.md`, e a P3 conta quantas há no Healthchecks, no ray tracer e no Polar inteiro (método e o que ele não pega, escritos).
+- Não se corrige neste passo: o resto do extrator não muda (spec-05f2) e não há regra nova (RD-238, condição 1). Com a contagem, o usuário decide se vira passo próprio e se entra nos limites do manifesto do v12 (como os da RD-245).
+- **Recusadas:** (a) só no teste; (c) corrigir agora.
+
+**Onde entra no repositório:** `decisoes.md`; `00-estado.md` ("Para acompanhar"); a P3 da spec-05f2.
 
 ## Notas para as specs
 

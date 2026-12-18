@@ -194,7 +194,305 @@ docs: passo 5f2, P1 fechada no estado e a RD-243
 - `CLAUDE.md:48`: o trecho novo, antes de "Passo 5f, fechamento".
 - **A lista das 40** (seção 1.4), as licenças (seção 1.5) e a escolha entre (a) e (b) (seção 1.7), **para autorizar a P2b**.
 
-## Apêndice: o diff
+# Parada 2b: o leitor
+
+**Estado:** aguarda a validação do usuário. Nada foi commitado. O portão não rodou nos três projetos (isso é da P3). A numeração segue a da Parada 2a: as seções 1 a 4 são dela.
+
+**Resultado:** `cargo test --workspace --locked` sai com 0: **581 passam, 0 falham, 1 ignorado**. Os scripts das listas, da estimativa e o da P1 saem com 0. A `.studio` original não mudou.
+
+## 5. As crates baixadas
+
+- **A resolução bate com a lista da seção 1.4** [verificado]. O `cargo update --workspace` só consulta o índice. Ele acrescentou 40 pacotes, e os 40 são iguais aos do `Cargo.lock` da cópia da medição em nome, versão e checksum. Nenhum pacote antigo mudou, e o total é 112.
+- **O diff do `Cargo.lock`:** 399 linhas entram e 15 saem. As 15 são nomes que ganharam a versão ao lado (`"phf_shared"` passa a `"phf_shared 0.11.3"`), porque agora há duas versões da mesma crate.
+- **O download:** o `cargo fetch --locked` baixou do crates.io as 31 que faltavam (opção a). As 40 estão agora no cache global, conferidas por nome e versão.
+- **As diretas:** em `=0.0.24`, em `crates/librarian-ingest/Cargo.toml:16-18`.
+- **O Rust do CI:** a P2b ainda não tem commit, então não há run dela para conferir.
+  - **Até lá, o que se sabe:** o canal `stable` publicado em 27/11/2026 é o `rustc 1.100.1` (`static.rust-lang.org/dist/channel-rust-stable.toml`, consultado em 18/12/2026) [verificado]. O 1.98 é o mínimo das `ruff_*`.
+  - **Que o run usa esse canal é leitura:** o CI instala o `dtolnay/rust-toolchain@stable`, e os logs do run pedem login.
+  - **No commit da P2b,** confiro o run e, se você colar o log, a linha do `rustc`.
+
+## 6. O que mudou, por arquivo e por crate
+
+**`librarian-ingest`** é a única crate com mudança:
+
+| Arquivo | O que mudou |
+|---|---|
+| `Cargo.toml:15-18` | As três crates do Ruff, em `=0.0.24` |
+| `src/extractors/tradutor.rs` (novo, 313 linhas) | A árvore do Ruff escrita como a de hoje, a partir do da medição (seção 7) |
+| `src/extractors/tradutor/tests.rs` (novo) | Os testes do tradutor, com as 30 construções (seção 8) |
+| `src/extractors/python.rs:30`, `:33-40` | O sinal `v12` e o `PYTHON_V12`; os outros perfis com `v12: false` |
+| `src/extractors/python.rs:771-795` | O `parse` vira um método do `Python`. O leitor vem do perfil, nunca de variável de ambiente: `rustpython-parser` até o v11, `ruff_python_parser` com o tradutor no v12 (`:789`). A construção recusada sai `python_construct_not_supported`, com "construção at line N" (`:791`) |
+| `src/extractors/python.rs:57`, `:91`, `:119`, `:188` | Os 4 lugares que chamam o `parse` passam a `self.parse` |
+| `src/extractors/mod.rs:8` | O módulo `tradutor` |
+| `src/extractors/mod.rs:592-604` | O registro `V12` |
+| `src/extractors/mod.rs:609`, `:614`, `:619`, `:629` | `current`, `identities`, `marks_tests` e `for_identity` com o v12 |
+| `src/lib.rs:62-71` | O `EXTRACTOR_V12` e o comentário do v11, que deixa de ser o atual |
+| `src/identity.rs:184` | O prefixo `t` (e `T`) |
+| `src/identity.rs:335` | O teste da função `string_len` |
+| `tests/leitor_5f2.rs` (novo) | As recusas, até o `FILE_NOT_READ` do `prepare` (seção 8) |
+| `tests/perfis_5f2.rs` (novo) | Os perfis v1 a v11 com os registros de antes (seção 8) |
+
+**O perfil v12** [verificado no código]:
+- **O nome:** `librarian-ingest/0.12.0;syn/3.0.5;ruff_python_parser/0.0.24;rustpython-parser/0.4.0;rust-structural-v9;python-structural-v8`. Ele cita os dois leitores (`lib.rs:71`).
+- **O Rust é o do v11** (`RUST_V10`, `rust-structural-v9`).
+- **O formato da edição é o 3.**
+- **O `load` de uma edição antiga** continua com o leitor do perfil dela, sem mudança em `lib.rs:462`, `:517` e `:527-531`. O `for_identity` acha o registro, e o registro traz o extrator.
+- **A anotação escrita como texto** continua no leitor antigo: `python_types.rs:87` não mudou.
+
+**O que não mudou:**
+- **As outras crates:** `librarian-core`, `librarian-graph-engine`, `librarian-studio`, `librarian-llm-engine` e `librarian-evidence`. O `Cargo.lock` é do workspace.
+- **No `librarian-ingest`:** `resolve.rs`, `prepare.rs`, o `Diagnostic` (`lib.rs:183`), `python_types.rs` e o resto do extrator. [verificado pelo `git status`]
+
+**Fora de `crates/`:**
+
+| Arquivo | O que mudou |
+|---|---|
+| `tools/precisao/diagnosticos-conhecidos.json` | Duas listas: `edicao_guardada` (o Polar com os 7) e `run_novo` (o Polar com 0) |
+| `tools/precisao/portao.js:620-621` | Lê as duas listas e recusa o arquivo de lista única |
+| `tools/precisao/portao.js:628`, `:633` | O run novo usa a lista do run novo; a edição guardada, a dela |
+| `tools/precisao/portao.js:436-440`, `:573-574`, `:577` | Os textos do relatório e da regra dizem qual das duas listas |
+| `tools/precisao/portao.js:372-399` | A estimativa do Polar conta só as chamadas fora dos 7 arquivos (`STRATA.polar.unread`, `:382`), e grava quantas ficaram dentro deles |
+| `tools/precisao/portao.js:494-496` | O relatório diz que essas chamadas ficam fora da estimativa |
+| `tools/precisao/portao.js:583` | O `estimateOf` entra nos exports, para o teste |
+| `tools/precisao/README.md:44`, `:45-48`, `:136` | A estimativa, as duas listas e a tabela dos arquivos. A spec citava `:45` e `:127`, as linhas de antes da P1. Entrou também a `:44`, que descrevia a estimativa de antes |
+| `docs/reports/passo-05f2/dados/testa-run-novo.js` (novo) | A versão do teste da RD-236 para as duas listas |
+| `docs/reports/passo-05f2/dados/testa-estimativa.js` (novo) | A estimativa do Polar com o leitor novo |
+
+**As fontes compiladas** (a trava do portão) passam a `550f0baa32bc45cff217c350f713e89b0212d47fa489481a89129457162dbc9b`, com 249 arquivos: os 245 de antes mais os 4 novos de `crates/`. É provisório até a P3.
+
+## 7. O tradutor: onde saiu do da medição, e por quê
+
+O ponto de partida foi o da medição: `C:\Users\beatl\librarian-gabaritos\medicao-237\copia\crates\librarian-ingest\src\extractors\tradutor.rs`, com 262 linhas. As convenções dele ficaram iguais: o decorador na palavra (`headed`, `tradutor.rs:97`) e o `elif` dentro do `orelse` (`:157`). As linhas que mudaram [verificado pelo `diff`]:
+
+| Linhas de agora | O quê | Por quê |
+|---|---|---|
+| `tradutor.rs:1-8` | O cabeçalho em inglês. Ele diz o que recusa o arquivo e o que não é copiado | RD-20. O cabeçalho da medição dizia "a t-string vira f-string, o default some", que agora é falso |
+| `:15-19`, `:22-29` | O `suite` devolve `Result`, com a construção e a linha (`Unsupported`) | RD-238, condição 5: recusar o arquivo, com diagnóstico |
+| `:31-35` | A linha conta `\n`, `\r\n` e `\r` sozinho, como o Python | Para a mensagem do diagnóstico |
+| `:37-41`, `:76-82` | Guarda a primeira construção pela posição no texto, não pela ordem da árvore | A mensagem aponta a mais acima, qualquer que seja a ordem da visita |
+| `:130-142` | O default dos três parâmetros de tipo (`TypeVar`, `ParamSpec`, `TypeVarTuple`), com chamada ou sem, recusa o arquivo | Na medição, o default sumia em silêncio (RD-203) |
+| `:260-265` | A t-string recusa o arquivo | Na medição, ela virava f-string. A forma de f-string fica só para preencher o lugar na árvore, que é descartada |
+| `:312-313` | O módulo dos testes | — |
+
+**O que não mudou e não é copiado:**
+- o valor de um número ou de bytes;
+- a conversão de um campo de f-string (`!r`);
+- o valor de um singleton do `match`.
+
+O extrator não lê nenhum deles. Que ele não lê é verificado em parte: o `same_extraction_where_both_read` dá os mesmos registros, ocorrências, fatos de chamada e lambdas nos dois leitores, nas 21 construções que os dois leem, inclusive `22-fstring` (com `!r`) e `29-match`.
+
+## 8. Os testes
+
+**`cargo test --workspace --locked`:** saída 0; **581 passam, 0 falham, 1 ignorado**. No 5f eram 570; entraram 11. O log está em `C:\Users\beatl\librarian-gabaritos\passo-05f2\p2\cargo-test.log`. Os avisos são só os 79 do binário do studio, como antes; nenhum vem do `librarian-ingest`.
+
+**Os 11 novos** [verificado, executados]:
+
+| Teste | O que confere |
+|---|---|
+| `tradutor/tests.rs:57` `who_reads_each_construction` | As 30 construções da medição, byte a byte (as tabelas de `:163` e `:196` foram geradas das pastas da medição). Quem lê cada uma, no v11 e no v12: 21 os dois; 5 só o v12; 2 recusadas no v12 (a t-string e o default); 2 nenhum (`except A, B as e:` e `print "a"`) |
+| `:68` `same_extraction_where_both_read` | Nas 21 que os dois leem, menos a do CRLF: os mesmos símbolos, trechos, ocorrências (tipo, posição, nome, rótulo, regra), fatos de chamada e lambdas |
+| `:93` `calls_and_declarations_as_cpython` | Nas 26 que o v12 lê: as chamadas iguais às do CPython 3.14.10 da medição (`saidas\construcoes-py.tsv`). Nas declarações: o mesmo fim e o início na palavra ou no `@` |
+| `:122` `crlf_inside_an_fstring` | `construcoes\35-fstring-linhas-crlf.py`: o v11 em 13-14 e 23-24 (o erro de hoje, um byte por linha); o v12 em 14-15 e 26-27, onde estão o `f` e o `g`. A `36-fstring-linhas-lf.py` (LF) sai igual nos dois |
+| `:135` `refusals_name_the_construction_and_the_line` | A mensagem: "t-string at line 1" e "type parameter default at line 1"; arquivo recusado sem nenhum registro; a mais acima no texto; linhas com `\r\n` e `\r`; `**P` e `*Ts` com default; t-string num decorador e dentro de f-string; com BOM. O `bound` (`T: Foo`) não recusa |
+| `identity.rs:335` `t_string_prefix` | `t'…'`, `T"…"`, `rt'…'`, `Tr"""…"""` abrem string; `tx'…'` não abre; no Rust, nada muda |
+| `leitor_5f2.rs:100` `a_t_string_refuses_the_file` | Pela edição inteira (perfil v12, formato 3): o diagnóstico `python_construct_not_supported` com "t-string at line 5", nenhum símbolo do arquivo, e no `prepare` um `FILE_NOT_READ` com `kind` `gap`, a frase fixa e `details` = `{path, code, message}`. O v11 dá `python_parse_error` no mesmo arquivo |
+| `:105` `…default_with_a_call…` | O mesmo, com `class Box[T = make()]`: "type parameter default at line 1" |
+| `:111` `…default_without_a_call…` | O mesmo, com `def pick[T = Foo]`: "type parameter default at line 5" |
+| `:118` `the_new_reader_reads_what_the_old_one_did_not` | `except ValueError, KeyError:` lido no v12, sem `FILE_NOT_READ`; no v11, `FILE_NOT_READ` com `python_parse_error` |
+| `perfis_5f2.rs:65` `old_profiles_give_the_records_of_before` | Os perfis v1 a v11, sobre o mesmo projeto (com `except A, B:`, t-string, default, a f-string CRLF e um erro de sintaxe). Os hashes de `sources`, `symbols`, `chunks` e `diagnostics`, e o número de diagnósticos, iguais aos do código de antes (`perfis_5f2.rs:50-62`) |
+
+**Como os hashes dos perfis antigos foram tirados** [verificado]: rodei o mesmo teste no commit `1bfd9d9`, antes do leitor novo, numa worktree em `%TEMP%`, já removida. Ele imprimiu a tabela, e o código novo dá a mesma.
+
+**Os scripts node** [verificado, executados; logs em `C:\Users\beatl\librarian-gabaritos\passo-05f2\p2\`]:
+- **`testa-run-novo.js`:** saída 0, os 6 casos como esperado.
+  - O run novo do recorte, com o perfil v12, sai com **0 diagnósticos** em 269 fontes.
+  - (1) As duas listas do repositório: aprova, e a edição guardada passa com os 7.
+  - (2) A lista única antiga também para o run novo: reprova, com os 7 "a menos".
+  - (3) A lista do run novo com um falso: reprova.
+  - (4) A lista da edição guardada menos um: reprova a edição guardada.
+  - (5) Uma t-string num arquivo lido: reprova, com "a mais: python_construct_not_supported polar/kit/utils.py".
+  - (6) Um erro de sintaxe: reprova, com "a mais: python_parse_error".
+  - Os casos 5 e 6 são runs novos de verdade, sobre uma cópia do clone (com o `.git`) em `p2\clone-run-novo\`. O clone original continua limpo, em `d15f7e7`.
+- **`testa-estimativa.js`:** saída 0.
+  - No grafo guardado (v11): 17.136 chamadas, 0 nos 7 arquivos.
+  - **No run novo (v12): 18.203 chamadas no grafo, 17.136 fora dos 7 e 1.067 neles.**
+  - A estimativa sai nos dois, igual à da rodada aprovada da P1, porque a amostra classificada é a mesma: só muda o grafo em que se contam as chamadas.
+  - O relatório escreve: "as 1067 chamadas dos 7 arquivos que o leitor de Python não lia no sorteio ficam fora da estimativa".
+  - As duas regras do item 1 continuam: o N ao lado da projeção e o total real sempre. O código delas não mudou.
+- **`testa-categorias.js`** (o da P1): saída 0, com o `portao.js` mudado.
+- **A RD-243, item 4:** nenhum dos três chama o `projectFiles` por fora do portão, a não ser o `testa-categorias.js`, sobre as raízes de referência, que são clones com o `.git`.
+
+**A `.studio` original, depois de tudo** [verificado]: Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `polar-d2` `77d5301bfc83…`, `facts.jsonl` `57a5546d7f89…`. O `withStudio` também conferiu, em cada script.
+
+## 9. Escolhas minhas e achados, para o usuário
+
+1. **A versão do grafo do v12 continua `rust-python-syntax-graph-v8`** (`mod.rs:599`). O formato do grafo não muda, e o precedente é o dos perfis v6 a v8, que mantiveram o `graph-v5`. O `graph-v2.json` grava o perfil, e por isso o hash do grafo muda mesmo assim (spec, item 3). Confira.
+2. **Os limites do v12 são os do v11** (`mod.rs:598`), e não mudei nenhum texto. "Files that do not parse are diagnostics" continua verdade para o arquivo recusado. A spec não pede limite novo. Pergunta: quer um limite próprio do v12? Ele diria que um arquivo com t-string ou default de parâmetro de tipo é recusado inteiro, e que a anotação escrita como texto passa pelo leitor antigo e perde o tipo sem aviso quando ele não a entende. Seria uma linha nova no manifesto das edições v12.
+3. **Achado: a chamada no default de um parâmetro de `lambda` não vira ocorrência** (`lambda a=f(1): …`, `construcoes\28-lambda-compreensao.py`, bytes 13-14).
+   - É assim no v11 e no v12: é limite do extrator, não do leitor. A medição não o viu porque comparou as árvores, não o extrator.
+   - Ficou escrito no teste (`tradutor/tests.rs:88`, `EXTRACTOR_GAPS`) e não foi tratado: o resto do extrator não muda neste passo.
+   - Não medi quantas há nos três projetos. Quer que eu registre em "Para acompanhar", com a contagem na P3?
+4. **O teste do 5f** (`docs/reports/passo-05f/dados/testa-run-novo.js`) lê a lista única (`.polar`). Contra o arquivo de duas listas, ele não roda mais. Ficou como está, porque é a prova do 5f; o README aponta a versão do 5f2.
+5. **O `lib.js` não mudou.** A mensagem do `verifyGraph` ainda diz "fora da lista conhecida" (o caso 4 a mostra). Como ela só aparece na falha da edição guardada, quer dizer a lista dela.
+6. **A mensagem do default não separa "com chamada" de "sem chamada":** as duas são "type parameter default at line N". A spec pede a construção e a linha; os testes cobrem as duas.
+7. **Os READMEs:**
+   - **Nesta parada:** só o `tools/precisao/README.md`, porque o item 5 da spec o pede junto do código, como na P1 (`:44`, `:45-48`, `:136`).
+   - **Na P4, pela spec:** `README.md`, `README.pt-BR.md`, `crates/librarian-ingest/README.md` e o `CLAUDE.md`.
+
+## 10. O que não mudou [verificado]
+
+- **No código:** `resolve.rs` (nenhuma regra nova), o resto do extrator, o `prepare`, o `Diagnostic`, o catálogo e o contrato v0. Nenhum aparece no `git status`.
+- **No portão e nos dados:** as fixtures e as `occKey`, a linha de base `9db1036a…` e os quatro hashes da `.studio` original.
+- **Nenhum run de referência novo:** os runs novos dos scripts foram gerados sobre cópias da `.studio`, apagadas pelo `withStudio`.
+
+## 11. Lembretes para a P3
+
+- **A raiz de cada run num clone com o `.git` do projeto** (RD-243, item 4). Numa cópia sem `.git` dentro de outro repositório, o `projectFiles` devolve uma lista vazia, sem aviso.
+- **O portão com as fontes novas** (`--fontes`, hoje `4c04ae7b…`, as do commit da P2, se nada mudar até lá) e com a previsão.
+- **O run novo do Polar deve sair com 0 diagnósticos,** e a edição guardada com exatamente os 7. O `testa-run-novo.js` já mostrou isso no recorte.
+- **A estimativa do Polar:** 1.067 chamadas fora dela no recorte.
+- **O Polar inteiro, gerado de novo,** para as marcas (item 6 da spec).
+- **A chamada no default de um parâmetro de lambda** (RD-246, acrescentado na Parada 2c): contar quantas há no Healthchecks, no ray tracer e no Polar inteiro, com o método escrito e o que ele não pega. Com a contagem, o usuário decide se vira passo próprio e se entra nos limites do manifesto do v12.
+
+## 12. O que o usuário confere
+
+- **O tradutor:** `crates/librarian-ingest/src/extractors/tradutor.rs:22-35`, `:76-82`, `:130-142`, `:260-265` (seção 7).
+- **O leitor pelo perfil:** `crates/librarian-ingest/src/extractors/python.rs:771-795`.
+- **O perfil v12:** `crates/librarian-ingest/src/lib.rs:71` e `src/extractors/mod.rs:592-629`.
+- **As recusas com os detalhes do `FILE_NOT_READ`:** `crates/librarian-ingest/tests/leitor_5f2.rs:78-115`.
+- **Os perfis antigos:** `crates/librarian-ingest/tests/perfis_5f2.rs:50-62`.
+- **As duas listas:** `tools/precisao/diagnosticos-conhecidos.json` e `tools/precisao/portao.js:620-633`.
+- **A estimativa:** `tools/precisao/portao.js:382-399` e `:494-496`.
+- **As perguntas da seção 9:** itens 1, 2 e 3.
+
+# Parada 2c: as RD-244 a RD-246 (18/12/2026)
+
+As escolhas da Parada 2b (seção 9) viraram as RD-244, RD-245 e RD-246. Esta parada as escreve no repositório, ajusta o teste das declarações e roda os testes. Nada foi commitado.
+
+## 13. As RD-244 a RD-246 no `decisoes.md`
+
+- **As três decisões entram depois da RD-243,** antes de "Notas para as specs": `docs/plano/decisoes.md`, seções "RD-244", "RD-245" e "RD-246". O texto é o do usuário, palavra por palavra, no formato das vizinhas: o título em negrito com "usuário, data", as listas, as recusadas e a linha "Onde entra no repositório". Só acrescentei crases nos nomes de código, como nas vizinhas [verificado: `git diff docs/plano/decisoes.md`, 37 linhas acrescentadas e o título trocado].
+- **A contagem passa a "RD-1 a RD-246"** em três lugares: o título do `decisoes.md` (`:1`), a linha do estado (`docs/plano/00-estado.md:8`, "Decisões: 246") e o `CLAUDE.md:3`. O `CLAUDE.md` não estava no pedido, mas repete a mesma contagem; ficaria desatualizado. Nenhuma RD antiga mudou [verificado: no diff, as únicas linhas removidas do `decisoes.md` são a do título].
+- **Os números de linha citados nas RD são os da Parada 2b.** Ficaram como o usuário escreveu. Com o `V12_LIMITS` inserido no `mod.rs`, as linhas andaram [verificado]:
+
+| Citado na RD | Onde está agora |
+|---|---|
+| RD-244: `mod.rs:599` (a versão do grafo do V12) | `crates/librarian-ingest/src/extractors/mod.rs:628` |
+| RD-245: `mod.rs:598` (os limites do V12) | `mod.rs:627` (`limits: V12_LIMITS`); a lista em `:549-575` |
+| RD-245: `python.rs:1040-1045` (a citação da anotação em texto) | `crates/librarian-ingest/src/extractors/python.rs:1064-1070`. Os `1040-1045` são do `1bfd9d9`; o código andou na 2b |
+| RD-246: `tradutor/tests.rs:88` (`EXTRACTOR_GAPS`) | `crates/librarian-ingest/src/extractors/tradutor/tests.rs:122`; andou com o item da seção 16 |
+| RD-244: `lib.rs:71` e RD-245: `python_types.rs:87` | iguais |
+
+## 14. A condição da RD-245: os limites do manifesto não estão no contrato nem no catálogo
+
+- **No contrato v0, não** [verificado: `grep` de `limits` em `docs/plano/contrato/`]. O único `limits` do `delivery-v0.schema.json` (`:337-344`) é o do pedido: `depth` (1 a 6) e `max_nodes` (1 a 120). O manifesto da edição não aparece no contrato.
+- **No catálogo, não** [verificado: `grep -i limit` em `crates/librarian-core/src/catalog.rs`]. As 9 ocorrências são avisos de corte e de lacuna (`ABOVE_CANDIDATE_LIMIT` em `:68`, `NODE_LIMIT` em `:91`, `DEPTH_LIMIT` em `:92`, e outros), nenhum texto de limite de perfil.
+- **Onde eles vivem** [verificado, lido]: no `Registry.limits` de cada perfil (`crates/librarian-ingest/src/extractors/mod.rs`, as constantes `*_LIMITS`). São gravados no manifesto da edição (`crates/librarian-ingest/src/lib.rs:425`, `limits: registry.limits()`). Quando a edição é carregada, são conferidos contra os do perfil (`lib.rs:468-469`); se não baterem, sai `EDITION_INTEGRITY_FAILED` com `check` `schema_extractor_or_limits`.
+- **O que o método não pega:** um texto de limite montado em outro lugar, ou um consumidor que leia o manifesto fora do repositório. Leitura da sessão: a conferência do `load` é justamente o motivo de os limites do v1 ao v11 não poderem mudar. Uma edição guardada seria recusada se o texto do seu perfil mudasse. Por isso o teste da seção 15 trava os onze.
+- **A condição não se cumpre, e vale a escrita.** Os três limites foram escritos no registro V12.
+
+## 15. Os três limites escritos no V12
+
+**O código.** Uma constante nova, `V12_LIMITS`, em `crates/librarian-ingest/src/extractors/mod.rs:549-575`, com o comentário em `:547-548`. Ela é a lista do `V11_LIMITS`, linha por linha, com três linhas inseridas logo depois de "Parse failures preserve bytes and diagnostics…" (`:569`). As três estão em `:570-572`. O registro `V12` passa a usar `limits: V12_LIMITS` (`:627`). O comentário do registro cita a RD-244 e a RD-245 (`:620-621`). Nenhuma constante antiga mudou [verificado: no `git diff` do `mod.rs`, as únicas linhas removidas são as quatro de `current`, `identities`, `marks_tests` e `for_identity`, da 2b].
+
+**Os textos, como ficaram** (em inglês; RD-20):
+
+1. `Python (v12): files are read by ruff_python_parser 0.0.24; a file with a t-string or a type parameter default (with or without a call) is refused whole, as a python_construct_not_supported diagnostic.`
+2. `Python: an annotation written as a string is read by rustpython-parser 0.4.0; when that parser does not read it, its type is dropped without a diagnostic.`
+3. `Python: an annotation written as a string gives a type reference only when it is a plain name ("Foo"); any other string ("Foo | None", "m.Foo") gives none, without a diagnostic.` (com o fim acrescentado depois da validação, seção 21)
+
+**Como cada um bate com o código** [verificado, lido]:
+
+- O 1 bate com as recusas do tradutor (`tradutor.rs:139`, `"type parameter default"`; `:263`, `"t-string"`) e com o código do diagnóstico (`python.rs`, no `parse` do v12).
+- O 2 bate com o `.ok()?` de `python_types.rs:87`.
+- O 3 bate com `python.rs:1064-1070`: só o texto não vazio, todo alfanumérico ou `_`, vira `type_reference`.
+
+Os itens 2 e 3 dizem "Python:" sem "(v12)", porque já valiam no v11. Mesmo assim, só as edições v12 os levam: as antigas não mudam (RD-245).
+
+**O teste.** `limits_of_each_profile` em `crates/librarian-ingest/tests/perfis_5f2.rs:115-131`:
+
+- **Do v1 ao v11:** gera uma edição de cada perfil e tira os 16 primeiros dígitos do SHA-256 dos limites do manifesto. Confere os onze contra `LIMITS_BEFORE` (`:94-106`).
+- **De onde vêm os onze:** foram tirados do código do `1bfd9d9`, antes do `V12_LIMITS`. O v9 e o v10 dão o mesmo valor, porque têm a mesma constante.
+- **No v12:** confere que os limites são os do v11 com os três textos de `V12_ADDS` (`:109-113`) logo depois de "Parse failures preserve", e nada mais.
+
+Os limites ficam ditos duas vezes, no `mod.rs` e no teste, de propósito: mudar um texto quebra o teste.
+
+## 16. O teste das declarações exige o início "na palavra"
+
+- **O que mudou.** Na 2b, o `calls_and_declarations_as_cpython` aceitava que o início de uma declaração fosse a palavra do CPython ou um `@` antes dela.
+- **Por que o trecho não serve.** Exigir a palavra sobre o trecho (o símbolo `function`/`method`/`class` que o extrator grava) falharia no `20-decorador`, nos dois leitores. O trecho de um `def` decorado começa no primeiro `@` por convenção do extrator, igual no v11. Essa convenção não é do leitor, e o passo não a muda.
+- **O que o teste compara agora.** Os intervalos de `def`/`class` da **árvore traduzida**, que é onde o tradutor aplica a regra de começar na palavra (`headed`, `tradutor.rs:97`; RD-239). Exigir a palavra ali confere a tradução, que é o que este passo mudou.
+- **O código** (`crates/librarian-ingest/src/extractors/tradutor/tests.rs`):
+  - `Declarations` (`:39-56`) é um `Visitor` da `rustpython-ast`. Para cada `def`, `async def` e `class`, em qualquer profundidade, guarda o `range` do nó.
+  - `declarations` (`:58-70`) lê o arquivo com o `ruff_python_parser`, passa a árvore pelo `super::suite` e devolve os intervalos em bytes do arquivo. Tira o BOM antes e soma 3 depois, como o `Python::parse`.
+  - O teste (`:139-142`) exige os intervalos (início e fim) iguais, um a um, às linhas `d` do CPython 3.14.
+  - Do trecho, o teste ainda confere o fim e o número de declarações (`:143-148`).
+  - As chamadas continuam como na 2b: iguais às do CPython, menos a do `EXTRACTOR_GAPS` (RD-246).
+- **O resultado.** As 26 construções que o v12 lê batem byte a byte, início e fim, inclusive o `20-decorador`. Nenhuma ficou de fora [verificado: `cargo test --locked -p librarian-ingest --lib tradutor`, 5 passam].
+- **Um ajuste depois da primeira rodada:** as linhas `d` do CPython passaram a ser ordenadas antes da comparação (`:141`), para o teste não depender da ordem da tabela. O resultado não mudou.
+
+## 17. "Para acompanhar" e os lembretes da P3
+
+No `docs/plano/00-estado.md`, em "Para acompanhar":
+
+- **Os itens 2 e 3 da RD-245 já estavam lá** ("O tipo que some sem diagnóstico…" e "A citação que não sai…"). Conferi os textos e acrescentei aos dois a frase "Desde a P2 do 5f2, está escrito nos limites do manifesto do v12 (RD-245); o limite escrito não o resolve." No item 3, a linha passa a "`python.rs:1040-1045` no `1bfd9d9`; `:1064-1070` depois da P2 do 5f2".
+- **O item 1 da RD-245 não estava, e entrou:** "O arquivo com t-string ou com default de parâmetro de tipo é recusado inteiro". Cita `tradutor.rs:139` e `:263`, diz que nos três projetos não há caso e diz o que pediria para aceitar a construção.
+- **A RD-246 entrou:** "A chamada no default de um parâmetro de lambda", com `tradutor/tests.rs:122` e a contagem da P3.
+
+Na seção 11 deste relatório, os lembretes da P3 ganharam a contagem da RD-246: Healthchecks, ray tracer e Polar inteiro, com o método e o que ele não pega. Também atualizei as fontes do lembrete do portão, de `550f0baa…` para as da seção 18.
+
+## 18. Os testes e as fontes
+
+- **`cargo test --workspace --locked`:** saída 0; **582 passam, 0 falham, 1 ignorado** [verificado, rodado sobre as fontes finais desta parada]. Na 2b eram 581; entrou um teste, o `limits_of_each_profile`. O ajuste da seção 16 mudou um teste que já existia. Os avisos do compilador são só do studio (79, como antes).
+- **As fontes:** `1e98ef2a612fed3226d623076bd660dc9a4a15485e25226bbc90491748000dbf`, **249 arquivos** (`node -e "…L.sourceHash()"`). Na 2b eram `550f0baa…`, também com 249: nenhum arquivo entrou ou saiu, e mudaram o `mod.rs`, o `perfis_5f2.rs` e o `tradutor/tests.rs`.
+- **O que não rodou nesta parada:**
+  - o portão;
+  - os scripts `testa-*.js`. O `portao.js` não mudou na 2c, e o código do leitor só ganhou o texto dos limites;
+  - as baterias de tela.
+- **A `.studio` original:** nada da 2c a escreve. Os testes criam projetos em pastas temporárias. A conferência dos quatro hashes fica para a próxima rodada do portão.
+
+## 19. O que mudou em cada crate na P2 (RD-91)
+
+- **`librarian-ingest`:**
+  - o leitor novo, `tradutor.rs` com os testes em `tradutor/tests.rs`;
+  - o perfil v12, em `python.rs`, `mod.rs` e `lib.rs`, com os limites da RD-245;
+  - o prefixo `t` em `identity.rs`;
+  - os testes `leitor_5f2.rs` e `perfis_5f2.rs`;
+  - as três dependências do Ruff no `Cargo.toml`.
+- **O `Cargo.lock`:** 40 pacotes novos.
+- **As outras crates:** nada mudou.
+- **Fora de `crates/`:**
+  - `tools/precisao/`: o `portao.js`, o `diagnosticos-conhecidos.json` e o README;
+  - `docs/plano/`: o `decisoes.md` e o `00-estado.md`;
+  - o `CLAUDE.md`, só a contagem das RD;
+  - este relatório e os dois scripts em `docs/reports/passo-05f2/dados/`.
+
+## 20. O que o usuário confere
+
+- **As RD:** `docs/plano/decisoes.md`, seções RD-244 a RD-246 e o título.
+- **Os limites:** `crates/librarian-ingest/src/extractors/mod.rs:547-575` e `:627`.
+- **O teste dos limites:** `crates/librarian-ingest/tests/perfis_5f2.rs:94-131`.
+- **O teste das declarações:** `crates/librarian-ingest/src/extractors/tradutor/tests.rs:39-70` e `:139-148`.
+- **"Para acompanhar":** `docs/plano/00-estado.md`, os quatro itens do leitor de Python (os dois de antes, completados, e os dois novos).
+- **A seção 11:** o lembrete novo da RD-246.
+- **A mensagem do commit:** abaixo, na resposta da sessão.
+
+## 21. O ajuste depois da validação (18/12/2026)
+
+A Parada 2c foi validada com um ajuste no terceiro limite, feito antes do commit.
+
+- **O terceiro limite ganhou o fim** "; the receiver type is still read as above." (`crates/librarian-ingest/src/extractors/mod.rs:572`). Assim a linha não dá a entender que nada é lido. O "above" é o limite do tipo do receptor em Python, mais acima na mesma lista (`mod.rs:562`), que já cita `"T"`. O texto conferido no teste mudou junto (`crates/librarian-ingest/tests/perfis_5f2.rs:112`). O texto final:
+  - `Python: an annotation written as a string gives a type reference only when it is a plain name ("Foo"); any other string ("Foo | None", "m.Foo") gives none, without a diagnostic; the receiver type is still read as above.`
+- **O exemplo `"m.Foo"` se confirma pelo código** [verificado, lido]. Em `crates/librarian-ingest/src/extractors/python.rs:1065-1069`, um texto de anotação só vira `type_reference` se não for vazio e se todos os seus caracteres forem alfanuméricos ou `_` (`:1067`). O `.` de `"m.Foo"` não passa. As outras duas fontes de `type_reference` (`:1052` e `:1053`) são da anotação escrita como nome ou atributo, não como texto. O exemplo ficou.
+- **`tools/` não mudou depois da 2b** [verificado pelas datas]. Não há commit entre a 2b e agora, e por isso não há `git diff` da 2b para cá; a conferência foi pela data de gravação dos arquivos. O `portao.js`, o `README.md` e o `diagnosticos-conhecidos.json` são de 19:30 a 19:34 do dia 18, e nada da 2c os tocou. Mas o `portao.js` foi gravado (19:34:27) depois do log do `testa-run-novo.js` da 2b (19:34:11). Por isso rodei os três de novo, sobre os arquivos finais (logs em `C:\Users\beatl\librarian-gabaritos\passo-05f2\p2c\`):
+  - `testa-categorias.js`: saída 0;
+  - `testa-estimativa.js`: saída 0; o run novo com 18.203 chamadas, 17.136 fora dos 7 e 1.067 neles; a estimativa igual à da rodada aprovada;
+  - `testa-run-novo.js`: saída 0, os 6 casos como esperado; o run novo com 0 diagnósticos em 269 fontes. A cópia do clone ficou em `p2c\clone-run-novo\`; o clone original continua limpo, em `d15f7e7`;
+  - nos três, o `withStudio` conferiu que a `.studio` original não mudou.
+- **`cargo test --workspace --locked`:** saída 0; **582 passam, 0 falham, 1 ignorado** [verificado].
+- **As fontes finais da P2:** `4c04ae7b36d6005c492c8d9c6d04408e8f8796cec1bab87fc39794e60e3494ca`, **249 arquivos**. Os `1e98ef2a…` da seção 18 são de antes deste ajuste.
+
+## Apêndice: o diff da Parada 2a
 
 ```diff
 diff --git a/CLAUDE.md b/CLAUDE.md

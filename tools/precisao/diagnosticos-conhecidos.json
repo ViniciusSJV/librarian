@@ -1,33 +1,38 @@
 {
-  "sobre": "RD-236: os unicos diagnosticos que a edicao de referencia de um projeto pode ter. No Polar, os 7 arquivos que o leitor de Python nao le (o except A, B: do Python 3.14; RD-227). Um a mais, um a menos ou outro tipo reprova. Um projeto fora daqui nao pode ter nenhum. Muda so com previsao e com a aprovacao do usuario.",
-  "polar": [
-    {
-      "code": "python_parse_error",
-      "path": "polar/kit/http.py"
-    },
-    {
-      "code": "python_parse_error",
-      "path": "polar/models/checkout.py"
-    },
-    {
-      "code": "python_parse_error",
-      "path": "polar/order/export.py"
-    },
-    {
-      "code": "python_parse_error",
-      "path": "polar/order/service.py"
-    },
-    {
-      "code": "python_parse_error",
-      "path": "polar/subscription/export.py"
-    },
-    {
-      "code": "python_parse_error",
-      "path": "polar/worker/_asyncio.py"
-    },
-    {
-      "code": "python_parse_error",
-      "path": "polar/worker/_sqlalchemy.py"
-    }
-  ]
+  "sobre": "RD-236 e RD-240: os unicos diagnosticos que um projeto pode ter, em duas listas. edicao_guardada: os da edicao de referencia guardada na .studio, conferidos pelo verify-graph; no Polar, os 7 arquivos que o leitor de Python do perfil v11 nao le (o except A, B: do Python 3.14; RD-227). run_novo: os do run gerado a cada rodada pelo codigo em teste; desde o passo 5f2, o perfil v12 le os 7, e o Polar nao pode ter nenhum. Um a mais, um a menos ou outro tipo reprova. Um projeto fora de uma lista nao pode ter nenhum nela. Muda so com previsao e com a aprovacao do usuario.",
+  "edicao_guardada": {
+    "polar": [
+      {
+        "code": "python_parse_error",
+        "path": "polar/kit/http.py"
+      },
+      {
+        "code": "python_parse_error",
+        "path": "polar/models/checkout.py"
+      },
+      {
+        "code": "python_parse_error",
+        "path": "polar/order/export.py"
+      },
+      {
+        "code": "python_parse_error",
+        "path": "polar/order/service.py"
+      },
+      {
+        "code": "python_parse_error",
+        "path": "polar/subscription/export.py"
+      },
+      {
+        "code": "python_parse_error",
+        "path": "polar/worker/_asyncio.py"
+      },
+      {
+        "code": "python_parse_error",
+        "path": "polar/worker/_sqlalchemy.py"
+      }
+    ]
+  },
+  "run_novo": {
+    "polar": []
+  }
 }

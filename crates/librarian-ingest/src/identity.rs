@@ -180,7 +180,8 @@ fn find(haystack: &[char], needle: &[char]) -> Option<usize> {
 fn string_len(rest: &[char], language: &str) -> Option<usize> {
     let mut p = 0;
     if language == "python" {
-        while p < rest.len() && p < 3 && "rRbBuUfF".contains(rest[p]) {
+        // Step 5f2: `t` is the t-string prefix (PEP 750), alone or with `r`.
+        while p < rest.len() && p < 3 && "rRbBuUfFtT".contains(rest[p]) {
             p += 1;
         }
         let q = *rest.get(p)?;
@@ -327,5 +328,19 @@ mod tests {
         assert_eq!(rs("s.trim_matches('(')"), "s.trim_matches");
         assert_eq!(callee_text("for x  in
   y", "python", false), "for x in y");
+    }
+
+    /// Step 5f2: `t` and `rt` open a Python string; before, the `t` was not a prefix.
+    #[test]
+    fn t_string_prefix() {
+        let len = |l: &str| string_len(&l.chars().collect::<Vec<_>>(), "python");
+        assert_eq!(len("t'a b'.x"), Some(6));
+        assert_eq!(len("T\"a\".x"), Some(4));
+        assert_eq!(len("rt'a b'.x"), Some(7));
+        assert_eq!(len("Tr\"\"\"a\"\"\"x"), Some(9));
+        assert_eq!(len("tx'a'"), None);
+        assert_eq!(len("t"), None);
+        assert_eq!(len("t'a\\' b'.x"), Some(8));
+        assert_eq!(string_len(&"t'a'".chars().collect::<Vec<_>>(), "rust"), None);
     }
 }
