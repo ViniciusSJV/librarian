@@ -492,6 +492,18 @@ A Parada 2c foi validada com um ajuste no terceiro limite, feito antes do commit
 - **`cargo test --workspace --locked`:** saída 0; **582 passam, 0 falham, 1 ignorado** [verificado].
 - **As fontes finais da P2:** `4c04ae7b36d6005c492c8d9c6d04408e8f8796cec1bab87fc39794e60e3494ca`, **249 arquivos**. Os `1e98ef2a…` da seção 18 são de antes deste ajuste.
 
+## 22. O commit da P2 e o CI (18/12/2026)
+
+- **O commit:** `8fe7a601cdf0dd22b49e00b48f65eb9a04e9ac59` (`ingest: passo 5f2, P2: o leitor de Python pelo parser do Ruff (perfil v12)`), sem coautoria. Push em `main`, de `1bfd9d9` a `8fe7a60`.
+- **As fontes do commit:** `4c04ae7b36d6005c492c8d9c6d04408e8f8796cec1bab87fc39794e60e3494ca`, 249 arquivos. Conferi depois do commit: são as mesmas da seção 21.
+- **O CI:** o run 123 (id `50411255905`, workflow "Rust") terminou `completed`/`success` [verificado pela API pública, com `curl`]:
+  - `test (ubuntu-latest)`, job `155537983101`: `completed`/`success`, de 23:34:17Z a 23:35:39Z;
+  - `test (windows-latest)`, job `155537983561`: `completed`/`success`, de 23:33:58Z a 23:38:37Z;
+  - nos dois, o passo `cargo test --workspace --locked` com `success`.
+- **A versão do rustc no CI:** `rustc 1.100.1 (20ddd0171 2026-11-25)`, `commit-hash: 20ddd01716a87c0fcf06ae4752d85a4abc15bcdf`, `LLVM version: 23.1.5` [verificado pelo usuário no log do job `test (ubuntu-latest)`, no passo `dtolnay/rust-toolchain@stable`; a API pública dá HTTP 403 nos logs]. O do job `test (windows-latest)` não foi conferido.
+- **A P2 passou em duas versões do Rust:** no `rustc 1.98.1` local (seção 1.6), o mínimo das `ruff_*`, e no `rustc 1.100.1` do CI.
+- Esta seção foi escrita depois do commit `8fe7a60` e vai num commit próprio, só deste relatório.
+
 ## Apêndice: o diff da Parada 2a
 
 ```diff
