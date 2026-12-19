@@ -691,3 +691,62 @@ O diff das seções 15.2 e 15.3:
  
  ## Notas
 ```
+
+## 16. O commit, o push e o CI (19/12/2026) [verificado]
+
+- **O commit:** `fec90638cba370bec4011287913323587bbb06c3` (`tools: passo 5f2, P4: as marcas do v12, a linha de base regravada e o fechamento`), sem coautoria; os 18 arquivos da seção 14 (1.969 linhas acrescentadas, 260 removidas). Depois do commit, a árvore limpa e as fontes `4c04ae7b…` (249 arquivos).
+- **O push:** `main`, de `09183e8` a `fec9063`, quando o usuário pediu.
+- **O CI:** o run 125 (id `50524206692`, workflow "Rust") terminou `completed`/`success`, pela API pública do GitHub, com `curl`:
+  - `test (ubuntu-latest)`, job `155896026495`: `completed`/`success`, de 18:33:24Z a 18:34:52Z;
+  - `test (windows-latest)`, job `155896026271`: `completed`/`success`, de 18:33:19Z a 18:37:31Z;
+  - nos dois, o passo `cargo test --workspace --locked` com `success`.
+- **Com o CI verde, o passo 5f2 está fechado** (RD-120). Esta seção foi escrita depois do commit `fec9063` e não está nele.
+
+## 17. As pastas temporárias (19/12/2026) [verificado nos tamanhos; leitura no uso pelo 5g]
+
+Nada foi apagado. A decisão é do usuário, pasta por pasta.
+
+| Pasta | Tamanho | O que é | O 5g ainda pode usar? [leitura] |
+|---|---|---|---|
+| `C:\Users\beatl\librarian-gabaritos\passo-05f2\p3\studio-inteiro\` | 2,0 GB | a `.studio` do Polar inteiro, com o run do v12 | **Sim.** É o "antes" do Polar inteiro no código do 5f2: o 5g mede o inteiro (RD-221) para trazer de volta os 8 artefatos e precisa comparar. Gerar de novo leva cerca de 520 s (no código do 5e). Recomendo manter até o 5g |
+| `C:\Users\beatl\librarian-gabaritos\passo-05f2\p3\secao20\` | 5,7 MB | as respostas das 18.203 chamadas do recorte no v12 e as 374 lacunas acima do limite (`respostas-novo.jsonl`, `lacunas.json`, `lacunas.jsonl`) | **Sim.** É o "total real, 374" que a linha do 5g no PLANO manda usar como régua do ganho. Recomendo manter |
+| `C:\Users\beatl\librarian-gabaritos\passo-05f2\p3\studio-recorte\` | 861 MB | a cópia da `.studio` com os runs novos do recorte (P3) | Pouco: o portão gera o run do recorte a cada rodada, e as respostas que importam estão na `secao20\` |
+| `C:\Users\beatl\librarian-gabaritos\passo-05f2\p3\v11-v12\` | 881 MB | os grafos v11 e v12 pela CLI (a comparação da P3) | Não: é a comparação dos dois leitores, que o 5f2 fechou |
+| `C:\Users\beatl\librarian-gabaritos\medicao-237\` | 1,9 GB | a medição da RD-237: o projeto de teste, a cópia do extrator com o tradutor, o `cargo-home` isolado | Não: o `tradutor.rs` e as construções estão no repositório desde a P2 |
+| `C:\Users\beatl\AppData\Local\Temp\claude\s\636057229438\scratchpad\v11\` | 287 MB | fonte e `target` do `1bfd9d9` (antes da P2) | Não |
+| `C:\Users\beatl\AppData\Local\Temp\claude\s\636057229438\scratchpad\rd246-teste\` | 66 KB | os casos de teste do contador da RD-246 | Talvez: a RD-247 manda refazer a contagem quando um projeto novo entrar no portão; o script está em `…\p3\scripts\lambda_default.py`, e estes são os casos que o testam |
+| `%TEMP%\librarian-precisao-*` (8 pastas: `34WeEF`, `BTdO41`, 183 MB cada; `3CPMip`, `TcyYmf`, `WfgXfZ`, `fH7Nn4`, `oy3Jgv`, `tMsVLK`, 384 MB cada) | 2,7 GB | as cópias da `.studio` que as baterias da P4 deixaram (19/12, 15:15 a 15:27; `tools/precisao/lib.js:188`) | Não |
+| `%TEMP%\librarian-copies\`, as de 17/12 | 2 pastas, 2 MB | cópias de trabalho do Medir (`execution.rs:605`), de testes | Não |
+| `%TEMP%\librarian-copies\`, as de 18/12 | 196 pastas, 2 MB | o mesmo, do `cargo test` da P2 (`project-11360-*`) | Não |
+| `%TEMP%\librarian-copies\`, as de 19/12 | 49 pastas, menos de 1 MB | o mesmo, do `cargo test` desta parada (`project-14284-*`) | Não |
+| `%TEMP%\librarian-copies\`, as de 15/12 (fora do pedido, listadas por estarem na mesma pasta) | 49 pastas, menos de 1 MB | o mesmo, de antes do 5f2 | Não |
+
+As saídas da P3 (`…\p3\`, fora das pastas acima) e da P4 (`…\p4\`, com os portões, os diffs, as baterias e os anexos) ficam: são o registro das rodadas, citado nos relatórios.
+
+### 17.1. A limpeza feita (19/12/2026, decisão do usuário) [verificado]
+
+**Ficam:**
+- `C:\Users\beatl\librarian-gabaritos\passo-05f2\p3\studio-inteiro\` (2,0 GB) e `…\p3\secao20\` (5,7 MB), para o 5g.
+- **Movida:** `C:\Users\beatl\AppData\Local\Temp\claude\s\636057229438\scratchpad\rd246-teste\` (66 KB) foi para `C:\Users\beatl\librarian-gabaritos\passo-05f2\p3\rd246\teste\`, ao lado das saídas do contador (`healthchecks.txt`, `polar-inteiro.txt`, `raytracer.txt`), com o `.git` do `git init` que o `git ls-files` precisa. Registrada no `…\p3\LEIAME.txt`.
+- **`medicao-237\`:** antes, 1,9 GB; `saidas\` tinha 31 MB, e o resto cerca de 1,87 GB (`extracao\` 1,1 GB, `copia\` 353 MB, `leitor\` 241 MB, `cargo-home\` 139 MB, `consultas\` 1,6 MB, `listas\` 512 KB, `scripts\` 56 KB, `construcoes\` 41 KB, `tamanhos.txt` 12 KB). Ficam `saidas\` e o `LEIAME.txt` e, por decisão do usuário depois de uma pergunta minha, também `construcoes\` e `scripts\`: o comentário do teste do tradutor (`crates/librarian-ingest/src/extractors/tradutor/tests.rs:2-3`) cita os dois como origem dos casos, embora o teste não os leia (os casos estão copiados nele). Agora: 31 MB. O `LEIAME.txt` dela diz o que saiu.
+
+**Saíram**, uma por vez, com o tamanho antes:
+
+| Pasta | Tamanho |
+|---|---|
+| `…\passo-05f2\p3\studio-recorte\` | 861 MB |
+| `…\passo-05f2\p3\v11-v12\` | 881 MB |
+| `…\scratchpad\v11\` (sessão `636057229438`) | 287 MB |
+| `%TEMP%\librarian-precisao-34WeEF`, `-BTdO41` | 183 MB cada |
+| `%TEMP%\librarian-precisao-3CPMip`, `-TcyYmf`, `-WfgXfZ`, `-fH7Nn4`, `-oy3Jgv`, `-tMsVLK` | 384 MB cada |
+| `%TEMP%\librarian-copies\`, as de 15/12 | 49 pastas, 667 KB |
+| `%TEMP%\librarian-copies\`, as de 17/12 | 2 pastas, 2,9 MB |
+| `%TEMP%\librarian-copies\`, as de 18/12 | 196 pastas, 2,7 MB |
+| `%TEMP%\librarian-copies\`, as de 19/12 | 49 pastas, 667 KB |
+| `medicao-237\extracao\`, `copia\`, `leitor\`, `cargo-home\`, `consultas\`, `listas\`, `tamanhos.txt` | cerca de 1,87 GB |
+
+Cerca de 6,6 GB no total. A pasta `%TEMP%\librarian-copies\` ficou vazia, e não foi apagada (não estava no pedido). Nenhuma `librarian-precisao-*` sobrou.
+
+**Os quatro hashes da `.studio` original, depois da limpeza:** `healthchecks` `cbf718d99cc626612b94dcfd98b242807913246d3dfdceeb594e1e70d86709a3`, `raytracer` `44c30cc5b50d45d98e8a0fdcb9fab8cade18c05e3ed9f73a95f4201c5d4731ca`, `polar-d2` `77d5301bfc834660ff5684bacf42a48f809a9c13e16df25d81392c262e1e1307` (`hashProject`) e `facts.jsonl` `57a5546d7f894a1cc7b0c90e1ccab17af121b67ccbdde0b675bcffbb747685aa`.
+
+**No `00-estado.md`, "Dados fora do Git":** o item do passo 5f2 passa a dizer o que ficou e o que saiu, e o item da medição da RD-237, o que ficou nela.
