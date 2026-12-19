@@ -1,0 +1,42 @@
+{
+ "descricao": "Passo 5f2, P3 (RD-238, condição 2; a exceção da DEC-34, como na RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base da P1 (9db1036a…), escrita a partir da tabela 'Na P3, o ponto de partida da previsão' da spec-05f2 (seção 'O que o portão de precisão mede'), chamada a chamada, antes da primeira rodada do portão no leitor novo (18/12/2026). Estimativa por nome, sem a regra (medicao-237/parada-2.md, seção 6). Não é mexida depois do resultado: o que divergir vai para a tabela de transição do docs/reports/passo-05f2/parada-3.md. Só as chamadas que contam entram nos mapas hc/rt/polar (o portão não compara os artefatos do recorte, RD-226); os artefatos e as linhas em aberto ficam em 'fora_do_portao', que o portão não lê.",
+ "hc": {},
+ "rt": {},
+ "polar": {
+  "PL-151": "ambigua",
+  "PL-158": "ambigua",
+  "PL-167": "ambigua",
+  "PL-170": "ambigua",
+  "PL-172": "ambigua",
+  "PL-175": "ambigua",
+  "PL-076": "lacuna_acima_do_limite_fora",
+  "PL-077": "lacuna_acima_do_limite_fora",
+  "PL-079": "lacuna_acima_do_limite_fora",
+  "PL-081": "lacuna_acima_do_limite_fora",
+  "PL-083": "lacuna_acima_do_limite_fora",
+  "PL-085": "lacuna_acima_do_limite_fora",
+  "PL-087": "lacuna_acima_do_limite_fora",
+  "PL-088": "lacuna_acima_do_limite_fora",
+  "PL-090": "lacuna_acima_do_limite_fora",
+  "PL-091": "lacuna_acima_do_limite_fora",
+  "PL-093": "lacuna_acima_do_limite_fora",
+  "PL-094": "lacuna_acima_do_limite_fora",
+  "PL-136": "lacuna_acima_do_limite_fora",
+  "PL-148": "lacuna_acima_do_limite_fora"
+ },
+ "fora_do_portao": {
+  "artefatos_do_recorte": {
+   "PL-080": "lacuna_acima_do_limite_projeto (hoje artefato, candidatos_falsos no recorte)",
+   "PL-084": "lacuna_acima_do_limite_projeto (hoje artefato, candidatos_falsos no recorte)",
+   "PL-092": "lacuna_acima_do_limite_projeto (hoje artefato, candidatos_falsos no recorte)",
+   "PL-109": "EM ABERTO: lacuna (sem_candidato ou lacuna_acima_do_limite_fora) ou tracejada errada (candidatos_falsos); hoje artefato, sem_candidato no recorte"
+  },
+  "sem_mudanca_prevista": {
+   "PL-152": "EM ABERTO: continua ambigua no recorte; pode virar artefato (medir no Polar inteiro)",
+   "PL-155": "EM ABERTO: continua ambigua no recorte; pode virar artefato (medir no Polar inteiro)",
+   "PL-159": "EM ABERTO: continua ambigua no recorte; pode virar artefato (medir no Polar inteiro)",
+   "PL-037": "continua fora_certa (o escopo decide, não o nome)"
+  },
+  "healthchecks_e_ray_tracer": "nenhuma mudança de categoria; os nós e as ligações iguais aos do run de hoje (só o campo profile muda)"
+ }
+}

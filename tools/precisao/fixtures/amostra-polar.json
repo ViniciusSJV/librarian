@@ -2487,7 +2487,12 @@
       "certeza": "alta",
       "justificativa": "session: AsyncSession, NewType sobre o AsyncSession do SQLAlchemy (polar/kit/db/postgres.py:28); flush é do SQLAlchemy. A candidata JobQueueManager.flush não roda. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)",
-      "artefato_do_recorte": null,
+      "artefato_do_recorte": {
+        "grupo": "G1",
+        "recorte": "candidatos_falsos",
+        "inteiro": "lacuna_acima_do_limite_fora",
+        "motivo": "a verdade é de fora do projeto; no recorte há um só homônimo, errado, e sai tracejada sem a verdade; no inteiro há mais homônimos que o limite, e sai lacuna acima do limite (RD-241)"
+      },
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -2626,7 +2631,12 @@
       "certeza": "alta",
       "justificativa": "session: AsyncSession, NewType sobre o AsyncSession do SQLAlchemy (polar/kit/db/postgres.py:28); flush é do SQLAlchemy. A candidata JobQueueManager.flush não roda. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)",
-      "artefato_do_recorte": null,
+      "artefato_do_recorte": {
+        "grupo": "G1",
+        "recorte": "candidatos_falsos",
+        "inteiro": "lacuna_acima_do_limite_fora",
+        "motivo": "a verdade é de fora do projeto; no recorte há um só homônimo, errado, e sai tracejada sem a verdade; no inteiro há mais homônimos que o limite, e sai lacuna acima do limite (RD-241)"
+      },
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -3615,14 +3625,9 @@
         "alvo": "SQLAlchemyMiddleware.get (polar/worker/_sqlalchemy.py:106)"
       },
       "certeza": "alta",
-      "justificativa": "`from polar.worker import SQLAlchemyMiddleware` (polar/order/tasks.py:26), reexportado de polar/worker/_sqlalchemy.py; o classmethod get em :106-107. O arquivo não é lido (RD-227), e o alvo não está no grafo. O mypy não dá alvo (classmethod).",
+      "justificativa": "`from polar.worker import SQLAlchemyMiddleware` (polar/order/tasks.py:26), reexportado de polar/worker/_sqlalchemy.py; o classmethod get em :106-107. O arquivo não é lido (RD-227), e o alvo não está no grafo. O mypy não dá alvo (classmethod). (19/12/2026, 5f2: desde o perfil v12 o arquivo é lido, e a chamada sai correta.)",
       "verdade_validada_por": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)",
-      "artefato_do_recorte": {
-        "grupo": "G1",
-        "recorte": "candidatos_falsos",
-        "inteiro": "ambigua",
-        "motivo": "duas causas: o limite de candidatas (no recorte as homônimas cabem, e sai tracejada; no inteiro passam do limite, e sai lacuna acima do limite) e o arquivo do alvo não lido pelo leitor de Python (RD-227): a verdade não está entre as candidatas do recorte, nem no grafo do inteiro"
-      },
+      "artefato_do_recorte": null,
       "registro_5e": {
         "mypy": {
           "alvos": [],
@@ -3819,14 +3824,9 @@
         "alvo": "SQLAlchemyMiddleware.get (polar/worker/_sqlalchemy.py:106)"
       },
       "certeza": "alta",
-      "justificativa": "`from polar.worker import SQLAlchemyMiddleware` (polar/subscription/tasks.py:19), reexportado de polar/worker/_sqlalchemy.py; o classmethod get em :106-107. O arquivo não é lido (RD-227), e o alvo não está no grafo. O mypy não dá alvo (classmethod).",
+      "justificativa": "`from polar.worker import SQLAlchemyMiddleware` (polar/subscription/tasks.py:19), reexportado de polar/worker/_sqlalchemy.py; o classmethod get em :106-107. O arquivo não é lido (RD-227), e o alvo não está no grafo. O mypy não dá alvo (classmethod). (19/12/2026, 5f2: desde o perfil v12 o arquivo é lido, e a chamada sai correta.)",
       "verdade_validada_por": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)",
-      "artefato_do_recorte": {
-        "grupo": "G1",
-        "recorte": "candidatos_falsos",
-        "inteiro": "ambigua",
-        "motivo": "duas causas: o limite de candidatas (no recorte as homônimas cabem, e sai tracejada; no inteiro passam do limite, e sai lacuna acima do limite) e o arquivo do alvo não lido pelo leitor de Python (RD-227): a verdade não está entre as candidatas do recorte, nem no grafo do inteiro"
-      },
+      "artefato_do_recorte": null,
       "registro_5e": {
         "mypy": {
           "alvos": [],
@@ -4212,14 +4212,9 @@
         "alvo": "SQLAlchemyMiddleware.get (polar/worker/_sqlalchemy.py:106)"
       },
       "certeza": "alta",
-      "justificativa": "`from polar.worker import SQLAlchemyMiddleware` (polar/order/tasks.py:26), reexportado de polar/worker/_sqlalchemy.py; o classmethod get em :106-107. O arquivo não é lido (RD-227), e o alvo não está no grafo. O mypy não dá alvo (classmethod).",
+      "justificativa": "`from polar.worker import SQLAlchemyMiddleware` (polar/order/tasks.py:26), reexportado de polar/worker/_sqlalchemy.py; o classmethod get em :106-107. O arquivo não é lido (RD-227), e o alvo não está no grafo. O mypy não dá alvo (classmethod). (19/12/2026, 5f2: desde o perfil v12 o arquivo é lido, e a chamada sai correta.)",
       "verdade_validada_por": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)",
-      "artefato_do_recorte": {
-        "grupo": "G1",
-        "recorte": "candidatos_falsos",
-        "inteiro": "ambigua",
-        "motivo": "duas causas: o limite de candidatas (no recorte as homônimas cabem, e sai tracejada; no inteiro passam do limite, e sai lacuna acima do limite) e o arquivo do alvo não lido pelo leitor de Python (RD-227): a verdade não está entre as candidatas do recorte, nem no grafo do inteiro"
-      },
+      "artefato_do_recorte": null,
       "registro_5e": {
         "mypy": {
           "alvos": [],
@@ -4942,9 +4937,9 @@
       "verdade_validada_por": "usuário (15/12/2026, lote 5 do 5f; conferido no fonte)",
       "artefato_do_recorte": {
         "grupo": "G4",
-        "recorte": "sem_candidato",
-        "inteiro": "candidatos_falsos",
-        "motivo": "a verdade é de fora do projeto; no recorte sai lacuna sem candidata; no inteiro há mais homônimos que o limite, e sai lacuna acima do limite"
+        "recorte": "candidatos_falsos",
+        "inteiro": "lacuna_acima_do_limite_fora",
+        "motivo": "a verdade é de fora do projeto; no recorte há um só homônimo, errado, e sai tracejada sem a verdade; no inteiro há mais homônimos que o limite, e sai lacuna acima do limite (RD-241)"
       },
       "registro_5e": {
         "mypy": {
@@ -6882,7 +6877,12 @@
       "certeza": "alta",
       "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; update em polar/subscription/service.py:2156, sem subclasses. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": null,
+      "artefato_do_recorte": {
+        "grupo": "G1",
+        "recorte": "ambigua",
+        "inteiro": "lacuna_acima_do_limite_projeto",
+        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
+      },
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -7021,7 +7021,12 @@
       "certeza": "alta",
       "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; list em polar/subscription/service.py:637, sem subclasses. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": null,
+      "artefato_do_recorte": {
+        "grupo": "G1",
+        "recorte": "ambigua",
+        "inteiro": "lacuna_acima_do_limite_projeto",
+        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
+      },
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -7068,7 +7073,12 @@
       "certeza": "alta",
       "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; create em polar/subscription/service.py:783, sem subclasses. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": null,
+      "artefato_do_recorte": {
+        "grupo": "G1",
+        "recorte": "ambigua",
+        "inteiro": "lacuna_acima_do_limite_projeto",
+        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
+      },
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -7203,7 +7213,12 @@
       "certeza": "alta",
       "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; list em polar/subscription/service.py:637, sem subclasses. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": null,
+      "artefato_do_recorte": {
+        "grupo": "G1",
+        "recorte": "ambigua",
+        "inteiro": "lacuna_acima_do_limite_projeto",
+        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
+      },
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -7763,7 +7778,12 @@
       "certeza": "alta",
       "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em polar/subscription/tasks.py:29; cycle em polar/subscription/service.py:1359, sem subclasses. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": null,
+      "artefato_do_recorte": {
+        "grupo": "G1",
+        "recorte": "ambigua",
+        "inteiro": "lacuna_acima_do_limite_projeto",
+        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
+      },
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -7900,7 +7920,12 @@
       "certeza": "alta",
       "justificativa": "repository é um OrderRepository (polar/order/tasks.py:411), que herda get_by_id de RepositorySoftDeletionIDMixin; o corpo está em polar/kit/repository/base.py:343, e :322 e :332 são @overload, sem corpo. O mypy dá a primeira @overload.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": null,
+      "artefato_do_recorte": {
+        "grupo": "G1",
+        "recorte": "ambigua",
+        "inteiro": "lacuna_acima_do_limite_projeto",
+        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
+      },
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -8492,7 +8517,7 @@
       "artefato_do_recorte": {
         "grupo": "G1",
         "recorte": "candidatos_falsos",
-        "inteiro": "ambigua",
+        "inteiro": "lacuna_acima_do_limite_projeto",
         "motivo": "o arquivo do alvo está fora do recorte: no recorte a tracejada só tem homônimos errados; no inteiro há mais candidatas que o limite, e sai lacuna acima do limite"
       },
       "registro_5e": {

@@ -8,6 +8,8 @@
 // Uso: node --max-old-space-size=8000 monta-fixture.js <fichas.json> <api-201-v2.json> <raiz do recorte, com a .studio>
 //        <edition do inteiro> <server> <saida.json> <resumo.json>
 // Só lê as .studio. Não sobe o studio.
+// Desde o passo 5f2 (Parada 4a, 19/12/2026), as marcas de artefato da fixture vêm do leitor novo e das categorias da
+// RD-241, por docs/reports/passo-05f2/dados/marca-fixture.js: rodar este script de novo volta às marcas do 5e.
 'use strict';
 const fs = require('fs'), path = require('path');
 const { answerOf } = require('./categoria');

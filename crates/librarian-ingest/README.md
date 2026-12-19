@@ -22,7 +22,7 @@ versionado do registry reúne a identidade gravada no manifest, as extensões
 descobertas, os extractors, os limites, a versão do grafo e os limites da busca.
 `generate` usa o perfil atual. A verificação usa o perfil da identidade gravada
 na edition e recusa as desconhecidas; editions antigas nunca são reinterpretadas.
-Há oito perfis. `generate` usa o v8 (`Registry::current`), e os anteriores continuam lidos e reproduzíveis com `generate_with_profile`. A identidade completa de cada um está nas constantes `EXTRACTOR*`, em `src/lib.rs`.
+Há doze perfis. `generate` usa o v12 (`Registry::current`), e os anteriores continuam lidos e reproduzíveis com `generate_with_profile`. A identidade completa de cada um está nas constantes `EXTRACTOR*`, em `src/lib.rs`.
 
 | Perfil | Linguagens | O que acrescenta |
 | --- | --- | --- |
@@ -33,9 +33,13 @@ Há oito perfis. `generate` usa o v8 (`Registry::current`), e os anteriores cont
 | v5 | Rust e Python | Nomes usados como valor, variáveis de módulo, variantes, padrões e laços |
 | v6 | Rust e Python | Em Python, parâmetros, testes de pertença e nomes ligados a uma lista |
 | v7 | Rust e Python | Em Rust, closures de cadeias de iteradores como laços e o tipo escrito do receptor de uma chamada de método |
-| v8 | Rust e Python | **Atual.** Em Rust, o tipo escrito da base de um acesso ou de uma escrita de campo |
+| v8 | Rust e Python | Em Rust, o tipo escrito da base de um acesso ou de uma escrita de campo |
+| v9 | Rust e Python | A regra que deu cada tipo do receptor (`type_rule`), nas duas linguagens; no Python, o tipo do receptor e a classe como candidata de uma chamada de método (passo 2.3a) |
+| v10 | Rust e Python | A identidade de cada símbolo e de cada ocorrência (passo 3, RD-106 a RD-114); edition no formato 2 |
+| v11 | Rust e Python | A marca de teste pelo lugar, com o critério, e no Python o símbolo de módulo dono do que nenhuma declaração contém (passo 4, RD-16, RD-126, RD-131); edition no formato 3 |
+| v12 | Rust e Python | **Atual.** O Python lido pelo `ruff_python_parser` 0.0.24, por um tradutor que escreve a árvore de antes; a anotação escrita como texto ainda é lida pelo `rustpython-parser`; o arquivo com t-string ou com default num parâmetro de tipo é recusado com diagnóstico; o Rust como no v11 (passo 5f2, RD-238 a RD-240, RD-245); edition no formato 3 e a versão do grafo do v11 (RD-244) |
 
-Na descoberta, o v8 ignora as pastas `.git`, `.hg`, `.svn`, `.venv`, `venv`, `.tox`, `.nox`, `__pycache__`, `.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `site-packages`, `node_modules`, `target` e `.studio`.
+Na descoberta, do v8 ao v12, o perfil ignora as pastas `.git`, `.hg`, `.svn`, `.venv`, `venv`, `.tox`, `.nox`, `__pycache__`, `.mypy_cache`, `.pytest_cache`, `.ruff_cache`, `site-packages`, `node_modules`, `target` e `.studio`.
 
 `tests/agnostic.rs` impede nomes de linguagem em grafo, busca e `prepare`.
 `tests/python.rs` cobre o G5: um projeto misto Rust + Python passa por edition, grafo,
@@ -97,7 +101,7 @@ Não há expansão de macros, avaliação de `cfg`, resolução entre arquivos, 
 catalogados, grafo de chamadas ou inferência de comportamento. Ambas as alternativas
 de compilação condicional podem aparecer. Rust inválido não recebe extração parcial.
 
-O extrator Python usa `rustpython-parser` 0.4.0.
+O extrator Python usa, no perfil atual (v12), o `ruff_python_parser` 0.0.24, por um tradutor (`src/extractors/tradutor.rs`) que escreve a árvore do `rustpython-parser` 0.4.0; o `rustpython-parser` continua lendo as anotações escritas como texto e todo o Python dos perfis v2 a v11.
 - **Declarações:** classes (`class`), funções (`function`, inclusive aninhadas), métodos
   (`method`), campos (`field`) e variáveis de módulo (`variable`). O trecho começa no primeiro decorator. Os nomes qualificados usam ponto
   (`Classe.metodo`).
@@ -111,9 +115,11 @@ O extrator Python usa `rustpython-parser` 0.4.0.
   candidatos, não resolução. A classe é navegação: os métodos é que são as respostas da busca.
 - **Testes:** `is_test` observa nomes `test*`/`Test*` (convenção do pytest), não execução.
 - **Limites:** não há resolução de imports, despacho dinâmico nem avaliação de
-  decorators. Um arquivo que não faz parse vira diagnóstico, sem extração parcial. O
-  parser cobre a sintaxe até cerca do Python 3.12; sintaxe mais nova, como `except A, B:`
-  (3.14), vira diagnóstico.
+  decorators. Um arquivo que não faz parse vira diagnóstico, sem extração parcial. No v12,
+  o leitor do Ruff lê a sintaxe nova (como o `except A, B:` do 3.14); a t-string e o default
+  num parâmetro de tipo, que a árvore de antes não guarda, fazem o arquivo ser recusado
+  inteiro, com o diagnóstico `python_construct_not_supported`. Nos perfis v2 a v11, o parser
+  cobre a sintaxe até cerca do Python 3.12, e sintaxe mais nova vira diagnóstico.
 
 O catálogo **não é um dossiê de fatos** e não gera afirmações semânticas. `prepare`
 transforma resultados da busca em fichas **estruturais** (onde está cada declaração)

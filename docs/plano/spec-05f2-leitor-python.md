@@ -1,6 +1,6 @@
 # Spec do passo 5f2: o leitor de Python
 
-**Estado:** validada pelo usuário em 16/12/2026 (documentação do leitor de Python, 16/12/2026; RD-238 a RD-242).
+**Estado:** validada pelo usuário em 16/12/2026 (documentação do leitor de Python, 16/12/2026; RD-238 a RD-242). **Passo fechado em 19/12/2026**, com as RD-243 a RD-248 (P1 `2c1ba95`, P2 `8fe7a60`, P4 no commit do fechamento); relatórios em [docs/reports/passo-05f2/](../reports/passo-05f2/).
 
 **Lê junto:**
 - `CLAUDE.md` e [00-estado.md](00-estado.md);

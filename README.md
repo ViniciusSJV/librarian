@@ -86,7 +86,7 @@ The whole format is in the [delivery contract v0](docs/plano/contrato/delivery-v
 
 ```mermaid
 flowchart LR
-  A["Project code<br/>Rust and Python"] --> B["Readers<br/>syn and rustpython-parser"]
+  A["Project code<br/>Rust and Python"] --> B["Readers<br/>syn and Ruff's Python parser"]
   B --> C["Immutable edition<br/>with hashes"]
   C --> D["Symbol graph<br/>functions, methods, classes"]
   D --> E{"Each call:<br/>what is the target?"}
@@ -163,13 +163,14 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | done |
 | 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third library before inking it | done |
 | 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third library's labels | done |
+| 5f2 | The new Python reader (Ruff's parser), with the old one kept for older profiles; no new rule | Hire a reader who knows the newer handwriting | done |
 | 5g | Service singletons: the type of a module variable built once from a project class | Read the name on the shelf before guessing by the title | planned |
 | (to name) | A second, large Rust project, measured, fixed and with its truth validated | Try the catalog on a fourth library, in another language | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
 | 8 | A simple page to search and give reviews | The reference desk | planned |
  
-**After step 8:** the new Python reader (Ruff), which understands newer Python syntax, with field reads and writes separated (a measurement, RD-237, checks whether it fits before step 5g); relevance slicing; the Django profile (route → view); search and lexicon back; and the agents.
+**After step 8:** the Python extractor rewritten on the new reader, with field reads and writes separated; relevance slicing; the Django profile (route → view); search and lexicon back; and the agents.
  
 The full plan, the decisions and the report of each step are in [`docs/plano/`](docs/plano/) and [`docs/reports/`](docs/reports/) (in Portuguese).
  
@@ -203,7 +204,7 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 - **Only what is written.** Librarian reads names and types written in the code and does not infer types. Homonyms stay as candidates (dashed). Calls inside macros are not seen; since step 5b the routes declare each macro that may hide one.
 - **Field relations are not computed** (reads and writes), in either language, and in Python today's extractor does not tell a field write from a field read. The delivery declares this.
 - **Control dependence** ("B only runs if a condition in A allows it") is not computed.
-- **Python syntax newer than the reader knows**, such as `except A, B:` without parentheses in 3.14, turns the whole file into a diagnostic, until the new reader: none of its functions or calls enter the graph. In the Polar server, that is 40 files. A call to a function in one of them comes out as a gap or as a dashed line without the right target, and the answer for that call does not say the file was not read.
+- **Python syntax the reader does not take.** Since step 5f2 (profile v12) the Python reader is Ruff's parser, which reads the 40 files of the Polar server the old reader could not (`except A, B:` from 3.14, and one f-string). A file with a t-string or with a default on a type parameter is still refused whole, with the diagnostic `python_construct_not_supported` (none in the three test projects). A file that is not read has none of its functions or calls in the graph, and a call to a function in it comes out as a gap that says there is no candidate in the project, without saying the file was not read (to be fixed in step 5g). Editions from profiles v1 to v11 keep the old reader.
 - **Rust workspaces with several crates:** a `use other_crate::…` comes out as a full line out of the project even when that crate is analyzed too. This is a known false full line (48 in Librarian's own workspace, none in the ray tracer), to be fixed in the step of the second Rust project.
 - **Absence in a view does not prove nobody uses it.** Librarian says what it saw and what it could not see.
 - **The 26 facts from the Healthchecks pilot** were approved by an agent's review, not by a person. Since step 5a they carry the seal `FACTS_APPROVED_BY_AGENT`; no fact shows as reviewed by a person until there is a field for who reviewed it.
@@ -211,7 +212,7 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 
 ## Technologies
  
-Rust workspace, no database. Extraction with `syn` (Rust) and `rustpython-parser` (Python), behind an extractor boundary with versioned profiles; older editions remain verifiable. The server is minimal HTTP over `std`, and the page is a single `index.html`. No embeddings, no vector search.
+Rust workspace, no database. Extraction with `syn` (Rust) and, for Python, Ruff's `ruff_python_parser` since profile v12 (`rustpython-parser` stays for profiles v1 to v11 and for annotations written as text), behind an extractor boundary with versioned profiles; older editions remain verifiable. The server is minimal HTTP over `std`, and the page is a single `index.html`. No embeddings, no vector search.
  
 ## Documentation
  

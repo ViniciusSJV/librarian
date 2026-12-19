@@ -1,0 +1,33 @@
+{
+ "descricao": "Passo 5f2, P4 (o fechamento; a exceção da DEC-34, como na RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base da P1 (9db1036a…), com o leitor novo (perfil v12) e as 26 marcas de artefato gravadas na amostra-polar.json pela Parada 4a (docs/reports/passo-05f2/dados/marca-fixture.js). É o mesmo mapa das 20 chamadas da P3 (tools/precisao/previsao-passo-05f2-p3.json), validado pelo usuário em 19/12/2026 (docs/reports/passo-05f2/parada-3.md, seções 5 e 20.6), escrito antes da primeira rodada da P4. Não é mexida depois do resultado. Só as chamadas que contam entram nos mapas hc/rt/polar; o que não entra na comparação fica em fora_do_portao, que o portão não lê.",
+ "hc": {},
+ "rt": {},
+ "polar": {
+  "PL-151": "ambigua",
+  "PL-158": "ambigua",
+  "PL-167": "ambigua",
+  "PL-170": "ambigua",
+  "PL-172": "ambigua",
+  "PL-175": "ambigua",
+  "PL-076": "lacuna_acima_do_limite_fora",
+  "PL-077": "lacuna_acima_do_limite_fora",
+  "PL-079": "lacuna_acima_do_limite_fora",
+  "PL-081": "lacuna_acima_do_limite_fora",
+  "PL-083": "lacuna_acima_do_limite_fora",
+  "PL-085": "lacuna_acima_do_limite_fora",
+  "PL-087": "lacuna_acima_do_limite_fora",
+  "PL-088": "lacuna_acima_do_limite_fora",
+  "PL-090": "lacuna_acima_do_limite_fora",
+  "PL-091": "lacuna_acima_do_limite_fora",
+  "PL-093": "lacuna_acima_do_limite_fora",
+  "PL-094": "lacuna_acima_do_limite_fora",
+  "PL-136": "lacuna_acima_do_limite_fora",
+  "PL-148": "lacuna_acima_do_limite_fora"
+ },
+ "fora_do_portao": {
+  "marcas_novas": "PL-056, 059, 152, 155, 156, 159, 171 e 174 viram artefato e saem da amostra de agora: não entram na comparação (portao.js:402-405).",
+  "marcas_que_saem": "PL-080, 084 e 092 voltam à amostra como correta; na 9db1036a… são artefatos, fora da amostra dela, e por isso não entram na comparação: as cheias certas comparadas ficam em 86 contra 86. Na linha de base regravada, 89 (46 correta + 43 fora_certa).",
+  "marcas_que_mudam": "PL-109 (candidatos_falsos / lacuna_acima_do_limite_fora) e PL-187 (candidatos_falsos / lacuna_acima_do_limite_projeto) continuam artefatos e não contam dos dois lados.",
+  "esperado": "APROVADO; mudam só as 20; o Polar compara 172 chamadas; 0 link_falso nos três projetos; Healthchecks e ray tracer sem mudança; o run novo do Polar com 0 diagnósticos e a edição guardada com exatamente os 7; a linha de base candidata com amostra de 175 no Polar (46 correta, 43 fora_certa, 17 candidatos_falsos, 26 ambigua, 29 sem_candidato, 14 lacuna_acima_do_limite_fora, 0 lacuna_acima_do_limite_projeto)."
+ }
+}

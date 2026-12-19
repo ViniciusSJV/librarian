@@ -89,7 +89,7 @@ O formato inteiro está no [contrato de entrega v0](docs/plano/contrato/delivery
 
 ```mermaid
 flowchart LR
-  A["Código do projeto<br/>Rust e Python"] --> B["Leitores<br/>syn e rustpython-parser"]
+  A["Código do projeto<br/>Rust e Python"] --> B["Leitores<br/>syn e o parser de Python do Ruff"]
   B --> C["Edição imutável<br/>com hashes"]
   C --> D["Grafo de símbolos<br/>funções, métodos, classes"]
   D --> E{"Cada chamada:<br/>qual é o alvo?"}
@@ -166,13 +166,14 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 5d | Endurecer a certeza: as cinco perguntas que ficaram abertas | Rever as etiquetas duvidosas antes de passar a tinta | feito |
 | 5e | Um terceiro projeto de teste: o servidor do Polar (Python, FastAPI) | Testar o catálogo numa terceira biblioteca antes de passar a tinta | feito |
 | 5f | A verdade do Polar: a amostra validada entra no portão de precisão | O bibliotecário confere as etiquetas da terceira biblioteca | feito |
+| 5f2 | O leitor de Python novo (o parser do Ruff), com o antigo mantido para os perfis antigos; sem regra nova | Contratar um leitor que entende a letra nova | feito |
 | 5g | Os singletons de serviço: o tipo de uma variável de módulo construída uma vez por uma classe do projeto | Ler o nome na estante antes de chutar pelo título | planejado |
 | (a nomear) | Um segundo projeto Rust, grande: medido, corrigido e com a verdade validada | Testar o catálogo numa quarta biblioteca, de outra língua | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
 | 7 | Percurso e entrega pelo contrato | Entregar o pacote pelo formulário | planejado |
 | 8 | Uma página simples para buscar e dar o visto | O balcão de consulta | planejado |
 
-**Depois do passo 8:** o leitor de Python novo (Ruff), que entende a sintaxe mais nova do Python, com leitura e escrita de campo separadas (uma medição, a RD-237, vê se ele cabe antes do 5g); o recorte por relevância; o perfil do Django (rota → view); a busca e o léxico de volta; e os agentes.
+**Depois do passo 8:** o extrator de Python reescrito sobre o leitor novo, com leitura e escrita de campo separadas; o recorte por relevância; o perfil do Django (rota → view); a busca e o léxico de volta; e os agentes.
 
 O plano completo, as decisões e os relatórios de cada passo estão em [`docs/plano/`](docs/plano/) e [`docs/reports/`](docs/reports/).
 
@@ -206,7 +207,7 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 - **Só o que está escrito.** O Librarian lê nomes e tipos escritos no código e não infere tipos. Homônimos ficam como candidatos (tracejada). Chamadas dentro de macros não são vistas; desde o passo 5b as rotas declaram cada macro que pode esconder uma.
 - **Relações de campo não são calculadas** (leitura e escrita), nas duas linguagens, e no Python o extrator de hoje não distingue a escrita da leitura de campo. A entrega declara isso.
 - **Dependência de controle** ("B só roda se uma condição em A deixar") não é calculada.
-- **Sintaxe de Python mais nova do que o leitor conhece**, como o `except A, B:` sem parênteses do 3.14, faz o arquivo inteiro virar diagnóstico, até o leitor novo: nenhuma função nem chamada dele entra no grafo. No servidor do Polar, são 40 arquivos. Uma chamada a uma função de um deles sai como lacuna ou como tracejada sem o alvo certo, e a resposta dessa chamada não diz que o arquivo não foi lido.
+- **Sintaxe de Python que o leitor não aceita.** Desde o passo 5f2 (perfil v12), o leitor de Python é o parser do Ruff, que lê os 40 arquivos do servidor do Polar que o leitor antigo não lia (o `except A, B:` do 3.14 e uma f-string). Um arquivo com t-string ou com default num parâmetro de tipo ainda é recusado inteiro, com o diagnóstico `python_construct_not_supported` (nenhum nos três projetos de teste). Um arquivo não lido não tem nenhuma função nem chamada no grafo, e uma chamada a uma função dele sai como lacuna que diz não haver candidata no projeto, sem dizer que o arquivo não foi lido (a corrigir no passo 5g). As editions dos perfis v1 a v11 continuam com o leitor antigo.
 - **Workspaces Rust com várias crates:** um `use outra_crate::…` sai como linha cheia para fora do projeto mesmo quando essa crate também é analisada. É uma linha cheia falsa conhecida (48 no workspace do próprio Librarian, nenhuma no ray tracer), a corrigir no passo do segundo projeto Rust.
 - **Ausência numa vista não prova que ninguém usa.** O Librarian diz o que viu e o que não conseguiu ver.
 - **Os 26 fatos do piloto no Healthchecks** foram aprovados pela revisão de um agente, não por uma pessoa. Desde o passo 5a eles saem com o selo `FACTS_APPROVED_BY_AGENT`; nenhum fato sai como revisado por pessoa até existir o campo de quem revisou.
@@ -214,7 +215,7 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 
 ## Tecnologias
 
-Workspace em Rust, sem banco de dados. Extração com `syn` (Rust) e `rustpython-parser` (Python), atrás de uma fronteira de extractors com perfis versionados; editions antigas continuam verificáveis. O servidor é HTTP mínimo sobre `std`, e a página é um único `index.html`. Não há embeddings nem busca vetorial.
+Workspace em Rust, sem banco de dados. Extração com `syn` (Rust) e, no Python, o `ruff_python_parser` do Ruff desde o perfil v12 (o `rustpython-parser` fica para os perfis v1 a v11 e para as anotações escritas como texto), atrás de uma fronteira de extractors com perfis versionados; editions antigas continuam verificáveis. O servidor é HTTP mínimo sobre `std`, e a página é um único `index.html`. Não há embeddings nem busca vetorial.
 
 ## Documentação
 
