@@ -1,6 +1,6 @@
 # Librarian
 
-**Comece por [docs/plano/00-estado.md](docs/plano/00-estado.md)**: onde estamos, o próximo passo e o que está congelado. O plano é [docs/plano/PLANO.md](docs/plano/PLANO.md); as decisões, [docs/plano/decisoes.md](docs/plano/decisoes.md) (RD-1 a RD-248).
+**Comece por [docs/plano/00-estado.md](docs/plano/00-estado.md)**: onde estamos, o próximo passo e o que está congelado. O plano é [docs/plano/PLANO.md](docs/plano/PLANO.md); as decisões, [docs/plano/decisoes.md](docs/plano/decisoes.md) (RD-1 a RD-261).
 
 ## O que o Librarian é
 
@@ -26,7 +26,7 @@ Ele **não interpreta, não mede, não executa, não propõe e não fala com LLM
 - **Visto:** a validação de uma ligação por uma pessoa, ao lado do veredito da regra; só de pessoa (RD-35, RD-52). **Ponta "não seguida":** a tracejada sem visto onde o percurso para (RD-36, RD-53).
 - **Id de identidade** (não muda com o corpo nem com as linhas acima) e **id de prova** (o trecho exato) (RD-18, RD-47).
 - **Portão** só para o **portão de precisão** e o **portão de claims** (RD-39). O resto é **conferência** (ex.: a conferência do léxico, a conferência do pacote).
-- **Conferir**, nunca "provar". **Acervo** é o `facts.jsonl` do projeto (os fatos aprovados).
+- **Conferir**, nunca "provar". **Acervo** é só o conjunto dos fatos validados por uma pessoa (RD-249): os 26 fatos do piloto do Healthchecks são "fatos aprovados por agente", o visto é "visto" e a verdade das fixtures é "verdade das fixtures" (ou "régua"). No código, congelado até o passo 8, "acervo" ainda é o `facts.jsonl` inteiro, com os 26; a diferença se corrige no passo do acervo.
 - **Gap, cut, refusal, error, adjustment** são os cinco tipos do catálogo (RD-60).
 
 ## Como trabalha uma sessão de implementação

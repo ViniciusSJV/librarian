@@ -165,6 +165,7 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third library's labels | done |
 | 5f2 | The new Python reader (Ruff's parser), with the old one kept for older profiles; no new rule | Hire a reader who knows the newer handwriting | done |
 | 5g | Service singletons: the type of a module variable built once from a project class | Read the name on the shelf before guessing by the title | planned |
+| 5h (proposed) | `TYPE_CHECKING` names and `@overload`: the target is what runs, never a name that only exists for the type checker or a stub without a body | Read the book, not the blurb on the back cover | planned |
 | (to name) | A second, large Rust project, measured, fixed and with its truth validated | Try the catalog on a fourth library, in another language | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |

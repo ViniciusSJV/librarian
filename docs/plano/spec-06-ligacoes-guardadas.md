@@ -51,6 +51,7 @@ RD-9 (guardar as ligações; a validação humana ao lado, sem apagar a regra), 
 ## Paradas da sessão de implementação
 
 - **Parada 1 (só leitura e documento):** o formato do registro das ligações e do de vistos (com exemplos reais: HC-76 tracejada com visto; um `type` cheio; uma lacuna; uma linha cheia para fora); onde ficam no disco; a rota do visto; a previsão do volume (ligações por projeto; o `graph-v2.json` do Healthchecks tem 153 MB, MAP-O107). Pare para o usuário validar.
+  - **Nota da RD-251 (19/12/2026):** a previsão do volume mede também o Polar inteiro, e não só o Healthchecks (hoje, um `graph-v2.json` de cerca de 2 GB e 743 mil nós, gerado em 520 s; o portão não lê acima de cerca de 512 MB, `tools/precisao/lib.js:80-81`, RD-230). Com esses números, a Parada 1 escolhe o armazenamento das ligações guardadas e dos vistos, comparando as melhores opções do mercado no momento (bancos embutidos relacionais, como o SQLite; chave-valor embutidos, como redb, LMDB e RocksDB; bancos com servidor, NoSQL ou de grafo). A escolha tem de rodar local e no CI (Ubuntu e Windows), com o núcleo em Rust; guardar as ligações imutáveis e conferidas ao ler, e os vistos só de acréscimo; responder a "o que X chama" e "quem chama X"; ser lida pelo portão (Node); e servir pedaços ao front do passo 8. Nada decidido antes dessa medição.
 - **Parada 2 (o código):** o cálculo e a gravação na geração; a conferência ao ler; o índice inverso; o registro de vistos e a rota; o `chosen` fora; os testes; o portão; as baterias.
 - **Parada 3 (a carga inicial):** o script roda numa cópia; a saída (o que entra, o que não casou) vai ao usuário; **só depois de validada**, a carga é gravada (RD-57).
 
@@ -71,7 +72,7 @@ RD-9 (guardar as ligações; a validação humana ao lado, sem apagar a regra), 
 
 ## Riscos
 
-- **O tamanho:** guardar todas as ligações do Healthchecks junto da edição (61.506 nós e 116.928 arestas no grafo de hoje, MAP-O107). A Parada 1 mede antes.
+- **O tamanho:** guardar todas as ligações do Healthchecks junto da edição (61.506 nós e 116.928 arestas no grafo de hoje, MAP-O107). A Parada 1 mede antes. **Pela RD-251, mede também o Polar inteiro** (cerca de 2 GB e 743 mil nós num `graph-v2.json` só, que o portão não lê), e escolhe ali o armazenamento.
 - **A marca de ordem** (RD-49, RD-114) cobre hoje 41,5 % das chamadas do ray tracer e 23,8 % das do Healthchecks (`docs/reports/passo-03/parada-1.md`, seção 3.1). A Parada 1 mede quantos vistos cairiam em `to_review` com uma edição típica.
 - **A validade calculada ao ler** depende do hash do trecho do dono: uma mudança de formatação na função derruba o visto (é o esperado pela RD-50, e deve ficar claro para o usuário).
 - **O `chosen` sai:** as baterias que escolhem homônimos na página quebram; a mudança delas é explicada no relatório.

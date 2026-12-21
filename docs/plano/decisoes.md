@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-248)
+# Decisões da reestruturação (RD-1 a RD-261)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; RD-238 a RD-241, a troca do leitor de Python, do chat de 16/12/2026, com os ajustes da Parada 1 da documentação do leitor (a RD-241 com o texto refeito), e RD-242 na mesma parada, 16/12/2026; RD-243, as escolhas da P1 do passo 5f2, validadas na Parada 1a e no fechamento da P1, 17/12/2026, transcrita na Parada 2a, 18/12/2026; RD-244 a RD-246 na Parada 2b do passo 5f2, 18/12/2026; RD-247, da Parada 3, e RD-248, da Parada 4a, no fechamento do passo 5f2, 19/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; RD-238 a RD-241, a troca do leitor de Python, do chat de 16/12/2026, com os ajustes da Parada 1 da documentação do leitor (a RD-241 com o texto refeito), e RD-242 na mesma parada, 16/12/2026; RD-243, as escolhas da P1 do passo 5f2, validadas na Parada 1a e no fechamento da P1, 17/12/2026, transcrita na Parada 2a, 18/12/2026; RD-244 a RD-246 na Parada 2b do passo 5f2, 18/12/2026; RD-247, da Parada 3, e RD-248, da Parada 4a, no fechamento do passo 5f2, 19/12/2026; RD-249, a palavra "acervo", e RD-250 e RD-251, do chat de 19/12/2026, e RD-252 a RD-261 na documentação 5g, decisões D-250 a D-259 da Parada 1, 21/12/2026, transcritas na Parada 2; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2925,6 +2925,214 @@ Validadas pelo usuário na Parada 1a e no fechamento da P1 (`docs/reports/passo-
 - **Recusadas:** (a) deixar como está, só com registro em "Para acompanhar"; (c) reescrever as três justificativas (mexeria em texto validado sem passo próprio).
 
 **Onde entra no repositório:** `tools/precisao/fixtures/amostra-polar.json`; `docs/reports/passo-05f2/dados/marca-fixture.js`; `docs/reports/passo-05f2/parada-4.md`, seção 8.3.
+
+## RD-249
+
+**"Acervo" é só o conjunto dos fatos validados por pessoa; regra de vocabulário (usuário, 19/12/2026: chat, pendente desde 15/12/2026; opção a).**
+
+- **A regra:** nos documentos, nas specs, nos READMEs, nos relatórios e nas mensagens, "acervo" quer dizer só os fatos de interpretação validados por uma pessoa, como na analogia do README (o inglês usa "holdings").
+- **O que não é acervo:**
+  - os 26 fatos do piloto do Healthchecks, aprovados por agente (RD-24, selo `FACTS_APPROVED_BY_AGENT`): são "fatos aprovados por agente";
+  - o visto de uma ligação (passo 6): é "visto";
+  - a verdade das fixtures do portão: é "verdade das fixtures" (ou "régua").
+- **O código não muda agora** (o acervo está congelado até o passo 8, RD-27): ali, "acervo" é o `facts.jsonl` inteiro (`crates/librarian-studio/src/facts.rs:143-144`; `crates/librarian-evidence/src/package.rs:98`; `docs/reports/mapeamento/07-envio.md`, MAP-Q10), que inclui os 26 aprovados por agente. A diferença fica escrita como limite e se corrige no passo que mexer no acervo, depois do 8.
+- **Por quê:** a mesma palavra para "o que uma pessoa garantiu" e "o que um agente aprovou" apaga a diferença que o Librarian existe para manter (DEC-22, RD-24, RD-155); bate com as instruções do projeto ("as fichas com os fatos validados por humanos").
+- **Recusadas:** (b) "acervo" como o arquivo inteiro, com o selo dizendo quem validou (o README mudaria de analogia); (c) decidir só no passo do acervo, depois do 8.
+
+**Onde entra no repositório:** `decisoes.md`; `CLAUDE.md` (vocabulário); `00-estado.md`, "Para acompanhar" (a diferença entre a palavra e o código); o passo do acervo, depois do 8.
+
+## RD-250
+
+**Os agentes ficam num projeto próprio, o Hiro Protagonist, e o primeiro é o do léxico, pelo ray tracer; só registro, nada descongela (usuário, 19/12/2026: chat, opção b).**
+
+- **O registro:** os agentes (o do léxico, o do acervo, o de experimentos, os de impacto, performance, documentação, testes, LGPD e features, e o de conversa da RD-220) moram num projeto separado do Librarian, chamado **Hiro Protagonist** (a analogia do Snow Crash). O Librarian continua sem falar com LLM (RD-38).
+- **A ordem:** o primeiro agente é o do léxico (RD-10 a RD-13), começando pelo ray tracer. Os outros vêm depois, sem ordem decidida.
+- **A divisão:**
+  - no Hiro, o agente: lê os insumos, propõe em claims e fala com o LLM; a busca por sentido, se entrar, também fica lá (RD-13);
+  - no Librarian: entregar os insumos, o portão de claims (o `librarian-llm-engine` refeito, RD-11), as versões do léxico (RD-12), a busca mecânica (RD-13) e a validação pela pessoa.
+- **O que não muda:** a fase dos agentes continua depois do passo 8; o léxico, a busca, o acervo e os agentes seguem congelados até lá (RD-27); nenhum código e nenhum protótipo antes. Até o 8, a entrega parte de nós informados à mão (spec-07, item 3).
+- **O repositório:** https://github.com/ViniciusSJV/hiro-protagonist, criado em 19/12/2026 só com um `README.md` (inglês) e um `README.pt-BR.md`, no formato do Librarian; sem código, sem licença (a definir) e sem `.gitignore`.
+- **As ferramentas pensadas pelo usuário (19/12/2026; sem código agora):** o Hiro é um hub de agentes em Python, com MCP e integrações com LangGraph, LangChain e Langfuse. Notas do Claude no chat (leitura, não decisão):
+  - o Langfuse serve à auditoria (o que cada agente recebeu e respondeu) e ao conjunto fixo de conferência da RD-34;
+  - o LangGraph serve ao ciclo da lacuna;
+  - o LangChain pode ser desnecessário ao lado do LangGraph;
+  - o MCP depende do que o Librarian entrega, que muda nos passos 6 e 7.
+- **Em aberto, não decidido:** liberar antes do passo 8 um esqueleto do Hiro contra o schema v0 e um Librarian falso; o orquestrador dos agentes (onde mora e com que ferramenta) se decide na fase dos agentes, comparando as opções do mercado na época.
+- **Por quê:** a ideia existia só no chat (02/12 e 15/12) e não aparecia no repositório; registrar evita perdê-la sem mexer na ordem dos passos.
+- **Recusadas:** (a) não registrar agora; (c) descongelar antes do 8 o lado do Librarian que o agente do léxico usa (o portão de claims, as versões, a busca).
+
+**Onde entra no repositório:** `decisoes.md`; `PLANO.md`, "Depois do passo 8" (a linha dos agentes ganha o nome do projeto e a ordem).
+
+## RD-251
+
+**Nota para a revisão da spec-06: medir o volume no Polar inteiro e escolher ali o armazenamento das ligações, olhando as opções do mercado (usuário, 19/12/2026: chat).**
+
+- **O problema** (`00-estado.md`, "Para acompanhar"; `docs/reports/documentacao-5e/parada-1.md`, seção 3):
+  - hoje o projeto inteiro fica num único `graph-v2.json`, e quem consulta precisa carregar tudo;
+  - no Polar inteiro são cerca de 2 GB e 743 mil nós, e gerar leva 520 s;
+  - o portão não lê acima de cerca de 512 MB (`tools/precisao/lib.js:80-81`, RD-230); o contorno é o recorte (RD-188), hoje com 243 MB.
+- **A nota:** a Parada 1 da spec-06 ("onde ficam no disco; a previsão do volume") mede também o Polar inteiro, e não só o Healthchecks. Com esses números, escolhe o armazenamento das ligações guardadas e dos vistos, comparando as melhores opções do mercado no momento: bancos embutidos relacionais, como o SQLite; chave-valor embutidos, como redb, LMDB e RocksDB; bancos com servidor, NoSQL ou de grafo.
+- **Os requisitos que a escolha tem de atender** (spec-06; RD-51, RD-52):
+  - roda local e no CI (Ubuntu e Windows), com o núcleo em Rust;
+  - as ligações da edição são imutáveis e conferidas ao ler; o registro de vistos é só de acréscimo;
+  - responde às duas buscas, "o que X chama" e "quem chama X" (o índice inverso);
+  - o portão (Node) precisa conseguir ler;
+  - o front do passo 8 pede pedaços ao servidor, sem carregar o grafo inteiro.
+- **Nada decidido agora:** sem escolha de ferramenta e sem instalar nada. A inclinação do Claude no chat (um banco embutido, sem servidor) é leitura, não decisão.
+
+**Onde entra no repositório:** `decisoes.md`; `spec-06-ligacoes-guardadas.md`, Parada 1 e "Riscos"; `00-estado.md`, "Para acompanhar" (o porte do Polar aponta para a nota).
+
+## RD-252
+
+**O que conta como singleton no 5g, e por onde ele chega (usuário, 21/12/2026: documentação do 5g, Parada 1, D-250, opção a; a (c) como limite acompanhado).**
+
+- **O singleton:** um nome ligado uma única vez no corpo do módulo, por `Classe(...)`, com uma classe do projeto, com ou sem argumentos no construtor; fora de `if`/`try` e de `if TYPE_CHECKING:`. Qualquer outra ligação do mesmo nome no módulo (atribuição, import, `def`, `class`, `for`, `with`, `del`, `global` numa função) tira o nome da regra.
+- **Por onde chega:** todas as formas que o escopo já lê. São o import direto, o import com `as` (5.186 chamadas no Polar inteiro), o import dentro de função (14), a reexportação até 3 saltos (como o `class_in_module`, `resolve.rs:1496-1521`), `mod.nome.m()` (2) e o uso no próprio arquivo (11, das quais 10 já são linha cheia). Uma variável local de mesmo nome esconde o singleton, como hoje.
+- **Por quê:**
+  - o import com `as` é um fato escrito na linguagem, não ligação por nome: a regra já o segue até o módulo (`resolve.rs:1188-1230`); faltava saber o que o nome é lá (`:1216-1218`);
+  - são as mesmas formas que a regra já usa para classes e funções, sem exceção para o singleton;
+  - a previsão é de 854 linhas cheias novas no recorte e 5.809 no inteiro (`docs/reports/documentacao-5g/parada-1.md`, seção 3.2).
+- **A (c) como limite acompanhado:** o nome criado em todos os ramos de um `if` pela mesma classe fica fora. Hoje há 0 casos nos três projetos (o `email_sender`, `polar/email/sender.py:246-251`, usa duas classes). Como na RD-247, a contagem é refeita a cada projeto novo que entrar no portão; um número que pese vira um passo pequeno.
+- **Recusada:** (b) só o import direto e o com `as` (perde 16 chamadas e trata o singleton diferente do resto da regra).
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5g (o que muda e os limites); `00-estado.md`, "Para acompanhar" (a (c)).
+
+## RD-253
+
+**A certeza da resposta pelo singleton: linha cheia, sem despacho, com a condição de que nenhum arquivo de produção atribua ao singleton de fora (usuário, 21/12/2026: documentação do 5g, Parada 1, D-251, opção a com condição do Claude).**
+
+- **A regra:** o receptor ligado a um singleton (RD-252) é exatamente da classe construída, como o `exact` de hoje para o construtor no mesmo arquivo (`resolve.rs:1742-1743`, `:2002`). A resposta é linha cheia, base `type`, para o método achado na classe ou num ancestral do projeto, pela ordem do Python (C3), **sem despacho para subclasses**.
+- **A exceção da construção:** quando a construção pode mudar (`__new__`, metaclasse, decorador de classe; `construction_changed`, `resolve.rs:1786-1792`), vale o despacho de hoje (25 singletons, 6 chamadas no Polar inteiro).
+- **A condição (o "final" conferido):** o nome só conta como singleton se nenhum arquivo de produção do projeto atribuir a ele de fora do módulo (`modulo.nome = …`, inclusive pelo nome importado).
+  - "Produção" segue a marca de teste da RD-16 (pastas `tests/`, `test_*.py`, `*_test.py`, `*_tests.py`, `conftest.py`); a troca em testes é a RD-254.
+  - A Parada 2 da documentação mede quantos casos existem no Polar e no Healthchecks.
+  - A regra confere sempre, como guarda, com um teste.
+- **A segunda ordem (RD-190):** com a linha cheia, o tipo pelo retorno de `x = singleton.m(…)` passa a valer para `x.n()`, também fora dos singletons (40 chamadas no inteiro, 2 no recorte). O passo as confere uma a uma.
+- **Pedido para o passo:** listar as chamadas em que a ordem aproximada da previsão (em profundidade) e a C3 da regra divergem (só acontece com herança múltipla).
+- **O que fica como limite escrito:** a troca por `setattr`, `globals()`, `exec` ou `importlib` (nenhum compilador a vê); o `patch` nos testes (RD-254).
+- **Por quê:**
+  - é o que um compilador faria: o mypy dá o mesmo alvo (concorda em 5.810, discorda em 0);
+  - o "sem despacho" é o que um compilador otimizador faz quando prova o tipo exato. A prova depende de ninguém trocar o objeto depois (o `final`), que no Python precisa ser conferido;
+  - a regra de hoje para `x = C()` no mesmo arquivo assume isso sem conferir (10 chamadas); com o 5g são 5.809.
+- **Recusadas:** (b) sempre tracejada (não fecha o buraco do percurso do passo 7); (c) despacho sempre que uma subclasse sobrescreve (listaria em produção a subclasse de teste do Tinybird, `tests/fixtures/tinybird.py:30-33`).
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5g (o que muda, os testes, os limites); `docs/reports/documentacao-5g/parada-2.md` (a contagem das atribuições de fora).
+
+## RD-254
+
+**O dublê dos testes: a regra ignora o `patch` do singleton, com o limite escrito, a lista no relatório e uma nota para a fase dos agentes (usuário, 21/12/2026: documentação do 5g, Parada 1, D-252, opção a).**
+
+- **A regra:** a troca do singleton em teste (`mocker.patch`, `patch`, `patch.object`, `monkeypatch.setattr`, fixture que troca o objeto por uma subclasse) não muda a resposta. A linha cheia aponta o método da classe, que é o código como está escrito; um compilador não vê a troca feita durante o teste.
+- **Medido** (`docs/reports/documentacao-5g/parada-1.md`, seção 4):
+  - 901 `patch` do singleton em 147 arquivos do Polar inteiro (205 em 14 no recorte; 0 no Healthchecks);
+  - nenhum teste chama o mesmo método que trocou na mesma função;
+  - o caso real: a fixture troca o `client` do Tinybird por uma subclasse que sobrescreve `ingest` (`tests/fixtures/tinybird.py:108-124`, `:30-33`). A chamada em `polar/integrations/tinybird/service.py:369` roda o `ingest` de produção em produção e o da subclasse nesses testes.
+- **O limite escrito:** a spec do 5g escreve a troca em teste como limite, com o caso do Tinybird em `ARQUIVO:linha`. O relatório do passo lista os singletons trocados nos testes (arquivo, linha, forma da troca).
+- **Nota para a fase dos agentes (RD-19, o agente de experimentos):**
+  - uma observação feita num teste que troca o singleton não vale como observação de produção;
+  - a lista dos singletons trocados, saída do 5g, é insumo dessa fase;
+  - uma observação que contradiga uma linha cheia é sinalizada para uma pessoa e nunca sobrescreve o veredito (RD-19, RD-41; spec-06, item 3).
+- **Um teste:** a resposta não muda com o `patch` do singleton.
+- **Recusadas:** (b) tracejada sempre que algum teste trocar o singleton (desfaz boa parte das 5.809); (c) linha cheia com um aviso novo, "pode ser trocado em teste" (pede entrada no catálogo e versão nova do contrato, RD-54; fica como ideia para um passo próprio, se um agente precisar disso na resposta).
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5g (os limites, os testes); `PLANO.md`, "Depois do passo 8" (a nota na linha dos agentes, junto da RD-19).
+
+## RD-255
+
+**A proposta (f) do ensaio do 5f2 fecha como coberta pela regra do singleton, sem regra própria (usuário, 21/12/2026: documentação do 5g, Parada 1, D-253, opção a).**
+
+- **A proposta** (`docs/reports/passo-05f2/parada-3.md`, seção 15; `PLANO.md`, linha do 5g, "Do 5f2", item f): decidir pela classe antes do limite de candidatas quando o receptor é um singleton de módulo.
+- **O que a Parada 1 achou** (`docs/reports/documentacao-5g/parada-1.md`, seções 5.1 e 6f):
+  - a decisão pela classe acima do limite já existe (`left_by_chain`, `resolve.rs:2113-2131`; `Chain::Methods` dá linha cheia `type`, `:2650-2652`);
+  - no recorte, 40 chamadas acima do limite já saem assim;
+  - faltava a classe do singleton, que o 5g traz (RD-252, RD-253).
+- **O efeito previsto:**
+  - das 14 lacunas "do projeto" do recorte, todas chamadas por singleton, voltam 12 (8 `subscription_service.get`, 4 `order_service.get`);
+  - ficam 2, com o singleton fora das pastas do recorte: `product_service.get` (`polar/subscription/service.py:813`) e `payment_transaction_service.get` (`tests/order/test_service.py:3450`). No inteiro, as duas voltam;
+  - fora dos singletons, nada muda: nenhuma das 374 lacunas acima do limite tem classe conhecida.
+- **Recusada:** (b) uma regra própria para qualquer receptor acima do limite (sem objeto: a decisão pela classe já está no código).
+
+**Onde entra no repositório:** `decisoes.md`; `PLANO.md`, linha do 5g (a (f) sai das propostas em aberto); `00-estado.md`; spec do 5g.
+
+## RD-256
+
+**O `TYPE_CHECKING` e as `@overload` (RD-233, itens 1 e 3) num passo próprio, depois do 5g e antes do segundo projeto Rust (usuário, 21/12/2026: documentação do 5g, Parada 1, D-254, opção a).**
+
+- **O passo:** pequeno, só de regra, com os dois itens já decididos na RD-233 (item 1: o nome que só existe em `if TYPE_CHECKING:` não é alvo; item 3: com `@overload`, o alvo é a `def` com corpo). O nome se fecha na documentação dele (proposta: 5h). A ordem fica 5g → este passo → o segundo projeto Rust → 6; o 6 passa a depender dele.
+- **Medido** (`docs/reports/documentacao-5g/parada-1.md`, seção 9):
+  - `TYPE_CHECKING`: 12 declarações no Polar inteiro; 76 chamadas no recorte, todas tracejadas (`CountryAlpha2`, `polar/kit/address.py:49`), e 157 no inteiro. Não cruza com os singletons;
+  - `@overload`: 590 declarações no inteiro; 89 chamadas no recorte listam uma `@overload`, todas tracejadas. Cruza com os singletons em 10 chamadas no recorte e 56 no inteiro (41 delas hoje acima do limite);
+  - Healthchecks: 0 em `TYPE_CHECKING`, 2 `@overload`;
+  - nenhuma dá linha cheia falsa hoje.
+- **No 5g:** as 56 chamadas por singleton a método com `@overload` ficam tracejadas ou acima do limite, como limite escrito na spec, com um teste de guarda. São 10 no recorte; exemplos: `OrderService.handle_on_session_payment` (`polar/order/service.py:2439-2470`) e `WebhookService.send` (`polar/webhook/service.py:535-936`).
+- **Por quê:** cada passo mede uma regra só; a previsão do 5g fica nas 13 e não se mistura com outra regra.
+- **Recusadas:** (b) os dois itens dentro do 5g; (c) só o item 3 no 5g (as duas misturam duas regras no mesmo portão); (d) depois do passo 8 (os vereditos guardados no 6 seriam refeitos, o motivo da RD-229).
+
+**Onde entra no repositório:** `decisoes.md`; `PLANO.md` (a linha nova do passo, entre o 5g e o segundo projeto Rust; o 6 depende dele); `00-estado.md` (próximo trabalho e a ordem dos passos); spec do 5g (o limite).
+
+## RD-257
+
+**O detalhe do arquivo não lido entra no 5g (usuário, 21/12/2026: documentação do 5g, Parada 1, D-255, opção a; cumpre a RD-227, item 3).**
+
+- **A regra:** a lacuna `NO_CANDIDATE_IN_PROJECT` ganha um detalhe próprio, irmão do `module_not_analysed` (proposta de nome: `module_not_read`), quando o módulo tem arquivo nas pastas analisadas mas o arquivo não foi lido. Isso acontece por recusa do tradutor (`python_construct_not_supported`, `crates/librarian-ingest/src/extractors/tradutor.rs:139`, `:263`) ou por erro de sintaxe. Hoje o `module_not_analysed` só sai quando o módulo não tem arquivo (`resolve.rs:1599-1612`, em `:1611`), e a lacuna diz algo falso.
+- **Medido** (`docs/reports/documentacao-5g/parada-1.md`, seção 8): no v12, 0 arquivos não lidos e 0 chamadas afetadas no recorte, no Polar inteiro e no Healthchecks. Nenhuma contagem muda; a previsão do portão continua nas 13.
+- **O contrato não muda:** o detalhe vai no `details` do aviso, que é objeto livre (`graph/v2.rs:671-672`; `delivery-v0.schema.json`, `Notice`). O catálogo não ganha entrada nova.
+- **Um teste:** com um arquivo de t-string no projeto, a chamada a ele sai com o detalhe novo.
+- **Por quê:** o motivo de uma lacuna também precisa ser verdadeiro (RD-227), e silêncio é pior que lacuna (RD-203). É pequeno e não mistura a previsão.
+- **Recusadas:** (b) passar ao passo 7, junto do aviso de "projeto analisado em parte" (RD-209); (c) fechar como resolvido pelo 5f2 (a frase falsa continua possível).
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5g (o que muda, os testes); `00-estado.md` (o item da RD-227 em "Para acompanhar").
+
+## RD-258
+
+**Os nomes do passo 5g (usuário, 21/12/2026: documentação do 5g, Parada 1, D-256, opção a).**
+
+- O passo: **5g, os singletons de serviço** (o nome da RD-229).
+- A spec: `docs/plano/spec-05g-singletons.md`.
+- Os relatórios do passo: `docs/reports/passo-05g/`; os da documentação ficam em `docs/reports/documentacao-5g/`.
+- Os dois caminhos entram no filtro do sync depois do push.
+- **Recusada:** (b) outros nomes.
+
+**Onde entra no repositório:** `decisoes.md`; `PLANO.md` (a linha do 5g com o link da spec); `00-estado.md`.
+
+## RD-259
+
+**As marcas de artefato medidas de novo no inteiro e atualizadas com a aprovação do usuário (usuário, 21/12/2026: documentação do 5g, Parada 1, D-257, opção a; aplica a RD-226, condição 1).**
+
+- **O que o passo faz:** mede o Polar inteiro com a regra nova (o medidor fora do repositório) e propõe as marcas que mudam; o usuário valida antes de gravar, como na P4 do 5f2 (RD-248). A verdade, as `occKey` e o resto da fixture não mudam.
+- **A previsão** (`docs/reports/documentacao-5g/parada-1.md`, seção 7):
+  - saem as marcas das PL-152, 155, 156, 159 e 171, que passam a sair `correta` no recorte e no inteiro;
+  - muda o campo "inteiro" da PL-186 (`polar/order/amounts.py:70`): de `ambigua` a `correta`. No recorte ela continua `sem_candidato`, e continua artefato;
+  - com as marcas atualizadas, o Polar passa de 175 a 180 chamadas que contam (`correta` 64, `ambigua` 13), e os artefatos de 26 a 21.
+- **Recusada:** (b) manter as marcas até um passo próprio (as 5 ficariam fora da conta, escondendo o ganho do passo).
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5g (as paradas); `tools/precisao/fixtures/amostra-polar.json` (só as marcas, no passo).
+
+## RD-260
+
+**O `from_session` (o retorno `Self` de um `classmethod`) fica fora do 5g, como limite e candidato a um passo próprio (usuário, 21/12/2026: documentação do 5g, Parada 1, D-258, opção a).**
+
+- **O padrão:** `x = X.from_session(session)` e depois `x.m(…)`. O `from_session` é um `classmethod` que devolve `Self` (`polar/kit/repository/base.py:243-245`). Os casos da amostra:
+  - PL-174: `repository = OrderRepository.from_session(session)` (`polar/order/tasks.py:411`), com a chamada em `:412`;
+  - PL-187: `polar/subscription/service.py:3719`, com a chamada em `:3720`.
+- **O tamanho** (`docs/reports/documentacao-5g/parada-1.md`, seção 6b-c): 1.842 ligações `x = X.from_session(...)` no Polar inteiro e 305 no recorte. A contagem é por texto: não pega a quebra de linha nem outro nome de método.
+- **Por que fica fora:** é outra regra (ler o `Self` no retorno de um `classmethod`), sem relação com o singleton; uma regra por passo. A PL-174 também depende das `@overload` (RD-233, item 3; RD-256).
+- **Para depois:** candidato a entrar no passo da RD-256 ou num passo próprio logo depois dele. Decide-se na documentação desse passo, com a medição.
+- **Recusada:** (b) dentro do 5g.
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5g (os limites); `PLANO.md` (a linha do passo da RD-256, como candidato).
+
+## RD-261
+
+**A base de fora antes do método fica como hoje, com o limite escrito (usuário, 21/12/2026: documentação do 5g, Parada 1, D-259, opção a).**
+
+- **O caso:** o singleton é de uma classe do projeto, mas o método vem de uma base de fora, antes de qualquer classe do projeto que o defina. Exemplo: `github_oauth_client.refresh_token()` (`polar/integrations/github_repository_benefit/service.py:165`; a base é do `httpx_oauth`).
+- **Medido** (`docs/reports/documentacao-5g/parada-1.md`, seções 3.2 e 4): 4 chamadas no Polar inteiro, tracejadas, e 1 lacuna; 0 no recorte e na amostra.
+- **A regra:** como hoje. A spec escreve o limite, com um teste de guarda.
+- **Por quê:** a linha cheia "para fora" seria afirmada por ausência: o método não está no projeto, então viria da base de fora. Mas o Librarian não lê o código da base de fora e não confere que o método existe lá. Isso pede o cuidado da RD-221 e da RD-224, e para 4 chamadas não vale abrir essa regra agora.
+- **Recusada:** (b) linha cheia para fora (`OUT_OF_PROJECT`, base `type`).
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5g (os limites, os testes).
 
 ## Notas para as specs
 
