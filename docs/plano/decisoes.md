@@ -1,6 +1,6 @@
 # Decisões da reestruturação (RD-1 a RD-279)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; RD-238 a RD-241, a troca do leitor de Python, do chat de 16/12/2026, com os ajustes da Parada 1 da documentação do leitor (a RD-241 com o texto refeito), e RD-242 na mesma parada, 16/12/2026; RD-243, as escolhas da P1 do passo 5f2, validadas na Parada 1a e no fechamento da P1, 17/12/2026, transcrita na Parada 2a, 18/12/2026; RD-244 a RD-246 na Parada 2b do passo 5f2, 18/12/2026; RD-247, da Parada 3, e RD-248, da Parada 4a, no fechamento do passo 5f2, 19/12/2026; RD-249, a palavra "acervo", e RD-250 e RD-251, do chat de 19/12/2026, e RD-252 a RD-261 na documentação 5g, decisões D-250 a D-259 da Parada 1, 21/12/2026, transcritas na Parada 2; RD-262 a RD-276 no passo 5g, decisões da revisão da Parada 1 (RD-262 a RD-270) e das Paradas 2a e 2b (RD-271 a RD-276), 21/12/2026, RD-277 e RD-278 na Parada 3a e RD-279 na Parada 3b, 22/12/2026, transcritas na Parada 3b; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; RD-238 a RD-241, a troca do leitor de Python, do chat de 16/12/2026, com os ajustes da Parada 1 da documentação do leitor (a RD-241 com o texto refeito), e RD-242 na mesma parada, 16/12/2026; RD-243, as escolhas da P1 do passo 5f2, validadas na Parada 1a e no fechamento da P1, 17/12/2026, transcrita na Parada 2a, 18/12/2026; RD-244 a RD-246 na Parada 2b do passo 5f2, 18/12/2026; RD-247, da Parada 3, e RD-248, da Parada 4a, no fechamento do passo 5f2, 19/12/2026; RD-249, a palavra "acervo", e RD-250 e RD-251, do chat de 19/12/2026, e RD-252 a RD-261 na documentação 5g, decisões D-250 a D-259 da Parada 1, 21/12/2026, transcritas na Parada 2; RD-262 a RD-276 no passo 5g, decisões da revisão da Parada 1 (RD-262 a RD-270) e das Paradas 2a e 2b (RD-271 a RD-276), 21/12/2026, RD-277 e RD-278 na Parada 3a e RD-279 na Parada 3b, 22/12/2026, transcritas na Parada 3b; RD-280 a RD-290 na documentação 5h: RD-280, a limpeza do código sem uso do Studio, RD-281 a RD-288, decisões D-281 a D-288 da Parada 1, e RD-289 e RD-290, decisões da seção 15 da Parada 1, 22/12/2026, transcritas na Parada 2; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -3321,6 +3321,137 @@ Validadas pelo usuário na Parada 1a e no fechamento da P1 (`docs/reports/passo-
 - **Recusada:** (b) gravar de novo.
 
 **Onde entra no repositório:** `tools/precisao/linha-de-base.json`; `docs/reports/passo-05g/parada-3.md`.
+
+## RD-280
+
+**A limpeza do código sem uso do Studio entra no passo da RD-256, separada da regra (usuário, 22/12/2026: opção a).**
+
+- **Motivo:** o CI mostra avisos de código sem uso no `librarian-studio`, entre eles `ladder.rs:241` (`step`), `store.rs:219` e `:234` (`Verified.criteria_sha256`, o campo e o método) e `gap_cycle.rs:7` (o `pub use` de `gap_names` e `resolve_gap_names`); não havia limpeza de código planejada (a da RD-219 é dos `.md`, do Wiki e dos README).
+- **Na documentação do passo:** o inventário de todos os avisos do workspace, só leitura, com `ARQUIVO:linha`, cada um classificado em guardado de propósito (com a RD que o guardou, ex.: a Escada, que vai para um agente pela RD-23 e pela spec-01, ES6) ou sobra; para cada sobra, quem a usava antes e se o item é lido do disco; o usuário decide item a item.
+- **Na sessão de código:** a limpeza num commit próprio, antes da regra; o guardado de propósito não se apaga, ganha a marca que cala o aviso com um comentário citando a RD; a sobra sai, com o commit anterior citado no relatório; o portão deve dar "nenhuma mudança" nesse commit; `cargo test` e CI verdes em Ubuntu e Windows.
+- **Recusadas:** (b) um passo próprio antes deste; (c) deixar os avisos como estão.
+
+**Onde entra no repositório:** `decisoes.md`; a spec deste passo; o `PLANO.md`, na linha deste passo.
+
+## RD-281
+
+**Os nomes do passo 5h (usuário, 22/12/2026: documentação do 5h, Parada 1, D-281, opção a).**
+
+- Os nomes da seção 11.1 (`docs/reports/documentacao-5h/parada-1.md`). Passo **5h**, spec `docs/plano/spec-05h-type-checking-overload.md`, relatórios em `docs/reports/passo-05h/` e `docs/reports/documentacao-5h/`.
+- **Recusada:** (b) outros nomes.
+
+**Onde entra no repositório:** `decisoes.md`; `PLANO.md` (a linha do 5h com o link da spec); `00-estado.md`.
+
+## RD-282
+
+**A regra mora no `Resolver`, com o fato da `@overload` lido na carga (usuário, 22/12/2026: documentação do 5h, Parada 1, D-282, opção a).**
+
+- **A regra:** mora no `Resolver`, com o fato da `@overload` lido na carga; o grafo, o perfil v12 e as edições guardadas não mudam.
+- **Vale só para chamadas:** as referências de tipo continuam vendo a classe do `TYPE_CHECKING`, que ali é certa.
+- **Por quê:** como um compilador, o grafo não apaga do fonte o que não roda; a decisão fica na regra.
+- **Recusada:** (b) no extrator.
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5h (o que muda, o que não muda).
+
+## RD-283
+
+**A declaração sob `TYPE_CHECKING` sai das candidatas; sem candidata, lacuna, com as duas linhas no detalhe (usuário, 22/12/2026: documentação do 5h, Parada 1, D-283, opção a', proposta do Claude sobre a (a)).**
+
+- **A regra:** a declaração sob `TYPE_CHECKING` sai das candidatas; sem candidata, lacuna.
+- **O detalhe leva as duas linhas:** `type_checking_only` (a declaração que saiu, ex. `polar/kit/address.py:49`, só para o verificador, não roda) e, quando existir, a ligação do nome que roda (ex. `:55`, `CountryAlpha2 = Annotated[...]` no `else`, "valor que a regra não lê"). Sem código novo no catálogo.
+- **Não é tracejada:** o código decide (`TYPE_CHECKING` é `False` em execução), a `:49` nunca roda, e listá-la seria link falso; a incerteza é sobre o que o valor da `:55` faz, e isso é lacuna, cuja interpretação é do agente ou da pessoa. Tracejada só quando as duas ligações podem rodar (ex. `if sys.platform`).
+- **A conferência da frase** (`crates/librarian-core/src/catalog.rs:67`) foi feita (`docs/reports/documentacao-5h/parada-1.md`, seção 15.1) e decidida na RD-289: o motivo é `NO_CANDIDATE_IN_PROJECT`.
+- **Recusadas:** (a) só a `:49`, sem conferir a frase; (b) sem detalhe; (c) código novo já agora.
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5h (a regra, o detalhe, os testes).
+
+## RD-284
+
+**Sem `def` com corpo, as assinaturas `@overload` saem também, e a chamada vira lacuna (usuário, 22/12/2026: documentação do 5h, Parada 1, D-284, opção b; a sessão recomendava a (a); o Claude recomendava a (b)).**
+
+- **A regra:** sem `def` com corpo, as assinaturas `@overload` saem também, e a chamada vira lacuna com um detalhe no formato da RD-283 (proposta: `overload_only`, com as linhas das assinaturas, "só assinaturas, sem implementação no projeto").
+- **Por quê:** em execução o `@overload` troca a função por um boneco do `typing` que lança erro; nenhuma assinatura roda; é a consequência direta da RD-233, item 3, não regra nova. 0 casos hoje.
+- **Teste:** só assinaturas num módulo e a chamada: lacuna com a regra, tracejada sem ela.
+- Sai dos limites do esboço da spec a linha "a `@overload` sem `def` de corpo: como hoje".
+- **A conferência da frase** foi feita (`docs/reports/documentacao-5h/parada-1.md`, seção 15.1) e decidida na RD-289: o motivo é `NO_CANDIDATE_IN_PROJECT`.
+- **Recusada:** (a) como hoje.
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5h (a regra, o detalhe, os testes).
+
+## RD-285
+
+**O `from_session` num passo próprio, logo depois do 5h (usuário, 22/12/2026: documentação do 5h, Parada 1, D-285, opção b; decide a RD-260).**
+
+- **O passo:** próprio, logo depois do 5h, com documentação própria (os casos perigosos e as 12 cheias sem o mypy conferidas antes de a regra existir).
+- **Ordem:** 5h, o passo do `from_session`, o segundo projeto Rust, o 6 (que passa a depender dele).
+- **Por quê:** hoje a resposta é honesta e fraca (nenhuma cheia falsa); esperar só adia o alcance.
+- **No 5h:** as 78 `get_by_id` ficam tracejadas e a PL-174 continua artefato, como limite.
+- **`PLANO.md`:** uma linha nova para esse passo.
+- **Recusadas:** (a) dentro do 5h; (c) depois do Rust.
+
+**Onde entra no repositório:** `decisoes.md`; `PLANO.md` (a linha nova, entre o 5h e o segundo projeto Rust; o 6 depende dele); `00-estado.md` (a ordem dos passos e "Para acompanhar"); spec do 5h (os limites).
+
+## RD-286
+
+**As sobras do inventário (usuário, 22/12/2026: documentação do 5h, Parada 1, D-286, opções 1a, 2a e 3a).**
+
+- `ask_path` e `MAX_PATH_QUESTIONS` (`store.rs:497`, `:171`) sob `#[cfg(test)]`.
+- `Verified::criteria_sha256` (`store.rs:219`, `:234`, e a linha `:1161`) sai.
+- A reexportação de `gap_names` e `resolve_gap_names` e o `gap_room` (`gap_cycle.rs:7`, `:11`) sob `#[cfg(test)]`, com o ciclo guardado no `librarian-evidence` (RD-42).
+- Para a RD-280, sair do binário por `#[cfg(test)]` conta como "a sobra sai"; o relatório cita o commit em que cada uma deixou de ser usada.
+- **Recusadas:** 1(b), 1(c), 2(b), 3(b), 3(c).
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5h (a P1, a limpeza).
+
+## RD-287
+
+**A marca nos quatro módulos guardados (usuário, 22/12/2026: documentação do 5h, Parada 1, D-287, opção a', a (a) corrigida).**
+
+- **A marca:** em cada um dos quatro módulos guardados (`execution.rs`, `questions.rs`, `ladder.rs`, `instrument.rs`), `#![cfg_attr(not(test), expect(dead_code, reason = "..."))]`, o `reason` citando RD-23, RD-81 e a linha da spec-01 (ES3 ou ES6).
+- **Só fora dos testes,** porque no alvo de teste o código é usado e um `expect` sem nada para calar vira `unfulfilled_lint_expectations`.
+- **A exceção do `step`** (`ladder.rs:241`, sem uso também no alvo de teste) vem da RD-290.
+- **O que a marca faz de verdade** (a RD e a spec dizem): acusa quando nada mais no módulo estiver sem uso; não acusa item a item; cala também um item novo sem uso; aceito porque os módulos estão congelados. A frase da seção 11.3 da Parada 1 ("avisa quando a etiqueta deixar de valer") não vai à spec.
+- **Condição:** nenhum aviso do CI fora desses módulos e das 6 sobras (conferido: `docs/reports/documentacao-5h/parada-1.md`, seção 15.3).
+- **Recusadas:** (b) `allow` por módulo; (c) `expect` em cada item.
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5h (a P1, a limpeza).
+
+## RD-288
+
+**Os casos que o leitor não reconhece ficam como limite escrito; o decorador `overload` é reconhecido pela origem (usuário, 22/12/2026: documentação do 5h, Parada 1, D-288, opção c, proposta do Claude).**
+
+- **O limite:** o apelido do `TYPE_CHECKING`, o `if not TYPE_CHECKING` e o apelido do `overload` ficam como limite escrito, com teste de guarda e recontagem a cada projeto novo do portão (só deixam a tracejada de hoje, nunca uma cheia).
+- **A origem:** o decorador `overload` é reconhecido pela origem: só vale o que vem do `typing` ou do `typing_extensions`, pelo import do arquivo ou pelo atributo (`@typing.overload`, `@typing_extensions.overload`). Um `overload` de outra origem (um decorador do projeto, ex. um despachante) não ativa a regra, porque tiraria funções que rodam e daria linha cheia falsa (RD-232).
+- **Teste:** um decorador `overload` do projeto com duas `def` decoradas e uma sem; a chamada continua tracejada.
+- **Medido** (`docs/reports/documentacao-5h/parada-1.md`, seção 15.2): pela origem, as mesmas 590, 16 e 2 declarações do protótipo pelo nome, todas do `typing`; nenhum número muda.
+- **Recusadas:** (a) os quatro como limite; (b) reconhecer os apelidos agora.
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5h (a regra, os limites, os testes); `00-estado.md`, "Para acompanhar".
+
+## RD-289
+
+**O motivo da lacuna da RD-283 e da RD-284 continua `NO_CANDIDATE_IN_PROJECT` (usuário, 22/12/2026: documentação do 5h, Parada 1, seção 15.6, D-289, opção a; a sessão recomendava a (c); o Claude recomendava a (a)).**
+
+- **O identificador é verdadeiro:** não sobra candidata (a declaração de `TYPE_CHECKING` e as assinaturas saem; a variável da `:55` não é candidata), e o detalhe das RD-283 e RD-284 diz exatamente o que aconteceu.
+- **A spec escreve o que a frase quer dizer de fato:** "nenhuma classe, função ou método do projeto pode ser ligada à chamada".
+- **O exagero da frase fixa** (`crates/librarian-core/src/catalog.rs:67`) entra em "Para acompanhar" no `00-estado.md`, com os números: 157 com o passo, mais as 420 de hoje, de 22.638.
+- **A correção da frase** (a opção (d), uma frase que valha em todos os casos) vai junto com a próxima versão do catálogo e do contrato, num passo próprio, para todas as lacunas de uma vez; registrada também no `PLANO.md`.
+- **Por que não um código novo agora:** a spec-02 fechou o contrato v0 no fim do passo 2 ("qualquer outra mudança no contrato, neste passo ou depois, é versão nova"; `docs/plano/spec-02-ingles-e-catalogo.md:22`), e o catálogo é um enum fechado por versão do contrato (desenho, seção 8; `docs/plano/desenho.md:71`); um código novo abriria o contrato v1 só por isso, o que a RD-238 (condição 5) recusou num caso igual. A conta da seção 15.6 da Parada 1 ("um acréscimo") não contava a versão nova (conferido no texto da spec-02; `docs/reports/documentacao-5h/parada-2.md`, seção 1).
+- **O portão não muda;** a previsão fica nas PL-057, 064 e 067 para `sem_candidato`.
+- **Recusadas:** (b) dois códigos novos; (c) `TYPE_CHECKER_ONLY` (as duas abririam o contrato v1); (d) reescrever a frase já neste passo.
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5h (a regra, o que não muda); `PLANO.md` (a correção da frase com a próxima versão do contrato); `00-estado.md`, "Para acompanhar".
+
+## RD-290
+
+**O `step` ganha a marca no próprio item (usuário, 22/12/2026: documentação do 5h, Parada 1, seção 15.3, opção a, a proposta da sessão, apoiada pelo Claude).**
+
+- **A marca:** o `step` (`ladder.rs:241`) ganha `#[expect(dead_code, reason = "...")]` no próprio item, sem condição, citando RD-23, RD-81 e a linha da spec-01 (o laço da Escada, ES6).
+- **Vale nos dois alvos:** no binário cala o `step`, e a marca do módulo do `ladder.rs` continua cumprida pelos outros 11; nos testes cala o `step`. Por ser de um item só, acusa se o `step` voltar a ser usado.
+- **Critério da P1 do 5h:** `cargo test` e build de release sem nenhum aviso.
+- **Recusadas:** (b) tirar a condição do `ladder.rs` inteiro; (c) deixar o aviso no `cargo test`.
+
+**Onde entra no repositório:** `decisoes.md`; spec do 5h (a P1, a limpeza).
 
 ## Notas para as specs
 
