@@ -176,7 +176,8 @@ fn refusals_name_the_construction_and_the_line() {
     let refused = |text: &str| {
         let found = PYTHON_V12.extract(&source("x", text.as_bytes()), text.as_bytes());
         assert!(found.symbols.is_empty() && found.chunks.is_empty(), "{text}");
-        assert!(PYTHON_V12.observe(text.as_bytes()).is_empty() && PYTHON_V12.call_facts(text.as_bytes()) == Default::default(), "{text}");
+        // Step 5g (RD-257): the facts say the file was not read, and nothing else.
+        assert!(PYTHON_V12.observe(text.as_bytes()).is_empty() && PYTHON_V12.call_facts(text.as_bytes()) == crate::resolve::CallFacts { unread: true, ..Default::default() }, "{text}");
         found.diagnostics.iter().map(|d| (d.code.clone(), d.message.clone())).collect::<Vec<_>>()
     };
     let one = |m: &str| vec![("python_construct_not_supported".to_owned(), m.to_owned())];

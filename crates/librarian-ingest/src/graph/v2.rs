@@ -670,6 +670,9 @@ impl Graph {
                         if reason == Id::NoCandidateInProject {
                             if let Some(module) = resolver.module_not_analysed(occurrence) {
                                 notice = notice.with("module_not_analysed", module);
+                            } else if let Some(module) = resolver.module_not_read(occurrence) {
+                                // Step 5g (RD-257): the module's file is in the analysed folders but was not read.
+                                notice = notice.with("module_not_read", module);
                             }
                         }
                         if reason == Id::AboveCandidateLimit {

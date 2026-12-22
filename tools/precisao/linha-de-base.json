@@ -1,7 +1,7 @@
 {
  "projetos": {
   "hc": {
-   "run_novo": "20261219-175058",
+   "run_novo": "20261222-034844",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 1956,
@@ -2249,7 +2249,7 @@
    }
   },
   "rt": {
-   "run_novo": "20261219-175436",
+   "run_novo": "20261222-035217",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 515,
@@ -3274,44 +3274,44 @@
    }
   },
   "polar": {
-   "run_novo": "20261219-175445",
+   "run_novo": "20261222-035225",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 2971,
     "por_resolution": {
      "no_candidate_in_project": 1270,
-     "unique": 508,
+     "unique": 440,
      "out_of_project": 355,
-     "type": 413,
-     "homonym": 216,
-     "above_candidate_limit": 203,
+     "type": 512,
+     "homonym": 197,
+     "above_candidate_limit": 191,
      "import": 6
     },
     "por_estrato": {
      "no_candidate_in_project": 1270,
-     "unique->outro": 508,
+     "unique->outro": 440,
      "out_of_project": 355,
-     "type": 413,
-     "homonym": 216,
-     "above_candidate_limit": 203,
+     "type": 512,
+     "homonym": 197,
+     "above_candidate_limit": 191,
      "import": 6
     },
     "metodo_para_funcao": 4
    },
    "amostra_contagem": {
-    "correta": 46,
+    "correta": 64,
     "fora_certa": 43,
     "candidatos_falsos": 17,
-    "ambigua": 26,
+    "ambigua": 13,
     "lacuna_acima_do_limite_fora": 14,
     "sem_candidato": 29
    },
    "parte_c_contagem": {},
    "estimativa_populacao": {
-    "correta": 3190,
+    "correta": 4040,
     "link_falso": 0,
     "candidatos_falsos": 438,
-    "ambigua": 1293,
+    "ambigua": 443,
     "sem_candidato": 3054,
     "fora_certa": 5452,
     "lacuna_acima_do_limite_projeto": null,
@@ -4797,10 +4797,20 @@
      "id": "PL-151",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → OrderService.void_pending_orders_for_subscription (polar/order/service.py:3471)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-152",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (4) → SubscriptionService.update (polar/subscription/service.py:2156)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
     },
     {
@@ -4817,30 +4827,60 @@
      "id": "PL-154",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
+     "categoria": "correta",
      "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → SubscriptionService.pause (polar/subscription/service.py:3399) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "resposta": "type (1) → SubscriptionService.pause (polar/subscription/service.py:3399)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
+    },
+    {
+     "id": "PL-155",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (2) → SubscriptionService.list (polar/subscription/service.py:637)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-156",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (3) → SubscriptionService.create (polar/subscription/service.py:783)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
     },
     {
      "id": "PL-157",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
+     "categoria": "correta",
      "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → SubscriptionService.cycle_meters (polar/subscription/service.py:2031) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "resposta": "type (1) → SubscriptionService.cycle_meters (polar/subscription/service.py:2031)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
     },
     {
      "id": "PL-158",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
+     "categoria": "correta",
      "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → OrderService.handle_payment_failure (polar/order/service.py:3664) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "resposta": "type (1) → OrderService.handle_payment_failure (polar/order/service.py:3664)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-159",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (2) → SubscriptionService.list (polar/subscription/service.py:637)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
     },
     {
@@ -4857,10 +4897,10 @@
      "id": "PL-161",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
+     "categoria": "correta",
      "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → SubscriptionService.update_trial (polar/subscription/service.py:2918) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "resposta": "type (1) → SubscriptionService.update_trial (polar/subscription/service.py:2918)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
     },
     {
@@ -4887,20 +4927,20 @@
      "id": "PL-164",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
+     "categoria": "correta",
      "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → SubscriptionService._send_webhook (polar/subscription/service.py:4853) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "resposta": "type (1) → SubscriptionService._send_webhook (polar/subscription/service.py:4853)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
     },
     {
      "id": "PL-165",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
+     "categoria": "correta",
      "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → SubscriptionService.update_product (polar/subscription/service.py:2532) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "resposta": "type (1) → SubscriptionService.update_product (polar/subscription/service.py:2532)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
     },
     {
@@ -4917,20 +4957,20 @@
      "id": "PL-167",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → OrderService.trigger_payment (polar/order/service.py:2135)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
     },
     {
      "id": "PL-168",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
+     "categoria": "correta",
      "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → SubscriptionService.update_product (polar/subscription/service.py:2532) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "resposta": "type (1) → SubscriptionService.update_product (polar/subscription/service.py:2532)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
     },
     {
@@ -4947,40 +4987,50 @@
      "id": "PL-170",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
+     "categoria": "correta",
      "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → OrderService._on_order_paid (polar/order/service.py:3515) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "resposta": "type (1) → OrderService._on_order_paid (polar/order/service.py:3515)",
+     "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
+    },
+    {
+     "id": "PL-171",
+     "estrato": "E8",
+     "parte_c": false,
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → SubscriptionService.cycle (polar/subscription/service.py:1359)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
     },
     {
      "id": "PL-172",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → OrderService.trigger_payment (polar/order/service.py:2135)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
     },
     {
      "id": "PL-173",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
+     "categoria": "correta",
      "categoria_antes_do_passo4": "correta",
      "categoria_regra_anterior": "correta",
-     "resposta": "unique (1) → InvoiceService.compute_order_checksum (polar/invoice/service.py:42) [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "resposta": "type (1) → InvoiceService.compute_order_checksum (polar/invoice/service.py:42)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; extraído pelo agente, conferido pelo usuário sobre a tabela)"
     },
     {
      "id": "PL-175",
      "estrato": "E8",
      "parte_c": false,
-     "categoria": "ambigua",
-     "categoria_antes_do_passo4": "ambigua",
-     "categoria_regra_anterior": "ambigua",
-     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]",
+     "categoria": "correta",
+     "categoria_antes_do_passo4": "correta",
+     "categoria_regra_anterior": "correta",
+     "resposta": "type (1) → OrderService.trigger_payment (polar/order/service.py:2135)",
      "validada": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)"
     },
     {
@@ -5178,66 +5228,6 @@
      "resposta": "no_candidate_in_project (0)"
     },
     {
-     "id": "PL-152",
-     "estrato": "E8",
-     "categoria": "ambigua",
-     "marca": {
-      "grupo": "G1",
-      "recorte": "ambigua",
-      "inteiro": "lacuna_acima_do_limite_projeto",
-      "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-     },
-     "resposta": "homonym (4) [tracejada, SAME_NAME_CANDIDATES]"
-    },
-    {
-     "id": "PL-155",
-     "estrato": "E8",
-     "categoria": "ambigua",
-     "marca": {
-      "grupo": "G1",
-      "recorte": "ambigua",
-      "inteiro": "lacuna_acima_do_limite_projeto",
-      "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-     },
-     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]"
-    },
-    {
-     "id": "PL-156",
-     "estrato": "E8",
-     "categoria": "ambigua",
-     "marca": {
-      "grupo": "G1",
-      "recorte": "ambigua",
-      "inteiro": "lacuna_acima_do_limite_projeto",
-      "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-     },
-     "resposta": "homonym (3) [tracejada, SAME_NAME_CANDIDATES]"
-    },
-    {
-     "id": "PL-159",
-     "estrato": "E8",
-     "categoria": "ambigua",
-     "marca": {
-      "grupo": "G1",
-      "recorte": "ambigua",
-      "inteiro": "lacuna_acima_do_limite_projeto",
-      "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-     },
-     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]"
-    },
-    {
-     "id": "PL-171",
-     "estrato": "E8",
-     "categoria": "ambigua",
-     "marca": {
-      "grupo": "G1",
-      "recorte": "ambigua",
-      "inteiro": "lacuna_acima_do_limite_projeto",
-      "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-     },
-     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]"
-    },
-    {
      "id": "PL-174",
      "estrato": "E8",
      "categoria": "ambigua",
@@ -5268,8 +5258,8 @@
      "marca": {
       "grupo": "G2a",
       "recorte": "sem_candidato",
-      "inteiro": "ambigua",
-      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai tracejada com ele entre as candidatas"
+      "inteiro": "correta",
+      "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai tracejada com ele entre as candidatas (22/12/2026, 5g: desde a regra do singleton, no inteiro sai linha cheia, correta.)"
      },
      "resposta": "no_candidate_in_project (0)"
     },
@@ -5423,8 +5413,8 @@
     "invariante": {
      "simbolos": 7067,
      "simbolos_com_calls": 951,
-     "links": 3178,
-     "usos_conferidos": 3178,
+     "links": 3154,
+     "usos_conferidos": 3154,
      "excecoes": 0,
      "exemplos": []
     },

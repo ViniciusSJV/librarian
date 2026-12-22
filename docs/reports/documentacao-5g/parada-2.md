@@ -203,3 +203,11 @@ tools/, fixtures ou linha de base.
 - o estado da Parada 1 passou a "avaliada" (`parada-1.md:3`).
 
 **Os quatro hashes da `.studio` original, antes do commit:** `healthchecks` `cbf718d99cc6…` (933 arquivos), `raytracer` `44c30cc5b50d…` (43), `polar-d2` `77d5301bfc83…` (266), `facts.jsonl` `57a5546d7f89…`, iguais.
+
+## 12. O push e o CI (21/12/2026) [verificado]
+
+- **O push:** `c9cc009` em `main` (`a356b2a..c9cc009`), com a autorização do usuário.
+- **O CI,** conferido pela API pública do GitHub em 21/12/2026: o workflow "Rust", run 127 (id `50859347092`), `completed`/`success`:
+  - `test (ubuntu-latest)` (job `156976739320`): `completed`/`success`, às 17:36:35Z;
+  - `test (windows-latest)` (job `156976739875`): `completed`/`success`, às 17:39:28Z.
+- Esta seção fica para o próximo commit de documentação.

@@ -92,6 +92,15 @@ pub(crate) fn number_identities(symbols: &mut [Symbol]) {
     }
 }
 
+/// Step 4 (RD-16): whether a path is marked as test by its file (`test_*.py`, `*_test.py`, `*_tests.py`,
+/// `conftest.py`) and by a `tests/` folder. Step 5g (RD-253): a Python file marked by neither is production.
+pub(crate) fn test_place(path: &str) -> (bool, bool) {
+    let name = path.rsplit('/').next().unwrap_or(path);
+    let file = name.ends_with(".py") && (name.starts_with("test_") || name.ends_with("_test.py") || name.ends_with("_tests.py") || name == "conftest.py");
+    let folder = path.split('/').rev().skip(1).any(|d| d == "tests");
+    (file, folder)
+}
+
 /// Step 4 (profile v11; RD-16, RD-131): the test mark by place, with the criterion that marked each
 /// symbol. In this order: the adapter's own mark keeps its criterion (`own`: `name` in Python,
 /// `attribute` in Rust, `#[cfg(test)]` included); then what a marked declaration holds, with the
@@ -107,9 +116,7 @@ pub(crate) fn mark_tests(path: &str, symbols: &mut [Symbol], chunks: &[Chunk], o
             .filter(|&j| spans[j].0 <= spans[i].0 && spans[j].1 >= spans[i].1 && spans[j] != spans[i])
             .min_by_key(|&j| spans[j].1 - spans[j].0)
     };
-    let name = path.rsplit('/').next().unwrap_or(path);
-    let file = name.ends_with(".py") && (name.starts_with("test_") || name.ends_with("_test.py") || name.ends_with("_tests.py") || name == "conftest.py");
-    let folder = path.split('/').rev().skip(1).any(|d| d == "tests");
+    let (file, folder) = test_place(path);
     // Containers first, so that each symbol reads its container's criterion.
     let mut order: Vec<usize> = (0..symbols.len()).collect();
     order.sort_by_key(|&i| std::cmp::Reverse(spans[i].1 - spans[i].0));

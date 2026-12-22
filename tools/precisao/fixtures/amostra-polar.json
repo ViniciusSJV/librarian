@@ -6877,12 +6877,7 @@
       "certeza": "alta",
       "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; update em polar/subscription/service.py:2156, sem subclasses. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": {
-        "grupo": "G1",
-        "recorte": "ambigua",
-        "inteiro": "lacuna_acima_do_limite_projeto",
-        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-      },
+      "artefato_do_recorte": null,
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -7021,12 +7016,7 @@
       "certeza": "alta",
       "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; list em polar/subscription/service.py:637, sem subclasses. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": {
-        "grupo": "G1",
-        "recorte": "ambigua",
-        "inteiro": "lacuna_acima_do_limite_projeto",
-        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-      },
+      "artefato_do_recorte": null,
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -7073,12 +7063,7 @@
       "certeza": "alta",
       "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; create em polar/subscription/service.py:783, sem subclasses. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": {
-        "grupo": "G1",
-        "recorte": "ambigua",
-        "inteiro": "lacuna_acima_do_limite_projeto",
-        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-      },
+      "artefato_do_recorte": null,
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -7213,12 +7198,7 @@
       "certeza": "alta",
       "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em tests/subscription/test_service.py:127; list em polar/subscription/service.py:637, sem subclasses. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": {
-        "grupo": "G1",
-        "recorte": "ambigua",
-        "inteiro": "lacuna_acima_do_limite_projeto",
-        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-      },
+      "artefato_do_recorte": null,
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -7778,12 +7758,7 @@
       "certeza": "alta",
       "justificativa": "subscription_service é SubscriptionService() (polar/subscription/service.py:5482), importado em polar/subscription/tasks.py:29; cycle em polar/subscription/service.py:1359, sem subclasses. O mypy concorda.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": {
-        "grupo": "G1",
-        "recorte": "ambigua",
-        "inteiro": "lacuna_acima_do_limite_projeto",
-        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-      },
+      "artefato_do_recorte": null,
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -8456,8 +8431,8 @@
       "artefato_do_recorte": {
         "grupo": "G2a",
         "recorte": "sem_candidato",
-        "inteiro": "ambigua",
-        "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai tracejada com ele entre as candidatas"
+        "inteiro": "correta",
+        "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai tracejada com ele entre as candidatas (22/12/2026, 5g: desde a regra do singleton, no inteiro sai linha cheia, correta.)"
       },
       "registro_5e": {
         "mypy": {

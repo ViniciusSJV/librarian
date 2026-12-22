@@ -1,6 +1,6 @@
 # Spec do passo 5g: os singletons de serviço
 
-**Estado:** validada pelo usuário em 21/12/2026 (documentação do 5g, Parada 2; RD-252 a RD-261).
+**Estado:** validada pelo usuário em 21/12/2026 (documentação do 5g, Parada 2; RD-252 a RD-261). **Passo fechado em 22/12/2026**, com o CI a conferir depois do push (RD-120): P1, P2 e P3 num commit só; relatórios em `docs/reports/passo-05g/` ([parada-1.md](../reports/passo-05g/parada-1.md), [parada-2.md](../reports/passo-05g/parada-2.md), [parada-3.md](../reports/passo-05g/parada-3.md)); o que o passo decidiu: RD-262 a RD-279.
 
 **Lê junto:**
 - `CLAUDE.md` e [00-estado.md](00-estado.md);
@@ -34,6 +34,7 @@ Depende do 5f2. Depois vêm o passo do `TYPE_CHECKING` e das `@overload` (RD-256
 ### 2. A regra (RD-252, RD-253)
 
 - **Onde:** um passo novo no `python_class` (`resolve.rs:1251-1265`), antes do nome de classe (`receiver_class`), para o receptor que é um nome.
+  - **Nota do fechamento (RD-264):** o passo mora no `python_receiver` (`resolve.rs:1789-1794`, depois da P3), quando o `python_class` não acha tipo escrito, e continua antes do `receiver_class`. Dentro do `python_class`, o singleton também alimentaria o `type_rules_out` da 2.3a (`resolve.rs:1167`) e mudaria a resposta da base de fora, que a RD-261 manda deixar como hoje.
 - **Por onde chega** (as formas que o escopo já lê):
   - o próprio nome no arquivo do singleton;
   - `from m import nome` e `from m import nome as h`, no módulo ou dentro de uma função (o `module`, `resolve.rs:1188-1230`, cai hoje em `:1216-1218` sem saber o que o nome é);
@@ -110,6 +111,12 @@ Cada caso perigoso com uma asserção. **"Falha com a regra desligada"** quer di
   - **A conciliação com a tabela por singleton da Parada 1** (seção 3.2, que dizia "outros 22": 142 = 132 + 8 + 2): as 3 tracejadas de diferença são do `receipt_service` (`receipt = ReceiptService()`, `polar/receipt/service.py`), que é de uma pasta do recorte (`polar/receipt`) e foi posto por engano entre os de fora: `polar/order/service.py:861`, `:3520` e `polar/receipt/tasks.py:45`. As 3 viram linha cheia no recorte, com o mypy concordando, e já estão entre as 854. A tabela da Parada 1 foi corrigida (`docs/reports/documentacao-5g/parada-2.md`, seção 4).
   - **No inteiro, as mesmas 139 chamadas:** 135 viram linha cheia (130 hoje tracejadas e 5 acima do limite, entre elas as duas `get` acima), com o mypy concordando nas 135. Ficam 4, as `webhook_service.send` (`polar/order/service.py:3367`; `polar/subscription/service.py:4503`, `:4879`, `:4898`), hoje acima do limite: o `send` tem `@overload` (RD-256). Nenhuma das 139 é do `email_sender` nem tem base de fora antes do método.
 - **A troca em teste** (RD-254): o `patch`, o `monkeypatch.setattr` e a fixture que troca o objeto não mudam a resposta. O caso real: a fixture troca o `client` do Tinybird (`polar/integrations/tinybird/client.py:358`) por uma subclasse que sobrescreve `ingest` (`tests/fixtures/tinybird.py:30-33`, `:108-124`); a chamada em `polar/integrations/tinybird/service.py:369` roda, nesses testes, o `ingest` da subclasse, e a linha cheia aponta o de produção.
+- **O singleton anotado** (`s: Base = C()`; RD-262): fica fora da regra, como hoje (no próprio arquivo, o tipo vem da anotação, com despacho). 0 casos nos três projetos; limite acompanhado, contado de novo a cada projeto novo do portão.
+- **A troca de um método no objeto** (`s.m = …`; RD-266): fica fora da guarda do "final"; **pode dar linha cheia falsa**. 0 casos em produção no Polar e no Healthchecks; contado de novo a cada projeto novo do portão.
+- **O que a guarda do "final" não vê** (RD-267): um arquivo de produção fora das pastas analisadas; um arquivo não lido (o fato dele vem vazio); o `mod` que chega por reexportação (`from app.pkg import svc`, com o `__init__` reexportando `app.svc`). Ligados ao aviso de "projeto analisado em parte" do passo 7. Medido: 0 escritas de produção chegam a um módulo do projeto no recorte, no Healthchecks e no Polar inteiro (`docs/reports/passo-05g/parada-2.md`, seção 12.2).
+- **A classe do singleton ligada mais de uma vez ou sob condição** (RD-270): o nome da classe (ou a cabeça, em `m.C`) precisa de uma ligação só no módulo do singleton, sem condição, fora de `TYPE_CHECKING` e sem `import *` entre ela e o singleton, em cada salto de reexportação, até 3; senão, a chamada fica como hoje. A regra antiga do tipo escrito lê o último import e fica como está (11 cheias no Polar inteiro dependem disso, todas certas; "Para acompanhar").
+- **O import do singleton dentro da função, sob condição** (RD-273): a guarda de uma ligação só onde a chamada vê o nome o tira. São as 2 previstas que não viraram no Polar inteiro (`polar/backoffice/organizations_v2/endpoints.py:4323`, sob `try:`; `polar/payout_account/service.py:163`, sob `if`): o inteiro fica com 5.807 cheias novas e 5.289 lacunas acima do limite.
+- **O `__init__.py` lido que reexporta de um arquivo não lido** (`docs/reports/passo-05g/parada-1.md`, seção 10a): a lacuna sai sem o detalhe `module_not_read`. No v12, 0 arquivos não lidos nos três projetos.
 - **A troca que o código não mostra:** `setattr` com o nome montado em execução, `globals()`, `vars()`, `exec`, `importlib`, `sys.modules`, ou o módulo passado como valor (`m = mod; m.nome = …`). Nenhum compilador a vê. Na documentação, nenhum desses casos tocava um módulo do projeto em produção (`parada-2.md`, seção 2).
 
 ## Paradas

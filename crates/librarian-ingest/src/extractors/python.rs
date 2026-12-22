@@ -184,8 +184,10 @@ impl Extractor for Python {
 
     /// Step 2.2: the file's name scopes, with what each binds to an import and otherwise.
     fn call_facts(&self, bytes: &[u8]) -> CallFacts {
-        let Ok(text) = std::str::from_utf8(bytes) else { return CallFacts::default() };
-        let Ok((suite, offset)) = self.parse(text) else { return CallFacts::default() };
+        // Step 5g (RD-257): a file not read is said to be one.
+        let unread = || CallFacts { unread: true, ..Default::default() };
+        let Ok(text) = std::str::from_utf8(bytes) else { return unread() };
+        let Ok((suite, offset)) = self.parse(text) else { return unread() };
         let suite_for_types = if self.v9 { suite.clone() } else { vec![] };
         // Step 5b (D3): the dynamic accesses, read for every profile (the call occurrence is in each).
         let mut reads = Reads { offset, ..Default::default() };
@@ -201,13 +203,46 @@ impl Extractor for Python {
             conditional: vec![0],
             type_checking: 0,
             nonlocal: vec![],
+            stars: vec![],
         };
+        // Step 5g (RD-252): `name = Class(...)` written at the module's own level, where the name starts.
+        let assigned: Vec<(String, String, usize)> = suite
+            .iter()
+            .filter_map(|stmt| match stmt {
+                ast::Stmt::Assign(a) => match (a.targets.as_slice(), a.value.as_ref()) {
+                    ([ast::Expr::Name(name)], ast::Expr::Call(call)) => Some((name.id.to_string(), Scopes::dotted(&call.func)?, usize::from(name.range.start()) + offset)),
+                    _ => None,
+                },
+                _ => None,
+            })
+            .collect();
         for stmt in suite {
             scopes.visit_stmt(stmt);
         }
         scopes.leave();
         scopes.nonlocals();
-        let mut facts = CallFacts { scopes: scopes.scopes, decorators: scopes.decorators, dynamic: reads.dynamic, ..Default::default() };
+        // The name's only binding in the module is that one, and no `import *` comes after it (RD-263); nor
+        // between a binding of the class's name (the head, in `m.C`) and it, which may bind the class again
+        // (RD-270).
+        let module = &scopes.scopes[0];
+        let singletons = assigned
+            .into_iter()
+            .filter(|(name, _, at)| matches!(module.bindings.get(name).map(Vec::as_slice), Some([b]) if b.at == *at && b.kind == Binds::Local && !b.conditional && !b.type_checking))
+            .filter(|(_, _, at)| !scopes.stars.iter().any(|s| s > at))
+            .filter(|(_, class, at)| {
+                let head = class.split('.').next().unwrap_or_default();
+                !module.bindings.get(head).into_iter().flatten().any(|b| scopes.stars.iter().any(|s| *s > b.at && s < at))
+            })
+            .map(|(name, class, at)| (name, (class, at)))
+            .collect();
+        let mut facts = CallFacts {
+            scopes: scopes.scopes,
+            decorators: scopes.decorators,
+            dynamic: reads.dynamic,
+            singletons,
+            attribute_writes: reads.writes,
+            ..Default::default()
+        };
         if self.v9 {
             let read = super::python_types::read(&suite_for_types, offset);
             // Step 2.3c: the calls that bind a receiver, read with the same rules as its type.
@@ -241,6 +276,9 @@ struct Scopes {
     type_checking: usize,
     /// Step 2.4a: bindings a function makes of a `nonlocal` name, with the scopes around it.
     nonlocal: Vec<(Vec<usize>, String, Vec<Binding>)>,
+    /// Step 5g (RD-252): where each `from x import *` of the module's own level starts, outside
+    /// `TYPE_CHECKING`.
+    stars: Vec<usize>,
 }
 
 impl Scopes {
@@ -526,6 +564,10 @@ impl Visitor for Scopes {
                 // Step 2.4a: a name not bound otherwise may come from it.
                 if self.type_checking == 0 {
                     self.top().star = true;
+                    // Step 5g (RD-252): where, for the singletons of the module it may rebind.
+                    if self.open.len() == 1 {
+                        self.stars.push(at);
+                    }
                 }
                 continue;
             }
@@ -715,6 +757,25 @@ struct Reads {
     offset: usize,
     lambdas: Vec<(usize, usize)>,
     dynamic: std::collections::BTreeMap<(usize, usize), (String, Option<String>)>,
+    /// Step 5g (RD-253): the writes to an attribute of a dotted name (`CallFacts::attribute_writes`).
+    writes: Vec<(String, String, usize)>,
+}
+
+impl Reads {
+    /// Step 5g: a target that writes `a.n`, also inside a tuple, a list or a starred target.
+    fn written(&mut self, target: &ast::Expr) {
+        match target {
+            ast::Expr::Attribute(a) => {
+                if let Some(base) = Scopes::dotted(&a.value) {
+                    self.writes.push((base, a.attr.to_string(), usize::from(a.range.start()) + self.offset));
+                }
+            }
+            ast::Expr::Tuple(t) => t.elts.iter().for_each(|e| self.written(e)),
+            ast::Expr::List(l) => l.elts.iter().for_each(|e| self.written(e)),
+            ast::Expr::Starred(s) => self.written(&s.value),
+            _ => {}
+        }
+    }
 }
 
 impl Visitor for Reads {
@@ -733,10 +794,37 @@ impl Visitor for Reads {
                     _ => None,
                 };
                 let span = (usize::from(name.range.start()) + self.offset, usize::from(name.range.end()) + self.offset);
+                // Step 5g (RD-253): `setattr(a, "n", …)` and `delattr(a, "n")` write `a.n`.
+                if let (true, Some(attr), Some(base)) = (matches!(name.id.as_str(), "setattr" | "delattr"), &written, node.args.first().and_then(Scopes::dotted)) {
+                    self.writes.push((base, attr.clone(), span.0));
+                }
                 self.dynamic.insert(span, (name.id.to_string(), written));
             }
         }
         self.generic_visit_expr_call(node);
+    }
+    // Step 5g (RD-253): the writes to an attribute of a dotted name.
+    fn visit_stmt_assign(&mut self, node: ast::StmtAssign) {
+        for target in &node.targets {
+            self.written(target);
+        }
+        self.generic_visit_stmt_assign(node);
+    }
+    fn visit_stmt_aug_assign(&mut self, node: ast::StmtAugAssign) {
+        self.written(&node.target);
+        self.generic_visit_stmt_aug_assign(node);
+    }
+    fn visit_stmt_ann_assign(&mut self, node: ast::StmtAnnAssign) {
+        if node.value.is_some() {
+            self.written(&node.target);
+        }
+        self.generic_visit_stmt_ann_assign(node);
+    }
+    fn visit_stmt_delete(&mut self, node: ast::StmtDelete) {
+        for target in &node.targets {
+            self.written(target);
+        }
+        self.generic_visit_stmt_delete(node);
     }
     // The default visitor stops at these; a lambda or a call can be inside any of them.
     fn visit_keyword(&mut self, node: ast::Keyword) {

@@ -100,6 +100,20 @@ pub struct CallFacts {
     /// the span of that name (the span of its `call_observed`): the function and the fixed string of its
     /// second argument, when it is one.
     pub dynamic: BTreeMap<(usize, usize), (String, Option<String>)>,
+    /// Step 5g (RD-252; Python): each name the module binds exactly once, by `name = Class(...)` written at its
+    /// own level (not inside an `if`, a `try` or another block), with no other binding of the name in the
+    /// module (an assignment, an import, a `def`, a `class`, a `for`, a `with`, a `del`, a `global` in a
+    /// function) and no `from x import *` after it: the class as written (`C`, `m.C`) and where the
+    /// statement starts. Whether the class is one of the project is the rule's question.
+    pub singletons: BTreeMap<String, (String, usize)>,
+    /// Step 5g (RD-253; Python): each write to an attribute of a dotted name, at any depth (`a.n = …`,
+    /// `a.n += …`, `a.n: T = …`, `del a.n`, `setattr(a, "n", …)` and `delattr(a, "n")` with the text
+    /// literal): the base as written (`a`, `a.b`), the attribute, and where the write starts. The rule
+    /// reads, from the production files, the ones whose base is a module of the project.
+    pub attribute_writes: Vec<(String, String, usize)>,
+    /// Step 5g (RD-257): the file was not read (not UTF-8, a syntax error, or a construction the reader
+    /// refuses): it holds no declaration, whatever it says.
+    pub unread: bool,
 }
 
 /// Step 5b (D2): a macro invocation as written: its name, its span (path to closing delimiter), its line, and
@@ -571,6 +585,9 @@ pub struct Resolver<'g> {
     /// Step 2.4c: the names that a class binds to something that is not a method, or that are written
     /// or read as an attribute (Python): what may hide a method, before any file is read.
     attribute_names: std::cell::OnceCell<BTreeSet<&'g str>>,
+    /// Step 5g (RD-253): the module names a production file of the project writes from outside its module
+    /// (`mod.name = …`), as (the module's file, the name), with the name each re-export of it comes from.
+    rebound: std::cell::OnceCell<BTreeSet<(String, String)>>,
     /// Step 2.4a: each declaration's span in its file.
     declared_span: BTreeMap<&'g str, (usize, usize)>,
     /// Step 2.4a (Rust): the declaration with a span of a file.
@@ -652,6 +669,7 @@ impl<'g> Resolver<'g> {
             mro_cache: RefCell::new(BTreeMap::new()),
             hierarchy: std::cell::OnceCell::new(),
             attribute_names: std::cell::OnceCell::new(),
+            rebound: std::cell::OnceCell::new(),
             declared_span: BTreeMap::new(),
             declared_by_span: BTreeMap::new(),
             declared_end: BTreeMap::new(),
@@ -1483,6 +1501,10 @@ impl<'g> Resolver<'g> {
             if self.cls_class(caller, occurrence).is_some() {
                 return Some("cls".to_owned());
             }
+            // Step 5g (RD-252).
+            if self.singleton_class(occurrence).is_some() {
+                return Some("singleton".to_owned());
+            }
             // Step 2.4d-0.
             if self.receiver_class(caller, occurrence).is_some() {
                 return Some("class".to_owned());
@@ -1611,6 +1633,35 @@ impl<'g> Resolver<'g> {
         (self.module_file(&evidence.path, &dotted).is_none() && self.project_module(&evidence.path, &dotted)).then_some(dotted)
     }
 
+    /// Step 5g (RD-257): the module a call reaches through an import whose file is in the analysed folders but
+    /// was not read (a syntax error, a construction the reader refuses, not UTF-8), for the detail of its gap
+    /// (`module_not_read`): `from p import n` is the submodule `p.n` when it has a file, otherwise `p`; `import
+    /// a.b` reached as `a.b.f()` is `a.b` when it has a file.
+    pub fn module_not_read(&self, occurrence: &str) -> Option<String> {
+        let evidence = self.call_evidence.get(occurrence)?;
+        let text = self.label(occurrence);
+        let (head, written) = match written_receiver(text) {
+            Some(r) => (r.split(|c: char| !(c.is_alphanumeric() || c == '_')).next().unwrap_or_default().to_owned(), r.to_owned()),
+            None => {
+                let name = call_parts(text)?.1;
+                (name.clone(), name)
+            }
+        };
+        let facts = self.file_facts(&evidence.path)?;
+        let rest: Vec<&str> = written.split('.').map(str::trim).skip(1).collect();
+        let mut tried: Vec<String> = match self.bound(&facts, evidence.start_byte, &head)?? {
+            Import::Module(m) => (0..=rest.len()).rev().map(|k| [m.as_str()].into_iter().chain(rest[..k].iter().copied()).collect::<Vec<_>>().join(".")).collect(),
+            Import::From(p, n) => vec![format!("{p}{}{n}", if p.ends_with('.') { "" } else { "." }), p],
+        };
+        tried.retain(|d| self.module_file(&evidence.path, d).is_some());
+        let dotted = tried.into_iter().next()?;
+        let file = self.module_file(&evidence.path, &dotted)?;
+        // Step 5g, P3 (RD-272): a relative import is named by its absolute name, resolved against the calling
+        // file (`.svc` in `app/uso.py` is `app.svc`), as `module_not_analysed` names its module.
+        let named = if dotted.starts_with('.') { module_base(&evidence.path, &dotted)?.replace('/', ".") } else { dotted };
+        self.file_facts(&file)?.unread.then_some(named)
+    }
+
     /// The candidates the call's form admits, and whether the receiver is a module of the project.
     fn admit(&self, caller: &str, occurrence: &str) -> (Vec<&'g Edge>, bool, bool) {
         let form = self.form(caller, occurrence);
@@ -1736,12 +1787,214 @@ impl<'g> Resolver<'g> {
             return Some(PyReceiver { class, parent: false, exact: false, named: false });
         }
         let Some(class) = self.python_class(caller, occurrence) else {
+            // Step 5g (RD-252, RD-253): a singleton of a module of the project: exactly of its class, unless the
+            // construction may change.
+            if let Some(class) = self.singleton_class(occurrence) {
+                return Some(PyReceiver { class, parent: false, exact: !self.construction_changed(class), named: false });
+            }
             // Step 2.4d-0: without a written type, the name may be a class's. No dispatch: the class is known.
             return self.receiver_class(caller, occurrence).map(|class| PyReceiver { class, parent: false, exact: true, named: true });
         };
         let constructed = self.receiver_type_node(occurrence).is_some_and(|(n, _)| self.graph.nodes[n].type_rule.as_deref() == Some("constructor"));
         let exact = constructed && self.written_class(caller, occurrence) == Some(class) && !self.construction_changed(class);
         Some(PyReceiver { class, parent: false, exact, named: false })
+    }
+
+    /// Step 5g (RD-252, RD-253): the class of a receiver bound to a singleton of a module of the project: the
+    /// name itself in the singleton's file, `from m import name [as h]` (in the module or in a function),
+    /// through up to three re-exports, or `mod.name` with `mod` a module of the project. Each name on the way
+    /// is bound once where it is seen, and a variable of the same name hides it, as the scope says. The class
+    /// is named by the scope of the singleton's module and is one of the project. None when the method is not
+    /// found on the class or a project ancestor (by its linearization), so that what applied before applies
+    /// (a base from outside before it, RD-261; a name bound to something else), or when a production file
+    /// of the project writes the name from outside its module (the "final" checked, RD-253).
+    fn singleton_class(&self, occurrence: &str) -> Option<&'g str> {
+        let evidence = self.call_evidence.get(occurrence)?;
+        let text = self.label(occurrence);
+        let receiver = written_receiver(text)?;
+        let segments: Vec<&str> = receiver.split('.').map(str::trim).collect();
+        if !segments.iter().all(|s| !s.is_empty() && s.chars().all(|c| c.is_alphanumeric() || c == '_')) {
+            return None;
+        }
+        let (path, at) = (evidence.path.as_str(), evidence.start_byte);
+        let facts = self.file_facts(path)?;
+        let (file, name) = match segments.as_slice() {
+            [name] => {
+                let (binding, module, scope) = self.only_binding(&facts, at, name)?;
+                match &binding.kind {
+                    Bound::Local if module => facts.singletons.contains_key(*name).then(|| (path.to_owned(), name.to_string()))?,
+                    Bound::Import(Import::From(package, imported)) if !(module && scope.star) => self.singleton_from(path, package, imported, 0)?,
+                    _ => return None,
+                }
+            }
+            [head, .., last] => {
+                let module = segments[..segments.len() - 1].join(".");
+                let (binding, _, _) = self.only_binding(&facts, at, head)?;
+                let dotted = match &binding.kind {
+                    Bound::Import(Import::Module(m)) => format!("{m}{}", &module[head.len()..]),
+                    Bound::Import(Import::From(p, n)) if module == *head => format!("{p}{}{n}", if p.ends_with('.') { "" } else { "." }),
+                    _ => return None,
+                };
+                self.singleton_in_module(&self.module_file(path, &dotted)?, last, 0)?
+            }
+            [] => return None,
+        };
+        let (written, written_at) = self.file_facts(&file)?.singletons.get(&name)?.clone();
+        // RD-270: the class's name bound once, as the singleton's own.
+        if !self.class_bound_once(&file, written_at, &written) {
+            return None;
+        }
+        let class = self.class_named(&file, written_at, &written, &self.classes_named(&written)).filter(|c| self.kind(c) == "class")?;
+        if self.rebound().contains(&(file, name)) {
+            return None;
+        }
+        let (_, method) = call_parts(text)?;
+        matches!(self.search(class, &method, false), Search::Found(..)).then_some(class)
+    }
+
+    /// Step 5g: the one binding of `name` in the innermost scope that binds it at `at` (as `python_name` walks
+    /// the scopes), with whether that scope is the module's, and the scope. None when that scope binds it more
+    /// than once, under a condition, under `TYPE_CHECKING`, after `at` at the module's own level, or a star
+    /// import may bring it.
+    fn only_binding<'f>(&self, facts: &'f CallFacts, at: usize, name: &str) -> Option<(&'f Binding, bool, &'f NameScope)> {
+        let mut scopes: Vec<&NameScope> = facts.scopes.iter().filter(|s| s.around(at)).collect();
+        scopes.sort_by_key(|s| s.end - s.start);
+        let outermost = scopes.len().checked_sub(1)?;
+        let mut global = false;
+        for (i, s) in scopes.iter().enumerate() {
+            if (i > 0 && s.class) || (global && i < outermost) {
+                continue;
+            }
+            if i < outermost && s.globals.contains(name) {
+                global = true;
+                continue;
+            }
+            let Some(all) = s.bindings.get(name) else {
+                if s.star {
+                    return None;
+                }
+                continue;
+            };
+            let [binding] = all.as_slice() else { return None };
+            let in_order = i == outermost && scopes[..i].iter().all(|s| s.class);
+            if binding.conditional || binding.type_checking || (in_order && binding.at >= at) {
+                return None;
+            }
+            return Some((binding, i == outermost, s));
+        }
+        None
+    }
+
+    /// Step 5g (RD-270): whether the class a singleton is built with is named by bindings that run once: in the
+    /// singleton's module, its name (`C`) or its head (`m` in `m.C`) bound once where the singleton is written,
+    /// without a condition and outside `TYPE_CHECKING` (`only_binding`); a `class` there, an import of a module
+    /// whose own `C` is one `class`, or `from p import C` through re-exports that each bind it once, up to three
+    /// steps (as `class_in_module`). Only for the singleton: `class_named`, `bound` and `class_in_module` keep
+    /// reading the last binding for the other rules.
+    fn class_bound_once(&self, file: &str, at: usize, written: &str) -> bool {
+        let Some(facts) = self.file_facts(file) else { return false };
+        let mut segments = written.split('.');
+        let head = segments.next().unwrap_or_default();
+        let Some((binding, _, _)) = self.only_binding(&facts, at, head) else { return false };
+        match (&binding.kind, written.rsplit_once('.')) {
+            (Bound::Def, None) => true,
+            (Bound::Import(Import::From(p, n)), None) => self.class_reexported_once(file, p, n, 0),
+            (Bound::Import(Import::Module(m)), Some((module, last))) => {
+                let dotted = format!("{m}{}", &module[head.len()..]);
+                self.module_file(file, &dotted).is_some_and(|f| self.module_binds_once(&f, last).is_some_and(|b| b.kind == Bound::Def))
+            }
+            (Bound::Import(Import::From(p, n)), Some((module, last))) if module == head => {
+                let dotted = format!("{p}{}{n}", if p.ends_with('.') { "" } else { "." });
+                self.module_file(file, &dotted).is_some_and(|f| self.module_binds_once(&f, last).is_some_and(|b| b.kind == Bound::Def))
+            }
+            _ => false,
+        }
+    }
+
+    /// Step 5g (RD-270): `from package import name`, where `name` is a class: declared there by one `class`, or
+    /// re-exported by one `from .. import`, up to three steps.
+    fn class_reexported_once(&self, from: &str, package: &str, name: &str, hops: usize) -> bool {
+        let Some(file) = self.module_file(from, package) else { return false };
+        match self.module_binds_once(&file, name).map(|b| b.kind.clone()) {
+            Some(Bound::Def) => true,
+            Some(Bound::Import(Import::From(p, n))) if hops < 3 => self.class_reexported_once(&file, &p, &n, hops + 1),
+            _ => false,
+        }
+    }
+
+    /// Step 5g: the one binding of `name` at a module's own level, without a condition, outside `TYPE_CHECKING`,
+    /// in a module without `import *`.
+    fn module_binds_once(&self, file: &str, name: &str) -> Option<Binding> {
+        let facts = self.file_facts(file)?;
+        let module = facts.scopes.iter().max_by_key(|s| s.end - s.start)?;
+        let [binding] = module.bindings.get(name)?.as_slice() else { return None };
+        (!binding.conditional && !binding.type_checking && !module.star).then(|| binding.clone())
+    }
+
+    /// Step 5g: `from package import name`: the singleton that name is, in that module of the project.
+    fn singleton_from(&self, path: &str, package: &str, name: &str, hops: usize) -> Option<(String, String)> {
+        let submodule = format!("{package}{}{name}", if package.ends_with('.') { "" } else { "." });
+        if self.module_file(path, &submodule).is_some() {
+            return None;
+        }
+        self.singleton_in_module(&self.module_file(path, package)?, name, hops)
+    }
+
+    /// Step 5g: the singleton `name` is in the module `file`: its own, or one it re-exports by a `from .. import`
+    /// that binds the name once, up to three steps, as `class_in_module`.
+    fn singleton_in_module(&self, file: &str, name: &str, hops: usize) -> Option<(String, String)> {
+        let facts = self.file_facts(file)?;
+        if facts.singletons.contains_key(name) {
+            return Some((file.to_owned(), name.to_owned()));
+        }
+        if hops >= 3 {
+            return None;
+        }
+        let module = facts.scopes.iter().max_by_key(|s| s.end - s.start)?;
+        let [binding] = module.bindings.get(name)?.as_slice() else { return None };
+        match &binding.kind {
+            Bound::Import(Import::From(p, n)) if !binding.conditional && !binding.type_checking && !module.star => self.singleton_from(file, p, n, hops + 1),
+            _ => None,
+        }
+    }
+
+    /// Step 5g (RD-253): the "final" checked. Every write a production file of the project makes to an attribute
+    /// of a module of the project, other than its own (`mod.name = …`, `+=`, annotated, `del`, `setattr` and
+    /// `delattr` with the text literal; `mod` bound by any import, with or without `as`, `import a.b.c`), as
+    /// (the module's file, the name), and the name each re-export of it comes from. Production is what the test
+    /// mark of RD-16 does not mark by place (`tests/`, `test_*.py`, `*_test.py`, `*_tests.py`, `conftest.py`).
+    fn rebound(&self) -> &BTreeSet<(String, String)> {
+        self.rebound.get_or_init(|| {
+            let mut out = BTreeSet::new();
+            for &path in self.paths.iter().filter(|p| p.ends_with(".py") && crate::extractors::test_place(p) == (false, false)) {
+                let Some(facts) = self.file_facts(path) else { continue };
+                for (base, name, at) in &facts.attribute_writes {
+                    let head = base.split('.').next().unwrap_or_default();
+                    let dotted = match self.bound(&facts, *at, head) {
+                        Some(Some(Import::Module(m))) => format!("{m}{}", &base[head.len()..]),
+                        Some(Some(Import::From(p, n))) => format!("{p}{}{n}{}", if p.ends_with('.') { "" } else { "." }, &base[head.len()..]),
+                        _ => continue,
+                    };
+                    let Some(mut file) = self.module_file(path, &dotted) else { continue };
+                    if file == path {
+                        continue;
+                    }
+                    let mut name = name.clone();
+                    // The name written may be the module's own singleton, a name it imports from the singleton's
+                    // module (a module that uses it), or a re-export: each name it comes from is marked too, as
+                    // far as the rule follows it (the import, then up to three re-exports, then the singleton).
+                    for _ in 0..5 {
+                        out.insert((file.clone(), name.clone()));
+                        let Some(module_facts) = self.file_facts(&file) else { break };
+                        let Some(module) = module_facts.scopes.iter().max_by_key(|s| s.end - s.start) else { break };
+                        let Some(Import::From(p, n)) = module.imports.get(&name).cloned() else { break };
+                        let Some(next) = self.module_file(&file, &p) else { break };
+                        (file, name) = (next, n);
+                    }
+                }
+            }
+            out
+        })
     }
 
     /// Step 2.4d-0 (DEC-45): the class of the project that a receiver names, as the caller's scope binds

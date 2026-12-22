@@ -1,0 +1,38 @@
+{
+ "descricao": "Passo 5g, P1 (RD-252 a RD-259; a exceção da DEC-34, como na RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base f520fce7… (a da P4 do 5f2), escrita a partir da tabela 'O que o portão de precisão mede' da spec-05g, chamada a chamada, antes da primeira edição em crates/ do passo (21/12/2026). Previsão da documentação (docs/reports/documentacao-5g/parada-1.md, seção 7), pela árvore do CPython, não pela regra. Conferido antes: as 13 estão hoje como ambigua na linha de base. Não é mexida depois do resultado: o que divergir vai para a tabela de transição da P2. Só as chamadas que contam entram nos mapas hc/rt/polar (o portão não compara os artefatos do recorte, RD-226); os artefatos ficam em 'fora_do_portao', que o portão não lê.",
+ "hc": {},
+ "rt": {},
+ "polar": {
+  "PL-151": "correta",
+  "PL-154": "correta",
+  "PL-157": "correta",
+  "PL-158": "correta",
+  "PL-161": "correta",
+  "PL-164": "correta",
+  "PL-165": "correta",
+  "PL-167": "correta",
+  "PL-168": "correta",
+  "PL-170": "correta",
+  "PL-172": "correta",
+  "PL-173": "correta",
+  "PL-175": "correta"
+ },
+ "fora_do_portao": {
+  "artefatos_do_recorte": {
+   "PL-152": "no recorte, de ambigua a correta (o portão mostra MUDOU); no inteiro, de lacuna_acima_do_limite_projeto a correta; deixa de ser artefato (a marca sai na P3, com a aprovação do usuário; RD-259)",
+   "PL-155": "no recorte, de ambigua a correta (o portão mostra MUDOU); no inteiro, de lacuna_acima_do_limite_projeto a correta; deixa de ser artefato (a marca sai na P3, com a aprovação do usuário; RD-259)",
+   "PL-156": "no recorte, de ambigua a correta (o portão mostra MUDOU); no inteiro, de lacuna_acima_do_limite_projeto a correta; deixa de ser artefato (a marca sai na P3, com a aprovação do usuário; RD-259)",
+   "PL-159": "no recorte, de ambigua a correta (o portão mostra MUDOU); no inteiro, de lacuna_acima_do_limite_projeto a correta; deixa de ser artefato (a marca sai na P3, com a aprovação do usuário; RD-259)",
+   "PL-171": "no recorte, de ambigua a correta (o portão mostra MUDOU); no inteiro, de lacuna_acima_do_limite_projeto a correta; deixa de ser artefato (a marca sai na P3, com a aprovação do usuário; RD-259)",
+   "PL-186": "muda só no inteiro, de ambigua a correta; no recorte continua sem_candidato; continua artefato (muda o campo 'inteiro' da marca; RD-259)"
+  },
+  "sem_mudanca_prevista": {
+   "PL-174": "continua (RD-260, from_session)",
+   "PL-187": "continua (RD-260, from_session)",
+   "PL-056": "continua (resto do 5f2)",
+   "PL-059": "continua (resto do 5f2)",
+   "PL-109": "continua (resto do 5f2)"
+  },
+  "healthchecks_e_ray_tracer": "nenhuma mudança de categoria (o Healthchecks tem 5 singletons e nenhuma chamada de método por eles; o ray tracer não tem Python)"
+ }
+}

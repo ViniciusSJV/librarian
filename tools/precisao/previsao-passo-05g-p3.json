@@ -1,0 +1,41 @@
+{
+ "descricao": "Passo 5g, P3 (RD-252 a RD-259, RD-275; a exceção da DEC-34, como na RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base f520fce7… (a da P4 do 5f2), com as marcas de artefato já gravadas na amostra-polar.json (ad22f817…; saem as das PL-152, 155, 156, 159 e 171, muda o campo 'inteiro' da PL-186; 21 marcas). As mesmas 13 da P1 (previsao-passo-05g-p1.json, 367db4c1…), de ambigua a correta, que a P2 mediu (docs/reports/passo-05g/parada-2.md, seção 4); nada no Healthchecks e no ray tracer. Escrita antes da rodada da P3 (21/12/2026) e não mexida depois do resultado. As 5 que deixam de ser artefato não entram no mapa: o portão compara só as chamadas comuns às duas contagens, e elas não estão na amostra da f520fce7… (estão nos artefatos dela). O que fica fora do portão está em 'fora_do_portao', que o portão não lê.",
+ "hc": {},
+ "rt": {},
+ "polar": {
+  "PL-151": "correta",
+  "PL-154": "correta",
+  "PL-157": "correta",
+  "PL-158": "correta",
+  "PL-161": "correta",
+  "PL-164": "correta",
+  "PL-165": "correta",
+  "PL-167": "correta",
+  "PL-168": "correta",
+  "PL-170": "correta",
+  "PL-172": "correta",
+  "PL-173": "correta",
+  "PL-175": "correta"
+ },
+ "fora_do_portao": {
+  "deixam_de_ser_artefato": {
+   "PL-152": "correta no recorte e no inteiro; sem a marca, não está na amostra da f520fce7… (está nos artefatos): o portão não a compara; entra na amostra da linha de base nova como correta",
+   "PL-155": "correta no recorte e no inteiro; sem a marca, não está na amostra da f520fce7… (está nos artefatos): o portão não a compara; entra na amostra da linha de base nova como correta",
+   "PL-156": "correta no recorte e no inteiro; sem a marca, não está na amostra da f520fce7… (está nos artefatos): o portão não a compara; entra na amostra da linha de base nova como correta",
+   "PL-159": "correta no recorte e no inteiro; sem a marca, não está na amostra da f520fce7… (está nos artefatos): o portão não a compara; entra na amostra da linha de base nova como correta",
+   "PL-171": "correta no recorte e no inteiro; sem a marca, não está na amostra da f520fce7… (está nos artefatos): o portão não a compara; entra na amostra da linha de base nova como correta"
+  },
+  "artefato_que_continua": {
+   "PL-186": "continua artefato; a marca já diz recorte sem_candidato, inteiro correta: o portão a mostra como 'igual à marca'"
+  },
+  "sem_mudanca_prevista": {
+   "PL-174": "continua (RD-260, from_session)",
+   "PL-187": "continua (RD-260, from_session)",
+   "PL-056": "continua (resto do 5f2)",
+   "PL-059": "continua (resto do 5f2)",
+   "PL-109": "continua (resto do 5f2)"
+  },
+  "healthchecks_e_ray_tracer": "nenhuma mudança de categoria (o Healthchecks tem 5 singletons e nenhuma chamada de método por eles; o ray tracer não tem Python)",
+  "esperado": "APROVADO; só as 13; 175 comparadas no Polar; 0 link_falso nos três; as 21 marcas 'igual à marca'; a população obj.metodo() do Polar como na P2 (type 512, unique 440, homonym 197, above_candidate_limit 191). A linha de base candidata, no Polar: 180 que contam, correta 64, fora_certa 43, ambigua 13, cheias certas 107."
+ }
+}
