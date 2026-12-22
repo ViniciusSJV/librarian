@@ -2,6 +2,7 @@
 //! over its words (after the project's lexicon), answered from the latest "Medir tudo" and split
 //! into small questions: facts for the light model, changes for the ladder. No LLM decides the
 //! route; every number in the text comes from the measure.
+#![cfg_attr(not(test), expect(dead_code, reason = "kept compiled without a route until the agents phase (RD-23, RD-81): the performance question (ES3; spec-01, line 27). Module-wide: it warns only when no unused item is left here for it to silence, never item by item"))]
 use crate::instrument::KINDS;
 use crate::store::Store;
 use librarian_ingest::{search::{tokens, Lexicon}, Catalog, Result};

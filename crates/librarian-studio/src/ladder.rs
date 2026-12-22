@@ -12,6 +12,7 @@
 //!
 //! Step 1 (RD-23, RD-81): without a route since the ladder left the surface; kept compiled and
 //! unused until the experiments agent. The LACUNA cycle it held moved to `lacuna` (RD-42).
+#![cfg_attr(not(test), expect(dead_code, reason = "kept compiled without a route until the agents phase (RD-23, RD-81): the ladder (ES6; spec-01, line 31) and the change gate (ES6; spec-01, line 33). Module-wide: it warns only when no unused item is left here for it to silence, never item by item"))]
 use serde_json::{json, Value};
 
 /// What a diff removes and adds in one file; a removed line keeps its number in the old file.
@@ -238,6 +239,7 @@ pub fn gain(executions: &[Value]) -> f64 {
     time.unwrap_or(if before > 0. { (before - after) / before * 100. } else { 0. })
 }
 
+#[expect(dead_code, reason = "kept without a caller until the agents phase (RD-23, RD-81): a step of the ladder's loop (ES6; spec-01, line 31); no test calls it either")]
 pub fn step(model: &Value, turn: &str, send: &str, what: &str, detail: Value) -> Value {
     json!({ "profile": model["profile"], "claude_model": model["claude_model"],
         "turn": turn, "send": send, "outcome": what, "detail": detail })

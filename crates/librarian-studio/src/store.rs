@@ -168,6 +168,7 @@ const SUGGESTIONS: &str = "suggestions";
 /// Highest question number handed out in a run, so numbers are never reused.
 const LAST_TURN: &str = "last-turn.txt";
 /// At most this many questions from one path at once (P1b).
+#[cfg(test)]
 const MAX_PATH_QUESTIONS: usize = 40;
 /// Declarations one gathered question may carry; each one is a whole excerpt in the query.
 const MAX_GATHERED: usize = 16;
@@ -216,7 +217,6 @@ pub struct Store {
 pub struct Verified {
     query: PathBuf,
     context: Option<librarian_llm_engine::claims::Context>,
-    criteria_sha256: Option<String>,
     /// Recorded with the send (`send.json`, and the Ollama attempt's `result.json`).
     link: Value,
 }
@@ -230,9 +230,6 @@ impl Verified {
     }
     pub fn into_context(self) -> Option<librarian_llm_engine::claims::Context> {
         self.context
-    }
-    pub fn criteria_sha256(&self) -> Option<&str> {
-        self.criteria_sha256.as_deref()
     }
     pub fn link(&self) -> &Value {
         &self.link
@@ -494,6 +491,7 @@ impl Store {
     /// P1b: one question per declaration the person picked on a "what does it call?" path, each
     /// with that declaration alone as evidence (like `hits: 1`). Nothing is searched; the path
     /// (seed, position, the choices among homonyms) is recorded with each question.
+    #[cfg(test)]
     pub fn ask_path(&self, key: &str, run: &str, question: &str, nodes: &[String], seed: &str, chosen: &Value) -> Result<Value> {
         refuse_notes(chosen)?;
         if nodes.is_empty() || nodes.len() > MAX_PATH_QUESTIONS {
@@ -1158,7 +1156,7 @@ impl Store {
         if let Some((sha256, _, _)) = evidence {
             link["evidence_sha256"] = json!(sha256);
         }
-        Ok(Verified { query, context, criteria_sha256, link })
+        Ok(Verified { query, context, link })
     }
 
     /// H1 and H2 of a new question's package, by the Evidence Builder: the Studio reads the files of

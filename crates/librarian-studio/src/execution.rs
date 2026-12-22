@@ -8,6 +8,7 @@
 //! Layout: projects/<key>/commands.jsonl (approvals), <copies>/<key>/<run>/ (the copy, outside
 //! the Librarian: see `copies`),
 //! runs/<run>/executions/<NN-name>/{execution.json, stdout-N.txt, stderr-N.txt}.
+#![cfg_attr(not(test), expect(dead_code, reason = "kept compiled without a route until the agents phase (RD-23, RD-81): the Ruler (ES6; spec-01, line 34) and Measure all (ES3; spec-01, line 26). Module-wide: it warns only when no unused item is left here for it to silence, never item by item"))]
 use crate::store::{display, stamp, Store, PROFILE};
 use librarian_ingest::{hash, Catalog, Result};
 use serde::{Deserialize, Serialize};

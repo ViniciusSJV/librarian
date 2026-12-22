@@ -3,6 +3,7 @@
 //! function body of the edition, in a copy. The statement goes right after the opening brace,
 //! on the same line, so no line of the file moves and each count's `at=` is the line where the
 //! function's body opens. Nobody has to know beforehand where the time goes.
+#![cfg_attr(not(test), expect(dead_code, reason = "kept compiled without a route until the agents phase (RD-23, RD-81): Measure all (ES3; spec-01, line 26). Module-wide: it warns only when no unused item is left here for it to silence, never item by item"))]
 use librarian_ingest::{Catalog, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};

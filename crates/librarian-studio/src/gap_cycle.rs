@@ -4,10 +4,12 @@
 //! use it and the ladder left the surface (RD-23). The value recorded for these additions
 //! (`gap_cycle::resolve`, `librarian-ingest/src/evidence.rs`) is renamed in step 2, not here.
 /// The names a GAP asks for and the declarations they point to are the Evidence Builder's.
+#[cfg(test)]
 pub use librarian_evidence::gap_cycle::{gap_names, resolve_gap_names};
 use serde_json::Value;
 
 /// A gathered question holds at most 16 declarations: what a GAP can still add to it.
+#[cfg(test)]
 pub fn gap_room(gathered: usize) -> usize {
     16usize.saturating_sub(gathered).min(10)
 }
