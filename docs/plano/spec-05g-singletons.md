@@ -1,6 +1,6 @@
 # Spec do passo 5g: os singletons de serviço
 
-**Estado:** validada pelo usuário em 21/12/2026 (documentação do 5g, Parada 2; RD-252 a RD-261). **Passo fechado em 22/12/2026**, com o CI a conferir depois do push (RD-120): P1, P2 e P3 num commit só; relatórios em `docs/reports/passo-05g/` ([parada-1.md](../reports/passo-05g/parada-1.md), [parada-2.md](../reports/passo-05g/parada-2.md), [parada-3.md](../reports/passo-05g/parada-3.md)); o que o passo decidiu: RD-262 a RD-279.
+**Estado:** validada pelo usuário em 21/12/2026 (documentação do 5g, Parada 2; RD-252 a RD-261). **Passo fechado em 22/12/2026**, no commit `8f04fd1`, com o CI verde em Ubuntu e Windows (run 128; RD-120): P1, P2 e P3 num commit só; relatórios em `docs/reports/passo-05g/` ([parada-1.md](../reports/passo-05g/parada-1.md), [parada-2.md](../reports/passo-05g/parada-2.md), [parada-3.md](../reports/passo-05g/parada-3.md)); o que o passo decidiu: RD-262 a RD-279.
 
 **Lê junto:**
 - `CLAUDE.md` e [00-estado.md](00-estado.md);

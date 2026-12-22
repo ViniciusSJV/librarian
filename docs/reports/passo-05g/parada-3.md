@@ -1,6 +1,6 @@
 # Passo 5g, Parada 3: o fechamento
 
-**Data:** 21 e 22/12/2026. **Estado:** a Parada 3a foi validada pelo usuário em 22/12/2026 ("pode gravar", com as decisões 277 e 278). A 3b está para validação, antes do commit (a linha de base gravada pela RD-279; o portão sem previsão; as baterias; a documentação).
+**Data:** 21 e 22/12/2026. **Estado:** a Parada 3a foi validada pelo usuário em 22/12/2026 ("pode gravar", com as decisões 277 e 278). A 3b foi validada em 22/12/2026, e o passo fechou no commit `8f04fd1`, com o CI verde em Ubuntu e Windows (run 128, id `50978242363`; seção 21). A limpeza da RD-276 na seção 22.
 
 **Escopo da 3a:** a correção do nome relativo no `module_not_read` (RD-272), as 21 marcas na `amostra-polar.json` (RD-275), a previsão da P3 e o portão. Sem `--gravar-base`, sem commit, sem push; nada instalado nem baixado; compilei com `--locked --offline`. As saídas novas estão em `C:\Users\beatl\librarian-gabaritos\passo-05g\p3\` (com `LEIAME.txt` e `hashes.txt`).
 
@@ -565,3 +565,24 @@ A linha do 5g diz "planned" (`README.md:167`) e "planejado" (`README.pt-BR.md:17
 8. **A pergunta 4** (os READMEs) e **a lista e a mensagem do commit** (seção 18.3).
 
 Depois do "validado": o commit; o push só quando você pedir; o CI em Ubuntu e Windows (RD-120), com o run neste relatório; com o CI verde, a lista das pastas da RD-276 com o tamanho, e apago só com a sua confirmação.
+
+## 21. O commit, o push e o CI (22/12/2026) [verificado]
+
+- **A validação:** o usuário escreveu "validado" em 22/12/2026, com a pergunta 4 em (a) (a linha do 5g dos READMEs da raiz com "done" e "feito", só essa palavra) e o `tools/precisao/README.md:143` no commit.
+- **O commit:** `8f04fd1e292abf2c4b87a5a4ed817ec7089e6221`, "ingest: passo 5g, os singletons de servico", com a mensagem da seção 18.3, sem coautoria. **24 arquivos** (3.275 linhas novas, 171 tiradas): os 22 da seção 18.3 e os dois READMEs. O pedido dizia 25; a conta errada era minha (a seção 18.3 dizia 23, e a lista tinha 22); nenhum arquivo ficou de fora, e o `git status` ficou limpo. O "(23)" da seção 18.3 foi corrigido antes do commit, a única mudança depois do "validado".
+- **As fontes depois do commit:** `5b7ce18d…`, 250 arquivos, as mesmas.
+- **O push:** `c9cc009..8f04fd1  main -> main`, a pedido do usuário.
+- **O CI** (RD-120), pela API pública: o run **128**, id **`50978242363`**, do commit `8f04fd1`, `completed`/`success`:
+
+  | Job | Estado | Início (UTC) | Fim (UTC) |
+  |---|---|---|---|
+  | `test (ubuntu-latest)` | `completed`/`success` | 2026-12-22 05:09:02 | 05:10:25 |
+  | `test (windows-latest)` | `completed`/`success` | 2026-12-22 05:08:50 | 05:12:38 |
+
+  **O passo 5g está fechado.**
+
+## 22. A limpeza da RD-276 (22/12/2026) [verificado]
+
+- **Com o CI verde e a confirmação do usuário,** saíram de `C:\Users\beatl\librarian-gabaritos\passo-05g\p2\`: `wt-target\` (380 MB), `medidor-tempo\` (353 MB) e `studio-recorte\` (861 MB), cerca de 1,6 GB. Conferido depois: as três não existem mais.
+- **A `p2\` ficou com 592 MB:** `medidor\` (367 MB), `med\` (204 MB), `cmp\` (6,8 MB), `api\` (5,5 MB), `cheias\` (3,2 MB), `guarda\` (3,0 MB), `controle\` (1,4 MB), e, com menos de 1 MB cada, `copia-da-arvore\`, `portao\`, `patches\`, `transicao\`, `scripts\`, `risco\`, `tempo\`, `segunda\`, `religa\`, `runs-recorte.json`, `hashes.txt` e `LEIAME.txt` (com uma nota da limpeza ao fim; as linhas de antes ainda citam as três pastas).
+- **A `p3\` (445 MB) não mudou:** a P3 tem cópias próprias das duas edições que mediu (`p3\edicoes\`).
