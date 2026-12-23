@@ -111,6 +111,9 @@ pub struct CallFacts {
     /// literal): the base as written (`a`, `a.b`), the attribute, and where the write starts. The rule
     /// reads, from the production files, the ones whose base is a module of the project.
     pub attribute_writes: Vec<(String, String, usize)>,
+    /// Step 5h (RD-282, RD-288; Python): the `def`s with the `overload` decorator of `typing` or
+    /// `typing_extensions`, by where each ends and its name: signatures for the type checker, none runs.
+    pub overloads: BTreeSet<(usize, String)>,
     /// Step 5g (RD-257): the file was not read (not UTF-8, a syntax error, or a construction the reader
     /// refuses): it holds no declaration, whatever it says.
     pub unread: bool,
@@ -332,6 +335,8 @@ impl NameScope {
 pub struct Binding {
     /// Where the binding statement starts.
     pub at: usize,
+    /// Step 5h: the line of `at`.
+    pub line: usize,
     /// For a `def` or a `class`: where its declaration ends (the graph's `end_byte`).
     pub end: usize,
     pub kind: Bound,
@@ -499,6 +504,20 @@ enum Search<'g> {
     Undecided,
     /// Every class is the project's, and none declares it.
     Nobody,
+    /// Step 5h (RD-283, RD-284): the first class that has the name declares it only by what does not run:
+    /// `@overload` signatures without a body, or a declaration under `TYPE_CHECKING` whose name the class body
+    /// binds to something else when it runs; or, past a declaration under `TYPE_CHECKING`, the search does not
+    /// decide or finds nobody. No ancestor's method answers.
+    LeftOut(Vec<&'g str>),
+}
+
+/// Step 5h (RD-233, items 1 and 3): why a declaration never runs and is no candidate of a call.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LeftOut {
+    /// Written under `if TYPE_CHECKING:`, itself or what contains it: for the type checker only.
+    TypeChecking,
+    /// An `@overload` signature of `typing`.
+    Overload,
 }
 
 /// Step 2.4b: the static class of a Python receiver.
@@ -522,6 +541,8 @@ enum Chain<'g> {
     Only(BTreeSet<&'g str>),
     /// None may.
     Nobody,
+    /// Step 5h: only declarations that do not run have the name (`Search::LeftOut`): a gap, no candidate.
+    LeftOut(Vec<&'g str>),
     /// It says nothing.
     Unknown,
 }
@@ -588,6 +609,8 @@ pub struct Resolver<'g> {
     /// Step 5g (RD-253): the module names a production file of the project writes from outside its module
     /// (`mod.name = …`), as (the module's file, the name), with the name each re-export of it comes from.
     rebound: std::cell::OnceCell<BTreeSet<(String, String)>>,
+    /// Step 5h: the declarations asked so far whether they are left out, and why.
+    left_out_cache: RefCell<BTreeMap<&'g str, Option<LeftOut>>>,
     /// Step 2.4a: each declaration's span in its file.
     declared_span: BTreeMap<&'g str, (usize, usize)>,
     /// Step 2.4a (Rust): the declaration with a span of a file.
@@ -612,6 +635,8 @@ enum Scoped<'g> {
     /// builtin or the prelude (`scope`). The call has no candidate; with a same-named one, it goes
     /// out of the project.
     Outside(librarian_core::catalog::Basis),
+    /// Step 5h (RD-284): only `@overload` signatures: none runs. The call has no candidate.
+    Signatures(Vec<&'g str>),
     /// The scope does not tell (a star import, a glob from outside the crate, conditional bindings
     /// that disagree, `TYPE_CHECKING`, a module called): the rule decides as before.
     Undecided,
@@ -670,6 +695,7 @@ impl<'g> Resolver<'g> {
             hierarchy: std::cell::OnceCell::new(),
             attribute_names: std::cell::OnceCell::new(),
             rebound: std::cell::OnceCell::new(),
+            left_out_cache: RefCell::new(BTreeMap::new()),
             declared_span: BTreeMap::new(),
             declared_by_span: BTreeMap::new(),
             declared_end: BTreeMap::new(),
@@ -765,6 +791,64 @@ impl<'g> Resolver<'g> {
         self.candidates.get(occurrence).map_or(&[], Vec::as_slice)
     }
 
+    /// Step 5h (RD-282): the candidate edges to the declarations that may run, the ones the rule reads. The
+    /// graph keeps the others.
+    fn running(&self, occurrence: &str) -> Vec<&'g Edge> {
+        self.candidates(occurrence).iter().copied().filter(|e| self.left_out(&e.to).is_none()).collect()
+    }
+
+    /// Step 5h (RD-283, RD-284, RD-288): whether a Python declaration never runs, and why, by its file's facts.
+    pub fn left_out(&self, id: &str) -> Option<LeftOut> {
+        let (id, node) = self.graph.nodes.get_key_value(id)?;
+        if node.language != "python" || !matches!(node.kind.as_str(), "function" | "method" | "class") {
+            return None;
+        }
+        if let Some(hit) = self.left_out_cache.borrow().get(id.as_str()) {
+            return *hit;
+        }
+        let why = self.declared_in.get(id.as_str()).zip(self.declared_span.get(id.as_str())).and_then(|(path, (_, end))| {
+            let facts = self.file_facts(path)?;
+            let name = node.label.rsplit('.').next().unwrap_or_default();
+            if Self::bindings_of(&facts, *end, name).is_some_and(|(_, b)| b.type_checking) {
+                Some(LeftOut::TypeChecking)
+            } else {
+                facts.overloads.contains(&(*end, name.to_owned())).then_some(LeftOut::Overload)
+            }
+        });
+        self.left_out_cache.borrow_mut().insert(id, why);
+        why
+    }
+
+    /// Step 5h: the binding a `def` or a `class` makes, by where it ends, with every binding of its name in
+    /// the same scope.
+    fn bindings_of<'f>(facts: &'f CallFacts, end: usize, name: &str) -> Option<(&'f [Binding], &'f Binding)> {
+        facts.scopes.iter().filter_map(|s| s.bindings.get(name)).find_map(|all| all.iter().find(|b| b.end == end && b.kind == Bound::Def).map(|b| (all.as_slice(), b)))
+    }
+
+    /// Step 5h (RD-283): where the name of a declaration under `TYPE_CHECKING` is bound when the code runs, in
+    /// the same scope (`C = …` in the `else`), as (path, line): a value the rule does not read.
+    pub fn runtime_bindings(&self, id: &str) -> Vec<(&'g str, usize)> {
+        let (Some(path), Some((_, end))) = (self.declared_in.get(id).copied(), self.declared_span.get(id)) else { return vec![] };
+        let Some(facts) = self.file_facts(path) else { return vec![] };
+        let name = self.label(id).rsplit('.').next().unwrap_or_default();
+        Self::bindings_of(&facts, *end, name).into_iter().flat_map(|(all, _)| all).filter(|b| !b.type_checking).map(|b| (path, b.line)).collect()
+    }
+
+    /// Step 5h (RD-283, RD-284): for a call the rule gives no candidate (`NoCandidate`), the declarations that
+    /// left because they never run, for the detail of its gap: what the scope or the receiver's chain stopped
+    /// at, or the candidates by name the call's form reaches. Empty when the gap has another cause.
+    pub fn left_out_of(&self, caller: &str, occurrence: &str) -> Vec<&'g str> {
+        let form = self.form(caller, occurrence);
+        if let Chain::LeftOut(found) = self.chain(caller, occurrence, matches!(form, Form::Module(_))) {
+            return found;
+        }
+        match self.scoped(caller, occurrence) {
+            Scoped::Signatures(found) => found,
+            Scoped::Undecided => self.candidates(occurrence).iter().map(|e| e.to.as_str()).filter(|t| self.left_out(t).is_some() && self.form_reaches(&form, t)).collect(),
+            _ => vec![],
+        }
+    }
+
     /// The candidate edges the call's form reaches (step 2.2) and, since the step 2.4b, the receiver's
     /// chain of bases allows: the ones the rule decides among.
     pub fn admitted(&self, caller: &str, occurrence: &str) -> Vec<&'g Edge> {
@@ -776,7 +860,7 @@ impl<'g> Resolver<'g> {
     fn in_chain(&self, edges: Vec<&'g Edge>, chain: &Chain<'g>) -> Vec<&'g Edge> {
         match chain {
             Chain::Only(left) => edges.into_iter().filter(|e| self.kind(&e.to) != "method" || left.contains(e.to.as_str())).collect(),
-            Chain::Nobody => edges.into_iter().filter(|e| self.kind(&e.to) != "method").collect(),
+            Chain::Nobody | Chain::LeftOut(_) => edges.into_iter().filter(|e| self.kind(&e.to) != "method").collect(),
             _ => edges,
         }
     }
@@ -868,7 +952,7 @@ impl<'g> Resolver<'g> {
             }
         }
         let Some((written, span)) = self.receiver_type_node(occurrence) else { return self.path_types(occurrence) };
-        let mut names: BTreeSet<String> = self.candidates(written).iter().map(|t| last_segment(self.label(&t.to))).collect();
+        let mut names: BTreeSet<String> = self.running(written).iter().map(|t| last_segment(self.label(&t.to))).collect();
         // Step 5d (RD-191): the declarations the graph matched by the written name count only as the scope
         // lets them.
         if !names.is_empty() && !self.written_by_scope(caller, occurrence, span) {
@@ -1143,12 +1227,10 @@ impl<'g> Resolver<'g> {
     /// target cannot change it (`BenefitServiceProtocol(Protocol)`, `polar/benefit/strategies/base/service.py:74`).
     fn known_ancestor(&self, types: &[String], class: &str) -> bool {
         types.iter().any(|t| {
-            self.classes_by_name.get(t.as_str()).is_some_and(|found| {
-                found.iter().any(|k| {
-                    self.mro(k).is_some_and(|mro| {
-                        !mro.iter().any(|b| matches!(b, Base::Unknown))
-                            && mro.iter().take_while(|b| matches!(b, Base::Class(_))).any(|b| matches!(b, Base::Class(c) if *c == class))
-                    })
+            self.classes_named(t).iter().any(|k| {
+                self.mro(k).is_some_and(|mro| {
+                    !mro.iter().any(|b| matches!(b, Base::Unknown))
+                        && mro.iter().take_while(|b| matches!(b, Base::Class(_))).any(|b| matches!(b, Base::Class(c) if *c == class))
                 })
             })
         })
@@ -1183,7 +1265,7 @@ impl<'g> Resolver<'g> {
             }
         }
         let Some((written, span)) = self.receiver_type_node(occurrence) else { return false };
-        if !self.candidates(written).is_empty() {
+        if !self.running(written).is_empty() {
             return false;
         }
         let Some(path) = self.call_evidence.get(occurrence).map(|e| e.path.as_str()) else { return false };
@@ -1285,15 +1367,14 @@ impl<'g> Resolver<'g> {
     /// Step 2.3a: the class the receiver's written type (its receiver_type) means.
     fn written_class(&self, caller: &str, occurrence: &str) -> Option<&'g str> {
         let (written, span) = self.receiver_type_node(occurrence)?;
-        let mut classes: Vec<&'g str> = self.candidates(written).iter().map(|e| e.to.as_str()).filter(|t| self.kind(t) == "class").collect();
+        let mut classes: Vec<&'g str> = self.running(written).iter().map(|e| e.to.as_str()).filter(|t| self.kind(t) == "class").collect();
         // Above the limit the graph kept only the count: the classes of the written name (17
         // `Command` in the Healthchecks), as the receiver rule does above the limit.
         if classes.is_empty() && self.graph.nodes[written].ambiguous_candidates.is_some() {
             let path = self.call_evidence.get(occurrence)?.path.as_str();
             let facts = self.file_facts(path)?;
             let (text, _) = facts.receiver_types.get(&span)?;
-            let name = text.rsplit('.').next().unwrap_or_default();
-            classes = self.classes_by_name.get(name).cloned().unwrap_or_default();
+            classes = self.classes_named(text);
         }
         if classes.is_empty() {
             // Step 2.4a (N8): a name no class has may be an alias of one.
@@ -1352,9 +1433,10 @@ impl<'g> Resolver<'g> {
         }
     }
 
-    /// Step 2.3c: the classes of the project with a written name's last segment.
+    /// Step 2.3c: the classes of the project with a written name's last segment. Step 5h: that may run.
     fn classes_named(&self, text: &str) -> Vec<&'g str> {
-        self.classes_by_name.get(text.rsplit('.').next().unwrap_or_default()).cloned().unwrap_or_default()
+        let named = self.classes_by_name.get(text.rsplit('.').next().unwrap_or_default());
+        named.into_iter().flatten().copied().filter(|c| self.left_out(c).is_none()).collect()
     }
 
     /// Step 2.3c (DEC-41): the type a method call's receiver takes from the written return of the
@@ -1554,15 +1636,16 @@ impl<'g> Resolver<'g> {
         if self.kind(target) != "class" {
             return None;
         }
-        let own = self.methods_by_name.get("__init__")?.iter().copied().find(|m| self.container(m) == Some(target));
-        if own.is_some() || self.graph.nodes[target].language != "python" {
+        // Step 5h: not an `@overload` signature; and only signatures run nothing, nor an ancestor's.
+        let own = self.methods_by_name.get("__init__")?.iter().copied().find(|m| self.container(m) == Some(target) && self.left_out(m).is_none());
+        if own.is_some() || self.graph.nodes[target].language != "python" || !self.stopped_at(target, "__init__").is_empty() {
             return own;
         }
         // Step 2.4b (DEC-43): the inherited one, by the same search; not when a class decorator, a
         // `metaclass` or a `__new__` may change what the construction runs.
         let target = self.graph.nodes.get_key_value(target)?.0.as_str();
         let Search::Found(found, at) = self.search(target, "__init__", true) else { return None };
-        let changed = |c: &str| self.class_facts(c).dynamic || self.methods_by_name.get("__new__").is_some_and(|ms| ms.iter().any(|m| self.container(m) == Some(c)));
+        let changed = |c: &str| self.class_facts(c).dynamic || self.declares_at_runtime(c, "__new__");
         for base in self.mro(target)? {
             match base {
                 Base::Class(c) if changed(c) => return None,
@@ -1665,7 +1748,7 @@ impl<'g> Resolver<'g> {
     /// The candidates the call's form admits, and whether the receiver is a module of the project.
     fn admit(&self, caller: &str, occurrence: &str) -> (Vec<&'g Edge>, bool, bool) {
         let form = self.form(caller, occurrence);
-        let edges = self.candidates(occurrence).iter().copied().filter(|e| self.form_reaches(&form, &e.to)).collect();
+        let edges = self.running(occurrence).into_iter().filter(|e| self.form_reaches(&form, &e.to)).collect();
         (edges, matches!(form, Form::Module(_)), matches!(form, Form::Outside))
     }
 
@@ -1703,8 +1786,9 @@ impl<'g> Resolver<'g> {
     /// with its name: what its form reaches (2.2) and its receiver's written type does not rule out (2.2).
     /// It only says "may": the type test rules out neither by a primitive (`f64::from`) nor by a type
     /// that implements the same trait.
+    /// Step 5h: a declaration that never runs is not one.
     pub fn may_reach(&self, caller: &str, occurrence: &str, target: &str) -> bool {
-        self.form_reaches(&self.form(caller, occurrence), target) && !self.type_rules_out(caller, occurrence, target)
+        self.form_reaches(&self.form(caller, occurrence), target) && self.left_out(target).is_none() && !self.type_rules_out(caller, occurrence, target)
     }
 
     /// Step 2.4b: the class of the method, or of a field of it, that writes a call.
@@ -1849,7 +1933,7 @@ impl<'g> Resolver<'g> {
             return None;
         }
         let (_, method) = call_parts(text)?;
-        matches!(self.search(class, &method, false), Search::Found(..)).then_some(class)
+        matches!(self.search(class, &method, false), Search::Found(..) | Search::LeftOut(_)).then_some(class)
     }
 
     /// Step 5g: the one binding of `name` in the innermost scope that binds it at `at` (as `python_name` walks
@@ -2037,7 +2121,7 @@ impl<'g> Resolver<'g> {
     /// Step 2.4c (DEC-44): a `__new__`, a class decorator or a keyword (`metaclass`) of the class or of
     /// a project base: the call may build something else, such as a subclass.
     fn construction_changed(&self, class: &'g str) -> bool {
-        let changed = |c: &'g str| self.class_facts(c).dynamic || !self.own_methods(c, "__new__").is_empty();
+        let changed = |c: &'g str| self.class_facts(c).dynamic || self.declares_at_runtime(c, "__new__");
         match self.mro(class) {
             Some(mro) => mro.iter().any(|b| matches!(b, Base::Class(c) if changed(c))),
             None => changed(class),
@@ -2134,8 +2218,36 @@ impl<'g> Resolver<'g> {
     }
 
     /// Step 2.4b: the methods of a name that a class itself declares.
+    /// Step 5h: the ones that may run (the implementation, not its `@overload` signatures).
     fn own_methods(&self, class: &str, name: &str) -> Vec<&'g str> {
-        self.methods_by_name.get(name).map_or(&[][..], Vec::as_slice).iter().copied().filter(|m| self.kind(m) == "method" && self.container(m) == Some(class)).collect()
+        self.written_methods(class, name).filter(|m| self.left_out(m).is_none()).collect()
+    }
+
+    /// Step 5h: every method of a name written in a class, run or not.
+    fn written_methods<'a>(&'a self, class: &'a str, name: &str) -> impl Iterator<Item = &'g str> + 'a {
+        self.methods_by_name.get(name).map_or(&[][..], Vec::as_slice).iter().copied().filter(move |m| self.kind(m) == "method" && self.container(m) == Some(class))
+    }
+
+    /// Step 5h (RD-283, RD-284): in a class without a method of the name that runs, the declarations left out
+    /// that still stop the search there: `@overload` signatures (the name is bound to a function that raises),
+    /// or a declaration under `TYPE_CHECKING` whose name the class body binds to something else when it runs.
+    /// One under `TYPE_CHECKING` alone stops nothing: the ancestor's method runs.
+    fn stopped_at(&self, class: &str, name: &str) -> Vec<&'g str> {
+        let written: Vec<&'g str> = self.written_methods(class, name).collect();
+        let stops = |m: &&'g str| match self.left_out(m) {
+            Some(LeftOut::Overload) => true,
+            Some(LeftOut::TypeChecking) => !self.runtime_bindings(m).is_empty(),
+            None => false,
+        };
+        if written.iter().any(|m| self.left_out(m).is_none()) || !written.iter().any(stops) {
+            return vec![];
+        }
+        written
+    }
+
+    /// Step 5h: the class binds the name to a method of its own when the code runs, a body or a signature.
+    fn declares_at_runtime(&self, class: &str, name: &str) -> bool {
+        self.written_methods(class, name).any(|m| self.left_out(m) != Some(LeftOut::TypeChecking))
     }
 
     /// Step 2.4b (DEC-43): a name along a class's linearization (after the class itself, for `super()`
@@ -2146,36 +2258,57 @@ impl<'g> Resolver<'g> {
             if !own.is_empty() {
                 return Search::Found(own, class);
             }
+            let stopped = self.stopped_at(class, name);
+            if !stopped.is_empty() {
+                return Search::LeftOut(stopped);
+            }
         }
-        let Some(mro) = self.mro(class) else { return Search::Undecided };
+        // Step 5h: the declarations under `TYPE_CHECKING` passed on the way. With one, what the search does not
+        // decide is a gap: no other rule gives an ancestor's method to a class that says it has its own.
+        let mut passed: Vec<&'g str> = vec![];
+        let or_left_out = |passed: Vec<&'g str>, found: Search<'g>| if passed.is_empty() { found } else { Search::LeftOut(passed) };
+        let Some(mro) = self.mro(class) else {
+            if !after && !self.class_facts(class).protocol {
+                passed.extend(self.written_methods(class, name));
+            }
+            return or_left_out(passed, Search::Undecided);
+        };
         for base in mro.iter().skip(usize::from(after)) {
             let c = match base {
                 Base::Class(c) => *c,
                 Base::Outside(_) => return Search::Outside,
-                Base::Unknown => return Search::Undecided,
+                Base::Unknown => return or_left_out(passed, Search::Undecided),
             };
             let facts = self.class_facts(c);
             if facts.protocol {
-                return Search::Undecided;
+                return or_left_out(passed, Search::Undecided);
             }
             let found = self.own_methods(c, name);
             if !found.is_empty() {
                 // A subclass's or a base's method may have written an attribute of that name.
                 let stored = !after && mro.iter().any(|b| matches!(b, Base::Class(k) if self.class_facts(k).stored.contains(name)));
-                return if stored || !self.ahead_of_unknown(class, c, &mro) { Search::Undecided } else { Search::Found(found, c) };
+                return if stored || !self.ahead_of_unknown(class, c, &mro) { or_left_out(passed, Search::Undecided) } else { Search::Found(found, c) };
             }
-            if facts.names.contains(name) || facts.stored.contains(name) || facts.getattr {
-                return Search::Undecided;
+            let stopped = self.stopped_at(c, name);
+            if !stopped.is_empty() {
+                return Search::LeftOut(stopped);
             }
+            // Under `TYPE_CHECKING` alone, the name the class body writes is not bound when the code runs.
+            let checked: Vec<&'g str> = self.written_methods(c, name).collect();
+            if (checked.is_empty() && facts.names.contains(name)) || facts.stored.contains(name) || facts.getattr {
+                passed.extend(checked);
+                return or_left_out(passed, Search::Undecided);
+            }
+            passed.extend(checked);
         }
-        Search::Nobody
+        or_left_out(passed, Search::Nobody)
     }
 
     /// Step 2.4b: the linearization of every Python class of the project, and the subclasses of each.
     fn hierarchy(&self) -> &Hierarchy<'g> {
         self.hierarchy.get_or_init(|| {
             let mut h = Hierarchy::default();
-            for class in self.classes_by_name.values().flatten().copied().filter(|c| self.graph.nodes[*c].language == "python") {
+            for class in self.classes_by_name.values().flatten().copied().filter(|c| self.graph.nodes[*c].language == "python" && self.left_out(c).is_none()) {
                 let mro = self.mro(class);
                 for base in mro.iter().flatten().skip(1) {
                     if let Base::Class(b) = base {
@@ -2259,6 +2392,11 @@ impl<'g> Resolver<'g> {
                 }
                 Chain::Methods(found)
             }
+            // Step 5h: nothing here runs; a subclass of the project may have a body (an abstract `@overload`).
+            Search::LeftOut(stopped) => match (!receiver.parent && !receiver.exact).then(|| self.dispatch(class, &name, &[])).flatten() {
+                Some(bodies) if !bodies.is_empty() => Chain::Overrides(bodies),
+                _ => Chain::LeftOut(stopped),
+            },
             _ => self.left_by_chain(&receiver, occurrence, &name),
         }
     }
@@ -2315,6 +2453,11 @@ impl<'g> Resolver<'g> {
                     bodies.extend(methods.into_iter().filter(|m| !found.contains(m) && !self.abstract_method(m, name)));
                     break;
                 }
+                // Step 5h: a subclass with only what does not run: the method found is not what it runs.
+                if !self.stopped_at(c, name).is_empty() {
+                    hidden = true;
+                    break;
+                }
                 if self.class_facts(c).names.contains(name) {
                     hidden = true;
                     break;
@@ -2354,7 +2497,7 @@ impl<'g> Resolver<'g> {
                 return true;
             }
             let facts = self.class_facts(c);
-            if !self.own_methods(c, name).is_empty() || facts.names.contains(name) || facts.getattr {
+            if self.declares_at_runtime(c, name) || facts.names.contains(name) || facts.getattr {
                 return false;
             }
         }
@@ -2367,9 +2510,10 @@ impl<'g> Resolver<'g> {
         let declared = self.methods_by_name.get(name).map_or(&[][..], Vec::as_slice);
         let written: Vec<&'g str> = match self.graph.nodes[occurrence].ambiguous_candidates {
             Some(_) => declared.iter().copied().filter(|m| self.graph.nodes[*m].language == "python").collect(),
-            None => self.candidates(occurrence).iter().map(|e| e.to.as_str()).filter(|t| self.kind(t) == "method").collect(),
+            None => self.running(occurrence).iter().map(|e| e.to.as_str()).filter(|t| self.kind(t) == "method").collect(),
         };
-        if written.is_empty() {
+        // Step 5h: the ones that never run are no candidate; asked last, for it reads their files.
+        if !written.iter().any(|m| self.left_out(m).is_none()) {
             return Chain::Unknown;
         }
         let left: BTreeSet<&'g str> = match self.chain_classes(receiver, name) {
@@ -2377,6 +2521,7 @@ impl<'g> Resolver<'g> {
             None if !receiver.parent && !receiver.named && self.baseless(receiver.class) => written.into_iter().filter(|m| self.subclass_reaches(receiver.class, m)).collect(),
             None => return Chain::Unknown,
         };
+        let left: BTreeSet<&'g str> = left.into_iter().filter(|m| self.left_out(m).is_none()).collect();
         if left.is_empty() {
             return Chain::Nobody;
         }
@@ -2456,6 +2601,18 @@ impl<'g> Resolver<'g> {
     /// Step 2.4a: what the live bindings of a name say. `own`: they are the caller's own scope's
     /// (a variable there is a variable; one reached through an import may hold anything).
     fn python_bindings(&self, path: &str, name: &str, live: &[&Binding], own: bool, depth: usize) -> Scoped<'g> {
+        // Step 5h (RD-233, item 3): the `@overload` signatures leave; with nothing else, none runs (RD-284).
+        let (signatures, live): (Vec<&Binding>, Vec<&Binding>) = match self.file_facts(path) {
+            Some(facts) if !facts.overloads.is_empty() => live.iter().partition(|b| b.kind == Bound::Def && facts.overloads.contains(&(b.end, name.to_owned()))),
+            _ => (vec![], live.to_vec()),
+        };
+        if live.is_empty() && !signatures.is_empty() {
+            let found = signatures.iter().filter_map(|b| match self.python_bound(path, name, b, own, depth) {
+                Scoped::Target(t, _) => Some(t),
+                _ => None,
+            });
+            return Scoped::Signatures(found.collect());
+        }
         let outcomes: Vec<Scoped<'g>> = live.iter().map(|b| self.python_bound(path, name, b, own, depth)).collect();
         if live.iter().any(|b| b.conditional) && outcomes.iter().any(|o| *o != outcomes[0]) {
             return Scoped::Undecided;
@@ -2812,7 +2969,8 @@ impl<'g> Resolver<'g> {
     /// The rule. `caller` is the symbol whose body writes the call; `chosen`, the candidate the
     /// person picked for this occurrence, if any.
     pub fn resolve(&self, caller: &str, occurrence: &str, chosen: Option<&str>) -> Resolution<'g> {
-        let all = self.candidates(occurrence);
+        // Step 5h (RD-282): without the declarations that never run.
+        let all = self.running(occurrence);
         let (edges, module, outside) = self.admit(caller, occurrence);
         // Step 2.4b (DEC-43): the receiver's static class, by its chain of bases.
         let chain = self.chain(caller, occurrence, module);
@@ -2821,6 +2979,10 @@ impl<'g> Resolver<'g> {
                 Some(picked) => Resolution::Linked(How::Chosen, vec![picked]),
                 None => Resolution::Overrides(overrides.clone()),
             };
+        }
+        // Step 5h (RD-283, RD-284): only declarations that never run: no candidate, above the limit too.
+        if matches!(chain, Chain::LeftOut(_)) {
+            return Resolution::NoCandidate;
         }
         let edges = self.in_chain(edges, &chain);
         if matches!(chain, Chain::Nobody) && edges.is_empty() && (!all.is_empty() || self.graph.nodes[occurrence].ambiguous_candidates.is_some()) {
@@ -2838,7 +3000,7 @@ impl<'g> Resolver<'g> {
         // variable of the caller stays a gap. Step 5d (RD-188): with or without a same-named candidate.
     // Step 5d (RD-197): a name no scope binds that is no builtin nor of the prelude stays a gap too.
         match self.scoped(caller, occurrence) {
-            Scoped::Nothing => return Resolution::NoCandidate,
+            Scoped::Nothing | Scoped::Signatures(_) => return Resolution::NoCandidate,
             Scoped::Outside(basis) => return Resolution::RuledOut(basis),
             Scoped::Target(to, how) => return Resolution::Linked(how, vec![to]),
             Scoped::Undecided => {}
@@ -2891,7 +3053,7 @@ impl<'g> Resolver<'g> {
         // Above the limit there is no candidate edge: `self.m()` by the declarations of the
         // caller's container (step 2.2; until 2.1 it fell to `type`).
         if own && all.is_empty() && self.graph.nodes[occurrence].ambiguous_candidates.is_some() {
-            let same: Vec<&'g str> = methods.iter().copied().filter(|m| self.container(m) == self.container(caller) && self.kind(m) != "trait_method").collect();
+            let same: Vec<&'g str> = methods.iter().copied().filter(|m| self.container(m) == self.container(caller) && self.kind(m) != "trait_method" && self.left_out(m).is_none()).collect();
             if same.len() == 1 {
                 return Resolution::Linked(How::Receiver, same);
             }

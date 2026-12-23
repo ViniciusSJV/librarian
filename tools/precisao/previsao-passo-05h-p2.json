@@ -1,0 +1,18 @@
+{
+ "descricao": "Passo 5h, P2 (RD-282 a RD-284, RD-288, RD-289; a exceção da DEC-34, como na RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base 4726e3e3… (a da P3 do 5g), com as 21 marcas de artefato de hoje. As três CountryAlpha2(…) do Polar (RD-233, item 1): a classe de polar/kit/address.py:49 está sob TYPE_CHECKING e sai das candidatas; sem candidata, lacuna. Nada no Healthchecks e no ray tracer. Previsão da documentação (docs/reports/documentacao-5h/parada-1.md, seção 8), pelo protótipo, no recorte e no inteiro. Escrita antes de a regra existir em crates/ (22/12/2026, HEAD 3df119d, fontes 62e9ad29…) e não mexida depois do resultado. O que fica fora do portão está em 'fora_do_portao', que o portão não lê.",
+ "hc": {},
+ "rt": {},
+ "polar": {
+  "PL-057": "sem_candidato",
+  "PL-064": "sem_candidato",
+  "PL-067": "sem_candidato"
+ },
+ "fora_do_portao": {
+  "muda_so_a_resposta": {
+   "PL-174": "polar/order/tasks.py:412: no recorte, ambigua com 3 candidatas para ambigua com 1; continua artefato",
+   "PL-187": "polar/subscription/service.py:3720: no recorte, candidatos_falsos com 6 candidatas para 2; continua artefato"
+  },
+  "healthchecks_e_ray_tracer": "nenhuma resposta muda",
+  "esperado": "APROVADO; só as 3; 180 comparadas no Polar; 0 link_falso nos três; as 21 marcas 'igual à marca'; no Polar, candidatos_falsos de 17 a 14, sem_candidato de 29 a 32, e correta 64, fora_certa 43, ambigua 13 e lacuna_acima_do_limite_fora 14 sem mudança."
+ }
+}

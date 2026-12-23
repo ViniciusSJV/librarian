@@ -370,10 +370,14 @@ def test_u(mocker, monkeypatch):\n    mocker.patch(\"app.svc.s.g\")\n    monkeyp
 }
 
 #[test]
-fn guard_a_method_with_overload_stays_dashed() {
+fn a_method_with_overload_reaches_the_body() {
     let svc = "from typing import overload\n\n\nclass C:\n    @overload\n    def h(self, x: int) -> int: ...\n\n    @overload\n    def h(self, x: str) -> str: ...\n\n    def h(self, x):\n        return x\n\n    def g(self):\n        return 3\n\n\ns = C()\n";
     let s = project(&[("app/svc.py", svc), ("app/uso.py", "from app.svc import s\n\n\ndef u():\n    return s.h(1)\n\n\ndef controle():\n    return s.g()\n")]);
-    assert!(answer(&s, "u", "s.h(1)").starts_with("dashed"));
+    // Step 5h (RD-256; spec-05h, item 5): exactly the `def` with the body, the third `h` of the class.
+    assert_eq!(answer(&s, "u", "s.h(1)"), "full:type:type app.svc:C.h");
+    let calls = s.graph.calls_from(&symbol(&s.graph, "u"), 1, 50, &s.syntax, &BTreeMap::new()).unwrap();
+    let declared = s.graph.edges.iter().find(|e| e.kind == "declares" && e.to == calls.links[0].to).unwrap();
+    assert_eq!((declared.evidence.path.as_str(), declared.evidence.start_line), ("app/svc.py", 11));
     assert_eq!(answer(&s, "controle", "s.g()"), FULL_G);
 }
 

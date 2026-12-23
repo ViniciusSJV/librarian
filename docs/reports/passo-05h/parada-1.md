@@ -1,6 +1,6 @@
 # Passo 5h, Parada 1: a limpeza do código sem uso do studio
 
-**Data:** 22/12/2026. **Estado:** aguarda a validação do usuário. Sem commit e sem push.
+**Data:** 22/12/2026. **Estado:** fechada: validada pelo usuário, commit `3df119d`, no remoto, com o CI verde e 0 avisos (seção 13).
 
 **Escopo:** só a P1 da [spec-05h](../../plano/spec-05h-type-checking-overload.md) ("O que muda", item 0; RD-280, RD-286, RD-287, RD-290). A regra do `TYPE_CHECKING` e das `@overload` é da P2 e não começou. Nada foi instalado.
 
@@ -201,3 +201,16 @@ APROVADO, sem nenhuma resposta diferente da linha de base, com as fontes
 ```
 
 O commit espera o seu "validado"; o push, o seu pedido. Depois do push, a P1 só fecha com o CI verde em Ubuntu e em Windows e com as linhas `warning:` dos dois jobs conferidas.
+
+## 13. O commit, o push e o CI (22/12/2026) [verificado]
+
+- **O commit:** `3df119d`, "studio: passo 5h, P1, a limpeza do codigo sem uso (RD-280)", às 20:23:30 (-03:00).
+- **O push:** às 20:29:23 (-03:00), a pedido do usuário.
+- **O CI** (RD-120), pela API pública: o run **131**, id **`51198004364`**, do commit `3df119d`, `completed`/`success`:
+
+  | Job | Estado | Início (UTC) | Fim (UTC) |
+  |---|---|---|---|
+  | `test (ubuntu-latest)`, id `158133628574` | `completed`/`success` | 2026-12-22 23:29:32 | 23:30:41 |
+  | `test (windows-latest)`, id `158133628042` | `completed`/`success` | 2026-12-22 23:29:29 | 23:34:12 |
+
+- **Os avisos nos logs dos dois jobs:** 0, conferidos pelo usuário (os logs pedem login).

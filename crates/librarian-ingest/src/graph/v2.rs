@@ -1,6 +1,6 @@
 //! Neutral graph contract: a projection of the verified graph, never a source of new relations.
 //! Every v2 edge corresponds to exactly one edge of the graph built from the same catalog.
-use crate::resolve::{Resolution, Resolver};
+use crate::resolve::{LeftOut, Resolution, Resolver};
 use librarian_core::catalog::{Basis, CallKind, Id, Notice, Seal};
 use super::{declare, Evidence};
 use crate::{hash, Catalog, Result};
@@ -503,6 +503,8 @@ pub(crate) fn answer<'g>(graph: &'g Graph, resolver: &Resolver<'g>, observer: &s
     // One target settled by the rule; or every candidate edge, as homonyms.
     let out_of_chain = matches!(resolved, Resolution::OutOfChain);
     let overrides = matches!(resolved, Resolution::Overrides(_));
+    // Step 5h (RD-284): only declarations that never run answer: above the limit too, the reason is that.
+    let left_out = matches!(resolved, Resolution::NoCandidate) && written.ambiguous_candidates.is_some() && !resolver.left_out_of(observer, occurrence).is_empty();
     // Step 4 (RD-62, RD-123): ruled out by the rule, the call goes out of the project.
     let out_of_project = match resolved {
         Resolution::OutOfChain => Some(Basis::Type),
@@ -523,7 +525,7 @@ pub(crate) fn answer<'g>(graph: &'g Graph, resolver: &Resolver<'g>, observer: &s
     };
     // No candidate edge and nothing settled: what the graph recorded says why.
     let unresolved = (targets.is_empty() && out_of_project.is_none()).then_some(match written.ambiguous_candidates {
-        Some(count) if !out_of_chain => (Id::AboveCandidateLimit, count),
+        Some(count) if !out_of_chain && !left_out => (Id::AboveCandidateLimit, count),
         _ => (Id::NoCandidateInProject, 0),
     });
     // Above the limit, a type link counts the declarations the graph recorded.
@@ -673,6 +675,24 @@ impl Graph {
                             } else if let Some(module) = resolver.module_not_read(occurrence) {
                                 // Step 5g (RD-257): the module's file is in the analysed folders but was not read.
                                 notice = notice.with("module_not_read", module);
+                            }
+                            // Step 5h (RD-283, RD-284): the declarations of the name that never run, and where the
+                            // name of one under `TYPE_CHECKING` is bound when the code runs.
+                            let left = resolver.left_out_of(observer, occurrence);
+                            let at = |why: LeftOut| -> Vec<String> {
+                                left.iter().filter(|t| resolver.left_out(t) == Some(why)).filter_map(|t| declared.get(t)).map(|e| format!("{}:{}", e.path, e.start_line)).collect()
+                            };
+                            let (checking, signatures) = (at(LeftOut::TypeChecking), at(LeftOut::Overload));
+                            if !checking.is_empty() {
+                                let runs: std::collections::BTreeSet<(&str, usize)> =
+                                    left.iter().filter(|t| resolver.left_out(t) == Some(LeftOut::TypeChecking)).flat_map(|t| resolver.runtime_bindings(t)).collect();
+                                notice = notice.with("type_checking_only", checking);
+                                if !runs.is_empty() {
+                                    notice = notice.with("runtime_bindings", runs.iter().map(|(p, l)| format!("{p}:{l}")).collect::<Vec<_>>());
+                                }
+                            }
+                            if !signatures.is_empty() {
+                                notice = notice.with("overload_only", signatures);
                             }
                         }
                         if reason == Id::AboveCandidateLimit {

@@ -204,6 +204,8 @@ impl Extractor for Python {
             type_checking: 0,
             nonlocal: vec![],
             stars: vec![],
+            overloads: vec![],
+            line_ends: bytes.iter().enumerate().filter(|(_, b)| **b == b'\n').map(|(i, _)| i).collect(),
         };
         // Step 5g (RD-252): `name = Class(...)` written at the module's own level, where the name starts.
         let assigned: Vec<(String, String, usize)> = suite
@@ -235,12 +237,14 @@ impl Extractor for Python {
             })
             .map(|(name, class, at)| (name, (class, at)))
             .collect();
+        let overloads = scopes.typing_overloads();
         let mut facts = CallFacts {
             scopes: scopes.scopes,
             decorators: scopes.decorators,
             dynamic: reads.dynamic,
             singletons,
             attribute_writes: reads.writes,
+            overloads,
             ..Default::default()
         };
         if self.v9 {
@@ -279,9 +283,35 @@ struct Scopes {
     /// Step 5g (RD-252): where each `from x import *` of the module's own level starts, outside
     /// `TYPE_CHECKING`.
     stars: Vec<usize>,
+    /// Step 5h (RD-288): each `def` with a decorator written `overload` or `m.overload`: where it ends, its
+    /// name, the decorator as written, and the scopes open around it, which say where that name comes from.
+    overloads: Vec<(usize, String, String, Vec<usize>)>,
+    /// Step 5h: where each line of the file ends.
+    line_ends: Vec<usize>,
 }
 
 impl Scopes {
+    /// Step 5h (RD-288): the `def`s whose `overload` decorator is the one of `typing` or `typing_extensions`, by
+    /// where it comes from: `@overload` bound by `from typing import overload`, `@m.overload` with `m` bound by
+    /// `import typing [as m]`. Every binding of the name in the innermost scope that binds it must say so (a file
+    /// that also defines its own `overload` does not count), with no `import *` after it. `overload as ov` is not
+    /// read (the limit of RD-288).
+    fn typing_overloads(&self) -> std::collections::BTreeSet<(usize, String)> {
+        let typing = |m: &str| matches!(m, "typing" | "typing_extensions");
+        let from_typing = |written: &str, around: &[usize]| {
+            let head = written.strip_suffix(".overload").unwrap_or(written);
+            let innermost = around.last().copied();
+            let seen = around.iter().rev().filter(|i| Some(**i) == innermost || !self.scopes[**i].class);
+            let Some((scope, bindings)) = seen.filter_map(|i| self.scopes[*i].bindings.get(head).map(|b| (*i, b))).next() else { return false };
+            bindings.iter().all(|b| match &b.kind {
+                Binds::Import(Import::From(package, name)) => head == written && typing(package) && name == "overload",
+                Binds::Import(Import::Module(module)) => head != written && typing(module),
+                _ => false,
+            }) && !(scope == 0 && bindings.iter().any(|b| self.stars.iter().any(|star| *star > b.at)))
+        };
+        self.overloads.iter().filter(|(_, _, written, around)| from_typing(written, around)).map(|(end, name, _, _)| (*end, name.clone())).collect()
+    }
+
     /// Step 2.4a: a `nonlocal` binding belongs to the nearest enclosing function that binds the name.
     fn nonlocals(&mut self) {
         let found: Vec<_> = std::mem::take(&mut self.nonlocal)
@@ -300,6 +330,7 @@ impl Scopes {
     fn bind(&mut self, name: &str, kind: Binds, at: usize, end: usize) {
         let binding = Binding {
             at,
+            line: self.line_ends.partition_point(|e| *e < at) + 1,
             end,
             kind,
             conditional: self.conditional.last().copied().unwrap_or(0) > 0,
@@ -428,6 +459,9 @@ impl Scopes {
         self.top().locals.insert(name.to_owned());
         let (at, end) = self.at(range);
         self.bind(name, Binds::Def, at, end);
+        if let Some(written) = decorators.iter().filter_map(Self::dotted).find(|d| d.rsplit('.').next() == Some("overload")) {
+            self.overloads.push((end, name.to_owned(), written, self.open.clone()));
+        }
         for decorator in decorators {
             self.decorator(decorator);
         }
