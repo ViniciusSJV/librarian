@@ -1,6 +1,6 @@
 # Spec do passo 5h: o `TYPE_CHECKING` e as `@overload`
 
-**Estado:** passo fechado em 23/12/2026; falta o CI depois do push (RD-120). A spec foi validada pelo usuário em 22/12/2026 (documentação do 5h, Parada 2; RD-280 a RD-290) e corrigida no fechamento com as RD-291 a RD-302.
+**Estado:** passo fechado em 23/12/2026, com o CI verde em Ubuntu e Windows (`f553a4e`, run 132; RD-120). A spec foi validada pelo usuário em 22/12/2026 (documentação do 5h, Parada 2; RD-280 a RD-290) e corrigida no fechamento com as RD-291 a RD-302.
 
 Relatórios do passo: [parada-1.md](../reports/passo-05h/parada-1.md) (a limpeza), [parada-2.md](../reports/passo-05h/parada-2.md) (a regra), [parada-2b.md](../reports/passo-05h/parada-2b.md) (as duas correções) e [parada-3.md](../reports/passo-05h/parada-3.md) (o fechamento). As citações de `crates/` são do código do fechamento, fontes `3c6d4bb0…`.
 
@@ -9,7 +9,7 @@ Relatórios do passo: [parada-1.md](../reports/passo-05h/parada-1.md) (a limpeza
 - as RD-280 a RD-302 em [decisoes.md](decisoes.md); também as RD-23, 42, 81, 155, 224, 226, 232, 233 (itens 1 e 3), 238 (condição 5), 241, 243 (item 4), 256 e 260;
 - a medição: [documentacao-5h/parada-1.md](../reports/documentacao-5h/parada-1.md), seções 2 a 10 e 15, e [parada-2.md](../reports/documentacao-5h/parada-2.md), seção 1 (o contrato v0 fechado).
 
-O material da medição está em `C:\Users\beatl\librarian-gabaritos\documentacao-5h\` (com `LEIAME.txt` e `hashes.txt`). São o medidor (uma cópia de `crates/` do `5e487c5` com funções só de leitura e o protótipo da regra, ligado por `H5`), os scripts da árvore do CPython, os runs v12 e as saídas. **A pasta fica até o passo fechar.**
+O material da medição está em `C:\Users\beatl\librarian-gabaritos\documentacao-5h\` (com `LEIAME.txt` e `hashes.txt`). São o medidor (uma cópia de `crates/` do `5e487c5` com funções só de leitura e o protótipo da regra, ligado por `H5`), os scripts da árvore do CPython, os runs v12 e as saídas. **Desde a limpeza de 23/12/2026,** ficam as medições e o medidor com os protótipos, até o passo do `from_session` fechar. As cópias da `.studio` com os runs v12 saíram; os mesmos grafos estão em `C:\Users\beatl\librarian-gabaritos\passo-05h\p2b\`.
 
 ## Objetivo
 

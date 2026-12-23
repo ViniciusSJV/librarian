@@ -1,6 +1,6 @@
 # Passo 5h, Parada 3: o fechamento
 
-**Data:** 23/12/2026. **Estado:** a 3a foi validada pelo usuário em 23/12/2026, com o "pode gravar" e as respostas (a) e (a), RD-301 e RD-302. A 3b está feita: a linha de base foi gravada (`fd3b4e17…`) e o portão está APROVADO contra ela. A 3b foi validada pelo usuário em 23/12/2026, com quatro ajustes nos documentos antes do commit. Sem push.
+**Data:** 23/12/2026. **Estado:** a 3a foi validada pelo usuário em 23/12/2026, com o "pode gravar" e as respostas (a) e (a), RD-301 e RD-302. A 3b está feita: a linha de base foi gravada (`fd3b4e17…`) e o portão está APROVADO contra ela. A 3b foi validada pelo usuário em 23/12/2026, com quatro ajustes nos documentos antes do commit. Commit `f553a4e`, no remoto, com o CI verde em Ubuntu e Windows e sem avisos do compilador (seção 19). O passo está fechado.
 
 **Escopo:** o fechamento do passo 5h ([spec-05h](../../plano/spec-05h-type-checking-overload.md), P3). A regra não mudou nesta parada. Nada foi instalado nem baixado; tudo compilado com `--locked --offline`.
 
@@ -16,7 +16,7 @@ Legenda: **[verificado]** foi lido no código ou executado nesta sessão; **[lei
 - **Os testes:** 649 passam, 0 falham, 1 ignorado, e 0 avisos do compilador [verificado].
 - **A P2b** foi commitada (`168a6b5`), sem push [verificado].
 - **Na 3b:** a linha de base gravada só difere da candidata nos três `run_novo`; o portão sem previsão não acha nenhuma mudança; as 10 baterias passam, com 945 verificações [verificado].
-- **De você:** nada pendente para o commit. A linha do 5h nos READMEs da raiz muda nele (seção 18). Faltam o push, quando você pedir, e o CI.
+- **Depois do commit:** o push, o CI verde e os logs sem avisos (seção 19), e a limpeza das pastas, que liberou 31,5 GB (seção 20).
 
 ## 2. O ponto de partida e o commit da P2b [verificado]
 
@@ -278,7 +278,7 @@ Só a lista; nada mudou nelas. Todas estão em módulos guardados (RD-23, RD-81)
 | Os quatro hashes da `.studio` iguais | cumprido (seção 15) |
 | A linha de base gravada com a sua aprovação, e o portão contra ela | cumprido (seções 9 e 10) |
 | As 10 baterias sem falha | cumprido: 945 verificações, 0 falhas (seção 11) |
-| O CI verde depois de cada push | cumprido na P1; **falta** o da P2, da P2b e do fechamento, que ainda não têm push |
+| O CI verde depois de cada push | cumprido: a P1 no run 131; a P2, a P2b e o fechamento juntos, no run 132 (seção 19) |
 
 ## 15. O que mudou em cada crate e as conferências do fim (RD-91) [verificado]
 
@@ -336,7 +336,7 @@ inalterada. Relatorio em docs/reports/passo-05h/parada-3.md.
 
 ## 17. As pastas temporárias, só a lista [verificado]
 
-Em `C:\Users\beatl\librarian-gabaritos\`. Nada foi apagado; a limpeza espera o CI verde e a sua confirmação.
+Em `C:\Users\beatl\librarian-gabaritos\`. Os tamanhos são de antes da limpeza, que foi feita depois (seção 20).
 
 | Pasta | Tamanho | O que pesa |
 |---|---:|---|
@@ -365,3 +365,49 @@ A `p2\` cresceu desde o relatório da P2 (cerca de 24 GB), porque a P2b refez bu
 **Recomendo (a)**: a regra já está medida e aprovada, e a P1 passou no CI.
 
 **Resposta do usuário (23/12/2026):** opção (a), neste commit (RD-90).
+
+## 19. O commit, o push e o CI (23/12/2026)
+
+- **O commit do fechamento:** `f553a4e`, com os 14 arquivos da seção 16 [verificado].
+- **O push:** às 15:43 (-03:00), a pedido do usuário, sem `--force`. Levou os três commits, `8bb5775`, `168a6b5` e `f553a4e`; o remoto estava no `3df119d` e passou ao `f553a4e` [verificado].
+- **O CI** (RD-120), pela API pública: o run **132**, id **`51409921593`**, do commit `f553a4e`, `completed`/`success` [verificado]:
+
+  | Job | Estado | Início (UTC) | Fim (UTC) |
+  |---|---|---|---|
+  | `test (ubuntu-latest)`, id `158851111585` | `completed`/`success` | 2026-12-23 18:43:15 | 18:44:44 |
+  | `test (windows-latest)`, id `158851112074` | `completed`/`success` | 2026-12-23 18:43:12 | 18:47:28 |
+
+  O CI rodou só no `f553a4e`, a ponta do push. A `8bb5775` e a `168a6b5` não têm run próprio.
+- **Os avisos do compilador nos logs dos dois jobs (RD-290): nenhum, conferido pelo usuário em 23/12/2026.** Os logs pedem login, e a sessão não os viu. Nesta máquina, também foram 0 (seção 15).
+
+## 20. A limpeza das pastas (23/12/2026) [verificado]
+
+Em `C:\Users\beatl\librarian-gabaritos\`, depois do CI verde e com a confirmação do usuário.
+
+**A conferência antes de apagar:**
+- **Os grafos das cópias são iguais aos da `passo-05h\p2b\`**, pelo sha256 de cada `graph-v2.json`: 1 em cada `studio-inteiro\` (`fb44318c…`) e 6 em cada `studio-recorte\`. Nenhum grafo existia só na cópia.
+- **O que só existia nas cópias:** os registros de cada run (`run.json`) e o `origin.json` das cópias do inteiro. Estão guardados em `passo-05h\p3\limpeza\registros\`.
+- Nenhuma das pastas era link nem tinha link dentro, e nenhum processo aberto as citava.
+
+**O que saiu: 31,5 GB**
+
+| Pasta | Tamanho |
+|---|---:|
+| `passo-05h\p2\overload-pelo-nome\target\` | 8,7 GB |
+| `passo-05h\p2\regra-desligada\target\` | 8,7 GB |
+| `passo-05h\p2\avisos\target-test\` e `target-release\` | 7,6 GB |
+| `passo-05h\p2\medidor\target\` e `medidor-antes\target\` | 0,7 GB |
+| `passo-05h\p2\studio-inteiro\` e `studio-recorte\` | 2,9 GB |
+| `documentacao-5h\studio-inteiro\` e `studio-recorte\` | 2,9 GB |
+
+**O que ficou:**
+
+| Pasta | Tamanho | O que tem |
+|---|---:|---|
+| `passo-05h\p1\` | 2 MB | os registros da limpeza do código |
+| `passo-05h\p2\` | 1,1 GB | as medições (`med\`, 1,1 GB), o código das árvores, os `.diff`, os `.log` e as listas dos avisos |
+| `passo-05h\p2b\` | 3,6 GB | inteira, com as cópias da `.studio` do recorte e do inteiro |
+| `passo-05h\p3\` | 22 MB | os portões, as linhas de base, as baterias e os registros da limpeza |
+| `documentacao-5h\` | 1,0 GB | as medições (`med\`) e o medidor com o protótipo do `from_session`, até esse passo fechar |
+
+**Depois da limpeza:** nada fora da lista saiu. Os quatro hashes da `.studio` original são os mesmos. Os `LEIAME.txt` da `p2\` e da `documentacao-5h\` dizem o que saiu.
