@@ -168,7 +168,7 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 5f | A verdade do Polar: a amostra validada entra no portão de precisão | O bibliotecário confere as etiquetas da terceira biblioteca | feito |
 | 5f2 | O leitor de Python novo (o parser do Ruff), com o antigo mantido para os perfis antigos; sem regra nova | Contratar um leitor que entende a letra nova | feito |
 | 5g | Os singletons de serviço: o tipo de uma variável de módulo construída uma vez por uma classe do projeto | Ler o nome na estante antes de chutar pelo título | feito |
-| 5h | Os nomes de `TYPE_CHECKING` e as `@overload`: o alvo é o que roda, nunca um nome que só existe para o verificador de tipos nem uma assinatura sem corpo | Ler o livro, não a sinopse da contracapa | planejado |
+| 5h | Os nomes de `TYPE_CHECKING` e as `@overload`: o alvo é o que roda, nunca um nome que só existe para o verificador de tipos nem uma assinatura sem corpo | Ler o livro, não a sinopse da contracapa | feito |
 | (a nomear) | O `Self` que um método de classe devolve: `X.from_session(session)` dá um `X`, não a classe que escreve o método | A cópia pedida a uma coleção é dessa coleção | planejado |
 | (a nomear) | Um segundo projeto Rust, grande: medido, corrigido e com a verdade validada | Testar o catálogo numa quarta biblioteca, de outra língua | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |

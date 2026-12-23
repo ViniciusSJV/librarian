@@ -1,6 +1,6 @@
 # Passo 5h, Parada 2b: duas correções pequenas
 
-**Data:** 23/12/2026. **Estado:** validada pelo usuário em 23/12/2026, com três ajustes antes do commit (este relatório e um comentário de teste). Sem push e sem `--gravar-base`.
+**Data:** 23/12/2026. **Estado:** validada pelo usuário em 23/12/2026, com três ajustes antes do commit (este relatório e um comentário de teste). Commit `168a6b5`. Sem push e sem `--gravar-base`.
 
 **Escopo:** só as correções das RD-294 (a linha cheia falsa do passo 5e) e RD-296 (o caso (c)). Partida: `8bb5775`, o commit da P2. Nada foi instalado.
 

@@ -1,7 +1,7 @@
 {
  "projetos": {
   "hc": {
-   "run_novo": "20261222-034844",
+   "run_novo": "20261223-172245",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 1956,
@@ -2249,7 +2249,7 @@
    }
   },
   "rt": {
-   "run_novo": "20261222-035217",
+   "run_novo": "20261223-172655",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 515,
@@ -3274,7 +3274,7 @@
    }
   },
   "polar": {
-   "run_novo": "20261222-035225",
+   "run_novo": "20261223-172704",
    "grafo_novo_igual_ao_de_referencia": false,
    "populacao": {
     "total": 2971,
@@ -3282,8 +3282,8 @@
      "no_candidate_in_project": 1270,
      "unique": 440,
      "out_of_project": 355,
-     "type": 512,
-     "homonym": 197,
+     "type": 513,
+     "homonym": 196,
      "above_candidate_limit": 191,
      "import": 6
     },
@@ -3291,8 +3291,8 @@
      "no_candidate_in_project": 1270,
      "unique->outro": 440,
      "out_of_project": 355,
-     "type": 512,
-     "homonym": 197,
+     "type": 513,
+     "homonym": 196,
      "above_candidate_limit": 191,
      "import": 6
     },
@@ -3301,18 +3301,18 @@
    "amostra_contagem": {
     "correta": 64,
     "fora_certa": 43,
-    "candidatos_falsos": 17,
+    "sem_candidato": 32,
+    "candidatos_falsos": 14,
     "ambigua": 13,
-    "lacuna_acima_do_limite_fora": 14,
-    "sem_candidato": 29
+    "lacuna_acima_do_limite_fora": 14
    },
    "parte_c_contagem": {},
    "estimativa_populacao": {
     "correta": 4040,
     "link_falso": 0,
-    "candidatos_falsos": 438,
+    "candidatos_falsos": 356,
     "ambigua": 443,
-    "sem_candidato": 3054,
+    "sem_candidato": 3137,
     "fora_certa": 5452,
     "lacuna_acima_do_limite_projeto": null,
     "lacuna_acima_do_limite_fora": 244
@@ -3907,10 +3907,10 @@
      "id": "PL-057",
      "estrato": "E3",
      "parte_c": false,
-     "categoria": "candidatos_falsos",
-     "categoria_antes_do_passo4": "link_falso",
-     "categoria_regra_anterior": "link_falso",
-     "resposta": "unique (1) → CountryAlpha2 (polar/kit/address.py:49) [instancia] [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
     },
     {
@@ -3967,10 +3967,10 @@
      "id": "PL-064",
      "estrato": "E3",
      "parte_c": false,
-     "categoria": "candidatos_falsos",
-     "categoria_antes_do_passo4": "link_falso",
-     "categoria_regra_anterior": "link_falso",
-     "resposta": "unique (1) → CountryAlpha2 (polar/kit/address.py:49) [instancia] [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
     },
     {
@@ -3997,10 +3997,10 @@
      "id": "PL-067",
      "estrato": "E3",
      "parte_c": false,
-     "categoria": "candidatos_falsos",
-     "categoria_antes_do_passo4": "link_falso",
-     "categoria_regra_anterior": "link_falso",
-     "resposta": "unique (1) → CountryAlpha2 (polar/kit/address.py:49) [instancia] [tracejada, SINGLE_SAME_NAME_CANDIDATE]",
+     "categoria": "sem_candidato",
+     "categoria_antes_do_passo4": "sem_candidato",
+     "categoria_regra_anterior": "sem_candidato",
+     "resposta": "no_candidate_in_project (0)",
      "validada": "usuário (15/12/2026, lote 3 do 5f; conferido no fonte)"
     },
     {
@@ -5237,7 +5237,7 @@
       "inteiro": "lacuna_acima_do_limite_projeto",
       "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
      },
-     "resposta": "homonym (3) [tracejada, SAME_NAME_CANDIDATES]"
+     "resposta": "homonym (1) [tracejada, SAME_NAME_CANDIDATES]"
     },
     {
      "id": "PL-176",
@@ -5273,7 +5273,7 @@
       "inteiro": "lacuna_acima_do_limite_projeto",
       "motivo": "o arquivo do alvo está fora do recorte: no recorte a tracejada só tem homônimos errados; no inteiro há mais candidatas que o limite, e sai lacuna acima do limite"
      },
-     "resposta": "homonym (6) [tracejada, SAME_NAME_CANDIDATES]"
+     "resposta": "homonym (2) [tracejada, SAME_NAME_CANDIDATES]"
     },
     {
      "id": "PL-189",
@@ -5413,8 +5413,8 @@
     "invariante": {
      "simbolos": 7067,
      "simbolos_com_calls": 951,
-     "links": 3154,
-     "usos_conferidos": 3154,
+     "links": 2928,
+     "usos_conferidos": 2928,
      "excecoes": 0,
      "exemplos": []
     },
@@ -7121,7 +7121,7 @@
    },
    "agora": {
     "resolution": "scope",
-    "candidates": 3,
+    "candidates": 1,
     "alvos": [
      "esc_sobre (pkg/escopo.py:25)"
     ],

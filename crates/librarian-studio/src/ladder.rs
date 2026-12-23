@@ -11,7 +11,7 @@
 //! them, whether or not "Medir tudo" can place the counters there.
 //!
 //! Step 1 (RD-23, RD-81): without a route since the ladder left the surface; kept compiled and
-//! unused until the experiments agent. The LACUNA cycle it held moved to `lacuna` (RD-42).
+//! unused until the experiments agent. The LACUNA cycle it held moved to `gap_cycle` (RD-42).
 #![cfg_attr(not(test), expect(dead_code, reason = "kept compiled without a route until the agents phase (RD-23, RD-81): the ladder (ES6; spec-01, line 31) and the change gate (ES6; spec-01, line 33). Module-wide: it warns only when no unused item is left here for it to silence, never item by item"))]
 use serde_json::{json, Value};
 

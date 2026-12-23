@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-279)
+# Decisões da reestruturação (RD-1 a RD-302)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; RD-238 a RD-241, a troca do leitor de Python, do chat de 16/12/2026, com os ajustes da Parada 1 da documentação do leitor (a RD-241 com o texto refeito), e RD-242 na mesma parada, 16/12/2026; RD-243, as escolhas da P1 do passo 5f2, validadas na Parada 1a e no fechamento da P1, 17/12/2026, transcrita na Parada 2a, 18/12/2026; RD-244 a RD-246 na Parada 2b do passo 5f2, 18/12/2026; RD-247, da Parada 3, e RD-248, da Parada 4a, no fechamento do passo 5f2, 19/12/2026; RD-249, a palavra "acervo", e RD-250 e RD-251, do chat de 19/12/2026, e RD-252 a RD-261 na documentação 5g, decisões D-250 a D-259 da Parada 1, 21/12/2026, transcritas na Parada 2; RD-262 a RD-276 no passo 5g, decisões da revisão da Parada 1 (RD-262 a RD-270) e das Paradas 2a e 2b (RD-271 a RD-276), 21/12/2026, RD-277 e RD-278 na Parada 3a e RD-279 na Parada 3b, 22/12/2026, transcritas na Parada 3b; RD-280 a RD-290 na documentação 5h: RD-280, a limpeza do código sem uso do Studio, RD-281 a RD-288, decisões D-281 a D-288 da Parada 1, e RD-289 e RD-290, decisões da seção 15 da Parada 1, 22/12/2026, transcritas na Parada 2; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; RD-238 a RD-241, a troca do leitor de Python, do chat de 16/12/2026, com os ajustes da Parada 1 da documentação do leitor (a RD-241 com o texto refeito), e RD-242 na mesma parada, 16/12/2026; RD-243, as escolhas da P1 do passo 5f2, validadas na Parada 1a e no fechamento da P1, 17/12/2026, transcrita na Parada 2a, 18/12/2026; RD-244 a RD-246 na Parada 2b do passo 5f2, 18/12/2026; RD-247, da Parada 3, e RD-248, da Parada 4a, no fechamento do passo 5f2, 19/12/2026; RD-249, a palavra "acervo", e RD-250 e RD-251, do chat de 19/12/2026, e RD-252 a RD-261 na documentação 5g, decisões D-250 a D-259 da Parada 1, 21/12/2026, transcritas na Parada 2; RD-262 a RD-276 no passo 5g, decisões da revisão da Parada 1 (RD-262 a RD-270) e das Paradas 2a e 2b (RD-271 a RD-276), 21/12/2026, RD-277 e RD-278 na Parada 3a e RD-279 na Parada 3b, 22/12/2026, transcritas na Parada 3b; RD-280 a RD-290 na documentação 5h: RD-280, a limpeza do código sem uso do Studio, RD-281 a RD-288, decisões D-281 a D-288 da Parada 1, e RD-289 e RD-290, decisões da seção 15 da Parada 1, 22/12/2026, transcritas na Parada 2; RD-291 a RD-300 no passo 5h: RD-291 e RD-292 durante a P2, 22/12/2026, RD-293 a RD-296, decisões 1 a 4 da P2, RD-297 durante a P2b, e RD-298 a RD-300, decisões 1 a 3 da P2b, 23/12/2026, transcritas na P3, e RD-301 e RD-302, perguntas 1 e 2 da Parada 3a, 23/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -3424,6 +3424,7 @@ Validadas pelo usuário na Parada 1a e no fechamento da P1 (`docs/reports/passo-
 - **A origem:** o decorador `overload` é reconhecido pela origem: só vale o que vem do `typing` ou do `typing_extensions`, pelo import do arquivo ou pelo atributo (`@typing.overload`, `@typing_extensions.overload`). Um `overload` de outra origem (um decorador do projeto, ex. um despachante) não ativa a regra, porque tiraria funções que rodam e daria linha cheia falsa (RD-232).
 - **Teste:** um decorador `overload` do projeto com duas `def` decoradas e uma sem; a chamada continua tracejada.
 - **Medido** (`docs/reports/documentacao-5h/parada-1.md`, seção 15.2): pela origem, as mesmas 590, 16 e 2 declarações do protótipo pelo nome, todas do `typing`; nenhum número muda.
+- **Nota (23/12/2026, RD-295):** no Healthchecks, o esperado passa de 2 para 0 assinaturas marcadas, porque o `import *` de `hc/settings.py:452` vem depois do import do `overload`; no Polar continuam 590 e 16.
 - **Recusadas:** (a) os quatro como limite; (b) reconhecer os apelidos agora.
 
 **Onde entra no repositório:** `decisoes.md`; spec do 5h (a regra, os limites, os testes); `00-estado.md`, "Para acompanhar".
@@ -3452,6 +3453,141 @@ Validadas pelo usuário na Parada 1a e no fechamento da P1 (`docs/reports/passo-
 - **Recusadas:** (b) tirar a condição do `ladder.rs` inteiro; (c) deixar o aviso no `cargo test`.
 
 **Onde entra no repositório:** `decisoes.md`; spec do 5h (a P1, a limpeza).
+
+## RD-291
+
+**A asserção do teste antigo do 5g muda para linha cheia (usuário, 22/12/2026: passo 5h, P2, opção 1, recomendada pela sessão e pelo Claude).**
+
+- O teste `guard_a_method_with_overload_stays_dashed` (`crates/librarian-ingest/tests/singletons_5g.rs:373-378`) guardava um limite do 5g (a chamada por singleton a método com `@overload` fica tracejada, até o passo da RD-256). O 5h é esse passo, e a spec-05h pede linha cheia para a `def` de corpo.
+- Muda só essa asserção, com o alvo exato (a `def` de corpo, `app/svc.py:11`); o controle `s.g()` fica; o teste falha com a regra desligada (RD-224). É a única asserção antiga mudada no passo.
+- **Recusadas:** remover o teste; parar.
+
+**Onde entra no repositório:** `singletons_5g.rs`; `docs/reports/passo-05h/parada-2.md`.
+
+## RD-292
+
+**A linha cheia falsa antiga do `known_ancestor` (passo 5e): contar e registrar na P2, sem corrigir (usuário, 22/12/2026: passo 5h, P2, opção 1, com as condições do Claude).**
+
+- **O achado:** `class K(Base)` com `m = print` no corpo, e `x.m()` com `x: K`, sai linha cheia para `Base.m`; em execução roda o `print`. Já existia no `3df119d`.
+- **Na P2:** contar os casos reais nos três projetos e no Polar inteiro; um caso real para a sessão (RD-232); a regra do 5h não pode criar casos novos (o `def m` sob `TYPE_CHECKING`, ou as assinaturas `@overload`, com `m = outra_coisa` depois).
+- **Resultado informado pela sessão (23/12):** 0 casos reais. A correção (quando e em que passo) é decisão à parte, ainda aberta (decidida depois: RD-294).
+- **Recusadas:** corrigir já neste passo; parar sem contar.
+
+**Onde entra no repositório:** `docs/reports/passo-05h/parada-2.md`; `00-estado.md`, "Para acompanhar".
+
+## RD-293
+
+**O campo que mostra onde o nome é ligado em execução chama-se `runtime_bindings` (usuário, 23/12/2026: passo 5h, P2, decisão 1 do relatório, opção a, recomendada pela sessão e pelo Claude).**
+
+- No `details` da lacuna, ao lado do `type_checking_only`: uma lista de `caminho:linha`, onde o nome é ligado quando o código roda.
+- **Condição (do Claude):** a spec diz que o campo mostra só onde o nome é ligado, e que a regra não lê o valor.
+- **Recusada:** (b) outro nome.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/graph/v2.rs`; spec do 5h, item 2.
+
+## RD-294
+
+**A linha cheia falsa do `known_ancestor` é corrigida ainda no 5h, numa parada própria, a P2b, antes da P3 (usuário, 23/12/2026: passo 5h, P2, decisão 2 do relatório, opção c, no formato do Claude; a sessão recomendava a (b), e o Claude também, até refazer a conta do custo).**
+
+- **O erro:** o da RD-292. O `known_ancestor` (`resolve.rs:1228`) confere se a classe é ancestral, mas não se uma classe no caminho liga o mesmo nome a outra coisa.
+- **A forma:** a P2 é commitada como está; a correção vai num commit separado, com a previsão "nenhuma resposta muda" (0 casos reais nos três projetos e no Polar inteiro), escrita antes; depois, a P3.
+- **Volta para a (b)** (corrigir no passo do `from_session`, antes da regra dele) se alguma resposta mudar ou se a correção pedir mais do que essa conferência: a sessão para e pergunta.
+- **Risco a testar:** a trava não pode derrubar uma linha cheia certa (ex.: a classe que só anota o nome, `m: Callable`, sem trocar nada).
+- **Por quê:** a linha de base nova nasce sem o erro, e o passo do `from_session` fica com uma regra só (RD-256).
+- **Recusadas:** (a) deixar como limite escrito; (b) corrigir no passo do `from_session`.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs`; spec do 5h (a parada P2b); `docs/reports/passo-05h/`; `00-estado.md`.
+
+## RD-295
+
+**Com um `import *` depois do import do `overload`, a regra das `@overload` não se aplica (usuário, 23/12/2026: passo 5h, P2, decisão 3 do relatório, opção a, recomendada pela sessão e pelo Claude).**
+
+- A resposta fica a de antes do passo, como a RD-263 faz nos singletons: o `import *` pode trazer um nome que substitui a função.
+- **O caso:** `hc/settings.py:41`, `:45` e `:452` (Healthchecks), o único arquivo assim nos três projetos e no Polar inteiro. As 16 chamadas a `envsecret` não mudam.
+- **Corrige a medida da RD-288 e a spec:** o esperado no Healthchecks passa de 2 para 0 assinaturas marcadas (no Polar continuam 16 e 590).
+- O teste `guard_an_import_star_after_the_signatures_keeps_the_call_dashed` fica, e o caso entra nos limites da spec.
+- **Recusada:** (b) aplicar a regra mesmo assim (a sessão testou: dá linha cheia falsa quando o módulo do `*` religa o nome).
+
+**Onde entra no repositório:** spec do 5h (item 1, limites e a linha 215); `decisoes.md` (nota na RD-288).
+
+## RD-296
+
+**Os casos (c) e (e) da P2: a homônima que sobra vira lacuna, e o método da classe que nunca roda não é candidato (usuário, 23/12/2026: passo 5h, P2, decisão 4 do relatório; o (e) pela opção a, o (c) pela opção b, recomendação do Claude; a sessão recomendava a (a) para os dois).**
+
+- **Caso (e):** o método de uma classe inteira sob `TYPE_CHECKING` não é candidato; aceito como está (consequência da RD-283).
+- **Caso (c):** quando o import da chamada aponta para a declaração que a regra tirou, a resposta é lacuna `NO_CANDIDATE_IN_PROJECT`, com o detalhe da RD-283, e não uma tracejada para uma homônima de outro arquivo.
+- **Por quê:** tracejada só quando a candidata pode rodar (RD-283); com uma candidata só, o percurso a segue até o passo 7 (RD-129).
+- **Quando:** na P2b (RD-294), com a mesma previsão, "nenhuma resposta muda" (0 chamadas reais), e testes próprios. Se alguma resposta mudar, a sessão para.
+- **Exceção (usuário, 23/12, com o texto do Claude):** quando o `else` importa a classe de outro arquivo (`from app.b import C`, com ou sem `as C`), ela é a que roda e não pode virar lacuna. Conferido pela sessão na P2b: já saía linha cheia certa, sem código novo.
+- **Só contar, sem corrigir:** o caso parecido e mais antigo, em que o import aponta para uma variável comum do módulo e a resposta sugere homônimas de outros arquivos (leitura do Claude, a conferir). A decisão vem depois da contagem.
+- **Recusada:** aceitar a tracejada do (c) como limite.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs`; spec do 5h (item 2, limites, a parada P2b); `docs/reports/passo-05h/`.
+
+## RD-297
+
+**A asserção do teste do caso (c), criado na P2, muda para a lacuna exata (usuário, 23/12/2026: passo 5h, P2b, opção 1, recomendada pela sessão e pelo Claude).**
+
+- O `limit_c_another_module_s_class_of_the_name_stays_dashed_never_full` (`crates/librarian-ingest/tests/type_checking_overload_5h.rs`) registrava o limite que a RD-296 manda tirar. O `C()` passa a exigir a lacuna com as duas linhas; a segunda asserção (`x.m()` tracejada) não muda. O teste falha com a correção desligada.
+- **Recusadas:** tirar o teste; parar.
+
+**Onde entra no repositório:** o teste; `docs/reports/passo-05h/parada-2b.md`, seção 4.2.
+
+## RD-298
+
+**O `C = b.C` no `else` continua linha cheia para a classe que roda (usuário, 23/12/2026: passo 5h, P2b, decisão 1 do relatório, opção a, recomendada pela sessão e pelo Claude).**
+
+- Desde o passo 2.4a, a regra segue um apelido simples (`X = Nome`), e a resposta está certa. O Claude tinha escrito que ali seria lacuna, sem saber dessa regra. Quando o valor não se lê (`C = make()`), sai lacuna.
+- **Recusada:** (b) dar lacuna (muda a regra dos apelidos e perde ligações certas).
+
+**Onde entra no repositório:** spec do 5h (item 2); `docs/reports/passo-05h/parada-2b.md`.
+
+## RD-299
+
+**Quando a classe troca o método herdado: lacuna se a troca é certa, tracejada se é possível (usuário, 23/12/2026: passo 5h, P2b, decisão 2 do relatório, opção a, recomendada pela sessão e pelo Claude).**
+
+- **Lacuna:** `m = print`, `m = print()`, `m: T = valor`, um import no corpo da classe. **Tracejada:** a troca sob `if`, o `self.m = …` num método, o `m = Base.m`. É a RD-283: tracejada só quando a candidata pode rodar.
+- **Limite escrito:** com a troca nos dois ramos do `if`/`else`, o método da mãe nunca roda, e a resposta fica tracejada (a regra não sabe que os dois ramos cobrem tudo).
+- **Recusada:** (b) tracejada em todos.
+
+**Onde entra no repositório:** `crates/librarian-ingest/src/resolve.rs`; spec do 5h (a parada P2b, limites).
+
+## RD-300
+
+**As três linhas cheias falsas que ficam são corrigidas no passo do `from_session`, no primeiro commit, antes da regra dele (usuário, 23/12/2026: passo 5h, P2b, decisão 3 do relatório, opção a, recomendada pela sessão; a data é do Claude).**
+
+- **As três:** a mesma classe com `def m` e depois `m = print`; o `self.m = …` na classe do alvo ou acima dela; o campo de dataclass anotado com o nome de um método da base. Nos três sai linha cheia para um método que não roda.
+- **Medido na P2b:** 0 casos reais no Healthchecks, no recorte e no Polar inteiro (49.044 linhas cheias de Python).
+- **Por que não já:** mexe na busca do passo 2.4b, usada por quase toda chamada de método, e pede desenho: `m = property(m)` e `self.m = cache(self.m)` embrulham o método, cujo corpo continua rodando, e não podem perder a linha cheia certa.
+- **Quando:** a documentação do passo do `from_session` desenha e mede; a correção é o primeiro commit do passo, separado, antes da regra dele. As cheias novas do `from_session` são conferidas contra as três situações.
+- **Até lá:** limites da spec do 5h e "Para acompanhar", com os exemplos e a contagem.
+- **Recusada:** (b) corrigir antes da P3 do 5h.
+
+**Onde entra no repositório:** spec do 5h (limites); `00-estado.md`, "Para acompanhar"; `PLANO.md`, linha do `from_session`.
+
+## RD-301
+
+**O import que aponta para uma variável comum fica como limite escrito, contado de novo a cada projeto novo (usuário, 23/12/2026: passo 5h, P3, Parada 3a, pergunta 1, opção a, recomendada pela sessão e pelo Claude, com as condições do Claude).**
+
+- **O caso:** `from app.a import valor`, com `valor = make()` em `app/a.py` e uma `def valor` em `app/b.py`: a chamada sai tracejada para a homônima de `app/b.py`. Fecha o "só contar" da RD-296.
+- **A frase do limite:** "a regra não lê o valor da variável, e o nome igual não é evidência". Não se escreve que a homônima "não pode rodar": o valor é desconhecido, e o `make()` poderia devolvê-la.
+- **Diferença para o caso (c) da RD-296:** lá, o import aponta para uma declaração que não roda; aqui, para um valor que a regra não lê.
+- **Medido na P2b:** 143 chamadas a uma variável importada no Polar inteiro, 0 no Healthchecks e 0 no recorte; nenhuma sai tracejada para uma homônima de outro arquivo. A contagem cobre `nome()`, e não `variavel.metodo()`.
+- **Quando volta:** a contagem é refeita a cada projeto novo do portão; um caso real reabre a decisão.
+- **Recusada:** (b) corrigir no passo do `from_session`, num commit próprio.
+
+**Onde entra no repositório:** spec do 5h (limites); `00-estado.md`, "Para acompanhar"; `docs/reports/passo-05h/parada-3.md`.
+
+## RD-302
+
+**O texto fixo das marcas no relatório do portão passa a citar o passo 5h (usuário, 23/12/2026: passo 5h, P3, Parada 3a, pergunta 2, opção a, recomendada pela sessão e pelo Claude).**
+
+- **O texto:** em `tools/precisao/portao.js:499`, "A marca vale para o código do passo 5g (a regra do singleton)" passa a "A marca vale para o código do passo 5h (a regra do `TYPE_CHECKING` e das `@overload`)". A troca vem antes do `--gravar-base`.
+- **Por quê:** as marcas foram conferidas de novo no 5h (21 antes e 21 depois). É texto do relatório, como na RD-278: não muda a regra do portão, as fontes nem a linha de base.
+- **A spec:** a frase de que o `tools/precisao/` não muda ganha esta exceção, ao lado da previsão e da linha de base.
+- **Recusada:** (b) deixar.
+
+**Onde entra no repositório:** `tools/precisao/portao.js`; spec do 5h (o que não muda; critério de pronto).
 
 ## Notas para as specs
 
