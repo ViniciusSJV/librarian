@@ -345,6 +345,8 @@ pub struct Binding {
     pub conditional: bool,
     /// Inside `if TYPE_CHECKING:`: it exists for the type checker, not when the code runs.
     pub type_checking: bool,
+    /// Step 5h (RD-294): `x: T` without a value: it binds nothing when the code runs.
+    pub annotation_only: bool,
 }
 
 /// Step 2.4a: what a binding binds a name to.
@@ -635,8 +637,9 @@ enum Scoped<'g> {
     /// builtin or the prelude (`scope`). The call has no candidate; with a same-named one, it goes
     /// out of the project.
     Outside(librarian_core::catalog::Basis),
-    /// Step 5h (RD-284): only `@overload` signatures: none runs. The call has no candidate.
-    Signatures(Vec<&'g str>),
+    /// Step 5h: only declarations that never run: `@overload` signatures (RD-284), or, through an import, what
+    /// its module declares under `TYPE_CHECKING` (RD-296). The call has no candidate.
+    LeftOut(Vec<&'g str>),
     /// The scope does not tell (a star import, a glob from outside the crate, conditional bindings
     /// that disagree, `TYPE_CHECKING`, a module called): the rule decides as before.
     Undecided,
@@ -843,7 +846,7 @@ impl<'g> Resolver<'g> {
             return found;
         }
         match self.scoped(caller, occurrence) {
-            Scoped::Signatures(found) => found,
+            Scoped::LeftOut(found) => found,
             Scoped::Undecided => self.candidates(occurrence).iter().map(|e| e.to.as_str()).filter(|t| self.left_out(t).is_some() && self.form_reaches(&form, t)).collect(),
             _ => vec![],
         }
@@ -1234,6 +1237,41 @@ impl<'g> Resolver<'g> {
                 })
             })
         })
+    }
+
+    /// Step 5h (RD-294): whether, on the way from the receiver's class to the class of `target`, a method of an
+    /// ancestor, a class binds the name to something else when the code runs. `Some(true)`: a class body always
+    /// does, so `target` never runs. `Some(false)`: it may (under a condition, `self.m = …` in a method, or
+    /// `m = X` with an `X` the rule does not read, as `m = Base.m`). None: nothing does, or the receiver's class
+    /// is not known. What the target's own class or one above it binds is not read.
+    fn replaced(&self, caller: &str, occurrence: &str, types: &[String], target: &str) -> Option<bool> {
+        let at = self.container(target)?;
+        let (_, name) = call_parts(self.label(occurrence))?;
+        let (starts, after) = match self.python_receiver(caller, occurrence) {
+            Some(r) => (vec![r.class], r.parent),
+            None => (types.iter().flat_map(|t| self.classes_named(t)).collect(), false),
+        };
+        let mut may = false;
+        for start in starts {
+            let Some(mro) = self.mro(start).filter(|m| m.contains(&Base::Class(at))) else { continue };
+            let on_the_way = mro.iter().skip(usize::from(after)).map_while(|b| match b {
+                Base::Class(c) if *c != at => Some(Some(*c)),
+                Base::Class(_) => None,
+                _ => Some(None),
+            });
+            for class in on_the_way.flatten() {
+                let (Some(path), Some((_, end))) = (self.declared_in.get(class), self.declared_span.get(class)) else { continue };
+                let Some(facts) = self.file_facts(path) else { continue };
+                let body = facts.scopes.iter().find(|s| s.class && s.end == *end).and_then(|s| s.bindings.get(&name));
+                let live: Vec<&Binding> = body.into_iter().flatten().filter(|b| !b.type_checking && !b.annotation_only).collect();
+                let read = |b: &&Binding| !matches!(self.python_bound(path, &name, b, true, 0), Scoped::Undecided);
+                if live.iter().any(|b| !b.conditional) && live.iter().all(read) {
+                    return Some(true);
+                }
+                may |= !live.is_empty() || self.class_facts(class).stored.contains(&name);
+            }
+        }
+        may.then_some(false)
     }
 
     /// Step 2.2: whether the receiver's written type rules out the call's one candidate. A type of
@@ -2611,7 +2649,7 @@ impl<'g> Resolver<'g> {
                 Scoped::Target(t, _) => Some(t),
                 _ => None,
             });
-            return Scoped::Signatures(found.collect());
+            return Scoped::LeftOut(found.collect());
         }
         let outcomes: Vec<Scoped<'g>> = live.iter().map(|b| self.python_bound(path, name, b, own, depth)).collect();
         if live.iter().any(|b| b.conditional) && outcomes.iter().any(|o| *o != outcomes[0]) {
@@ -2663,6 +2701,19 @@ impl<'g> Resolver<'g> {
         let Some(module) = facts.scopes.iter().max_by_key(|s| s.end - s.start) else { return Scoped::Undecided };
         let Some(all) = module.bindings.get(name) else { return Scoped::Undecided };
         let live: Vec<&Binding> = all.iter().filter(|b| !b.type_checking).collect();
+        // Step 5h (RD-296): the module declares the name only under `TYPE_CHECKING`, and what binds it when the
+        // code runs, if anything, is a value: the import names that declaration, never another file's of the
+        // same name. Another import, an alias or an `import *` may still bring one that runs.
+        if !module.star && live.iter().all(|b| b.kind == Bound::Local) {
+            let checked = all.iter().filter(|b| b.type_checking).filter_map(|b| match self.python_bound(file, name, b, false, depth) {
+                Scoped::Target(t, _) if b.kind == Bound::Def => Some(t),
+                _ => None,
+            });
+            let checked: Vec<&'g str> = checked.collect();
+            if !checked.is_empty() {
+                return Scoped::LeftOut(checked);
+            }
+        }
         if live.is_empty() {
             return Scoped::Undecided;
         }
@@ -3000,7 +3051,7 @@ impl<'g> Resolver<'g> {
         // variable of the caller stays a gap. Step 5d (RD-188): with or without a same-named candidate.
     // Step 5d (RD-197): a name no scope binds that is no builtin nor of the prelude stays a gap too.
         match self.scoped(caller, occurrence) {
-            Scoped::Nothing | Scoped::Signatures(_) => return Resolution::NoCandidate,
+            Scoped::Nothing | Scoped::LeftOut(_) => return Resolution::NoCandidate,
             Scoped::Outside(basis) => return Resolution::RuledOut(basis),
             Scoped::Target(to, how) => return Resolution::Linked(how, vec![to]),
             Scoped::Undecided => {}
@@ -3027,14 +3078,21 @@ impl<'g> Resolver<'g> {
                     return Resolution::Linked(How::Import, vec![to]);
                 }
                 let types = self.receiver_types(caller, occurrence);
+                // Step 5h (RD-294): a class before the target's binds the name to something else: no full link; and
+                // when it always does, the target never runs and is no candidate (RD-283).
+                let python = self.graph.nodes[caller].language == "python";
+                let replaced = if python && matches!(chain, Chain::Unknown) { self.replaced(caller, occurrence, &types, to) } else { None };
+                if replaced == Some(true) {
+                    return Resolution::NoCandidate;
+                }
                 // Step 5e: in Python, with the chain saying nothing, the type's link only for a method of the
                 // receiver's own class or of a known ancestor of it (`known_ancestor`); another class's method of
                 // the same name stays the name's (`polar/models/oauth2_token.py:84`, `self.is_expired()` to
                 // `CustomerOAuthAccount`).
                 let own_class = || {
-                    self.graph.nodes[caller].language != "python"
+                    !python
                         || !matches!(chain, Chain::Unknown)
-                        || self.container(to).is_some_and(|c| types.contains(&last_segment(self.label(c))) || self.known_ancestor(&types, c))
+                        || replaced.is_none() && self.container(to).is_some_and(|c| types.contains(&last_segment(self.label(c))) || self.known_ancestor(&types, c))
                 };
                 if matches!(&chain, Chain::Methods(found) if found.contains(&to)) || (!types.is_empty() && self.fits(to, &types) && own_class()) {
                     return Resolution::Linked(How::Type, vec![to]);

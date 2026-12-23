@@ -335,6 +335,7 @@ impl Scopes {
             kind,
             conditional: self.conditional.last().copied().unwrap_or(0) > 0,
             type_checking: self.type_checking > 0,
+            annotation_only: false,
         };
         self.top().bindings.entry(name.to_owned()).or_default().push(binding);
     }
@@ -632,7 +633,15 @@ impl Visitor for Scopes {
             (ast::Expr::Name(target), Some(value)) if type_alias => Some((target.id.to_string(), value)),
             _ => None,
         };
+        // Step 5h, P2b: `x: T` alone binds nothing when the code runs.
+        let bare = match (node.target.as_ref(), &node.value) {
+            (ast::Expr::Name(target), None) => Some(target.id.to_string()),
+            _ => None,
+        };
         self.generic_visit_stmt_ann_assign(node);
+        if let Some(last) = bare.and_then(|name| self.top().bindings.get_mut(&name)).and_then(|b| b.last_mut()) {
+            last.annotation_only = true;
+        }
         if let Some((name, value)) = alias {
             self.alias(&name, value);
         }

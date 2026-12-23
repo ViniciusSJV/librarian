@@ -154,15 +154,16 @@ fn guard_b_an_import_under_type_checking_leaves_the_class_alone() {
     assert_eq!(answer(&s, "u", "C"), "full:import app/m.py:1");
 }
 
-/// Case (c), a limit: with the one of `app/a.py` gone, the name leaves only another module's class, dashed.
+/// Case (c): the import names the class of `app/a.py`, which never runs, so another module's class of the name is
+/// no candidate (P2b, RD-296; until then it stayed dashed). The limit left: a receiver written with the name.
 #[test]
-fn limit_c_another_module_s_class_of_the_name_stays_dashed_never_full() {
+fn c_another_module_s_class_of_the_name_is_no_candidate_of_the_import() {
     let a = "from typing import TYPE_CHECKING, Annotated\n\nif TYPE_CHECKING:\n    class C(str):\n        def m(self):\n            return 1\nelse:\n    C = Annotated[str, 1]\n";
     let b = "class C:\n    def m(self):\n        return 2\n";
     let uso = "from app.a import C\n\n\ndef u():\n    return C()\n\n\ndef v(x: C):\n    return x.m()\n";
     let s = project(&[("app/a.py", a), ("app/b.py", b), ("app/uso.py", uso)]);
-    assert_eq!(answer(&s, "u", "C"), "dashed:unique:SINGLE_SAME_NAME_CANDIDATE app/b.py:1");
-    // Nor does a receiver written with the name become the other class.
+    assert_eq!(answer(&s, "u", "C"), "gap:NO_CANDIDATE_IN_PROJECT [type_checking_only=app/a.py:4] [runtime_bindings=app/a.py:8]");
+    // A receiver written with the name: still dashed, never full: the limit that stays.
     assert_eq!(answer(&s, "v", "x.m"), "dashed:unique:SINGLE_SAME_NAME_CANDIDATE app/b.py:2");
 }
 
@@ -369,4 +370,151 @@ fn guard_overload_imported_under_another_name_is_not_read() {
     let m = format!("from typing import overload as ov\n\n\n{}", F.replace("@overload", "@ov"));
     let s = project(&[("app/m.py", &m), ("app/uso.py", "from app import m\n\n\ndef v():\n    return m.f(1)\n")]);
     assert_eq!(answer(&s, "v", "m.f"), "dashed:homonym:SAME_NAME_CANDIDATES app/m.py:12 app/m.py:4 app/m.py:8");
+}
+
+// ---- P2b (RD-294): what replaces the ancestor's method on the way to it ----
+
+const BASE_M: &str = "class Base:\n    def m(self):\n        return 1\n\n\n";
+const GAP: &str = "gap:NO_CANDIDATE_IN_PROJECT";
+const BY_NAME: &str = "dashed:unique:SINGLE_SAME_NAME_CANDIDATE app/m.py:2";
+
+/// `classes`, whose last one is `K` and goes on with these methods, and every way to reach `m` on a `K`.
+fn reached(classes: &str) -> Vec<(&'static str, String)> {
+    let m = format!(
+        "{classes}\n    def inside(self):\n        return self.m()\n\n    def above(self):\n        return super().m()\n\n\ns = K()\n\n\ndef typed(x: K):\n    return x.m()\n\n\ndef named():\n    return K.m()\n\n\ndef built():\n    return K().m()\n"
+    );
+    let s = project(&[("app/m.py", &m), ("app/uso.py", "from app.m import s\n\n\ndef single():\n    return s.m()\n")]);
+    [("typed", "x.m"), ("K.inside", "self.m"), ("named", "K.m"), ("built", "K().m"), ("single", "s.m"), ("K.above", "super().m")]
+        .into_iter()
+        .map(|(caller, text)| (caller, answer(&s, caller, text)))
+        .collect()
+}
+
+/// The class body always binds the name to something else: the ancestor's method never runs, and is no candidate.
+#[test]
+fn a_name_the_class_always_binds_again_is_a_gap_by_every_receiver() {
+    let k = |body: &str| format!("{BASE_M}class K(Base):\n{body}");
+    for classes in [
+        k("    m = print\n"),
+        k("    m = print()\n"),
+        k("    m: object = print\n"),
+        k("    from os import getcwd as m\n"),
+        format!("{BASE_M}class Middle(Base):\n    m = print\n\n\nclass K(Middle):\n    pass\n"),
+    ] {
+        for (caller, got) in reached(&classes) {
+            match caller {
+                // `super()` skips K, not a class between K and Base.
+                "K.above" => assert_eq!(got, if classes.contains("Middle") { GAP } else { "full:type app/m.py:2" }, "{classes}"),
+                // The rule of the singleton does not take a class that binds the name again: only the name is left.
+                "single" => assert_eq!(got, BY_NAME, "{classes}"),
+                _ => assert_eq!(got, GAP, "{caller}: {classes}"),
+            }
+        }
+    }
+}
+
+/// It may bind it, or binds it to what the rule does not read: the ancestor's method may run, never a full link.
+#[test]
+fn a_name_the_class_may_bind_again_is_dashed_by_every_receiver() {
+    for body in [
+        "    if Base:\n        m = print\n    else:\n        m = len\n",
+        "    if Base:\n        m = print\n",
+        "    def __init__(self):\n        self.m = print\n",
+        "    m = Base.m\n",
+    ] {
+        for (caller, got) in reached(&format!("{BASE_M}class K(Base):\n{body}")) {
+            assert_eq!(got, if caller == "K.above" { "full:type app/m.py:2" } else { BY_NAME }, "{caller}: {body}");
+        }
+    }
+}
+
+/// `class K(b.K)`: the ancestor has the receiver's own name.
+#[test]
+fn an_ancestor_of_the_same_name_is_not_taken_for_the_receiver_s_class() {
+    let m = "from app import b\n\n\nclass K(b.K):\n    m = print\n\n\ndef u(x: K):\n    return x.m()\n";
+    let s = project(&[("app/m.py", m), ("app/b.py", "class K:\n    def m(self):\n        return 1\n")]);
+    assert_eq!(answer(&s, "u", "x.m"), GAP);
+}
+
+#[test]
+fn guard_the_ancestor_s_method_stays_full_when_nothing_on_the_way_replaces_it() {
+    let sister = "class Sister(Base):\n    m = print\n\n\n";
+    for classes in [
+        format!("{BASE_M}class K(Base):\n    pass\n"),
+        // Not on the way: a sister, and a class above the target's.
+        format!("{BASE_M}{sister}class K(Base):\n    pass\n"),
+        "class Base(object):\n    def m(self):\n        return 1\n\n\nclass K(Base):\n    pass\n".into(),
+    ] {
+        for (caller, got) in reached(&classes) {
+            assert_eq!(got, "full:type app/m.py:2", "{caller}: {classes}");
+        }
+    }
+    let above = "class Top:\n    m = print\n\n\nclass Base(Top):\n    def m(self):\n        return 1\n\n\nclass K(Base):\n    pass\n";
+    for (caller, got) in reached(above) {
+        assert_eq!(got, "full:type app/m.py:6", "{caller}");
+    }
+}
+
+/// `m: T` alone binds nothing; `__getattr__` answers only for what is not found; under `TYPE_CHECKING` nothing runs.
+#[test]
+fn guard_what_does_not_replace_the_method_keeps_the_full_link() {
+    for (head, body) in [("", "    m: Callable\n"), ("", "    def __getattr__(self, name):\n        return print\n"), ("from typing import TYPE_CHECKING\n", "    if TYPE_CHECKING:\n        m = print\n")] {
+        let classes = format!("{BASE_M}{head}class K(Base):\n{body}");
+        for (caller, got) in reached(&classes) {
+            // By the class's name and by the singleton, the name alone, as before.
+            assert_eq!(got, if matches!(caller, "named" | "single") { BY_NAME } else { "full:type app/m.py:2" }, "{caller}: {classes}");
+        }
+    }
+}
+
+// ---- P2b (RD-296): an import that names what never runs ----
+
+const CHECKED_C: &str = "from typing import TYPE_CHECKING\n\nif TYPE_CHECKING:\n    class C:\n        pass\n";
+const USES: [(&str, &str); 2] = [
+    ("app/uso.py", "import app.a\nfrom app import a\nfrom app.a import C\nfrom app.a import C as D\n\n\ndef u():\n    return C()\n\n\ndef d():\n    return D()\n\n\ndef p():\n    return a.C()\n\n\ndef q():\n    return app.a.C()\n"),
+    ("app/re.py", "from app import C\n\n\ndef r():\n    return C()\n"),
+];
+const BY: [(&str, &str); 5] = [("u", "C"), ("d", "D"), ("p", "a.C"), ("q", "app.a.C"), ("r", "C")];
+
+#[test]
+fn an_import_of_what_never_runs_is_a_gap_and_never_another_file_s_of_the_name() {
+    let functions = "from typing import overload\n\n\n@overload\ndef C(x: int) -> int: ...\n";
+    for (a, b, gap) in [
+        (format!("{CHECKED_C}else:\n    C = make()\n"), "class C:\n    pass\n", "[type_checking_only=app/a.py:4] [runtime_bindings=app/a.py:7]"),
+        (CHECKED_C.to_owned(), "class C:\n    pass\n", "[type_checking_only=app/a.py:4]"),
+        (CHECKED_C.replace("class C:\n        pass", "def C(): ..."), "def C():\n    return 1\n", "[type_checking_only=app/a.py:4]"),
+        (functions.to_owned(), "def C(x):\n    return x\n", "[overload_only=app/a.py:4]"),
+    ] {
+        let s = project(&[("app/__init__.py", "from app.a import C\n"), ("app/a.py", &a), ("app/b.py", b), USES[0], USES[1]]);
+        for (caller, text) in BY {
+            assert_eq!(answer(&s, caller, text), format!("{GAP} {gap}"), "{caller}: {a}");
+        }
+    }
+}
+
+#[test]
+fn guard_the_class_of_the_else_and_the_one_it_imports_stay_full() {
+    let b = ("app/b.py", "class C:\n    pass\n");
+    let own = format!("{CHECKED_C}else:\n    class C:\n        pass\n");
+    let s = project(&[("app/__init__.py", "from app.a import C\n"), ("app/a.py", &own), b, USES[0], USES[1]]);
+    for (caller, text) in BY.into_iter().filter(|(c, _)| !matches!(*c, "p" | "q")) {
+        assert_eq!(answer(&s, caller, text), "full:import app/a.py:7", "{caller}");
+    }
+    // What the `else` brings from the other file is the class that runs: by an import, or by an alias of it.
+    for (other, bring) in [("C", "from app.b import C"), ("C", "from app.b import C as C"), ("Other", "from app.b import Other as C"), ("C", "import app.b\n    C = app.b.C")] {
+        let brought = format!("{CHECKED_C}else:\n    {bring}\n");
+        let b = format!("class {other}:\n    pass\n");
+        let s = project(&[("app/__init__.py", "from app.a import C\n"), ("app/a.py", &brought), ("app/b.py", &b), USES[0], USES[1]]);
+        for (caller, text) in [("u", "C"), ("d", "D"), ("r", "C")] {
+            assert_eq!(answer(&s, caller, text), "full:import app/b.py:1", "{caller}: {bring}");
+        }
+    }
+}
+
+/// An `import *` in the module may bring the class of another file, which runs: dashed, as before.
+#[test]
+fn guard_an_import_star_in_the_module_may_bring_the_other_class() {
+    let a = format!("{CHECKED_C}\nfrom app.b import *\n");
+    let s = project(&[("app/a.py", &a), ("app/b.py", "class C:\n    pass\n"), ("app/uso.py", USES_C.replace("app.m", "app.a").as_str())]);
+    assert_eq!(answer(&s, "u", "C"), "dashed:unique:SINGLE_SAME_NAME_CANDIDATE app/b.py:1");
 }
