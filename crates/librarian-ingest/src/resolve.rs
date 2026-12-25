@@ -304,6 +304,8 @@ pub struct ClassWrites {
     pub stores: BTreeMap<String, Vec<Rebind>>,
     /// `m: T`, with or without a value, by the name.
     pub annotated: BTreeMap<String, Vec<Field>>,
+    /// The names written in `__slots__` (RD-322).
+    pub slots: BTreeSet<String>,
     pub decorators: Vec<ClassDecorator>,
     /// `metaclass=…` (or `**…`) in the header.
     pub metaclass: bool,
@@ -321,6 +323,10 @@ pub struct Rebind {
     pub wraps: Option<(String, bool)>,
     /// The value reads the name (`m = f(m)`, `m = f(Base.m)`).
     pub mentions: bool,
+    /// It reads it by another name (`_orig = m`, then `m = f(_orig)`; RD-322).
+    pub aliased: bool,
+    /// The target of a `for`, which may not run (RD-322).
+    pub maybe: bool,
 }
 
 /// Step 5i (RD-305): an annotated name of a class body.
@@ -349,6 +355,8 @@ pub struct ClassDecorator {
     pub at: usize,
     /// `init=False`.
     pub no_init: bool,
+    /// `slots=True` (or `**…`).
+    pub slots: bool,
 }
 
 /// Step 2.4b (Python): what a function or method is.
@@ -560,6 +568,10 @@ enum Base<'g> {
     /// A base the rule cannot name (an expression, a variable, bindings that disagree).
     Unknown,
 }
+
+/// Step 5i: the annotations that make no field on the object, by their full names.
+const CLASS_VAR: [&str; 2] = ["typing.ClassVar", "typing_extensions.ClassVar"];
+const INIT_VAR: [&str; 1] = ["dataclasses.InitVar"];
 
 /// Step 5i (RD-300): what a name of a class is when its body ends.
 #[derive(Debug, Default)]
@@ -2496,23 +2508,24 @@ impl<'g> Resolver<'g> {
         let bindings = self.class_body(&facts, class).and_then(|s| s.bindings.get(name));
         for b in bindings.into_iter().flatten().filter(|b| !b.type_checking && !b.annotation_only) {
             let write = writes.body.get(&b.at);
+            let conditional = b.conditional || write.is_some_and(|w| w.maybe);
             let method = own.iter().copied().find(|m| b.kind == Bound::Def && self.declared_span.get(m).is_some_and(|(_, end)| *end == b.end));
             // An `@overload` signature before the body that runs.
             if method.is_none() && b.kind == Bound::Def && !own.is_empty() && self.written_methods(class, name).any(|m| self.declared_span.get(m).is_some_and(|(_, end)| *end == b.end)) {
                 continue;
             }
             if let Some(wrapper) = write.filter(|_| !ends.methods.is_empty()).and_then(|w| self.wrapper(class, w, false)) {
-                ends.property |= !b.conditional && wrapper == "builtins.property";
+                ends.property |= !conditional && wrapper == "builtins.property";
                 continue;
             }
             if write.is_some_and(|w| w.deletes) {
-                match b.conditional {
+                match conditional {
                     true => ends.may_be_gone = true,
                     false => ends = Ends { gone: true, ..Default::default() },
                 }
                 continue;
             }
-            if !b.conditional {
+            if !conditional {
                 ends = match write.is_some_and(|w| w.mentions) {
                     true => Ends { gone: false, may_be_gone: false, ..ends },
                     false => Ends::default(),
@@ -2521,6 +2534,11 @@ impl<'g> Resolver<'g> {
             match method {
                 Some(m) => ends.methods.push(m),
                 None => ends.other = true,
+            }
+            // `_orig = m; m = print; m = _orig`: the ones above may be back.
+            if write.is_some_and(|w| w.aliased) {
+                let above = own.iter().copied().filter(|m| self.declared_span.get(m).is_some_and(|(_, end)| *end <= b.at));
+                ends.methods = above.collect();
             }
         }
         ends
@@ -2575,36 +2593,81 @@ impl<'g> Resolver<'g> {
         if ends.other || ends.may_be_gone || run.len() > 1 {
             return Kept::May(run);
         }
-        let property = ends.property
-            || self.method_facts(target).property && self.declared_span.get(target).and_then(|(start, _)| self.origin(at, "property", *start)).as_deref() == Some("builtins.property");
+        let property = self.keeps_property(at, target, &ends);
         let stored = |class: &&'g str| {
             let writes = self.class_writes(class)?;
             Some(writes.stores.get(name)?.iter().any(|w| w.through_class || object && !property && self.wrapper(class, w, true).is_none()))
         };
-        if line.iter().any(|c| stored(c).unwrap_or(false)) || object && line.first().is_some_and(|r| line.iter().any(|c| self.field_hides(c, r, name, property))) {
+        if line.iter().any(|c| stored(c).unwrap_or(false)) || object && self.fields_hide(line, name, property) || self.slotted(line, at, name) {
             return Kept::May(run);
         }
         Kept::Yes
     }
 
-    /// Step 5i (RD-305, RD-317, RD-321): whether a name `class` annotates (`m: T`) may be written on an object of
-    /// the class `receiver`: by the `__init__` of a `dataclass` of Python, or by something the rule does not read.
-    fn field_hides(&self, class: &'g str, receiver: &'g str, name: &str, property: bool) -> bool {
+    fn keeps_property(&self, at: &str, target: &str, ends: &Ends) -> bool {
+        ends.property
+            || self.method_facts(target).property && self.declared_span.get(target).and_then(|(start, _)| self.origin(at, "property", *start)).as_deref() == Some("builtins.property")
+    }
+
+    /// Step 5i (RD-322): the bodies that may run when a class of `line` only annotates `name` and a subclass of the
+    /// receiver's binds it, or writes the field on its objects. The chain does not decide there, so `dispatch` was
+    /// not asked. None: nothing below changes it.
+    fn below(&self, class: &'g str, object: bool, target: &'g str, name: &str) -> Option<Vec<&'g str>> {
+        let (at, line) = (self.container(target)?, self.classes_after(class, None));
+        if !line.contains(&at) || !line.iter().any(|c| self.class_writes(c).is_some_and(|w| w.annotated.contains_key(name))) {
+            return None;
+        }
+        let property = self.keeps_property(at, target, &self.ends(at, name));
+        let hides = |s: &&'g str| {
+            let line = self.classes_after(s, None);
+            object && self.fields_hide(&line, name, property) || self.slotted(&line, at, name)
+        };
+        self.dispatch(class, name, &[target]).or_else(|| self.subclasses(class).iter().any(hides).then(|| vec![target]))
+    }
+
+    /// Step 5i (RD-322): a slot with the name, in the class `at` or before it: `__slots__ = ("m",)`, or a field of a
+    /// `dataclass(slots=True)`, its own or of a `dataclass` above it. It hides the method by every receiver.
+    fn slotted(&self, line: &[&'g str], at: &str, name: &str) -> bool {
+        let field = |c: &'g str| {
+            self.dataclass(c).is_some() && self.class_writes(c).is_some_and(|w| w.annotated.get(name).into_iter().flatten().any(|f| !self.annotated_as(c, f, &CLASS_VAR) && !self.annotated_as(c, f, &INIT_VAR)))
+        };
+        let until = line.iter().position(|c| *c == at).map_or(line.len(), |i| i + 1);
+        line[..until].iter().any(|c| {
+            self.class_writes(c).is_some_and(|w| w.slots.contains(name) || w.decorators.iter().any(|d| d.slots && self.is_dataclass(c, d)) && self.classes_after(c, None).into_iter().any(field))
+        })
+    }
+
+    /// Step 5i: whether the annotation of a field is one of these, by where its name comes from.
+    fn annotated_as(&self, class: &str, field: &Field, of: &[&str]) -> bool {
+        field.annotation.as_ref().and_then(|a| self.origin(class, a, field.at)).is_some_and(|o| of.contains(&o.as_str()))
+    }
+
+    /// Step 5i: whether a class of `line` annotates a field with the name that hides the method on the receiver.
+    fn fields_hide(&self, line: &[&'g str], name: &str, property: bool) -> bool {
+        line.iter().any(|c| self.field_hides(line, c, name, property))
+    }
+
+    /// Step 5i (RD-305, RD-317, RD-321, RD-322): whether a name `class` annotates (`m: T`) may be written on an object of
+    /// the first class of `line`: by the `__init__` that runs for it, of a `dataclass` of Python, or by something the
+    /// rule does not read.
+    fn field_hides(&self, line: &[&'g str], class: &'g str, name: &str, property: bool) -> bool {
         let Some(writes) = self.class_writes(class) else { return false };
-        let named = |f: &Field, of: &[&str]| f.annotation.as_ref().and_then(|a| self.origin(class, a, f.at)).is_some_and(|o| of.contains(&o.as_str()));
         writes.annotated.get(name).into_iter().flatten().any(|f| {
-            if named(f, &["typing.ClassVar", "typing_extensions.ClassVar"]) {
+            if self.annotated_as(class, f, &CLASS_VAR) {
                 return false;
             }
-            if self.built_outside(class) || self.built_outside(receiver) {
+            let below = || line.iter().filter(|c| self.mro(c).is_some_and(|m| m.contains(&Base::Class(class))));
+            let decorated = |c: &&'g str| self.class_writes(c).is_none_or(|w| w.decorators.iter().any(|d| !self.is_dataclass(c, d)));
+            if self.built_outside(class) || line.first().is_none_or(|receiver| self.built_outside(receiver)) || below().any(|c| decorated(c)) {
                 return true;
             }
             let unset = f.call.as_ref().is_some_and(|c| c.init_false && !c.factory && !c.open && self.origin(class, &c.written, f.at).as_deref() == Some("dataclasses.field"));
-            if property || unset || named(f, &["dataclasses.InitVar"]) {
+            if property || unset || self.annotated_as(class, f, &INIT_VAR) {
                 return false;
             }
-            // A `dataclass` writes the fields of the `dataclass`es above it too.
-            self.dataclass(class).is_some_and(|init| init || self.dataclass(receiver) == Some(true))
+            // A `dataclass` writes the fields of the `dataclass`es above it too; the first `__init__` one makes runs.
+            let runs = line.iter().find(|c| self.dataclass(c) == Some(true));
+            self.dataclass(class).is_some_and(|init| init || below().any(|c| Some(c) == runs))
         })
     }
 
@@ -2636,7 +2699,7 @@ impl<'g> Resolver<'g> {
     /// through the class, or on an object whose `__init__` does not write it either.
     fn may_leave(&self, caller: &str, occurrence: &str, class: &str, name: &str, at: usize) -> bool {
         let Some(writes) = self.class_writes(class) else { return false };
-        if writes.body.get(&at).is_some_and(|w| w.mentions || w.deletes) {
+        if writes.body.get(&at).is_some_and(|w| w.mentions || w.deletes || w.maybe) {
             return true;
         }
         let call = writes.annotated.get(name).into_iter().flatten().find(|f| f.at == at).and_then(|f| f.call.as_ref());
@@ -2819,7 +2882,7 @@ impl<'g> Resolver<'g> {
                     break;
                 }
                 let ends = self.ends(c, name);
-                hidden |= !own.contains(c) && (ends.other || self.class_writes(c).is_some_and(|w| w.annotated.contains_key(name)));
+                hidden |= !own.contains(c) && (ends.other || self.class_writes(c).is_some_and(|w| w.annotated.contains_key(name) || w.slots.contains(name)));
                 bodies.extend(ends.methods.iter().copied().filter(|m| !mine.contains(m) && !self.abstract_method(m, name)));
                 if !ends.passes() {
                     break;
@@ -3350,7 +3413,11 @@ impl<'g> Resolver<'g> {
         let Some(line) = self.line(caller, occurrence, at, full) else { return found };
         let object = self.on_object(caller, occurrence);
         match self.kept(&line, object, target, &name) {
-            Kept::Yes => found,
+            // RD-322: and no subclass of the receiver's class hides it.
+            Kept::Yes => match self.python_receiver(caller, occurrence).filter(|r| full && !r.parent && !r.named && !r.exact) {
+                Some(r) => self.below(r.class, object, target, &name).map_or(found, Resolution::Overrides),
+                None => found,
+            },
             // `K.m()` settles by the name alone: only what never runs leaves it.
             Kept::May(_) if !full => found,
             Kept::May(run) if run.len() > 1 => Resolution::Homonym(run),

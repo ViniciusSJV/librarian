@@ -1,12 +1,12 @@
 # Spec do passo 5i: o `from_session`
 
-**Estado:** escrita em 24/12/2026 e ajustada em 25/12/2026 (documentação do 5i, Parada 2; RD-303 a RD-320). Validada pelo usuário em 25/12/2026 e, no mesmo dia, ajustada pela RD-321, na P1. A P1 foi validada pelo usuário em 25/12/2026 ([parada-1.md](../reports/passo-05i/parada-1.md)); a P1b está em andamento; a P2 não começou.
+**Estado:** escrita em 24/12/2026 e ajustada em 25/12/2026 (documentação do 5i, Parada 2; RD-303 a RD-320). Validada pelo usuário em 25/12/2026 e, no mesmo dia, ajustada pela RD-321, na P1, e pela RD-322, na P1b. A P1 foi validada pelo usuário em 25/12/2026 ([parada-1.md](../reports/passo-05i/parada-1.md)); a P1b, no mesmo dia ([parada-1b.md](../reports/passo-05i/parada-1b.md)); a P2 não começou.
 
 As citações de `crates/` são do código do `d8b08a6`, fontes `3c6d4bb0…` (251 arquivos).
 
 **Lê junto:**
 - `CLAUDE.md` e [00-estado.md](00-estado.md);
-- as RD-300 e RD-304 a RD-321 em [decisoes.md](decisoes.md); também as RD-57, 155, 190, 224, 226, 227, 232, 243 (item 4), 254, 256, 259, 274, 283, 288, 295 e 299;
+- as RD-300 e RD-304 a RD-322 em [decisoes.md](decisoes.md); também as RD-57, 155, 190, 224, 226, 227, 232, 243 (item 4), 254, 256, 259, 274, 283, 288, 295 e 299;
 - a medição: [parada-1a.md](../reports/documentacao-5i/parada-1a.md) (a correção), seções 3 a 8 e 12, e [parada-1b.md](../reports/documentacao-5i/parada-1b.md) (a regra), seções 3 a 8 e 14.
 
 O material está em `C:\Users\beatl\librarian-gabaritos\documentacao-5i\` (com `LEIAME.txt`): o medidor, os protótipos, os projetos fabricados e as medições. O "antes" são os runs de `C:\Users\beatl\librarian-gabaritos\passo-05h\p2b\`, só para leitura.
@@ -22,7 +22,7 @@ Nenhuma outra regra (RD-256).
 
 ## RD que cumpre
 
-- **A correção:** RD-300 (as três primeiras), RD-304 (o embrulho), RD-305 (o campo anotado), RD-306 (a classe aninhada), RD-307 (as quatro lacunas), RD-314 (o `def m` sob condição), RD-315 (a corrotina), RD-317 (o campo e a classe do receptor), RD-318 (o `del m`), RD-319 (a classe misturada) e RD-321 (o `InitVar` e a filha `@dataclass`).
+- **A correção:** RD-300 (as três primeiras), RD-304 (o embrulho), RD-305 (o campo anotado), RD-306 (a classe aninhada), RD-307 (as quatro lacunas), RD-314 (o `def m` sob condição), RD-315 (a corrotina), RD-317 (o campo e a classe do receptor), RD-318 (o `del m`), RD-319 (a classe misturada), RD-321 (o `InitVar` e a filha `@dataclass`) e, na P1b, RD-322 (o `__init__` herdado, o slot, a troca na subclasse e as duas lacunas).
 - **A regra:** RD-285 (o passo), RD-310 (`X` ou subclasse), RD-311 (até onde vai), RD-312 (o decorador e a metaclasse) e RD-320 (só os escritos no projeto).
 - **Só limite escrito:** RD-313 (o `cls(…)`) e RD-316 (o decorador desconhecido).
 - **O nome e a ordem:** RD-303, RD-308 e RD-309.
@@ -37,7 +37,7 @@ Depende do 5h. Depois vêm, nesta ordem:
 
 ## O que muda
 
-### 1. A correção (P1, commit próprio)
+### 1. A correção (P1 e P1b, um commit próprio cada)
 
 **Onde entra.** Uma conferência na saída do `resolve` (`crates/librarian-ingest/src/resolve.rs:3022`), para toda linha cheia de Python por tipo ou pelo receptor. Ela pergunta: "o nome ainda é esse método, no corpo da classe e no objeto?". A busca do passo 2.4b não muda. O despacho muda nos itens 1.5 e 1.8.
 
@@ -52,17 +52,23 @@ Os fatos novos são lidos na carga, em `crates/librarian-ingest/src/extractors/p
 - Qualquer outra função (`m = troca(m)`) dá tracejada.
 - **O embrulhado é o próprio método.** `m = property(outra, m)` e `m = lru_cache(outra)(m)` não contam. `m = lru_cache(maxsize=None)(m)` conta.
 - **O nome vale pela origem.** Se o arquivo o redefine, se ele vem do projeto ou se um `import *` depois pode trocá-lo, tracejada.
+- **As duas trocas em que o método ainda pode rodar** (RD-322, condição 1) dão tracejada, e não lacuna:
+  - o `for m in …` no corpo da classe, que pode não rodar;
+  - `_orig = m` e depois `m = f(_orig)`, também por mais de um nome no caminho.
 
-#### 1.2 A troca no objeto e o campo anotado (RD-300, RD-305, RD-317, RD-321)
+#### 1.2 A troca no objeto e o campo anotado (RD-300, RD-305, RD-317, RD-321, RD-322)
 
 - `self.m = …` na classe do alvo ou acima dela: tracejada, quando se chega pelo objeto. `cls.m = …`: tracejada em qualquer forma.
 - **O campo anotado** (`m: T`) com o nome de um método da base dá tracejada quando a classe que o anota, **ou a classe do receptor**, tem decorador, metaclasse ou uma base de fora do projeto.
 - `Generic`, `Protocol` e `ABC`, pela origem, não contam como base de fora.
 - **O `@dataclass` do Python é lido à parte,** pela origem: vale o que ele faz, e não a regra do decorador desconhecido. Isso vale também quando a classe do receptor é a dataclass (RD-317, "como na RD-305"). Outro decorador, uma metaclasse ou uma base de fora, junto dele, contam como na RD-305 (RD-321, a ressalva).
 - **A filha `@dataclass`** (RD-321): se a classe do receptor é uma `@dataclass` do Python que cria o próprio `__init__`, o campo anotado que vem de uma `@dataclass` acima dela dá tracejada, também quando a de cima é `@dataclass(init=False)`.
+- **O `__init__` herdado** (RD-322): vale o `__init__` que roda para a classe do receptor. Se ele vem de uma `@dataclass` acima dela, o campo que essa `@dataclass` herda dá tracejada. Outro decorador numa classe entre a que anota e a do receptor conta como na RD-305.
+- **O slot com o nome do método** (RD-322) dá tracejada por qualquer receptor, também quando o `m` da base é uma `property`: o campo de uma `@dataclass(slots=True)`, dela ou de uma `@dataclass` acima, e o nome no `__slots__` escrito à mão.
+- **A classe que só anota o `m`, com uma subclasse que o troca** (RD-322): tracejada, pelo despacho (item 1.8). Conta também a subclasse que grava o campo, como uma `@dataclass` abaixo de uma `@dataclass(init=False)`.
 - **O que continua linha cheia com o `self.m = …`:**
   - a chamada por `K.m()`, `cls.m()` e `super().m()`, que não passa pelo objeto. A conferência não mexe nela: a que hoje já sai tracejada fica tracejada;
-  - o `m` que é `property`: a atribuição não o troca;
+  - o `m` que é `property`: a atribuição não o troca. Não vale com um slot de mesmo nome (RD-322);
   - o `self.m: T` só anotado, sem valor.
 - **O que continua linha cheia no campo anotado:**
   - `m: ClassVar[T]`, também numa classe com base de fora, metaclasse ou decorador;
@@ -71,7 +77,7 @@ Os fatos novos são lidos na carga, em `crates/librarian-ingest/src/extractors/p
   - a `@dataclass` cuja mãe comum só anota o campo.
 - **A ressalva (RD-321):** os três últimos só continuam cheios sem base de fora, metaclasse ou outro decorador, na classe que anota o campo e na do receptor. Com um deles, tracejada. `Generic`, `Protocol` e `ABC`, pela origem, não contam.
 - O núcleo não cita nenhuma biblioteca.
-- **A classe do receptor (RD-317) e a RD-321 ainda não foram medidas.** A P1 mede; se alguma resposta mudar, a sessão para.
+- **A classe do receptor (RD-317) e a RD-321 foram medidas na P1,** cada uma ligada sozinha: nenhuma resposta muda nos três projetos nem no Polar inteiro.
 
 #### 1.3 A classe aninhada (RD-306)
 
@@ -125,6 +131,8 @@ A chamada a um `async def` sem `await` não dá o tipo escrito no retorno: o que
 - **depois de uma base de fora ou sem nome conhecido, a busca continua** (hoje, o `break` da `:2488`). O `m` de um `Mixin` do projeto entra na lista;
 - **uma base sem nome conhecido antes** tira a linha cheia;
 - **o `self.m = …` gravado por uma subclasse** tira a linha cheia, também quando só uma classe declara o `m` como método (hoje, a saída da `:2477`).
+
+**Na P1b (RD-322),** a conferência pergunta também ao despacho quando a classe do receptor só anota o `m`: a busca do 2.4b não decide ali, e o despacho não era perguntado.
 
 A classe de fora em si continua sem contar, como na DEC-44. **Três textos ficam desatualizados, e o usuário valida a troca na P1:**
 
@@ -222,6 +230,16 @@ Hoje, o `returned_type` responde com a classe que escreve o método (`resolve.rs
 | O `del m`, com uma subclasse misturada que traz outro `m` | 318, 319 | não sai cheia para o `Base.m` | sim |
 | `def m` sob `if`, e sob `try`, com `m` na base; também com 1 e com 40 classes alheias, e com uma subclasse que sobrescreve o `m` | 314 | tracejada com os dois, e com o da subclasse no último caso | sim |
 | `def m` sob `if`, sem `m` na base | 314 | continua cheia | não (guarda) |
+| A `@dataclass` entre a `@dataclass(init=False)` e a classe do receptor; o mesmo com outro decorador no meio | 322, 1 | tracejada | sim |
+| O mesmo, com um `__init__` escrito à mão que não chama o `super()` | 322, o custo | tracejada: a cheia certa se perde | sim |
+| A `@dataclass` irmã, que não herda da classe que anota | 322 | continua cheia | não (guarda) |
+| O slot do `@dataclass(slots=True)` e do `__slots__` à mão; a classe de slots no meio; o `m` da base sendo `property` | 322, 2 | tracejada, um teste por forma, também por `cls.m()` e `super().m()` | sim |
+| `slots=True` sem campo com o nome do método, com `ClassVar`, com `InitVar` e com a mãe comum que só anota | 322 | continua cheia | não (guarda) |
+| A classe que só anota, e a subclasse que troca o `m`: por valor, por `self.m`, pelo campo e pelo slot | 322, 3 | tracejada, `DISPATCH_BODIES` | sim |
+| O mesmo, com a subclasse que não troca o `m` | 322 | continua cheia | não (guarda) |
+| `for m in …` no corpo, com o `m` na classe e na base | 322, condição 1 | tracejada | sim |
+| `_orig = m` e `m = f(_orig)`, também com `m = print` ou outro nome no meio | 322, condição 1 | tracejada | sim |
+| `for m in …` e depois `def m`; `_orig = m` sem outra troca | 322 | continua cheia | não (guarda) |
 | `x = cria(); x.close()`, com `async def cria() -> X` | 315 | não sai cheia para `X.close` | sim |
 | `cria().close()`, a mesma, direta | 315 | não sai cheia para `X.close` | sim |
 | `class Y(Fora, Mixin, X)` | 319 | tracejada com os dois | sim |
@@ -282,6 +300,9 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 - **A anotação que mente:** um `classmethod` que escreve `-> Self` e devolve um objeto de outra classe. A regra confia no tipo escrito, como já faz com todo parâmetro.
 - **A classe que uma biblioteca troca** (RD-320, condição 1): se uma biblioteca trocar a classe por outra sem nada escrito no projeto, a linha cheia pode ser falsa. A medição da RD-308 conta quantas linhas cheias dependem disso.
 - **A `property` ou a `cached_property`** chamada pela classe (`K.m()`, `cls.m()`) ou, na `cached_property`, por `super()`. Chamar uma `property` pela classe é erro no Python.
+- **A troca que a regra não vê** (P1, seção 8 do relatório): `setattr`, `K.m = …` escrito fora da classe, e `self.__class__.m = …`.
+- **O `__init__` escrito à mão que chama, pelo nome, o `__init__` de outra `@dataclass`** (`M2.__init__(self, v)`), com uma `@dataclass` irmã antes dela na ordem (P1b).
+- **O `__slots__` sem o nome escrito** (`__slots__ = nomes()`): a regra só lê os textos escritos na atribuição (P1b).
 - **A troca por `patch`** nos testes (RD-254): 9 das cheias novas do inteiro. A linha aponta o código como está escrito.
 
 **Respostas mais fracas do que poderiam ser:**
@@ -296,7 +317,12 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 - **A `@dataclass` com um `classmethod` que devolve `Self`** fica como hoje (RD-312).
 - **O `del m` em duas classes seguidas, ou com uma base de fora no caminho** (RD-318), sai tracejado, embora às vezes haja um só método possível. São 0.
 - **A troca possível com homônimos** (`m = print` sob `if`, `m = troca(m)`, `self.m = …`, `cls.m = …`, o campo anotado): a tracejada traz todas as declarações do nome, também as de classes alheias, e acima do limite de candidatas sai a lacuna `ABOVE_CANDIDATE_LIMIT`. O mesmo vale para o `del m` sob `if` sem outro `m` que possa rodar depois dele. Nada disso dá linha cheia falsa.
-- **Com homônimos, o `K.m()`** continua com a lista tracejada de antes, também com o `m` apagado ou trocado.
+- **O `K.m()`** continua com a lista tracejada de antes, também com o `m` apagado ou trocado. Isso acontece com homônimos e também sem eles, com só a `Base` e a `K`: a lista ainda traz o `K.m`, que não roda.
+- **O `cls.m()`** cai para tracejada quando uma subclasse grava `self.m = …`, embora pela classe a troca não conte.
+- **O `self.m = …` de uma classe ou função escrita dentro de um método** conta para a classe de fora, e derruba uma cheia certa quando o `self` é outro.
+- **A `@dataclass` com um `__init__` escrito à mão** é tratada como se criasse o dela. O mesmo vale para o `__init__` à mão que não chama o `super()`, abaixo de uma `@dataclass` (RD-322, o custo aceito).
+- **O `del self.m`** não desfaz a troca do `self.m = …`: a cheia certa continua perdida.
+- **`_orig, x = m, 1`** e depois `m = f(_orig)`: o nome guardado por uma tupla não é seguido, e sai lacuna. O mesmo com `:=` (`n = [m := f(m)]`): a troca é vista, mas não o que o valor lê.
 - **A troca nos dois ramos do `if`** sai tracejada (RD-299).
 - **O `__init__` trocado no corpo** não é conferido no campo que diz qual `__init__` roda.
 
@@ -358,6 +384,10 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 | 321, a ressalva | sem base de fora, metaclasse ou outro decorador | regra 1.2; um teste por caso |
 | 321, 1 | uma guarda para cada caso que continua cheio | testes |
 | 321, 2 | a P1 mede; se mudar, ou se passar de um ajuste pequeno, para | P1; critério da P1 |
+| 322 | as três linhas falsas que sobraram | regras 1.2 e 1.8; um teste por forma; uma guarda por cheia vizinha |
+| 322, 1 | as duas lacunas viram tracejada | regra 1.1; testes |
+| 322, 2 | a P1b fecha a lista | limites; P1b |
+| 322, 3 | se uma resposta mudar, para | P1b; critério da P1b |
 
 ## Paradas
 
@@ -379,6 +409,10 @@ Os resultados não mudam com isso, só o tempo.
     - o projeto fabricado contra o Python, com as falsas que sobram, uma a uma;
     - os três textos do item 1.8, para o usuário validar.
   - **Se uma resposta mudar, a sessão para. Pare no fim.** O commit vem depois do "validado"; o push, quando o usuário pedir.
+- **P1b, as três que sobraram e as duas lacunas, num commit próprio** (RD-322), depois da P1 e antes da P2.
+  - **Antes de compilar,** a previsão com hash: nenhuma resposta muda; os níveis sintéticos do portão, um a um, contra os da P1; as falsas que sobram no projeto fabricado.
+  - **A medição:** os quatro conjuntos contra a P1; o projeto fabricado contra o Python; o portão contra a `fd3b4e17…`, sem previsão; o tempo, em três rodadas, pela mediana.
+  - **Uma forma nova sem caso real vira limite escrito,** e não outra parada. **Pare no fim.**
 - **P2, a regra, num commit próprio.**
   - **Antes de rodar,** a previsão em `tools/precisao/previsao-passo-05i-p2.json`, com as chamadas da seção "O que o portão mede"; o sha256 vai ao relatório.
   - O código do item 2 e os testes.
@@ -398,7 +432,7 @@ Os resultados não mudam com isso, só o tempo.
 
 ## Critério de pronto
 
-- **P1:** nenhuma resposta diferente nos três projetos e no Polar inteiro.
+- **P1 e P1b:** nenhuma resposta diferente nos três projetos e no Polar inteiro.
 - **P2:** 263 cheias novas no recorte e 3.090 no Polar inteiro, com 0 perdidas, 0 de alvo trocado e 0 falsas. O Healthchecks e o ray tracer sem nenhuma resposta diferente.
 - `link_falso` em 0 nos três projetos; o portão só com as mudanças previstas.
 - Cada linha da tabela "RD → onde entrou" conferida no relatório do passo.
@@ -433,7 +467,7 @@ O Healthchecks e o ray tracer não mudam. O Polar não tem amostra do "quem usa"
 ## Riscos
 
 - **A previsão é do protótipo,** não do código. A P1 e a P2 conferem chamada a chamada.
-- **Três condições sem medição:** a RD-312, a RD-317 e a RD-321. Cada uma tem uma parada própria se mudar uma resposta.
+- **Uma condição sem medição:** a RD-312, que a P2 mede, com uma parada própria se mudar uma resposta. A RD-317 e a RD-321 foram medidas na P1, com 0 mudanças.
 - **A P1 junta onze correções num commit.** Se uma delas mudar uma resposta, a sessão tem de dizer qual: por isso o relatório mede cada uma ligada sozinha quando a comparação não sair vazia.
 - **O despacho é usado por quase toda chamada com subclasse.** A RD-319 mexe nele. No protótipo, o tempo por medição não mudou de forma perceptível no Polar inteiro.
 - **O Polar inteiro não passa pelo portão:** a medição dele é pelo medidor, fora do repositório.
@@ -441,6 +475,7 @@ O Healthchecks e o ray tracer não mudam. O Polar não tem amostra do "quem usa"
 ## Conferências do usuário
 
 - **P1:** a previsão e o hash; a comparação vazia; as falsas que sobram no projeto fabricado; os três textos do item 1.8.
+- **P1b:** a previsão e o hash; a comparação vazia; as falsas que sobram; o tempo.
 - **P2:** a previsão e o hash; as contagens; a tabela de transição; as marcas.
 - **P3:** o diff da linha de base, antes de gravar; os quatro hashes.
 - **Em todas:** a RD-232 (a linha cheia falsa para), a RD-155 (nenhum selo de revisão muda), a RD-243, item 4 (a raiz de cada run num clone com o `.git` do projeto) e os quatro hashes da `.studio` original.

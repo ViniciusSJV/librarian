@@ -619,3 +619,228 @@ fn limit_a_class_written_in_the_two_branches_of_an_if_is_not_a_subclass() {
 fn limit_a_class_made_by_type_is_not_a_subclass() {
     assert_eq!(mixed("Y = type(\"Y\", (Mixin, X), {})\n"), "full X.m");
 }
+
+// ---- The `__init__` a class inherits (RD-322) ----
+
+const PLAIN_K: &str = "class K(Low):\n    pass\n";
+/// `Mid`, that only annotates `m` and makes no `__init__`, without a base.
+const NO_BASE: &str = "@dataclass(init=False)\nclass Mid:\n    m: Any\n\n\n";
+
+#[test]
+fn the_init_a_plain_class_inherits_writes_the_field() {
+    field(&format!("{BASE_M}{NO_INIT}@dataclass\nclass Low(Mid):\n    pass\n\n\n{PLAIN_K}"), MAY_BASE);
+    field(&format!("{BASE_M}{NO_INIT}@dataclass\nclass Lower(Mid):\n    pass\n\n\nclass Low(Lower):\n    pass\n\n\n{PLAIN_K}"), MAY_BASE);
+}
+
+/// The price of not reading its body: one that does not call `super()` runs the method of the base.
+#[test]
+fn an_init_by_hand_over_the_inherited_one_is_dashed() {
+    for body in ["super().__init__(v)", "pass"] {
+        field(&format!("{BASE_M}{NO_INIT}@dataclass\nclass Low(Mid):\n    pass\n\n\nclass K(Low):\n    def __init__(self, v):\n        {body}\n"), MAY_BASE);
+    }
+}
+
+#[test]
+fn another_decorator_between_the_field_and_the_receiver_is_dashed() {
+    field(&format!("{BASE_M}{NO_INIT}@define\nclass Low(Mid):\n    pass\n\n\n{PLAIN_K}"), MAY_BASE);
+    field(&format!("{BASE_M}class Mid(Base):\n    m: Any\n\n\n@change\nclass Low(Mid):\n    pass\n\n\n{PLAIN_K}"), MAY_BASE);
+}
+
+#[test]
+fn guard_a_dataclass_beside_the_field_does_not_write_it() {
+    field(&format!("{BASE_M}{NO_INIT}@dataclass\nclass Low(Base):\n    n: Any\n\n\nclass K(Low, Mid):\n    pass\n"), BASE);
+}
+
+#[test]
+fn guard_a_dataclass_without_init_between_them_does_not_write_it() {
+    field(&format!("{BASE_M}{NO_INIT}@dataclass(init=False)\nclass Low(Mid):\n    pass\n\n\n{PLAIN_K}"), BASE);
+}
+
+#[test]
+fn limit_an_init_called_by_its_class_s_name_is_not_seen() {
+    let own = "class K(Side, Low):\n    def __init__(self, v):\n        Low.__init__(self, v)\n";
+    field(&format!("{BASE_M}{NO_INIT}@dataclass\nclass Side(Base):\n    n: Any\n\n\n@dataclass\nclass Low(Mid):\n    pass\n\n\n{own}"), BASE);
+}
+
+// ---- The slot with the name of the method (RD-322) ----
+
+const BASE_PROPERTY: &str = "class Base:\n    @property\n    def m(self):\n        return print\n\n\n";
+
+/// No full link on the object, by `cls` or by `super()`.
+fn slot(classes: &str) {
+    let s = with_calls(classes);
+    for (caller, text) in [("typed", "x.m"), ("K.inside", "self.m"), ("built", "K().m"), ("K.by_cls", "cls.m"), ("Child.above", "super().m")] {
+        assert_eq!(answer(&s, caller, text), MAY_BASE, "{caller}: {classes}");
+    }
+}
+
+#[test]
+fn a_dataclass_with_slots_hides_the_method() {
+    slot(&format!("{BASE_M}@dataclass(init=False, slots=True)\nclass K(Base):\n    m: Any\n"));
+    slot(&format!("{BASE_M}{NO_INIT}@dataclass(init=False, slots=True)\nclass K(Mid):\n    pass\n"));
+}
+
+#[test]
+fn a_dataclass_with_slots_between_them_hides_the_method() {
+    slot(&format!("{BASE_M}{NO_INIT}@dataclass(init=False, slots=True)\nclass Low(Mid):\n    pass\n\n\n{PLAIN_K}"));
+}
+
+#[test]
+fn a_slot_hides_a_property() {
+    slot(&format!("{BASE_PROPERTY}@dataclass(slots=True)\nclass K(Base):\n    m: Any\n"));
+    slot(&format!("{BASE_PROPERTY}class K(Base):\n    __slots__ = (\"m\",)\n"));
+}
+
+#[test]
+fn a_dataclass_with_slots_drops_the_method_of_its_own_body() {
+    check_all(&format!("{NO_BASE}@dataclass(init=False, slots=True)\nclass K(Mid):\n{DEF_M}"), MAY_K);
+}
+
+#[test]
+fn a_name_in_slots_by_hand_hides_the_method() {
+    for value in ["(\"m\",)", "[\"n\", \"m\"]", "\"m\"", "\"n m\".split()", "{\"m\": \"text\"}", "(\"n\",) + (\"m\",)"] {
+        slot(&over(&format!("    __slots__ = {value}\n")));
+    }
+    slot(&over("    __slots__ = (\"n\",)\n    __slots__ += (\"m\",)\n"));
+    slot(&over("    __slots__: tuple = (\"m\",)\n    m: Any\n"));
+}
+
+#[test]
+fn a_name_in_slots_by_hand_between_them_hides_the_method() {
+    slot(&format!("{BASE_M}class Low(Base):\n    __slots__ = (\"m\",)\n\n\n{PLAIN_K}"));
+}
+
+#[test]
+fn guard_slots_without_the_name_change_nothing() {
+    field(&format!("{BASE_M}@dataclass(slots=True)\nclass K(Base):\n    n: Any\n"), BASE);
+    field(&format!("{BASE_M}@dataclass(init=False, slots=False)\nclass K(Base):\n    m: Any\n"), BASE);
+    field(&over("    __slots__ = (\"n\",)\n"), BASE);
+    field(&over("    __slots__ = {\"n\": \"m\"}\n"), BASE);
+}
+
+#[test]
+fn guard_what_is_no_field_makes_no_slot() {
+    for annotation in ["ClassVar[Any]", "InitVar[Any]"] {
+        field(&format!("{BASE_M}@dataclass(slots=True)\nclass K(Base):\n    m: {annotation}\n"), BASE);
+    }
+    field(&format!("{BASE_M}class Mid(Base):\n    m: Any\n\n\n@dataclass(slots=True)\nclass K(Mid):\n    pass\n"), BASE);
+}
+
+#[test]
+fn guard_a_method_below_the_slot_runs() {
+    check_all(&format!("class Low:\n    __slots__ = (\"m\",)\n\n\nclass K(Low):\n{DEF_M}"), K);
+}
+
+#[test]
+fn limit_slots_without_the_name_written_are_not_read() {
+    field(&over("    __slots__ = change(print)\n"), BASE);
+}
+
+// ---- A class that only annotates, and a subclass that binds the name (RD-322) ----
+
+/// `x: K`, where `K` is not the last class.
+fn below(classes: &str) -> String {
+    let m = format!("{HEAD}{classes}\n\ndef typed(x: K):\n    return x.m()\n");
+    answer(&project(&[("app/m.py", &m)]), "typed", "x.m")
+}
+
+const ONLY_ANNOTATES: &str = "class K(Base):\n    m: Any\n\n\n";
+const BELOW_BASE: &str = "DISPATCH_BODIES Base.m";
+
+#[test]
+fn a_subclass_that_binds_what_the_class_annotates_leaves_no_full_link() {
+    for body in ["m = print", "def __init__(self):\n        self.m = print", "__slots__ = (\"m\",)"] {
+        assert_eq!(below(&format!("{BASE_M}{ONLY_ANNOTATES}class S(K):\n    {body}\n")), BELOW_BASE, "{body}");
+    }
+    assert_eq!(below(&format!("{BASE_M}{ONLY_ANNOTATES}@dataclass\nclass S(K):\n    m: Any\n")), BELOW_BASE);
+}
+
+#[test]
+fn a_subclass_that_writes_the_field_leaves_no_full_link() {
+    let no_init = NO_INIT.replace("Mid", "K");
+    for decorator in ["@dataclass", "@dataclass(init=False, slots=True)", "@define"] {
+        assert_eq!(below(&format!("{BASE_M}{no_init}{decorator}\nclass S(K):\n    pass\n")), BELOW_BASE, "{decorator}");
+    }
+    assert_eq!(below(&format!("{BASE_M}{ONLY_ANNOTATES}class S(K, BaseModel):\n    pass\n")), BELOW_BASE);
+    let own = format!("{NO_BASE}class K(Mid):\n{DEF_M}\n\n@dataclass\nclass S(K):\n    pass\n");
+    assert_eq!(below(&own), "DISPATCH_BODIES K.m");
+}
+
+#[test]
+fn a_slot_of_a_subclass_leaves_no_full_link() {
+    assert_eq!(below(&format!("{BASE_M}class K(Base):\n    pass\n\n\nclass S(K):\n    __slots__ = (\"m\",)\n")), BELOW_BASE);
+}
+
+#[test]
+fn guard_a_subclass_that_binds_nothing_keeps_the_full_link() {
+    assert_eq!(below(&format!("{BASE_M}{ONLY_ANNOTATES}class S(K):\n    n = print\n")), BASE);
+    assert_eq!(below(&format!("{BASE_M}{}class S(K):\n    pass\n", NO_INIT.replace("Mid", "K"))), BASE);
+}
+
+/// `polar/models/order_item.py:84`: the method is only in a subclass of the written type, and the check says nothing.
+#[test]
+fn guard_a_method_only_in_a_subclass_is_as_before() {
+    let s = "class K:\n    m: Any\n\n\nclass S(K):\n    def m(self):\n        return 1\n";
+    assert_eq!(below(s), "full S.m");
+}
+
+// ---- The two gaps where the method may run (RD-322, condition 1) ----
+
+#[test]
+fn the_target_of_a_for_may_not_be_bound() {
+    for target in ["m", "n, m", "(n, [m, *o])", "*m, n"] {
+        check(&k(&format!("{DEF_M}\n    for {target} in ():\n        pass\n")), MAY_K, MAY_K, MAY_K);
+    }
+    check(&over("    for m in ():\n        pass\n"), MAY_BASE, MAY_BASE, MAY_BASE);
+}
+
+#[test]
+fn guard_a_def_after_the_for_runs() {
+    check(&k(&format!("    for m in ():\n        pass\n\n{DEF_M}")), K, MAY_K, K);
+}
+
+#[test]
+fn the_method_kept_under_another_name_may_be_back() {
+    for back in ["_orig = m\n    m = change(_orig)", "_orig = m\n    m = print\n    m = _orig", "_a = m\n    _b = _a\n    m = change(_b)", "_orig = m\n    m = lambda self: _orig(self)", "_orig = m\n    del m\n    m = _orig"] {
+        check(&k(&format!("{DEF_M}\n    {back}\n")), MAY_K, MAY_K, MAY_K);
+    }
+    check(&over("    _orig = Base.m\n    m = change(_orig)\n"), MAY_BASE, MAY_BASE, MAY_BASE);
+}
+
+#[test]
+fn guard_the_method_only_kept_under_another_name_is_full() {
+    check(&k(&format!("{DEF_M}\n    _orig = m\n")), K, K, K);
+}
+
+#[test]
+fn limit_a_name_kept_by_a_tuple_is_not_followed() {
+    check(&k(&format!("{DEF_M}\n    _orig, n = m, 1\n    m = change(_orig)\n")), GAP, GAP, GAP);
+}
+
+// ---- The other limits written in P1b ----
+
+#[test]
+fn guard_a_name_bound_by_a_walrus_is_a_gap() {
+    check(&k(&format!("{DEF_M}\n    n = [m := print]\n")), GAP, GAP, GAP);
+    check(&k(&format!("{DEF_M}\n    if (m := print):\n        pass\n")), GAP, GAP, GAP);
+}
+
+/// What the value of a `:=` reads is not looked at: a gap, where `m = change(m)` is dashed.
+#[test]
+fn limit_a_method_wrapped_by_a_walrus_is_a_gap() {
+    check(&k(&format!("{DEF_M}\n    n = [m := change(m)]\n")), GAP, GAP, GAP);
+}
+
+/// The `self` of a class written in a method is another one, and the certain full link is lost.
+#[test]
+fn limit_a_class_in_a_method_writes_as_the_outer_one() {
+    let nested = "\n    def make(self):\n        class In:\n            def __init__(self):\n                self.m = print\n\n        return In\n";
+    check(&k(&format!("{DEF_M}{nested}")), MAY_K, K, K);
+}
+
+/// `self.m` in a subclass does not change what `cls.m()` runs, and the full link is lost all the same.
+#[test]
+fn limit_an_attribute_of_a_subclass_s_object_counts_by_cls() {
+    let m = format!("class K:\n{DEF_M}\n    @classmethod\n    def by_cls(cls):\n        return cls.m()\n\n\nclass S(K):\n{INIT}");
+    assert_eq!(answer(&project(&[("app/m.py", &m)]), "K.by_cls", "cls.m"), "DISPATCH_BODIES K.m");
+}

@@ -384,7 +384,7 @@ Corrigir as três, com o `__slots__` escrito à mão, numa parada pequena com co
 **A regra não vê:**
 
 - `setattr`, `K.m = …` fora da classe, `del self.m` e `self.__class__.m = …`;
-- o nome ligado por `:=` no corpo da classe;
+- o nome ligado por `:=` no corpo da classe (corrigido na P1b, em 25/12/2026: a regra o vê, e sai lacuna; o que ela não vê é o que o valor lê, em `m := f(m)`);
 - `_orig = m; m = f(_orig)`: sai lacuna, embora o método possa rodar.
 
 **Ela é mais fraca do que poderia:**

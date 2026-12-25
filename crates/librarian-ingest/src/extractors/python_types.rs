@@ -328,7 +328,7 @@ impl Fields {
             }
             facts.stored.extend(stores.0);
             // Step 5i: what its body, its methods and its header do to its names.
-            let mut writes = Writes { offset, out: (*facts.writes).clone(), method: false };
+            let mut writes = Writes { offset, out: (*facts.writes).clone(), method: false, aliases: BTreeMap::new() };
             writes.header(&c.decorator_list, &c.keywords);
             c.body.iter().for_each(|s| writes.visit_stmt(s.clone()));
             facts.writes = std::sync::Arc::new(writes.out);
@@ -448,17 +448,20 @@ struct Writes {
     out: ClassWrites,
     /// Inside a method (or a function in it).
     method: bool,
+    /// The names the value of each name of the body reads, also by another of them (`_orig = m`; RD-322).
+    aliases: BTreeMap<String, BTreeSet<String>>,
 }
 
-/// Step 5i: whether an expression reads a name, by itself (`m`) or as an attribute (`Base.m`).
-struct Mentions<'a>(&'a str, bool);
+/// Step 5i: the names an expression reads, by themselves (`m`) or as an attribute (`Base.m`).
+#[derive(Default)]
+struct Reads(BTreeSet<String>);
 
-impl Visitor for Mentions<'_> {
+impl Visitor for Reads {
     fn visit_expr_name(&mut self, node: ast::ExprName) {
-        self.1 |= node.id.as_str() == self.0;
+        self.0.insert(node.id.to_string());
     }
     fn visit_expr_attribute(&mut self, node: ast::ExprAttribute) {
-        self.1 |= node.attr.as_str() == self.0;
+        self.0.insert(node.attr.to_string());
         self.generic_visit_expr_attribute(node);
     }
     // The generic visitor stops at these.
@@ -471,10 +474,24 @@ impl Visitor for Mentions<'_> {
     }
 }
 
-fn mentions(e: &ast::Expr, name: &str) -> bool {
-    let mut found = Mentions(name, false);
+fn reads(e: &ast::Expr) -> BTreeSet<String> {
+    let mut found = Reads::default();
     found.visit_expr(e.clone());
-    found.1
+    found.0
+}
+
+/// Step 5i (RD-322): the words written in the value of `__slots__`; of a `dict`, only its keys.
+struct Words<'a>(&'a mut BTreeSet<String>);
+
+impl Visitor for Words<'_> {
+    fn visit_expr_constant(&mut self, node: ast::ExprConstant) {
+        if let ast::Constant::Str(text) = node.value {
+            self.0.extend(text.split_whitespace().map(str::to_owned));
+        }
+    }
+    fn visit_expr_dict(&mut self, node: ast::ExprDict) {
+        node.keys.into_iter().flatten().for_each(|k| self.visit_expr(k));
+    }
 }
 
 /// Step 5i (RD-304): `f(<itself>, ..)`, or `f(<constants>)(<itself>)`: `f` as written, and whether it is called
@@ -515,11 +532,14 @@ impl Writes {
 
     fn header(&mut self, decorators: &[ast::Expr], keywords: &[ast::Keyword]) {
         for d in decorators {
-            let (written, no_init) = match d {
-                ast::Expr::Call(c) => (dotted(&c.func), c.keywords.iter().any(|k| k.arg.as_deref() == Some("init") && is_false(&k.value))),
-                d => (dotted(d), false),
+            let (written, no_init, slots) = match d {
+                ast::Expr::Call(c) => {
+                    let slots = c.keywords.iter().any(|k| k.arg.as_deref().is_none_or(|a| a == "slots") && !is_false(&k.value));
+                    (dotted(&c.func), c.keywords.iter().any(|k| k.arg.as_deref() == Some("init") && is_false(&k.value)), slots)
+                }
+                d => (dotted(d), false, false),
             };
-            self.out.decorators.push(ClassDecorator { written, at: self.at(d.range()), no_init });
+            self.out.decorators.push(ClassDecorator { written, at: self.at(d.range()), no_init, slots });
         }
         self.out.metaclass |= keywords.iter().any(|k| k.arg.as_deref().is_none_or(|a| a == "metaclass"));
     }
@@ -537,10 +557,17 @@ impl Writes {
 
     fn assigned(&mut self, target: &ast::Expr, value: &ast::Expr) {
         match target {
-            ast::Expr::Name(n) if !self.method && mentions(value, &n.id) => {
-                let wraps = wrapper(value, |e| matches!(e, ast::Expr::Name(x) if x.id == n.id));
-                let at = self.at(n.range);
-                self.out.body.insert(at, Rebind { at, wraps, mentions: true, ..Default::default() });
+            ast::Expr::Name(n) if !self.method => {
+                self.slots(n, value);
+                let mut read = reads(value);
+                let itself = read.contains(n.id.as_str());
+                read.extend(read.iter().filter_map(|name| self.aliases.get(name)).flatten().cloned().collect::<Vec<_>>());
+                if read.contains(n.id.as_str()) {
+                    let wraps = wrapper(value, |e| matches!(e, ast::Expr::Name(x) if x.id == n.id));
+                    let at = self.at(n.range);
+                    self.out.body.insert(at, Rebind { at, wraps, mentions: true, aliased: !itself, ..Default::default() });
+                }
+                self.aliases.entry(n.id.to_string()).or_default().extend(read);
             }
             ast::Expr::Attribute(a) => self.store(a, Some(value)),
             t => self.visit_expr(t.clone()),
@@ -549,7 +576,7 @@ impl Writes {
 
     fn function(&mut self, name: &str, range: TextRange, decorators: &[ast::Expr], body: Vec<ast::Stmt>) {
         // `@m.setter` keeps the `m` it reads.
-        if !self.method && decorators.iter().any(|d| mentions(d, name)) {
+        if !self.method && decorators.iter().any(|d| reads(d).contains(name)) {
             let at = self.at(range);
             self.out.body.insert(at, Rebind { at, mentions: true, ..Default::default() });
         }
@@ -569,6 +596,27 @@ impl Writes {
         };
         let field = Field { at: self.at(name.range), annotation: outer_name(&node.annotation), call };
         self.out.annotated.entry(name.id.to_string()).or_default().push(field);
+    }
+
+    /// `__slots__ = …` in the body of the class.
+    fn slots(&mut self, name: &ast::ExprName, value: &ast::Expr) {
+        if !self.method && name.id.as_str() == "__slots__" {
+            Words(&mut self.out.slots).visit_expr(value.clone());
+        }
+    }
+
+    /// The names of a `for`'s target, in the body of the class.
+    fn looped(&mut self, target: &ast::Expr) {
+        match target {
+            ast::Expr::Name(n) => {
+                let at = self.at(n.range);
+                self.out.body.insert(at, Rebind { at, maybe: true, ..Default::default() });
+            }
+            ast::Expr::Tuple(t) => t.elts.iter().for_each(|e| self.looped(e)),
+            ast::Expr::List(t) => t.elts.iter().for_each(|e| self.looped(e)),
+            ast::Expr::Starred(s) => self.looped(&s.value),
+            _ => {}
+        }
     }
 }
 
@@ -603,8 +651,17 @@ impl Visitor for Writes {
             self.assigned(&node.target, value);
         }
     }
+    fn visit_stmt_for(&mut self, node: ast::StmtFor) {
+        if !self.method {
+            self.looped(&node.target);
+        }
+        self.generic_visit_stmt_for(node);
+    }
     fn visit_stmt_aug_assign(&mut self, node: ast::StmtAugAssign) {
         self.assigned(&node.target, &node.target);
+        if let ast::Expr::Name(n) = node.target.as_ref() {
+            self.slots(n, &node.value);
+        }
     }
     fn visit_stmt_delete(&mut self, node: ast::StmtDelete) {
         for target in &node.targets {
