@@ -1,6 +1,6 @@
-# Decisões da reestruturação (RD-1 a RD-302)
+# Decisões da reestruturação (RD-1 a RD-320)
 
-**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; RD-238 a RD-241, a troca do leitor de Python, do chat de 16/12/2026, com os ajustes da Parada 1 da documentação do leitor (a RD-241 com o texto refeito), e RD-242 na mesma parada, 16/12/2026; RD-243, as escolhas da P1 do passo 5f2, validadas na Parada 1a e no fechamento da P1, 17/12/2026, transcrita na Parada 2a, 18/12/2026; RD-244 a RD-246 na Parada 2b do passo 5f2, 18/12/2026; RD-247, da Parada 3, e RD-248, da Parada 4a, no fechamento do passo 5f2, 19/12/2026; RD-249, a palavra "acervo", e RD-250 e RD-251, do chat de 19/12/2026, e RD-252 a RD-261 na documentação 5g, decisões D-250 a D-259 da Parada 1, 21/12/2026, transcritas na Parada 2; RD-262 a RD-276 no passo 5g, decisões da revisão da Parada 1 (RD-262 a RD-270) e das Paradas 2a e 2b (RD-271 a RD-276), 21/12/2026, RD-277 e RD-278 na Parada 3a e RD-279 na Parada 3b, 22/12/2026, transcritas na Parada 3b; RD-280 a RD-290 na documentação 5h: RD-280, a limpeza do código sem uso do Studio, RD-281 a RD-288, decisões D-281 a D-288 da Parada 1, e RD-289 e RD-290, decisões da seção 15 da Parada 1, 22/12/2026, transcritas na Parada 2; RD-291 a RD-300 no passo 5h: RD-291 e RD-292 durante a P2, 22/12/2026, RD-293 a RD-296, decisões 1 a 4 da P2, RD-297 durante a P2b, e RD-298 a RD-300, decisões 1 a 3 da P2b, 23/12/2026, transcritas na P3, e RD-301 e RD-302, perguntas 1 e 2 da Parada 3a, 23/12/2026; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
+**Estado:** validado pelo usuário em 30/11/2026 (RD-1 a RD-58 em `6eb0bde`; RD-59 a RD-64 em `75952f8`; RD-65 no ajuste da Parada 4; RD-66 a RD-72 no fechamento do passo 0; RD-73 no fechamento do passo pequeno das baterias; RD-74 a RD-79 na documentação 2, 01/12/2026, com o que foi fechado nas paradas dela; RD-80 a RD-91 no passo 1; RD-92 a RD-104 no passo 2, decisões 1 a 13 da Parada 1, e RD-105 na Parada 2, 01/12/2026; RD-106 a RD-119 no passo 3, decisões D1 a D14 da Parada 1, 01/12/2026; RD-120 na correção do CI do passo 3, 02/12/2026, transcrita no fechamento do passo 4; RD-121 a RD-131 no passo 4, decisões D1 a D11 da Parada 1, 02/12/2026; RD-132 e RD-133, ideias do chat para depois do passo 8, e RD-134 a RD-144 no passo 4b, decisões D1 a D11 das Paradas 1 e 2, 02/12/2026; RD-145 e RD-146, ideias do chat para depois do passo 8, RD-147, a divisão do passo 5, e RD-156, o passo 5d, 02 e 03/12/2026; RD-148 a RD-155 e RD-157 a RD-161 no passo 5a, decisões D1 a D12 das Paradas 1 e 2 e a dos prefixos, 03/12/2026; RD-162 a RD-169 no passo 5b, decisões D1 a D8 da Parada 1, e RD-170, o passo pequeno das baterias, na Parada 2, 03/12/2026; RD-171 no passo pequeno das baterias (a vista Caminho), decisão D1 da Parada 1, 03/12/2026; RD-172 a RD-186 no passo 5c: RD-172, o checkout do CI, adendo ao fechamento, RD-173 a RD-182, decisões D1 a D10 da Parada 1, RD-183 e RD-184, achados 1 e 2 da Parada 1, 03/12/2026, e RD-185 e RD-186, achados 2 e 3 da Parada 2, 04/12/2026; RD-187, o terceiro projeto de teste (o Polar), do chat de 04/12/2026, e RD-188 a RD-193 na documentação 5d, decisões D1 a D6 da Parada 1, 09/12/2026; RD-194 e RD-195 na Parada 1 e RD-196 a RD-198 na Parada 2 do passo 5d, 09/12/2026; RD-199 a RD-209 na documentação 5e, decisões D1 a D10 da Parada 1 e o achado da seção 12, 09/12/2026; RD-210, o segundo projeto Rust, do chat de 09/12/2026; RD-211 a RD-224 no passo 5e, decisões das Paradas 0, 1 e 2 e duas do chat, 09 e 10/12/2026; RD-225, a nota para a spec do 6, do chat de 10/12/2026, e RD-226 a RD-231 na documentação 5f, decisões D1 a D6 da Parada 1, 10/12/2026; RD-232 na mesma sessão, antes do commit, 10/12/2026; RD-233 no passo 5f, Paradas 3 a 6, RD-234 na Parada 7a, RD-235, a limpeza de disco, do chat, e RD-236 na Parada 7b, 15/12/2026; RD-237, a medição da troca do leitor de Python, do chat de 15/12/2026; RD-238 a RD-241, a troca do leitor de Python, do chat de 16/12/2026, com os ajustes da Parada 1 da documentação do leitor (a RD-241 com o texto refeito), e RD-242 na mesma parada, 16/12/2026; RD-243, as escolhas da P1 do passo 5f2, validadas na Parada 1a e no fechamento da P1, 17/12/2026, transcrita na Parada 2a, 18/12/2026; RD-244 a RD-246 na Parada 2b do passo 5f2, 18/12/2026; RD-247, da Parada 3, e RD-248, da Parada 4a, no fechamento do passo 5f2, 19/12/2026; RD-249, a palavra "acervo", e RD-250 e RD-251, do chat de 19/12/2026, e RD-252 a RD-261 na documentação 5g, decisões D-250 a D-259 da Parada 1, 21/12/2026, transcritas na Parada 2; RD-262 a RD-276 no passo 5g, decisões da revisão da Parada 1 (RD-262 a RD-270) e das Paradas 2a e 2b (RD-271 a RD-276), 21/12/2026, RD-277 e RD-278 na Parada 3a e RD-279 na Parada 3b, 22/12/2026, transcritas na Parada 3b; RD-280 a RD-290 na documentação 5h: RD-280, a limpeza do código sem uso do Studio, RD-281 a RD-288, decisões D-281 a D-288 da Parada 1, e RD-289 e RD-290, decisões da seção 15 da Parada 1, 22/12/2026, transcritas na Parada 2; RD-291 a RD-300 no passo 5h: RD-291 e RD-292 durante a P2, 22/12/2026, RD-293 a RD-296, decisões 1 a 4 da P2, RD-297 durante a P2b, e RD-298 a RD-300, decisões 1 a 3 da P2b, 23/12/2026, transcritas na P3, e RD-301 e RD-302, perguntas 1 e 2 da Parada 3a, 23/12/2026; RD-303 a RD-320 na documentação 5i: RD-303, o segundo projeto Rust, RD-304 a RD-307, decisões 1 a 4 da Parada 1a, RD-308, a medição do Python inteiro, do chat, e RD-309 a RD-318, decisões 1 a 10 da Parada 1b, 23/12/2026, RD-319, decisão 11 da Parada 1b, 24/12/2026, e RD-320, pergunta 2 da Parada 2, 25/12/2026, transcritas na Parada 2; transcritas sem mudança do texto do usuário, com a linha "Onde entra no repositório").
 
 **O que é.** As 65 decisões do usuário tomadas de 26/11/2026 a 30/11/2026, na caixa de entrada do Project (`decisoes-a-registrar.md`), transcritas aqui com o prefixo **RD-** ("decisão da reestruturação"). O número é o da caixa: a decisão 35 é a RD-35.
 
@@ -2453,6 +2453,7 @@ Precisão feita pelo usuário na Parada 2 (01/12/2026); ver `docs/reports/bateri
 - **O lugar:** depois do 5f e antes do 6.
 - **A fechar:** o projeto (candidatos levantados pelo Claude: ripgrep, o preferido; o próprio Librarian, com o viés de ser do usuário; algo muito `async` e com macros, como o tokio, o teste mais duro); o nome dos passos; a spec.
 - **Recusadas:** A (só medir, sem a verdade validada); C (depois do passo 8, com o risco de achar erro de regra depois dos vereditos guardados).
+- **Nota (25/12/2026, RD-303):** a escolha do projeto foi fechada pela RD-303: é o ripgrep.
 
 **Onde entra no repositório:** `docs/plano/PLANO.md` (os passos novos depois do 5f; o 6 depende deles); `docs/plano/00-estado.md` (ordem); a spec (sessão própria).
 
@@ -3388,6 +3389,7 @@ Validadas pelo usuário na Parada 1a e no fechamento da P1 (`docs/reports/passo-
 - **No 5h:** as 78 `get_by_id` ficam tracejadas e a PL-174 continua artefato, como limite.
 - **`PLANO.md`:** uma linha nova para esse passo.
 - **Recusadas:** (a) dentro do 5h; (c) depois do Rust.
+- **Nota (24/12/2026, RD-308 e RD-309):** o passo é o 5i, e a ordem ganhou um passo: 5h, 5i, a medição do Python inteiro, o segundo projeto Rust, o 6. Das 12 cheias sem o mypy, 3 já eram do 5h; as 9 do 5i foram conferidas pelo usuário no fonte.
 
 **Onde entra no repositório:** `decisoes.md`; `PLANO.md` (a linha nova, entre o 5h e o segundo projeto Rust; o 6 depende dele); `00-estado.md` (a ordem dos passos e "Para acompanhar"); spec do 5h (os limites).
 
@@ -3562,6 +3564,7 @@ Validadas pelo usuário na Parada 1a e no fechamento da P1 (`docs/reports/passo-
 - **Quando:** a documentação do passo do `from_session` desenha e mede; a correção é o primeiro commit do passo, separado, antes da regra dele. As cheias novas do `from_session` são conferidas contra as três situações.
 - **Até lá:** limites da spec do 5h e "Para acompanhar", com os exemplos e a contagem.
 - **Recusada:** (b) corrigir antes da P3 do 5h.
+- **Nota (24/12/2026, RD-304 a RD-307, RD-314, RD-315 e RD-317 a RD-319):** a documentação do 5i achou outras linhas cheias falsas possíveis, também com 0 casos reais, e todas entram no mesmo primeiro commit: a classe aninhada, o `def m` sob condição, a corrotina sem `await`, o campo anotado fora da dataclass e a classe misturada.
 
 **Onde entra no repositório:** spec do 5h (limites); `00-estado.md`, "Para acompanhar"; `PLANO.md`, linha do `from_session`.
 
@@ -3588,6 +3591,230 @@ Validadas pelo usuário na Parada 1a e no fechamento da P1 (`docs/reports/passo-
 - **Recusada:** (b) deixar.
 
 **Onde entra no repositório:** `tools/precisao/portao.js`; spec do 5h (o que não muda; critério de pronto).
+
+## RD-303
+
+**O segundo projeto Rust é o ripgrep (usuário, 23/12/2026, no chat, recomendação do Claude; fecha a escolha que a RD-210 deixou aberta).**
+
+- **Por quê:** é dividido em várias crates que se chamam entre si (o caso da RD-214), tem traits com mais de uma implementação e código genérico, que quase faltam no ray tracer; tem tamanho que permite validar a amostra uma a uma; e é um projeto conhecido, de outra pessoa. [leitura do Claude, sem medição]
+- **O limite a escrever:** cobre pouco `async` e poucas macros (`derive`, `serde`); passar nele não permite afirmar que o Librarian lê bem um serviço web em Rust.
+- **A ordem não muda:** o passo vem depois do `from_session` (RD-285) e da medição da RD-308. A documentação dele fixa o commit, mede o tamanho e diz se precisa de recorte.
+- **Não escolhidos:** o tokio (muitas macros e compilação condicional; candidato a um terceiro projeto Rust, sem decisão) e o próprio Librarian (muda a cada passo; serve como teste extra da RD-214).
+
+**Onde entra no repositório:** `PLANO.md`, linha do segundo projeto Rust; `00-estado.md`, "Próximo trabalho".
+
+## RD-304
+
+**O embrulho de um método é reconhecido por uma lista fechada, pela origem (usuário, 23/12/2026: documentação do 5i, Parada 1a, decisão 1, opção a, recomendada pela sessão e pelo Claude, com duas condições do Claude).**
+
+- **A lista:** no corpo da classe, `property`, `staticmethod` e `classmethod` do Python, e `cache`, `lru_cache` e `cached_property` do `functools`. No `self.m = …`, só `cache` e `lru_cache`. Com eles, o método continua linha cheia; com qualquer outra função (`m = troca(m)`), tracejada, porque a regra não lê o que ela devolve.
+- **Condição 1:** o embrulhado tem de ser o próprio método. Em `m = property(outra, m)`, quem roda na leitura é a `outra`: não sai linha cheia para o `m`.
+- **Condição 2:** o nome vale pela origem (como na RD-288). Se o arquivo o redefine, se ele vem do projeto, ou se um `import *` depois pode trocá-lo (como na RD-295), tracejada.
+- **Um teste para cada condição.**
+- **O custo:** um embrulho honesto fora da lista vira tracejada. Medido: 0 `m = f(m)` no corpo de uma classe nos três projetos e no Polar inteiro.
+- **Recusadas:** (b) todo `m = f(m)` continua cheio (deixa passar a linha cheia falsa); (c) nenhum continua cheio (derruba cheias certas, contra a RD-300).
+
+**Onde entra no repositório:** spec do 5i (a correção da RD-300, os testes, os limites).
+
+## RD-305
+
+**O campo anotado conta em toda classe que alguém de fora pode mudar, e não só na dataclass (usuário, 23/12/2026: documentação do 5i, Parada 1a, decisão 2, opção b, recomendada pela sessão e pelo Claude, com duas condições do Claude; alarga a RD-300).**
+
+- **A regra:** numa classe com decorador, metaclasse ou uma base de fora do projeto, o campo anotado com o nome de um método da base tira a linha cheia: a resposta é tracejada. Cobre a dataclass, o Pydantic, o `Mapped` do SQLAlchemy e o attrs, sem citar nenhuma biblioteca no núcleo.
+- **Condição 1:** `Generic`, `Protocol` e `ABC`, reconhecidos pela origem, não contam como base de fora: não criam campo. Com teste.
+- **Condição 2:** a contagem das cheias certas que se perdem é refeita a cada projeto novo do portão.
+- **O custo:** uma classe que só anota o nome e herda de algo de fora, ou tem um decorador do projeto, perde a cheia certa. Medido: 0 nos três projetos e no Polar inteiro.
+- **Recusada:** (a) só a dataclass, com as outras como limite escrito.
+
+**Onde entra no repositório:** spec do 5i (a correção da RD-300, os testes, os limites); `00-estado.md`, "Para acompanhar".
+
+## RD-306
+
+**A quarta linha cheia falsa, a da classe aninhada, é corrigida no mesmo commit da RD-300 (usuário, 23/12/2026: documentação do 5i, Parada 1a, decisão 3, opção a, recomendada pela sessão e pelo Claude, com uma condição do Claude).**
+
+- **O erro:** o `replaced` acha o corpo da classe só pelo ponto onde ela termina (`resolve.rs:1265`). Uma classe aninhada que é a última coisa da classe de fora termina no mesmo ponto, e a regra lê o corpo errado. Dá linha cheia falsa; no sentido inverso, uma cheia certa vira lacuna.
+- **A correção:** achar o corpo pelo começo e pelo fim, em `resolve.rs:1265` e `:2145`. A `:2145` é por prevenção: a sessão não reproduziu erro ali, e o relatório do passo diz isso.
+- **Condição:** os testes cobrem os dois sentidos (a cheia falsa que some e a cheia certa que volta).
+- **Medido:** 0 casos reais (25 classes aninhadas no Healthchecks e 9 no Polar inteiro, nenhuma termina junto com a de fora).
+- **Recusada:** (b) deixar como limite.
+
+**Onde entra no repositório:** spec do 5i (a correção da RD-300, os testes).
+
+## RD-307
+
+**As quatro lacunas em que o método da base pode rodar deixam de ser lacuna (usuário, 23/12/2026: documentação do 5i, Parada 1a, decisão 4, opção c, proposta do Claude; a sessão recomendava a (a), só os casos 1 e 2).**
+
+- **Os casos:** (1) a filha com `m = cache(Base.m)`; (2) a dataclass com `m: T = field(init=False)`, sem padrão; (3) `def m` e depois `del m`, com `m` na base; (4) a dataclass com `default_factory`, por `K.m()`, `cls.m()` e `super().m()`. Tracejada com o `Base.m` como candidato, no mesmo commit da RD-300.
+- **O caso 3 foi mudado pela RD-318:** com o `del m` sem condição, linha cheia para o `Base.m`.
+- **Por quê:** a RD-283 pede tracejada quando a candidata pode rodar, e vale igual para os quatro.
+- **Condição 1:** sem `m` na base, o `del m` continua lacuna.
+- **Condição 2:** se o caso 3 ou o 4 pedir mais do que um ajuste pequeno, ou se alguma resposta mudar nos projetos, a sessão para, mostra o custo e pergunta. Conferido no complemento da 1a: os dois couberam num ajuste pequeno, e nenhuma resposta muda.
+- **Um teste para cada caso.**
+- **Recusadas:** (a) só os casos 1 e 2; (b) nenhum.
+
+**Onde entra no repositório:** spec do 5i (a correção da RD-300, os testes, os limites).
+
+## RD-308
+
+**A medição do Python inteiro, depois do passo do `from_session` e antes do segundo projeto Rust (usuário, 23/12/2026, no chat: a ordem é proposta do usuário; o Claude sugeria medir junto da 1b).**
+
+- **O que é:** um passo de medição, sem regra nova, no Polar inteiro e no Healthchecks, com o código do 5i já fechado. O ray tracer fica de fora: é Rust.
+- **O que mede:**
+  1. o retrato completo: linhas cheias, para fora, tracejadas e lacunas;
+  2. todas as linhas cheias contra a régua de tipos, inclusive as "para fora"; cada discordância é aberta no fonte;
+  3. as que a régua não julga, separadas por tipo, com um sorteio para o usuário conferir no fonte (RD-155);
+  4. as tracejadas: em quantas o alvo certo está na lista;
+  5. as cheias a método ou função solta com decorador desconhecido, com os decoradores abertos (RD-316).
+- **Por que nesta hora:** mede uma vez só, com as linhas novas do 5i e as formas conhecidas de linha falsa corrigidas; e antes do passo 6, que guarda os vereditos.
+- **Uma linha cheia falsa real é corrigida antes do passo do Rust** (RD-232).
+- **O risco aceito:** um erro antigo escondido só aparece depois do 5i.
+- **A régua é pista, não verdade** (RD-208).
+- **Os resultados são um por projeto,** sem soma.
+- **A ordem:** 5i → esta medição → o segundo projeto Rust (ripgrep) → 6 → 7 → 8. Completa a RD-285.
+- **A fechar:** o nome; a régua do Healthchecks (qual existe e se cobre todas as chamadas); o tamanho do sorteio.
+
+**Onde entra no repositório:** `PLANO.md` (linha nova entre o 5i e o segundo projeto Rust); `00-estado.md`, "Próximo trabalho" e a ordem dos passos.
+
+## RD-309
+
+**O nome do passo é 5i (usuário, 23/12/2026: documentação do 5i, Parada 1b, decisão 1, opção a, recomendada pela sessão e pelo Claude).**
+
+- Passo **5i**, `docs/plano/spec-05i-from-session.md`, `docs/reports/passo-05i/` e `docs/reports/documentacao-5i/`.
+- **Recusada:** (b) outro nome.
+
+**Onde entra no repositório:** `PLANO.md`; `00-estado.md`; a spec.
+
+## RD-310
+
+**O `Self` de `X.m(…)` é "um X ou uma subclasse de X", e não exatamente X (usuário, 23/12/2026: documentação do 5i, Parada 1b, decisão 2, opção a, recomendada pela sessão e pelo Claude, com duas condições do Claude).**
+
+- **A regra:** o objeto é um `X` ou uma subclasse; se uma subclasse sobrescreve o método chamado, tracejada com os corpos que podem rodar. É o que o `-> Self` promete.
+- **O custo:** 1 chamada em 139.062 fica tracejada, `polar/transaction/export.py:176` (`get_base_statement`, que seis subclasses sobrescrevem).
+- **Condição 1:** a contagem do que o tipo exato ganharia é refeita a cada projeto novo do portão; se pesar, o tipo exato entra num passo próprio, com medição.
+- **Condição 2:** o caso `class Y(Mixin, X)`, com `m` só no `Mixin`, é testado e contado antes da Parada 2. Um caso real para a sessão.
+- **Recusada:** (b) o tipo exato quando o corpo só faz `return cls(…)` (27 dos 39 `classmethod` do inteiro): pede ler o corpo e conferir a construção, para ganhar 1 chamada.
+
+**Onde entra no repositório:** spec do 5i (a regra, os testes, os limites); `00-estado.md`, "Para acompanhar".
+
+## RD-311
+
+**A regra vale só para `X.m(…)`, com `X` o nome de uma classe, e só para `classmethod` (usuário, 23/12/2026: documentação do 5i, Parada 1b, decisão 3, opção a, recomendada pela sessão e pelo Claude).**
+
+- **O custo:** `cls.m()`, `super().m()`, `self.m()`, `objeto.m()` e o método comum com `Self` ficam como hoje. Medido: 0 cheias novas a menos nos projetos.
+- Se um projeto novo mostrar ganho, a regra se alarga com medição.
+- **Recusada:** (b) incluir também esses (mais código e testes, sem ganho medido).
+
+**Onde entra no repositório:** spec do 5i (a regra, os limites).
+
+## RD-312
+
+**Se `X` ou uma base dela tem decorador ou metaclasse, a regra não se aplica (usuário, 23/12/2026: documentação do 5i, Parada 1b, decisão 4, opção a, recomendada pela sessão e pelo Claude, com duas condições do Claude).**
+
+- **Por quê:** `@vira class X` pode entregar outra classe com o nome `X`; no projeto fabricado, daria linha cheia falsa. A resposta fica a de hoje.
+- **Condição 1:** o `ABC` do Python, pela origem, não conta como metaclasse, como na RD-305. Com teste.
+- **Condição 2:** ainda não foi medida com o protótipo. A P2 confirma que as 263 e as 3.090 cheias novas continuam; se alguma cair, a sessão para e mostra.
+- **O custo:** uma `@dataclass` com um `classmethod` assim fica como hoje. Entre as novas, 0 [informação da sessão].
+- **Recusada:** (b) aplicar assim mesmo.
+
+**Onde entra no repositório:** spec do 5i (a regra, os testes, os limites).
+
+## RD-313
+
+**O `cls(…)` da PL-117 fica fora do 5i, com o limite escrito (usuário, 23/12/2026: documentação do 5i, Parada 1b, decisão 5, opção a, recomendada pela sessão e pelo Claude).**
+
+- **Por quê:** é outra regra (RD-256): o `from_session` diz o tipo de um objeto; o `cls(…)` diz qual classe a chamada constrói.
+- **O custo:** a PL-117 continua `sem_candidato`; 51 chamadas do Polar inteiro (20 no recorte) continuam sem ligação, 46 delas em classes sem subclasse.
+- Fica como candidato a um passo próprio, sem data.
+- **Recusada:** (b) dentro do 5i, com casos perigosos não medidos.
+
+**Onde entra no repositório:** spec do 5i (os limites); `00-estado.md`, "Para acompanhar".
+
+## RD-314
+
+**A quinta linha cheia falsa possível, o `def m` sob `if` ou `try` com outro `m` na base, é corrigida no primeiro commit (usuário, 23/12/2026: documentação do 5i, Parada 1b, decisão 6, opção a, recomendada pela sessão e pelo Claude).**
+
+- **A regra:** se a única `def m` da classe está sob condição e há outro `m` depois dela na ordem de herança, tracejada com os dois (RD-299). Sem `m` na base, continua cheia.
+- **De onde nasce:** `resolve.rs:2260-2262`, `:2294-2298` e `:2324-2328`.
+- **O custo:** cerca de 6 linhas e três testes; uma cheia certa cai quando o `if` sempre roda. Medido: 0 casos nos três projetos e no Polar inteiro.
+- **Recusada:** (b) deixar como limite.
+
+**Onde entra no repositório:** spec do 5i (a correção da RD-300, os testes, os limites).
+
+## RD-315
+
+**A sexta linha cheia falsa possível, a corrotina sem `await`, é corrigida no primeiro commit (usuário, 23/12/2026: documentação do 5i, Parada 1b, decisão 7, opção a, recomendada pela sessão e pelo Claude, com uma condição do Claude).**
+
+- **A regra:** a chamada a um `async def` sem `await` não dá o tipo escrito no retorno: o que se tem é uma corrotina, e `close`, `send` e `throw` são dela.
+- **De onde nasce:** o `returned_type` (`resolve.rs:1549`) lê o retorno sem olhar se a função é `async`.
+- **Condição:** o teste cobre a variável (`x = cria(); x.close()`) e a chamada direta (`cria().close()`).
+- **Medido:** nenhuma resposta muda; 0 casos reais.
+- **Recusada:** (b) deixar como limite.
+
+**Onde entra no repositório:** spec do 5i (a correção da RD-300, os testes).
+
+## RD-316
+
+**O método com decorador desconhecido continua linha cheia neste passo, e a decisão volta com a medição do Python inteiro (usuário, 23/12/2026: documentação do 5i, Parada 1b, decisão 8, opção a, recomendada pela sessão e pelo Claude, com o prazo proposto pelo Claude).**
+
+- **Agora:** `@troca def m` continua cheia, com o limite escrito na spec. É diferente de `m = troca(m)`, que sai tracejada (RD-304), embora sejam iguais no Python.
+- **Medido:** 222 cheias a métodos com decorador fora da lista no Polar inteiro (22 no recorte, 0 no Healthchecks); a sessão abriu os cinco decoradores, e todos chamam o método.
+- **O prazo:** a medição da RD-308 conta também as funções soltas com decorador, que ficaram fora desta contagem, no Polar e no Healthchecks, e abre os decoradores que aparecerem. Com o número, o usuário decide, antes do segundo projeto Rust, entre manter a (a) e passar à (c).
+- **Não escolhidas agora:** (c) tracejada fora da lista, com o `contextlib` nela (23 cheias certas caem no inteiro, 1 no recorte; a mais coerente com a RD-304); (b) tracejada em todos (222 caem).
+
+**Onde entra no repositório:** spec do 5i (os limites); `00-estado.md`, "Para acompanhar"; `PLANO.md`, linha da medição da RD-308.
+
+## RD-317
+
+**No campo anotado, a regra olha também a classe do receptor (usuário, 23/12/2026: documentação do 5i, Parada 1b, decisão 9, opção a, recomendada pela sessão e pelo Claude, com uma condição do Claude; completa a RD-305).**
+
+- **O caso:** uma classe comum anota o campo, e só a filha herda do `BaseModel` do Pydantic. O Pydantic cria o campo mesmo assim, e a cheia para o método da base continuaria falsa.
+- **A regra:** se a classe do receptor tem decorador, metaclasse ou base de fora (como na RD-305), o campo anotado numa classe acima dela também conta: tracejada.
+- **Condição:** a correção ainda não foi medida. A P1 mede; se alguma resposta mudar, a sessão para.
+- **O custo:** uma condição e um teste. Nenhuma chamada real tem esse campo.
+- **Recusada:** (b) deixar como limite.
+
+**Onde entra no repositório:** spec do 5i (a correção da RD-300, os testes).
+
+## RD-318
+
+**Depois de um `del m` sem condição, linha cheia para o método da base (usuário, 23/12/2026: documentação do 5i, Parada 1b, decisão 10, opção d, proposta do Claude; a sessão recomendava a (a); muda o caso 3 da RD-307).**
+
+- **A regra:** `def m` e depois `del m`, os dois sem condição, com `m` numa base do projeto: o `Base.m` é o que roda, e a resposta é linha cheia para ele.
+- **Por quê:** não há dúvida a declarar, e a frase do `SINGLE_SAME_NAME_CANDIDATE` ("only one declaration matches the written name") seria falsa, porque há duas (RD-227). A tracejada da RD-307 era cautela a mais do Claude.
+- **Condições:** com o `del` sob `if` ou `try`, tracejada; o `Base.m` passa pela mesma conferência das outras cheias (RD-300); sem `m` na base, lacuna. Um teste para cada.
+- **Se pedir mais do que um ajuste pequeno,** a sessão para e vale a (a).
+- **Medido:** 0 casos nos três projetos e no Polar inteiro.
+- **Recusadas:** (a) manter a tracejada com a frase imprecisa; (b) um motivo novo (mexe no catálogo e no contrato); (c) listar os dois métodos (mostra um que nunca roda, contra a RD-283).
+- **Nota (25/12/2026, usuário: documentação do 5i, Parada 2, recomendada pela sessão e pelo Claude):** as cerca de 35 linhas da lista dos métodos que podem rodar contam como ajuste pequeno. Valem também para a RD-314 e para o despacho.
+
+**Onde entra no repositório:** spec do 5i (a correção da RD-300, os testes).
+
+## RD-319
+
+**Na classe misturada, a busca nas subclasses continua depois da base de fora (usuário, 24/12/2026: documentação do 5i, complemento da Parada 1b, decisão 11, opção b, recomendada pela sessão e pelo Claude, com três condições do Claude).**
+
+- **O caso:** `class Y(Fora, Mixin, X)`, com `m` no `Mixin` e no `X`. Num `Y`, roda o `Mixin.m`; hoje sai linha cheia para o `X.m`, porque o despacho para na primeira base de fora ou sem nome conhecido (`resolve.rs:2488`) ou sai antes de olhar o `self.m = …` gravado pelo `Mixin` (`:2477`).
+- **A regra:** o despacho continua a busca depois da base de fora, e a base sem nome conhecido e o campo do objeto tiram a linha cheia. Se aparecer o `m` de um `Mixin` do projeto, ele entra na lista. No primeiro commit do passo, com um teste por variante.
+- **Medido:** nenhuma resposta muda nos três projetos e no Polar inteiro; 0 casos reais. No projeto fabricado, os casos falsos caem de 30 para 12.
+- **Condição 1, o limite escrito:** sobram quatro variantes (a classe de fora com o próprio `m`; a classe escrita dentro de função; a dos dois ramos de um `if`; a do `type(…)`). A spec diz que, quando o `classmethod` está numa classe-mãe, a regra do `from_session` troca nelas uma tracejada por uma cheia que pode ser falsa.
+- **Condição 2:** a contagem é refeita a cada projeto novo do portão; um caso real reabre a (c) ou a (d).
+- **Condição 3:** a medição da RD-308 lista as classes que o Librarian não lê e que herdam do projeto (hoje, 10 no Polar inteiro e 0 no Healthchecks).
+- **Recusadas:** (a) deixar como limite; (c) tracejada sempre que houver uma base de fora antes (coerente com a RD-305, mas muda a DEC-44, atinge todo `x: X` e fecha só mais uma variante); (d) ler também as classes dentro de função e sob `if` (não medida, com efeito em outras regras).
+
+**Onde entra no repositório:** spec do 5i (a correção da RD-300, os testes, os limites); `00-estado.md`, "Para acompanhar"; `PLANO.md`, linha da medição da RD-308.
+
+## RD-320
+
+**Na RD-312, a metaclasse que vem de uma biblioteca não conta (usuário, 25/12/2026: documentação do 5i, Parada 2, pergunta 2, opção a, a leitura escrita pela sessão e recomendada pelo Claude, com duas condições do Claude; completa a RD-312).**
+
+- **A regra:** só tiram a regra do `from_session` o decorador e a metaclasse escritos no projeto, em `X` ou numa base dela do projeto. Uma base de fora, como o `BaseModel` do Pydantic, não tira.
+- **Por quê:** a construção `X()` já é tratada assim (`resolve.rs:2159-2167`, `python_types.rs:315`). É diferente da RD-305: lá, a biblioteca de fato cria o campo; aqui, a troca da classe é só uma possibilidade.
+- **O caso real:** `polar/backoffice/customers/endpoints.py:689`, `form.amount_in_smallest_unit()`, com o método na `:121`. A linha cheia fica, e o Polar inteiro continua com 3.090 cheias novas.
+- **Condição 1, o limite escrito na spec:** se uma biblioteca trocar a classe por outra sem nada escrito no projeto, a linha cheia pode ser falsa.
+- **Condição 2:** a medição da RD-308 conta quantas linhas cheias dependem desse limite.
+- **Recusada:** (b) a base de fora também conta (perde essa linha certa; 3.089 pela estimativa da sessão).
+
+**Onde entra no repositório:** spec do 5i (a regra, os limites); `00-estado.md`, "Para acompanhar"; `PLANO.md`, linha da medição da RD-308.
 
 ## Notas para as specs
 

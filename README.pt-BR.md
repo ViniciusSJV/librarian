@@ -173,8 +173,9 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 5f2 | O leitor de Python novo (o parser do Ruff), com o antigo mantido para os perfis antigos; sem regra nova | Contratar um leitor que entende a letra nova | feito |
 | 5g | Os singletons de serviço: o tipo de uma variável de módulo construída uma vez por uma classe do projeto | Ler o nome escrito na cena antes de chutar pelo título | feito |
 | 5h | Os nomes de `TYPE_CHECKING` e as `@overload`: o alvo é o que roda, nunca um nome que só existe para o verificador de tipos nem uma assinatura sem corpo | Ler o livro, não a sinopse da contracapa | feito |
-| (a nomear) | O `Self` que um método de classe devolve: `X.from_session(session)` dá um `X`, não a classe que escreve o método | Quem nasce numa família leva o nome dela, não o do cronista | planejado |
-| (a nomear) | Um segundo projeto Rust, grande: medido, corrigido e com a verdade validada | Testar o catálogo numa quarta coleção, de outra língua | planejado |
+| 5i | O `Self` que um método de classe devolve: `X.from_session(session)` dá um `X` ou uma subclasse, não a classe que escreve o método. Antes, a correção de linhas cheias falsas possíveis | Quem nasce numa família leva o nome dela, não o do cronista | planejado |
+| (a nomear) | O Python inteiro medido, sem regra nova: as linhas cheias do Polar e do Healthchecks comparadas com um verificador de tipos, e uma amostra das que ele não julga conferida por uma pessoa | Fazer o inventário da coleção inteira antes de passar o catálogo à tinta | planejado |
+| (a nomear) | Um segundo projeto Rust, grande, o ripgrep: medido, corrigido e com a verdade validada | Testar o catálogo numa quarta coleção, de outra língua | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
 | 7 | Percurso e entrega pelo contrato | Entregar o pacote pelo formulário | planejado |
 | 8 | Uma página simples para buscar e dar o visto | O balcão de consulta | planejado |
