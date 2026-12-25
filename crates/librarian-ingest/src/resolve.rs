@@ -114,6 +114,9 @@ pub struct CallFacts {
     /// Step 5h (RD-282, RD-288; Python): the `def`s with the `overload` decorator of `typing` or
     /// `typing_extensions`, by where each ends and its name: signatures for the type checker, none runs.
     pub overloads: BTreeSet<(usize, String)>,
+    /// Step 5i (RD-304; Python): where each `from x import *` of the module's own level starts, outside
+    /// `TYPE_CHECKING`: after it, a name may be another.
+    pub stars: Vec<usize>,
     /// Step 5g (RD-257): the file was not read (not UTF-8, a syntax error, or a construction the reader
     /// refuses): it holds no declaration, whatever it says.
     pub unread: bool,
@@ -286,6 +289,66 @@ pub struct ClassFacts {
     pub names: BTreeSet<String>,
     /// Step 2.4b: the attributes its methods write through `self` or `cls`.
     pub stored: BTreeSet<String>,
+    /// Step 5i: what the class does to its own names; shared, for these facts are copied at each question.
+    pub writes: Arc<ClassWrites>,
+}
+
+/// Step 5i (RD-300, RD-304, RD-305): what a Python class does to its own names besides declaring them: in its
+/// body, through `self` and `cls` in its methods, and by its header. Nothing under `TYPE_CHECKING`.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct ClassWrites {
+    /// The bindings of the body that read the name they bind (`m = f(m)`, `@m.setter`) or delete it, by where
+    /// the binding is (`Binding::at`).
+    pub body: BTreeMap<usize, Rebind>,
+    /// `self.m = …` and `cls.m = …` in its methods, by the attribute.
+    pub stores: BTreeMap<String, Vec<Rebind>>,
+    /// `m: T`, with or without a value, by the name.
+    pub annotated: BTreeMap<String, Vec<Field>>,
+    pub decorators: Vec<ClassDecorator>,
+    /// `metaclass=…` (or `**…`) in the header.
+    pub metaclass: bool,
+}
+
+/// Step 5i: one more binding of a class's name.
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub struct Rebind {
+    pub at: usize,
+    /// `del m`.
+    pub deletes: bool,
+    /// `cls.m = …`: the class changes, not only the object.
+    pub through_class: bool,
+    /// `m = f(m)`: `f` as written, and whether it is called before (`lru_cache(maxsize=None)(m)`).
+    pub wraps: Option<(String, bool)>,
+    /// The value reads the name (`m = f(m)`, `m = f(Base.m)`).
+    pub mentions: bool,
+}
+
+/// Step 5i (RD-305): an annotated name of a class body.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Field {
+    pub at: usize,
+    /// The annotation's outer name (`ClassVar` of `ClassVar[T]`).
+    pub annotation: Option<String>,
+    /// Its value, when it is a call (`field(…)`).
+    pub call: Option<FieldCall>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FieldCall {
+    pub written: String,
+    pub default: bool,
+    pub factory: bool,
+    pub init_false: bool,
+    /// `**options`: any of them may be there.
+    pub open: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ClassDecorator {
+    pub written: Option<String>,
+    pub at: usize,
+    /// `init=False`.
+    pub no_init: bool,
 }
 
 /// Step 2.4b (Python): what a function or method is.
@@ -297,6 +360,8 @@ pub struct MethodFacts {
     pub is_abstract: bool,
     /// A body that, without the docstring, only raises `NotImplementedError`, or is `pass` or `...`.
     pub is_empty: bool,
+    /// Step 5i (RD-315): `async def`: a call gives a coroutine, not what the return says.
+    pub is_async: bool,
 }
 
 #[derive(Debug, Default, Clone, PartialEq, Eq)]
@@ -496,6 +561,34 @@ enum Base<'g> {
     Unknown,
 }
 
+/// Step 5i (RD-300): what a name of a class is when its body ends.
+#[derive(Debug, Default)]
+struct Ends<'g> {
+    /// The methods of the class it may be.
+    methods: Vec<&'g str>,
+    /// It may be something that is not a method of the class.
+    other: bool,
+    /// It is not bound, or only under a condition: the next class may answer.
+    gone: bool,
+    /// A `del` under a condition.
+    may_be_gone: bool,
+    /// `m = property(m)`.
+    property: bool,
+}
+
+impl Ends<'_> {
+    fn passes(&self) -> bool {
+        self.gone || self.may_be_gone
+    }
+}
+
+/// Step 5i (RD-300): whether a name is still the method a full link says; with the methods that may run.
+enum Kept<'g> {
+    Yes,
+    May(Vec<&'g str>),
+    Never(Vec<&'g str>),
+}
+
 /// Step 2.4b: what the search of a name along a linearization finds.
 enum Search<'g> {
     /// The methods of that name the first project class that has it declares.
@@ -605,9 +698,6 @@ pub struct Resolver<'g> {
     /// Step 2.4b: the linearizations read so far, and the whole project's, once needed.
     mro_cache: RefCell<BTreeMap<&'g str, Option<Vec<Base<'g>>>>>,
     hierarchy: std::cell::OnceCell<Hierarchy<'g>>,
-    /// Step 2.4c: the names that a class binds to something that is not a method, or that are written
-    /// or read as an attribute (Python): what may hide a method, before any file is read.
-    attribute_names: std::cell::OnceCell<BTreeSet<&'g str>>,
     /// Step 5g (RD-253): the module names a production file of the project writes from outside its module
     /// (`mod.name = …`), as (the module's file, the name), with the name each re-export of it comes from.
     rebound: std::cell::OnceCell<BTreeSet<(String, String)>>,
@@ -696,7 +786,6 @@ impl<'g> Resolver<'g> {
             by_return_cache: RefCell::new(BTreeMap::new()),
             mro_cache: RefCell::new(BTreeMap::new()),
             hierarchy: std::cell::OnceCell::new(),
-            attribute_names: std::cell::OnceCell::new(),
             rebound: std::cell::OnceCell::new(),
             left_out_cache: RefCell::new(BTreeMap::new()),
             declared_span: BTreeMap::new(),
@@ -1260,11 +1349,12 @@ impl<'g> Resolver<'g> {
                 _ => Some(None),
             });
             for class in on_the_way.flatten() {
-                let (Some(path), Some((_, end))) = (self.declared_in.get(class), self.declared_span.get(class)) else { continue };
+                let Some(path) = self.declared_in.get(class) else { continue };
                 let Some(facts) = self.file_facts(path) else { continue };
-                let body = facts.scopes.iter().find(|s| s.class && s.end == *end).and_then(|s| s.bindings.get(&name));
+                let body = self.class_body(&facts, class).and_then(|s| s.bindings.get(&name));
                 let live: Vec<&Binding> = body.into_iter().flatten().filter(|b| !b.type_checking && !b.annotation_only).collect();
-                let read = |b: &&Binding| !matches!(self.python_bound(path, &name, b, true, 0), Scoped::Undecided);
+                // Step 5i (RD-307): nor `m = cache(Base.m)`, or a dataclass field that leaves no attribute in the class.
+                let read = |b: &&Binding| !self.may_leave(caller, occurrence, class, &name, b.at) && !matches!(self.python_bound(path, &name, b, true, 0), Scoped::Undecided);
                 if live.iter().any(|b| !b.conditional) && live.iter().all(read) {
                     return Some(true);
                 }
@@ -1555,6 +1645,10 @@ impl<'g> Resolver<'g> {
         let returned = self.file_facts(&evidence.path).and_then(|f| f.returns.get(&(evidence.start_byte, evidence.end_byte)).cloned());
         let Some(Returned::Type { name, by_reference }) = returned else { return Some(ByReturn::Undecided) };
         if self.graph.nodes[target].language == "python" {
+            // Step 5i (RD-315): without an `await`, what the call gives is a coroutine.
+            if self.method_facts(target).is_async {
+                return Some(ByReturn::Undecided);
+            }
             if name == "Self" {
                 return Some(self.container(target).filter(|c| self.kind(c) == "class").map_or(ByReturn::Undecided, ByReturn::Class));
             }
@@ -1891,6 +1985,10 @@ impl<'g> Resolver<'g> {
         if found.len() != 1 || !self.method_facts(found[0]).property {
             return None;
         }
+        // Step 5i (RD-300): and the name is still that property.
+        if !matches!(self.kept(&self.classes_after(owner, None), true, found[0], name), Kept::Yes) {
+            return None;
+        }
         match self.returned_type(found[0]) {
             Some(ByReturn::Class(class)) => Some(class),
             _ => None,
@@ -2141,8 +2239,8 @@ impl<'g> Resolver<'g> {
         for name in &segments[used..] {
             let nested: Vec<&'g str> = self.classes_named(name).into_iter().filter(|c| self.container(c) == Some(class)).collect();
             // The body must bind the name once (`class D` and then `D = Other` is not `D`).
-            let (file, (_, end)) = (self.file_facts(self.declared_in.get(class)?)?, self.declared_span.get(class)?);
-            let body = file.scopes.iter().find(|s| s.class && s.end == *end)?;
+            let file = self.file_facts(self.declared_in.get(class)?)?;
+            let body = self.class_body(&file, class)?;
             if nested.len() != 1 || body.bindings.get(*name).map_or(0, Vec::len) != 1 {
                 return None;
             }
@@ -2342,6 +2440,226 @@ impl<'g> Resolver<'g> {
         or_left_out(passed, Search::Nobody)
     }
 
+    /// Step 5i: what a class does to its own names.
+    fn class_writes(&self, class: &str) -> Option<Arc<ClassWrites>> {
+        Some(self.file_facts(self.declared_in.get(class)?)?.classes.get(self.label(class))?.writes.clone())
+    }
+
+    /// Step 5i (RD-306): the scope of a class's body, by where it starts and ends: a nested class may end where
+    /// its outer one does.
+    fn class_body<'f>(&self, facts: &'f CallFacts, class: &str) -> Option<&'f NameScope> {
+        let (start, end) = self.declared_span.get(class)?;
+        facts.scopes.iter().filter(|s| s.class && s.end == *end && s.start >= *start).min_by_key(|s| s.start)
+    }
+
+    /// Step 5i (RD-304): the full name of what the file of `class` writes at `at`, by where it comes from:
+    /// `functools.cache`, `builtins.property`. None when the bindings of the name disagree, when one is not an
+    /// import, or when an `import *` may bring another.
+    fn origin(&self, class: &str, written: &str, at: usize) -> Option<String> {
+        let facts = self.file_facts(self.declared_in.get(class)?)?;
+        let head = written.split('.').next()?;
+        let mut around: Vec<&NameScope> = facts.scopes.iter().filter(|s| s.around(at)).collect();
+        around.sort_by_key(|s| s.end - s.start);
+        let bound = around.iter().enumerate().filter(|(i, s)| *i == 0 || !s.class).find_map(|(i, s)| s.bindings.get(head).map(|b| (i + 1 == around.len(), b)));
+        let Some((module, bindings)) = bound else { return facts.stars.is_empty().then(|| format!("builtins.{written}")) };
+        let full = |b: &Binding| match &b.kind {
+            Bound::Import(Import::From(package, name)) => Some(format!("{package}.{name}{}", &written[head.len()..])),
+            Bound::Import(Import::Module(name)) => Some(format!("{name}{}", &written[head.len()..])),
+            _ => None,
+        };
+        let first = full(bindings.first()?)?;
+        let agree = bindings.iter().all(|b| full(b).as_ref() == Some(&first));
+        let hidden = module && bindings.iter().any(|b| facts.stars.iter().any(|s| *s > b.at));
+        (agree && !hidden).then_some(first)
+    }
+
+    /// Step 5i (RD-304): the wrapper of a rebinding, when it is one whose call runs the method it wraps.
+    fn wrapper(&self, class: &str, write: &Rebind, in_method: bool) -> Option<String> {
+        let (written, called) = write.wraps.as_ref()?;
+        let name = self.origin(class, written, write.at)?;
+        let known = match name.as_str() {
+            "functools.lru_cache" => true,
+            "functools.cache" => !called,
+            "builtins.property" | "builtins.staticmethod" | "builtins.classmethod" | "functools.cached_property" => !called && !in_method,
+            _ => false,
+        };
+        known.then_some(name)
+    }
+
+    /// Step 5i (RD-300): what a name of a class is when its body ends, read in the order of the text.
+    fn ends(&self, class: &str, name: &str) -> Ends<'g> {
+        let own = self.own_methods(class, name);
+        let mut ends = Ends { gone: true, ..Default::default() };
+        let (Some(facts), Some(writes)) = (self.declared_in.get(class).and_then(|p| self.file_facts(p)), self.class_writes(class)) else {
+            return Ends { gone: own.is_empty(), methods: own, ..ends };
+        };
+        let bindings = self.class_body(&facts, class).and_then(|s| s.bindings.get(name));
+        for b in bindings.into_iter().flatten().filter(|b| !b.type_checking && !b.annotation_only) {
+            let write = writes.body.get(&b.at);
+            let method = own.iter().copied().find(|m| b.kind == Bound::Def && self.declared_span.get(m).is_some_and(|(_, end)| *end == b.end));
+            // An `@overload` signature before the body that runs.
+            if method.is_none() && b.kind == Bound::Def && !own.is_empty() && self.written_methods(class, name).any(|m| self.declared_span.get(m).is_some_and(|(_, end)| *end == b.end)) {
+                continue;
+            }
+            if let Some(wrapper) = write.filter(|_| !ends.methods.is_empty()).and_then(|w| self.wrapper(class, w, false)) {
+                ends.property |= !b.conditional && wrapper == "builtins.property";
+                continue;
+            }
+            if write.is_some_and(|w| w.deletes) {
+                match b.conditional {
+                    true => ends.may_be_gone = true,
+                    false => ends = Ends { gone: true, ..Default::default() },
+                }
+                continue;
+            }
+            if !b.conditional {
+                ends = match write.is_some_and(|w| w.mentions) {
+                    true => Ends { gone: false, may_be_gone: false, ..ends },
+                    false => Ends::default(),
+                };
+            }
+            match method {
+                Some(m) => ends.methods.push(m),
+                None => ends.other = true,
+            }
+        }
+        ends
+    }
+
+    /// Step 5i: the classes a name is looked up in, in the language's order: those of `class`, or those after
+    /// `after` in its order (`super()`).
+    fn classes_after(&self, class: &'g str, after: Option<&str>) -> Vec<&'g str> {
+        let mro = self.mro(class).unwrap_or_else(|| vec![Base::Class(class)]);
+        let from = after.and_then(|a| mro.iter().position(|b| matches!(b, Base::Class(c) if *c == a))).map_or(0, |i| i + 1);
+        mro[from..].iter().filter_map(|b| if let Base::Class(c) = b { Some(*c) } else { None }).collect()
+    }
+
+    /// Step 5i: the classes the receiver looks a name up in, with `at` among them. When no class is known for the
+    /// receiver, those of `at`, if the link is full. None when it is not and the class is not known.
+    fn line(&self, caller: &str, occurrence: &str, at: &'g str, full: bool) -> Option<Vec<&'g str>> {
+        let starts = match self.python_receiver(caller, occurrence) {
+            Some(r) => vec![self.classes_after(r.class, r.parent.then_some(r.class))],
+            None if !full => return None,
+            None => self.receiver_types(caller, occurrence).iter().flat_map(|t| self.classes_named(t)).map(|c| self.classes_after(c, None)).collect(),
+        };
+        starts.into_iter().find(|l| l.contains(&at)).or_else(|| full.then(|| self.classes_after(at, None)))
+    }
+
+    /// Step 5i: the call goes through an object, and not through the class (`K.m()`, `cls.m()`) or `super()`.
+    fn on_object(&self, caller: &str, occurrence: &str) -> bool {
+        self.python_receiver(caller, occurrence).is_none_or(|r| !r.parent && !r.named) && self.cls_class(caller, occurrence).is_none()
+    }
+
+    /// Step 5i (RD-283, RD-299, RD-314, RD-318): the methods that may run, from the class `at` on: a class whose
+    /// name may be unbound (`del m`; a `def m` only under a condition) lets the next one answer.
+    fn may_run(&self, line: &[&'g str], at: &str, name: &str) -> Vec<&'g str> {
+        let mut run = vec![];
+        for class in line.iter().skip_while(|c| **c != at) {
+            let ends = self.ends(class, name);
+            run.extend(ends.methods.iter().copied());
+            if !ends.passes() {
+                break;
+            }
+        }
+        run
+    }
+
+    /// Step 5i (RD-300, RD-304, RD-305): whether `name`, looked up in the classes of `line`, is still `target` when
+    /// the call runs, in the body of its class and on the object.
+    fn kept(&self, line: &[&'g str], object: bool, target: &'g str, name: &str) -> Kept<'g> {
+        let Some(at) = self.container(target) else { return Kept::Yes };
+        let (ends, run) = (self.ends(at, name), self.may_run(line, at, name));
+        if !ends.methods.contains(&target) {
+            return Kept::Never(run);
+        }
+        if ends.other || ends.may_be_gone || run.len() > 1 {
+            return Kept::May(run);
+        }
+        let property = ends.property
+            || self.method_facts(target).property && self.declared_span.get(target).and_then(|(start, _)| self.origin(at, "property", *start)).as_deref() == Some("builtins.property");
+        let stored = |class: &&'g str| {
+            let writes = self.class_writes(class)?;
+            Some(writes.stores.get(name)?.iter().any(|w| w.through_class || object && !property && self.wrapper(class, w, true).is_none()))
+        };
+        if line.iter().any(|c| stored(c).unwrap_or(false)) || object && line.first().is_some_and(|r| line.iter().any(|c| self.field_hides(c, r, name, property))) {
+            return Kept::May(run);
+        }
+        Kept::Yes
+    }
+
+    /// Step 5i (RD-305, RD-317, RD-321): whether a name `class` annotates (`m: T`) may be written on an object of
+    /// the class `receiver`: by the `__init__` of a `dataclass` of Python, or by something the rule does not read.
+    fn field_hides(&self, class: &'g str, receiver: &'g str, name: &str, property: bool) -> bool {
+        let Some(writes) = self.class_writes(class) else { return false };
+        let named = |f: &Field, of: &[&str]| f.annotation.as_ref().and_then(|a| self.origin(class, a, f.at)).is_some_and(|o| of.contains(&o.as_str()));
+        writes.annotated.get(name).into_iter().flatten().any(|f| {
+            if named(f, &["typing.ClassVar", "typing_extensions.ClassVar"]) {
+                return false;
+            }
+            if self.built_outside(class) || self.built_outside(receiver) {
+                return true;
+            }
+            let unset = f.call.as_ref().is_some_and(|c| c.init_false && !c.factory && !c.open && self.origin(class, &c.written, f.at).as_deref() == Some("dataclasses.field"));
+            if property || unset || named(f, &["dataclasses.InitVar"]) {
+                return false;
+            }
+            // A `dataclass` writes the fields of the `dataclass`es above it too.
+            self.dataclass(class).is_some_and(|init| init || self.dataclass(receiver) == Some(true))
+        })
+    }
+
+    /// Step 5i: a class decorated with the `dataclass` of Python, by where the name comes from: whether that makes
+    /// an `__init__`.
+    fn dataclass(&self, class: &str) -> Option<bool> {
+        self.class_writes(class)?.decorators.iter().find(|d| self.is_dataclass(class, d)).map(|d| !d.no_init)
+    }
+
+    fn is_dataclass(&self, class: &str, decorator: &ClassDecorator) -> bool {
+        decorator.written.as_ref().and_then(|w| self.origin(class, w, decorator.at)).as_deref() == Some("dataclasses.dataclass")
+    }
+
+    /// Step 5i (RD-305): a class whose objects something the rule does not read may build: a decorator (other than
+    /// the `dataclass` of Python), a metaclass, or a base from outside. `Generic`, `Protocol` and `ABC` do not count.
+    fn built_outside(&self, class: &'g str) -> bool {
+        let plain = |base: &str| matches!(base, "typing.Generic" | "typing_extensions.Generic" | "typing.Protocol" | "typing_extensions.Protocol" | "abc.ABC");
+        let Some(mro) = self.mro(class) else { return true };
+        self.class_writes(class).is_none_or(|w| w.decorators.iter().any(|d| !self.is_dataclass(class, d)))
+            || mro.iter().any(|b| match b {
+                Base::Class(c) => self.class_writes(c).is_none_or(|w| w.metaclass),
+                Base::Outside(base) => !plain(base),
+                Base::Unknown => true,
+            })
+    }
+
+    /// Step 5i (RD-307): a binding of a class's body after which the method of a base may still run: the value reads
+    /// it (`m = cache(Base.m)`), or it is a field of a `dataclass` that leaves no attribute in the class: seen
+    /// through the class, or on an object whose `__init__` does not write it either.
+    fn may_leave(&self, caller: &str, occurrence: &str, class: &str, name: &str, at: usize) -> bool {
+        let Some(writes) = self.class_writes(class) else { return false };
+        if writes.body.get(&at).is_some_and(|w| w.mentions || w.deletes) {
+            return true;
+        }
+        let call = writes.annotated.get(name).into_iter().flatten().find(|f| f.at == at).and_then(|f| f.call.as_ref());
+        call.is_some_and(|c| {
+            (c.open || !c.default && (c.init_false && !c.factory || !self.on_object(caller, occurrence)))
+                && self.origin(class, &c.written, at).as_deref() == Some("dataclasses.field")
+                && self.dataclass(class).is_some()
+        })
+    }
+
+    /// Step 5i (RD-318): with the `m` of `at` deleted, `next` is what runs, for the receiver's class and each
+    /// subclass of it, and it passes the same check.
+    fn surely_next(&self, caller: &str, occurrence: &str, line: &[&'g str], at: &'g str, next: &'g str, name: &str) -> bool {
+        let (Some(receiver), Some(to)) = (self.python_receiver(caller, occurrence), self.container(next)) else { return false };
+        let below = if receiver.named || receiver.exact { &[][..] } else { self.subclasses(receiver.class) };
+        let known = |c: &'g str| self.mro(c).is_some_and(|m| !m.contains(&Base::Unknown));
+        let ends = self.ends(at, name);
+        ends.methods.is_empty()
+            && !ends.other
+            && std::iter::once(receiver.class).chain(below.iter().copied()).all(|c| known(c) && self.continues_to(c, at, name, to))
+            && matches!(self.kept(line, self.on_object(caller, occurrence), next, name), Kept::Yes)
+    }
+
     /// Step 2.4b: the linearization of every Python class of the project, and the subclasses of each.
     fn hierarchy(&self) -> &Hierarchy<'g> {
         self.hierarchy.get_or_init(|| {
@@ -2458,7 +2776,8 @@ impl<'g> Resolver<'g> {
         let receiver = self.python_receiver(caller, occurrence)?;
         let (_, name) = call_parts(self.label(occurrence))?;
         match self.search(receiver.class, &name, receiver.parent) {
-            Search::Found(found, _) if found.len() == 1 && !bodies.contains(&found[0]) => Some(found[0]),
+            // Step 5i (RD-318): not one that a `del` left out.
+            Search::Found(found, _) if found.len() == 1 && !bodies.contains(&found[0]) && self.abstract_method(found[0], &name) => Some(found[0]),
             _ => None,
         }
     }
@@ -2467,37 +2786,42 @@ impl<'g> Resolver<'g> {
     /// of the project has another one: the method found (not an abstract one) and, of each subclass,
     /// the method its own linearization reaches. A subclass that binds the name to something else has
     /// a body the rule does not know: no single link either. A base from outside, before the class in
-    /// a subclass, does not count. None: the method found is the only one.
+    /// a subclass, does not count by itself; the search goes on past it (step 5i, RD-319). A base the rule cannot
+    /// name, before the class, may bring the method. None: the method found is the only one.
     fn dispatch(&self, class: &'g str, name: &str, found: &[&'g str]) -> Option<Vec<&'g str>> {
         // `__m` is private to the class that writes it: no subclass overrides it.
         if name.starts_with("__") && !name.ends_with("__") {
             return None;
         }
-        let declared = self.methods_by_name.get(name).map_or(0, Vec::len);
-        if declared <= found.len() && !self.attribute_names().contains(name) {
-            return None;
-        }
-        let is_abstract = found.len() == 1 && self.abstract_method(found[0], name);
+        // Step 5i (RD-314, RD-318): in the place of the one method found, the ones that may run from it on.
+        let mine: Vec<&'g str> = match found {
+            [one] => self.container(one).map_or(vec![], |at| self.may_run(&self.classes_after(class, None), at, name)),
+            _ => found.to_vec(),
+        };
         let own: BTreeSet<&str> = self.mro(class).iter().flatten().filter_map(|b| if let Base::Class(c) = b { Some(*c) } else { None }).collect();
         let (mut bodies, mut hidden): (Vec<&'g str>, bool) = (vec![], false);
         for subclass in self.subclasses(class) {
             let Some(mro) = self.mro(subclass) else { continue };
             // An attribute that the subclass, or a base only it has, writes.
-            hidden |= mro.iter().any(|b| matches!(b, Base::Class(c) if !own.contains(c) && self.class_facts(c).stored.contains(name)));
+            hidden |= mro.iter().any(|b| matches!(b, Base::Class(c) if !own.contains(c) && self.class_writes(c).is_some_and(|w| w.stores.contains_key(name))));
             for base in &mro {
-                let Base::Class(c) = base else { break };
-                let methods = self.own_methods(c, name);
-                if !methods.is_empty() {
-                    bodies.extend(methods.into_iter().filter(|m| !found.contains(m) && !self.abstract_method(m, name)));
-                    break;
-                }
+                let c = match base {
+                    Base::Class(c) => *c,
+                    Base::Outside(_) => continue,
+                    Base::Unknown => {
+                        hidden = true;
+                        continue;
+                    }
+                };
                 // Step 5h: a subclass with only what does not run: the method found is not what it runs.
                 if !self.stopped_at(c, name).is_empty() {
                     hidden = true;
                     break;
                 }
-                if self.class_facts(c).names.contains(name) {
-                    hidden = true;
+                let ends = self.ends(c, name);
+                hidden |= !own.contains(c) && (ends.other || self.class_writes(c).is_some_and(|w| w.annotated.contains_key(name)));
+                bodies.extend(ends.methods.iter().copied().filter(|m| !mine.contains(m) && !self.abstract_method(m, name)));
+                if !ends.passes() {
                     break;
                 }
             }
@@ -2505,23 +2829,13 @@ impl<'g> Resolver<'g> {
         if bodies.is_empty() && !hidden {
             return None;
         }
-        let mut all: Vec<&'g str> = if is_abstract && !bodies.is_empty() { vec![] } else { found.to_vec() };
+        let mut all: Vec<&'g str> = if bodies.is_empty() { mine } else { mine.into_iter().filter(|m| !self.abstract_method(m, name)).collect() };
         for body in bodies {
             if !all.contains(&body) {
                 all.push(body);
             }
         }
-        Some(all)
-    }
-
-    fn attribute_names(&self) -> &BTreeSet<&'g str> {
-        self.attribute_names.get_or_init(|| {
-            let bound = |id: &str, n: &crate::graph::v2::Node| match n.category.as_str() {
-                "symbol" => n.kind != "method" && self.container(id).is_some_and(|c| self.kind(c) == "class"),
-                _ => n.kind == "attribute_access",
-            };
-            self.graph.nodes.iter().filter(|(id, n)| n.language == "python" && bound(id, n)).filter_map(|(_, n)| n.label.rsplit('.').next()).map(str::trim).collect()
-        })
+        (!all.is_empty()).then_some(all)
     }
 
     /// Step 2.4b: in the linearization of `subclass`, the first class after `class` that has the name
@@ -3019,7 +3333,47 @@ impl<'g> Resolver<'g> {
 
     /// The rule. `caller` is the symbol whose body writes the call; `chosen`, the candidate the
     /// person picked for this occurrence, if any.
+    ///
+    /// Step 5i (RD-300): a full link of Python to a method, by the type or the receiver, holds only if the name is
+    /// still that method, in the class and on the object (`kept`).
     pub fn resolve(&self, caller: &str, occurrence: &str, chosen: Option<&str>) -> Resolution<'g> {
+        let found = self.settle(caller, occurrence, chosen);
+        let (target, full) = match &found {
+            Resolution::Linked(How::Type | How::Receiver, t) if t.len() == 1 => (t[0], true),
+            Resolution::Linked(How::Unique, t) if t.len() == 1 => (t[0], false),
+            _ => return found,
+        };
+        if self.graph.nodes[target].language != "python" || self.kind(target) != "method" || self.kind(occurrence) != "method_call_observed" {
+            return found;
+        }
+        let (Some(at), Some((_, name))) = (self.container(target), call_parts(self.label(occurrence))) else { return found };
+        let Some(line) = self.line(caller, occurrence, at, full) else { return found };
+        let object = self.on_object(caller, occurrence);
+        match self.kept(&line, object, target, &name) {
+            Kept::Yes => found,
+            // `K.m()` settles by the name alone: only what never runs leaves it.
+            Kept::May(_) if !full => found,
+            Kept::May(run) if run.len() > 1 => Resolution::Homonym(run),
+            Kept::May(_) => {
+                let edges = self.admit(caller, occurrence).0;
+                match (edges.as_slice(), self.graph.nodes[occurrence].ambiguous_candidates) {
+                    ([], Some(count)) => Resolution::AboveLimit(count),
+                    ([], None) => Resolution::Linked(How::Unique, vec![target]),
+                    ([one], _) => Resolution::Linked(How::Unique, vec![&one.to]),
+                    (many, _) => Resolution::Homonym(many.iter().map(|e| e.to.as_str()).collect()),
+                }
+            }
+            // RD-318: `del m`: the next one, by a full link when nothing else can come before it.
+            Kept::Never(run) => match run.as_slice() {
+                [] => Resolution::NoCandidate,
+                [next] if self.surely_next(caller, occurrence, &line, at, next, &name) => Resolution::Linked(How::Type, vec![next]),
+                _ => Resolution::Homonym(run),
+            },
+        }
+    }
+
+    /// The rule, before the check of step 5i.
+    fn settle(&self, caller: &str, occurrence: &str, chosen: Option<&str>) -> Resolution<'g> {
         // Step 5h (RD-282): without the declarations that never run.
         let all = self.running(occurrence);
         let (edges, module, outside) = self.admit(caller, occurrence);

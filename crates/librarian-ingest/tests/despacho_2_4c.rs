@@ -127,7 +127,8 @@ fn without_an_override_or_with_a_known_body_the_link_stays() {
     // `homonym` with the four `andar`. Now the class is used: the body is the one `Veiculo` declares, never a
     // subclass's, because the call names the class and not an object (a real Python runs `Veiculo.andar`).
     check(&s, "Veiculo.pelo_nome", "Veiculo.andar(self)", "type", &["Veiculo.andar"]);
-    // A base from outside before the class, in a subclass, does not count (a limit).
+    // A base from outside before the class, in a subclass, does not count by itself (a limit); a mixin of the
+    // project after it does (step 5i).
     check(&s, "d_fora_antes", "x.girar()", "type", &["Motor.girar"]);
 }
 

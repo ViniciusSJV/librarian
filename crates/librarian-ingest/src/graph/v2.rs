@@ -503,6 +503,7 @@ pub(crate) fn answer<'g>(graph: &'g Graph, resolver: &Resolver<'g>, observer: &s
     // One target settled by the rule; or every candidate edge, as homonyms.
     let out_of_chain = matches!(resolved, Resolution::OutOfChain);
     let overrides = matches!(resolved, Resolution::Overrides(_));
+    let listed = matches!(resolved, Resolution::Homonym(_));
     // Step 5h (RD-284): only declarations that never run answer: above the limit too, the reason is that.
     let left_out = matches!(resolved, Resolution::NoCandidate) && written.ambiguous_candidates.is_some() && !resolver.left_out_of(observer, occurrence).is_empty();
     // Step 4 (RD-62, RD-123): ruled out by the rule, the call goes out of the project.
@@ -521,6 +522,10 @@ pub(crate) fn answer<'g>(graph: &'g Graph, resolver: &Resolver<'g>, observer: &s
         Resolution::Overrides(targets) => {
             (targets.into_iter().map(|t| (t, resolver.candidates(occurrence).iter().copied().find(|e| e.to == t))).collect(), "homonym", Basis::Type)
         }
+        // Step 5i (RD-318): the list the rule gives, which may leave out a candidate that never runs.
+        Resolution::Homonym(targets) => {
+            (targets.into_iter().map(|t| (t, resolver.candidates(occurrence).iter().copied().find(|e| e.to == t))).collect(), "homonym", Basis::Name)
+        }
         _ => (edges.iter().map(|e| (e.to.as_str(), Some(*e))).collect(), "homonym", Basis::Name),
     };
     // No candidate edge and nothing settled: what the graph recorded says why.
@@ -530,7 +535,7 @@ pub(crate) fn answer<'g>(graph: &'g Graph, resolver: &Resolver<'g>, observer: &s
     });
     // Above the limit, a type link counts the declarations the graph recorded.
     // A dispatched call counts its bodies (steps 2.4b and 2.4c).
-    let count = if overrides { targets.len() } else if edges.is_empty() { written.ambiguous_candidates.unwrap_or(0) } else { edges.len() };
+    let count = if overrides || listed { targets.len() } else if edges.is_empty() { written.ambiguous_candidates.unwrap_or(0) } else { edges.len() };
     let abstract_method = if overrides {
         let bodies: Vec<&str> = targets.iter().map(|(t, _)| *t).collect();
         resolver.abstract_left_out(observer, occurrence, &bodies)

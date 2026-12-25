@@ -245,6 +245,7 @@ impl Extractor for Python {
             singletons,
             attribute_writes: reads.writes,
             overloads,
+            stars: scopes.stars,
             ..Default::default()
         };
         if self.v9 {

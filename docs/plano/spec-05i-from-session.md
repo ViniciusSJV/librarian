@@ -1,12 +1,12 @@
 # Spec do passo 5i: o `from_session`
 
-**Estado:** escrita em 24/12/2026 e ajustada em 25/12/2026 (documentação do 5i, Parada 2; RD-303 a RD-320). Validada pelo usuário em 25/12/2026. O passo de código não começou.
+**Estado:** escrita em 24/12/2026 e ajustada em 25/12/2026 (documentação do 5i, Parada 2; RD-303 a RD-320). Validada pelo usuário em 25/12/2026 e, no mesmo dia, ajustada pela RD-321, na P1. A P1 foi validada pelo usuário em 25/12/2026 ([parada-1.md](../reports/passo-05i/parada-1.md)); a P1b está em andamento; a P2 não começou.
 
 As citações de `crates/` são do código do `d8b08a6`, fontes `3c6d4bb0…` (251 arquivos).
 
 **Lê junto:**
 - `CLAUDE.md` e [00-estado.md](00-estado.md);
-- as RD-300 e RD-304 a RD-320 em [decisoes.md](decisoes.md); também as RD-57, 155, 190, 224, 226, 227, 232, 243 (item 4), 254, 256, 259, 274, 283, 288, 295 e 299;
+- as RD-300 e RD-304 a RD-321 em [decisoes.md](decisoes.md); também as RD-57, 155, 190, 224, 226, 227, 232, 243 (item 4), 254, 256, 259, 274, 283, 288, 295 e 299;
 - a medição: [parada-1a.md](../reports/documentacao-5i/parada-1a.md) (a correção), seções 3 a 8 e 12, e [parada-1b.md](../reports/documentacao-5i/parada-1b.md) (a regra), seções 3 a 8 e 14.
 
 O material está em `C:\Users\beatl\librarian-gabaritos\documentacao-5i\` (com `LEIAME.txt`): o medidor, os protótipos, os projetos fabricados e as medições. O "antes" são os runs de `C:\Users\beatl\librarian-gabaritos\passo-05h\p2b\`, só para leitura.
@@ -22,7 +22,7 @@ Nenhuma outra regra (RD-256).
 
 ## RD que cumpre
 
-- **A correção:** RD-300 (as três primeiras), RD-304 (o embrulho), RD-305 (o campo anotado), RD-306 (a classe aninhada), RD-307 (as quatro lacunas), RD-314 (o `def m` sob condição), RD-315 (a corrotina), RD-317 (o campo e a classe do receptor), RD-318 (o `del m`) e RD-319 (a classe misturada).
+- **A correção:** RD-300 (as três primeiras), RD-304 (o embrulho), RD-305 (o campo anotado), RD-306 (a classe aninhada), RD-307 (as quatro lacunas), RD-314 (o `def m` sob condição), RD-315 (a corrotina), RD-317 (o campo e a classe do receptor), RD-318 (o `del m`), RD-319 (a classe misturada) e RD-321 (o `InitVar` e a filha `@dataclass`).
 - **A regra:** RD-285 (o passo), RD-310 (`X` ou subclasse), RD-311 (até onde vai), RD-312 (o decorador e a metaclasse) e RD-320 (só os escritos no projeto).
 - **Só limite escrito:** RD-313 (o `cls(…)`) e RD-316 (o decorador desconhecido).
 - **O nome e a ordem:** RD-303, RD-308 e RD-309.
@@ -53,23 +53,25 @@ Os fatos novos são lidos na carga, em `crates/librarian-ingest/src/extractors/p
 - **O embrulhado é o próprio método.** `m = property(outra, m)` e `m = lru_cache(outra)(m)` não contam. `m = lru_cache(maxsize=None)(m)` conta.
 - **O nome vale pela origem.** Se o arquivo o redefine, se ele vem do projeto ou se um `import *` depois pode trocá-lo, tracejada.
 
-#### 1.2 A troca no objeto e o campo anotado (RD-300, RD-305, RD-317)
+#### 1.2 A troca no objeto e o campo anotado (RD-300, RD-305, RD-317, RD-321)
 
 - `self.m = …` na classe do alvo ou acima dela: tracejada, quando se chega pelo objeto. `cls.m = …`: tracejada em qualquer forma.
 - **O campo anotado** (`m: T`) com o nome de um método da base dá tracejada quando a classe que o anota, **ou a classe do receptor**, tem decorador, metaclasse ou uma base de fora do projeto.
 - `Generic`, `Protocol` e `ABC`, pela origem, não contam como base de fora.
-- **O `@dataclass` do Python é lido à parte,** pela origem: vale o que ele faz, e não a regra do decorador desconhecido. Isso vale também quando a classe do receptor é a dataclass (RD-317, "como na RD-305").
+- **O `@dataclass` do Python é lido à parte,** pela origem: vale o que ele faz, e não a regra do decorador desconhecido. Isso vale também quando a classe do receptor é a dataclass (RD-317, "como na RD-305"). Outro decorador, uma metaclasse ou uma base de fora, junto dele, contam como na RD-305 (RD-321, a ressalva).
+- **A filha `@dataclass`** (RD-321): se a classe do receptor é uma `@dataclass` do Python que cria o próprio `__init__`, o campo anotado que vem de uma `@dataclass` acima dela dá tracejada, também quando a de cima é `@dataclass(init=False)`.
 - **O que continua linha cheia com o `self.m = …`:**
   - a chamada por `K.m()`, `cls.m()` e `super().m()`, que não passa pelo objeto. A conferência não mexe nela: a que hoje já sai tracejada fica tracejada;
   - o `m` que é `property`: a atribuição não o troca;
   - o `self.m: T` só anotado, sem valor.
 - **O que continua linha cheia no campo anotado:**
   - `m: ClassVar[T]`, também numa classe com base de fora, metaclasse ou decorador;
-  - `m: InitVar[T]`, numa `@dataclass`;
-  - `@dataclass(init=False)`, na própria classe que anota o campo;
+  - `m: InitVar[T]`, numa `@dataclass` do Python, pela origem;
+  - a própria `@dataclass(init=False)` que anota o campo, e a filha comum dela;
   - a `@dataclass` cuja mãe comum só anota o campo.
+- **A ressalva (RD-321):** os três últimos só continuam cheios sem base de fora, metaclasse ou outro decorador, na classe que anota o campo e na do receptor. Com um deles, tracejada. `Generic`, `Protocol` e `ABC`, pela origem, não contam.
 - O núcleo não cita nenhuma biblioteca.
-- **A classe do receptor (RD-317) ainda não foi medida.** A P1 mede; se alguma resposta mudar, a sessão para.
+- **A classe do receptor (RD-317) e a RD-321 ainda não foram medidas.** A P1 mede; se alguma resposta mudar, a sessão para.
 
 #### 1.3 A classe aninhada (RD-306)
 
@@ -196,9 +198,13 @@ Hoje, o `returned_type` responde com a classe que escreve o método (`resolve.rs
 | A filha comum de uma dataclass com o campo | 300 | tracejada | sim |
 | `def m` na filha, com o campo na dataclass acima | 300 | tracejada | sim |
 | `m: ClassVar[T]`, numa dataclass, numa classe com base de fora, numa com metaclasse e numa com decorador | 305 | continua cheia | não (guarda) |
-| `m: InitVar[T]`, numa dataclass | 305 | continua cheia | não (guarda) |
-| `@dataclass(init=False)`, sozinha e com base de fora, metaclasse ou outro decorador | 305, 317 | continua cheia | não (guarda) |
-| A dataclass cuja mãe comum só anota o campo | 305, 317 | continua cheia | não (guarda) |
+| `m: InitVar[T]`, numa dataclass | 305, 321 | continua cheia | não (guarda) |
+| `m: InitVar[T]`, com outro decorador (o `@define` do attrs), com metaclasse e com base de fora | 321 | tracejada, um teste por caso | sim |
+| `@dataclass(init=False)`, sozinha | 305, 317, 321 | continua cheia | não (guarda) |
+| A filha comum de uma `@dataclass(init=False)` com o campo | 321 | continua cheia | não (guarda) |
+| `@dataclass(init=False)` com base de fora, com metaclasse e com outro decorador, na classe que anota o campo e na do receptor | 321, a ressalva | tracejada, um teste por caso | sim |
+| A filha `@dataclass` de uma `@dataclass(init=False)` com o campo | 321 | tracejada | sim |
+| A dataclass cuja mãe comum só anota o campo | 305, 317, 321 | continua cheia | não (guarda) |
 | O mesmo, com `Generic`, `Protocol` ou `ABC` como única base a mais | 305, condição 1 | continua cheia | não (guarda) |
 | O campo anotado numa classe comum, e só a filha herda de uma classe de fora | 317 | tracejada | sim |
 | A classe aninhada que é a última coisa da de fora: a cheia falsa | 306 | some | sim |
@@ -272,9 +278,6 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
   - a classe feita por `type(…)`.
 
   **Nelas, a regra deste passo piora uma resposta:** quando o `classmethod` está numa classe-mãe, uma chamada que hoje sai tracejada passa a cheia, e a cheia pode ser falsa.
-- **Duas variantes do campo anotado,** achadas em 25/12/2026. Nenhum dos projetos usa `InitVar` nem `@dataclass(init=…)`:
-  - `m: InitVar[T]` numa classe com o `@define` do attrs, que grava o campo;
-  - o campo anotado numa `@dataclass(init=False)`, chamado por uma filha que é uma `@dataclass` comum, porque o `__init__` da filha grava o campo.
 - **O decorador desconhecido** (RD-316): `@troca def m` continua cheia, e `m = troca(m)` sai tracejada (RD-304), embora sejam iguais no Python. São 222 cheias a métodos assim no Polar inteiro, 22 no recorte e 0 no Healthchecks. Nos cinco decoradores que aparecem, o código chama o método. A decisão volta com a medição da RD-308.
 - **A anotação que mente:** um `classmethod` que escreve `-> Self` e devolve um objeto de outra classe. A regra confia no tipo escrito, como já faz com todo parâmetro.
 - **A classe que uma biblioteca troca** (RD-320, condição 1): se uma biblioteca trocar a classe por outra sem nada escrito no projeto, a linha cheia pode ser falsa. A medição da RD-308 conta quantas linhas cheias dependem disso.
@@ -351,6 +354,10 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 | 320 | a metaclasse de uma biblioteca não conta | regra 2; teste próprio |
 | 320, 1 | o limite escrito | limites; `00-estado.md` |
 | 320, 2 | a medição da RD-308 conta as que dependem dele | `PLANO.md`, linha da medição; `00-estado.md` |
+| 321 | o `InitVar` e a filha `@dataclass` | regra 1.2; um teste por variante |
+| 321, a ressalva | sem base de fora, metaclasse ou outro decorador | regra 1.2; um teste por caso |
+| 321, 1 | uma guarda para cada caso que continua cheio | testes |
+| 321, 2 | a P1 mede; se mudar, ou se passar de um ajuste pequeno, para | P1; critério da P1 |
 
 ## Paradas
 
@@ -365,7 +372,7 @@ Os resultados não mudam com isso, só o tempo.
 - **P1, a correção, num commit próprio.**
   - **Antes de rodar,** a previsão escrita e com hash: nenhuma resposta muda.
   - O código dos itens 1.1 a 1.8 e os testes.
-  - **A medição do que o protótipo não mediu:** a RD-317.
+  - **A medição do que o protótipo não mediu:** a RD-317 e a RD-321, cada uma ligada sozinha.
   - O relatório traz:
     - a comparação chamada a chamada nos três projetos e no Polar inteiro, com **nenhuma resposta diferente**;
     - o portão, sem previsão, contra a `fd3b4e17…`: APROVADO, sem nenhuma mudança de categoria;
@@ -426,8 +433,8 @@ O Healthchecks e o ray tracer não mudam. O Polar não tem amostra do "quem usa"
 ## Riscos
 
 - **A previsão é do protótipo,** não do código. A P1 e a P2 conferem chamada a chamada.
-- **Duas condições sem medição:** a RD-312 e a RD-317. Cada uma tem uma parada própria se mudar uma resposta.
-- **A P1 junta dez correções num commit.** Se uma delas mudar uma resposta, a sessão tem de dizer qual: por isso o relatório mede cada uma ligada sozinha quando a comparação não sair vazia.
+- **Três condições sem medição:** a RD-312, a RD-317 e a RD-321. Cada uma tem uma parada própria se mudar uma resposta.
+- **A P1 junta onze correções num commit.** Se uma delas mudar uma resposta, a sessão tem de dizer qual: por isso o relatório mede cada uma ligada sozinha quando a comparação não sair vazia.
 - **O despacho é usado por quase toda chamada com subclasse.** A RD-319 mexe nele. No protótipo, o tempo por medição não mudou de forma perceptível no Polar inteiro.
 - **O Polar inteiro não passa pelo portão:** a medição dele é pelo medidor, fora do repositório.
 

@@ -2,7 +2,7 @@
 //! is written: an annotated parameter or variable, `self` in a method, a constructor call, a field
 //! of a class of the same file. Which class a written name means is not decided here: the resolver
 //! reads it at query time from the file's imports. Never inferred as a type checker would.
-use crate::resolve::{ClassFacts, MethodFacts, Returned};
+use crate::resolve::{ClassDecorator, ClassFacts, ClassWrites, Field, FieldCall, MethodFacts, Rebind, Returned};
 use rustpython_ast::{self as ast, text_size::TextRange, Ranged, Visitor};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -327,6 +327,11 @@ impl Fields {
                 }
             }
             facts.stored.extend(stores.0);
+            // Step 5i: what its body, its methods and its header do to its names.
+            let mut writes = Writes { offset, out: (*facts.writes).clone(), method: false };
+            writes.header(&c.decorator_list, &c.keywords);
+            c.body.iter().for_each(|s| writes.visit_stmt(s.clone()));
+            facts.writes = std::sync::Arc::new(writes.out);
             facts.based |= c.bases.iter().any(|b| last(b).as_deref() != Some("object"));
             facts.protocol |= c.bases.iter().any(|b| last(b).as_deref() == Some("Protocol"));
             let writes = self.0.entry(c.name.to_string()).or_default();
@@ -433,6 +438,197 @@ impl Visitor for Stores {
             self.0.insert(node.attr.to_string());
         }
         self.generic_visit_expr_attribute(node);
+    }
+}
+
+/// Step 5i: what a class does to its own names (`ClassWrites`): in its body, and, in its methods, through
+/// `self` and `cls`. The body of `if TYPE_CHECKING:` is not read: it never runs.
+struct Writes {
+    offset: usize,
+    out: ClassWrites,
+    /// Inside a method (or a function in it).
+    method: bool,
+}
+
+/// Step 5i: whether an expression reads a name, by itself (`m`) or as an attribute (`Base.m`).
+struct Mentions<'a>(&'a str, bool);
+
+impl Visitor for Mentions<'_> {
+    fn visit_expr_name(&mut self, node: ast::ExprName) {
+        self.1 |= node.id.as_str() == self.0;
+    }
+    fn visit_expr_attribute(&mut self, node: ast::ExprAttribute) {
+        self.1 |= node.attr.as_str() == self.0;
+        self.generic_visit_expr_attribute(node);
+    }
+    // The generic visitor stops at these.
+    fn visit_keyword(&mut self, node: ast::Keyword) {
+        self.visit_expr(node.value);
+    }
+    fn visit_comprehension(&mut self, node: ast::Comprehension) {
+        self.visit_expr(node.iter);
+        node.ifs.into_iter().for_each(|i| self.visit_expr(i));
+    }
+}
+
+fn mentions(e: &ast::Expr, name: &str) -> bool {
+    let mut found = Mentions(name, false);
+    found.visit_expr(e.clone());
+    found.1
+}
+
+/// Step 5i (RD-304): `f(<itself>, ..)`, or `f(<constants>)(<itself>)`: `f` as written, and whether it is called
+/// first. Which function `f` is, the resolver says.
+fn wrapper(value: &ast::Expr, itself: impl Fn(&ast::Expr) -> bool) -> Option<(String, bool)> {
+    let ast::Expr::Call(call) = value else { return None };
+    call.args.first().filter(|a| itself(a))?;
+    let constant = |e: &ast::Expr| matches!(e, ast::Expr::Constant(_));
+    match call.func.as_ref() {
+        ast::Expr::Call(f) if f.args.iter().all(constant) && f.keywords.iter().all(|k| constant(&k.value)) => Some((dotted(&f.func)?, true)),
+        f => Some((dotted(f)?, false)),
+    }
+}
+
+/// Step 5i (RD-305): an annotation's outer name, as written: `ClassVar` of `ClassVar[T]`, also in a string.
+fn outer_name(e: &ast::Expr) -> Option<String> {
+    match e {
+        ast::Expr::Constant(c) => match &c.value {
+            ast::Constant::Str(text) => {
+                use rustpython_parser::Parse;
+                outer_name(&ast::Expr::parse(text, "<annotation>").ok()?)
+            }
+            _ => None,
+        },
+        ast::Expr::Subscript(s) => dotted(&s.value),
+        e => dotted(e),
+    }
+}
+
+fn is_false(e: &ast::Expr) -> bool {
+    matches!(e, ast::Expr::Constant(c) if c.value == ast::Constant::Bool(false))
+}
+
+impl Writes {
+    fn at(&self, range: TextRange) -> usize {
+        span(range, self.offset).0
+    }
+
+    fn header(&mut self, decorators: &[ast::Expr], keywords: &[ast::Keyword]) {
+        for d in decorators {
+            let (written, no_init) = match d {
+                ast::Expr::Call(c) => (dotted(&c.func), c.keywords.iter().any(|k| k.arg.as_deref() == Some("init") && is_false(&k.value))),
+                d => (dotted(d), false),
+            };
+            self.out.decorators.push(ClassDecorator { written, at: self.at(d.range()), no_init });
+        }
+        self.out.metaclass |= keywords.iter().any(|k| k.arg.as_deref().is_none_or(|a| a == "metaclass"));
+    }
+
+    /// `self.m = value` or `cls.m = value` in a method; no value for a target of anything else.
+    fn store(&mut self, target: &ast::ExprAttribute, value: Option<&ast::Expr>) {
+        let ast::Expr::Name(receiver) = target.value.as_ref() else { return };
+        if !self.method || !matches!(receiver.id.as_str(), "self" | "cls") {
+            return;
+        }
+        let itself = |e: &ast::Expr| matches!(e, ast::Expr::Attribute(a) if a.attr == target.attr && matches!(a.value.as_ref(), ast::Expr::Name(n) if matches!(n.id.as_str(), "self" | "cls")));
+        let write = Rebind { at: self.at(target.range), through_class: receiver.id.as_str() == "cls", wraps: value.and_then(|v| wrapper(v, itself)), ..Default::default() };
+        self.out.stores.entry(target.attr.to_string()).or_default().push(write);
+    }
+
+    fn assigned(&mut self, target: &ast::Expr, value: &ast::Expr) {
+        match target {
+            ast::Expr::Name(n) if !self.method && mentions(value, &n.id) => {
+                let wraps = wrapper(value, |e| matches!(e, ast::Expr::Name(x) if x.id == n.id));
+                let at = self.at(n.range);
+                self.out.body.insert(at, Rebind { at, wraps, mentions: true, ..Default::default() });
+            }
+            ast::Expr::Attribute(a) => self.store(a, Some(value)),
+            t => self.visit_expr(t.clone()),
+        }
+    }
+
+    fn function(&mut self, name: &str, range: TextRange, decorators: &[ast::Expr], body: Vec<ast::Stmt>) {
+        // `@m.setter` keeps the `m` it reads.
+        if !self.method && decorators.iter().any(|d| mentions(d, name)) {
+            let at = self.at(range);
+            self.out.body.insert(at, Rebind { at, mentions: true, ..Default::default() });
+        }
+        let outer = std::mem::replace(&mut self.method, true);
+        body.into_iter().for_each(|s| self.visit_stmt(s));
+        self.method = outer;
+    }
+
+    fn field(&mut self, name: &ast::ExprName, node: &ast::StmtAnnAssign) {
+        let call = match node.value.as_deref() {
+            Some(ast::Expr::Call(c)) => dotted(&c.func).map(|written| {
+                let has = |key: &str| c.keywords.iter().any(|k| k.arg.as_deref() == Some(key));
+                let init_false = c.keywords.iter().any(|k| k.arg.as_deref() == Some("init") && is_false(&k.value));
+                FieldCall { written, default: has("default"), factory: has("default_factory"), init_false, open: c.keywords.iter().any(|k| k.arg.is_none()) }
+            }),
+            _ => None,
+        };
+        let field = Field { at: self.at(name.range), annotation: outer_name(&node.annotation), call };
+        self.out.annotated.entry(name.id.to_string()).or_default().push(field);
+    }
+}
+
+impl Visitor for Writes {
+    fn visit_stmt_function_def(&mut self, node: ast::StmtFunctionDef) {
+        self.function(&node.name, node.range, &node.decorator_list, node.body);
+    }
+    fn visit_stmt_async_function_def(&mut self, node: ast::StmtAsyncFunctionDef) {
+        self.function(&node.name, node.range, &node.decorator_list, node.body);
+    }
+    fn visit_stmt_class_def(&mut self, node: ast::StmtClassDef) {
+        // A class of the body has its own; one in a method may write through the method's `self`.
+        if self.method {
+            node.body.into_iter().for_each(|s| self.visit_stmt(s));
+        }
+    }
+    fn visit_stmt_if(&mut self, node: ast::StmtIf) {
+        if dotted(&node.test).is_none_or(|t| t.rsplit('.').next() != Some("TYPE_CHECKING")) {
+            node.body.into_iter().for_each(|s| self.visit_stmt(s));
+        }
+        node.orelse.into_iter().for_each(|s| self.visit_stmt(s));
+    }
+    fn visit_stmt_assign(&mut self, node: ast::StmtAssign) {
+        node.targets.iter().for_each(|t| self.assigned(t, &node.value));
+    }
+    fn visit_stmt_ann_assign(&mut self, node: ast::StmtAnnAssign) {
+        if let (ast::Expr::Name(name), false) = (node.target.as_ref(), self.method) {
+            self.field(name, &node);
+        }
+        // `self.m: T` alone writes nothing.
+        if let Some(value) = &node.value {
+            self.assigned(&node.target, value);
+        }
+    }
+    fn visit_stmt_aug_assign(&mut self, node: ast::StmtAugAssign) {
+        self.assigned(&node.target, &node.target);
+    }
+    fn visit_stmt_delete(&mut self, node: ast::StmtDelete) {
+        for target in &node.targets {
+            if let (ast::Expr::Name(name), false) = (target, self.method) {
+                let at = self.at(name.range);
+                self.out.body.insert(at, Rebind { at, deletes: true, ..Default::default() });
+            }
+        }
+    }
+    /// A target of a `for`, a `with` or a tuple.
+    fn visit_expr_attribute(&mut self, node: ast::ExprAttribute) {
+        if matches!(node.ctx, ast::ExprContext::Store) {
+            self.store(&node, None);
+        }
+        self.generic_visit_expr_attribute(node);
+    }
+    // The generic visitor stops at these.
+    fn visit_withitem(&mut self, node: ast::WithItem) {
+        if let Some(target) = node.optional_vars {
+            self.visit_expr(*target);
+        }
+    }
+    fn visit_match_case(&mut self, node: ast::MatchCase) {
+        node.body.into_iter().for_each(|s| self.visit_stmt(s));
     }
 }
 
@@ -659,7 +855,7 @@ impl Returns {
 /// Step 2.4b: what a function's decorators and body say: a `@property`; an abstract method
 /// (`@abstractmethod`, or a body that, without its docstring, is only `raise NotImplementedError`,
 /// `pass` or `...`); a `@staticmethod`.
-fn method_facts(decorators: &[ast::Expr], body: &[ast::Stmt]) -> MethodFacts {
+fn method_facts(decorators: &[ast::Expr], body: &[ast::Stmt], is_async: bool) -> MethodFacts {
     let named = |name: &str| decorators.iter().any(|d| dotted(d).is_some_and(|d| d.rsplit('.').next() == Some(name)));
     let constant = |s: &ast::Stmt| match s {
         ast::Stmt::Expr(e) => match e.value.as_ref() {
@@ -688,17 +884,18 @@ fn method_facts(decorators: &[ast::Expr], body: &[ast::Stmt]) -> MethodFacts {
         is_static: named("staticmethod"),
         is_abstract: named("abstractmethod"),
         is_empty: only,
+        is_async,
     }
 }
 
 impl Visitor for Returns {
     fn visit_stmt_function_def(&mut self, node: ast::StmtFunctionDef) {
-        self.methods.insert(span(node.range, self.offset).1, method_facts(&node.decorator_list, &node.body));
+        self.methods.insert(span(node.range, self.offset).1, method_facts(&node.decorator_list, &node.body, false));
         self.add(node.returns.as_deref());
         self.generic_visit_stmt_function_def(node);
     }
     fn visit_stmt_async_function_def(&mut self, node: ast::StmtAsyncFunctionDef) {
-        self.methods.insert(span(node.range, self.offset).1, method_facts(&node.decorator_list, &node.body));
+        self.methods.insert(span(node.range, self.offset).1, method_facts(&node.decorator_list, &node.body, true));
         self.add(node.returns.as_deref());
         self.generic_visit_stmt_async_function_def(node);
     }
