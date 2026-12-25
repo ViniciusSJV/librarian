@@ -18,13 +18,17 @@
 
 ---
  
-Librarian is an **evidence librarian for code**. The code is the shelves: each file is a shelf, each class (in Rust, the type with its `impl`) is a collection, each function or method is a book, and each call is a reference from one book to another. Modules are the sections, and each project is a library with its own catalog. Agents are the researchers who come to the desk with a question. The librarian's job is to find the right books, follow the references and hand over the material with honest labels:
- 
-- **full line:** "this reference is certain", because the code says so (a written type, an import, the scope);
-- **dashed line:** "it could be this volume or that one";
-- **gap:** "I don't know this one".
+Librarian is an **evidence librarian for code**. Each project is a collection, like *The Lord of the Rings*: each package (in Rust, each crate) is a volume, each file is a chapter, each class (in Rust, the type with its `impl`) is a section of the chapter, each function or method is a scene, and each call is a link from one scene to another.
 
-When a reference points to a book by the name of its parent collection, the librarian checks which collection it was actually printed in. A shelf it could not open shows up as locked, never as empty. And the holdings are the notes on the books that people have checked: what is learned in one question is kept for the next ones.
+A scene hardly ever explains itself. Aragorn carries a broken sword: to understand it, you have to go to the scene where it broke, in the fight against Sauron, and to the scene where it is reforged. The three are at different points of the story, but one leads to another. Code works the same way, and the graph is the map of those links.
+
+Agents are the researchers who come to the desk with a question. The librarian's job is to find the right scenes, follow the links and hand over the material with honest labels:
+ 
+- **full line:** "this link is certain", because the code says so (a written type, an import, the scope). It is the text saying "Andúril": it can only be that sword;
+- **dashed line:** "it could be this scene or that one". It is the text saying only "the king": it could be Aragorn or Théoden;
+- **gap:** "I don't know this one". The text gives no way to know, and the librarian says so instead of guessing.
+
+When a scene is cited by the name of a section that only inherited it, the librarian checks which section it was actually written in. A chapter it could not read shows up as sealed, never as blank. And the holdings are the notes in the margin that people have checked: what is learned in one question is kept for the next ones.
 
 It does not interpret the content, measure, execute, propose changes, or talk to language models. That is the agents' job. What it guarantees is that everything it delivers points to real bytes of the project. It is built to declare what was left out; the known limits are listed [below](#known-limitations).
  
@@ -158,16 +162,16 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 4 | "Only one with that name" stops counting as certainty | Stop guessing by the title | done |
 | 4b | A type written in the code becomes a full line | Read the label on the spine | done |
 | 5a | Recorded formats with no text for the model; unread files declared; agent-approved facts marked | Honest labels on every delivery | done |
-| 5b | What it does not see, declared on the routes: macros, dynamic access, why a call has no link, the node limit; seals on every node and link | Say what was left off the shelf | done |
+| 5b | What it does not see, declared on the routes: macros, dynamic access, why a call has no link, the node limit; seals on every node and link | Say which pages were left out | done |
 | 5c | The answer by contract | Check the form that comes back | done |
 | 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | done |
-| 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third library before inking it | done |
-| 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third library's labels | done |
+| 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third collection before inking it | done |
+| 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third collection's labels | done |
 | 5f2 | The new Python reader (Ruff's parser), with the old one kept for older profiles; no new rule | Hire a reader who knows the newer handwriting | done |
-| 5g | Service singletons: the type of a module variable built once from a project class | Read the name on the shelf before guessing by the title | done |
+| 5g | Service singletons: the type of a module variable built once from a project class | Read the name written in the scene before guessing by the title | done |
 | 5h | `TYPE_CHECKING` names and `@overload`: the target is what runs, never a name that only exists for the type checker or a stub without a body | Read the book, not the blurb on the back cover | done |
-| (to name) | The `Self` a class method returns: `X.from_session(session)` gives an `X`, not the class that writes the method | A copy ordered from a collection belongs to that collection | planned |
-| (to name) | A second, large Rust project, measured, fixed and with its truth validated | Try the catalog on a fourth library, in another language | planned |
+| (to name) | The `Self` a class method returns: `X.from_session(session)` gives an `X`, not the class that writes the method | Whoever is born into a family takes its name, not the chronicler's | planned |
+| (to name) | A second, large Rust project, measured, fixed and with its truth validated | Try the catalog on a fourth collection, in another language | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
 | 8 | A simple page to search and give reviews | The reference desk | planned |

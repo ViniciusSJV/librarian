@@ -21,13 +21,17 @@
 
 ---
 
-O Librarian é um **bibliotecário de evidências para código**. O código são as estantes: cada arquivo é uma estante, cada classe (no Rust, o tipo com o seu `impl`) é uma coleção, cada função ou método é um livro, e cada chamada é uma referência de um livro para outro. Os módulos são as seções, e cada projeto é uma biblioteca com o seu próprio catálogo. Os agentes são os pesquisadores que chegam ao balcão com uma pergunta. O trabalho do bibliotecário é achar os livros certos, seguir as referências e entregar o material com etiquetas honestas:
+O Librarian é um **bibliotecário de evidências para código**. Cada projeto é uma coleção, como *O Senhor dos Anéis*: cada pacote (no Rust, cada crate) é um volume, cada arquivo é um capítulo, cada classe (no Rust, o tipo com o seu `impl`) é uma seção do capítulo, cada função ou método é uma cena, e cada chamada é uma ligação de uma cena para outra.
 
-- **linha cheia:** "esta referência é certa", porque o código diz (um tipo escrito, um import, o escopo);
-- **linha tracejada:** "pode ser este ou aquele volume";
-- **lacuna:** "esta eu não sei".
+Uma cena quase nunca se explica sozinha. Aragorn carrega uma espada quebrada: para entendê-la, é preciso ir à cena em que ela se quebrou, na luta contra Sauron, e à cena em que é reforjada. As três estão em pontos diferentes da história, mas uma leva à outra. Com o código é igual, e o grafo é o mapa dessas ligações.
 
-Quando uma referência aponta para um livro pelo nome da coleção de origem, o bibliotecário confere em qual coleção ele foi impresso de fato. Uma estante que ele não conseguiu abrir aparece como trancada, nunca como vazia. E o acervo são as anotações sobre os livros que pessoas conferiram: o que se aprende numa pergunta fica guardado para as próximas.
+Os agentes são os pesquisadores que chegam ao balcão com uma pergunta. O trabalho do bibliotecário é achar as cenas certas, seguir as ligações e entregar o material com etiquetas honestas:
+
+- **linha cheia:** "esta ligação é certa", porque o código diz (um tipo escrito, um import, o escopo). É o texto dizer "Andúril": só pode ser aquela espada;
+- **linha tracejada:** "pode ser esta ou aquela cena". É o texto dizer só "o rei": pode ser Aragorn ou Théoden;
+- **lacuna:** "esta eu não sei". O texto não permite saber, e o bibliotecário diz isso em vez de adivinhar.
+
+Quando uma cena é citada pelo nome de uma seção que só a herdou, o bibliotecário confere em qual seção ela foi escrita de fato. Um capítulo que ele não conseguiu ler aparece como lacrado, nunca como em branco. E o acervo são as notas na margem que pessoas conferiram: o que se aprende numa pergunta fica guardado para as próximas.
 
 Ele não interpreta o conteúdo, não mede, não executa, não propõe mudanças e não fala com modelos de linguagem. Isso é trabalho dos agentes. O que ele garante é que tudo o que entrega aponta para bytes reais do projeto. Ele foi feito para declarar o que ficou de fora; os limites conhecidos estão [abaixo](#limitações-conhecidas).
 
@@ -161,16 +165,16 @@ Um vício do bibliotecário por vez, com o portão de precisão no fim de cada p
 | 4 | "Só um com esse nome" deixa de ser certeza | Parar de chutar pelo título | feito |
 | 4b | O tipo escrito no código vira linha cheia | Ler a etiqueta escrita na lombada | feito |
 | 5a | Os formatos gravados sem texto para o modelo; arquivo não lido declarado; fatos de agente marcados | Rótulos honestos em cada entrega | feito |
-| 5b | O que não vê, declarado nas rotas: macros, acesso dinâmico, por que uma chamada não tem ligação, o limite de nós; selos em cada nó e ligação | Avisar o que ficou fora da estante | feito |
+| 5b | O que não vê, declarado nas rotas: macros, acesso dinâmico, por que uma chamada não tem ligação, o limite de nós; selos em cada nó e ligação | Avisar quais páginas ficaram de fora | feito |
 | 5c | A resposta por contrato | Conferir o formulário de volta | feito |
 | 5d | Endurecer a certeza: as cinco perguntas que ficaram abertas | Rever as etiquetas duvidosas antes de passar a tinta | feito |
-| 5e | Um terceiro projeto de teste: o servidor do Polar (Python, FastAPI) | Testar o catálogo numa terceira biblioteca antes de passar a tinta | feito |
-| 5f | A verdade do Polar: a amostra validada entra no portão de precisão | O bibliotecário confere as etiquetas da terceira biblioteca | feito |
+| 5e | Um terceiro projeto de teste: o servidor do Polar (Python, FastAPI) | Testar o catálogo numa terceira coleção antes de passar a tinta | feito |
+| 5f | A verdade do Polar: a amostra validada entra no portão de precisão | O bibliotecário confere as etiquetas da terceira coleção | feito |
 | 5f2 | O leitor de Python novo (o parser do Ruff), com o antigo mantido para os perfis antigos; sem regra nova | Contratar um leitor que entende a letra nova | feito |
-| 5g | Os singletons de serviço: o tipo de uma variável de módulo construída uma vez por uma classe do projeto | Ler o nome na estante antes de chutar pelo título | feito |
+| 5g | Os singletons de serviço: o tipo de uma variável de módulo construída uma vez por uma classe do projeto | Ler o nome escrito na cena antes de chutar pelo título | feito |
 | 5h | Os nomes de `TYPE_CHECKING` e as `@overload`: o alvo é o que roda, nunca um nome que só existe para o verificador de tipos nem uma assinatura sem corpo | Ler o livro, não a sinopse da contracapa | feito |
-| (a nomear) | O `Self` que um método de classe devolve: `X.from_session(session)` dá um `X`, não a classe que escreve o método | A cópia pedida a uma coleção é dessa coleção | planejado |
-| (a nomear) | Um segundo projeto Rust, grande: medido, corrigido e com a verdade validada | Testar o catálogo numa quarta biblioteca, de outra língua | planejado |
+| (a nomear) | O `Self` que um método de classe devolve: `X.from_session(session)` dá um `X`, não a classe que escreve o método | Quem nasce numa família leva o nome dela, não o do cronista | planejado |
+| (a nomear) | Um segundo projeto Rust, grande: medido, corrigido e com a verdade validada | Testar o catálogo numa quarta coleção, de outra língua | planejado |
 | 6 | Ligações e vistos guardados | O catálogo à tinta e o carimbo num livro à parte | planejado |
 | 7 | Percurso e entrega pelo contrato | Entregar o pacote pelo formulário | planejado |
 | 8 | Uma página simples para buscar e dar o visto | O balcão de consulta | planejado |
