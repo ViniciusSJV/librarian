@@ -18,27 +18,32 @@
 
 ---
  
-Librarian is an **evidence librarian for code**. Each project is a collection, like *The Lord of the Rings*: each package (in Rust, each crate) is a volume, each file is a chapter, each class (in Rust, the type with its `impl`) is a section of the chapter, each function or method is a scene, and each call is a link from one scene to another.
+Librarian is an **evidence librarian for code**, inspired by the Librarian in Neal Stephenson's *Snow Crash*. In the novel, he is a program that finds and organizes what is written about ancient religions, myths and languages, and he is the one Hiro turns to in his investigation. He delivers the facts (here, what is written in the code) and reports what other researchers have already concluded (the holdings, approved by a person).
 
-A scene hardly ever explains itself. Aragorn carries a broken sword: to understand it, you have to go to the scene where it broke, in the fight against Sauron, and to the scene where it is reforged. The three are at different points of the story, but one leads to another. Code works the same way, and the graph is the map of those links.
+Some stories change with the people who tell them. The goddess Asherah runs through Sumerian, Babylonian and Hebrew myths, and not always under the same name: different paths that cross. The Librarian shows those paths (here, ambiguity: the dashed line).
 
-Agents are the researchers who come to the desk with a question. The librarian's job is to find the right scenes, follow the links and hand over the material with honest labels:
- 
-- **full line:** "this link is certain", because the code says so (a written type, an import, the scope). It is the text saying "Andúril": it can only be that sword;
-- **dashed line:** "it could be this scene or that one". It is the text saying only "the king": it could be Aragorn or Théoden;
-- **gap:** "I don't know this one". The text gives no way to know, and the librarian says so instead of guessing.
+But when Hiro wants to know why Sumerian disappeared, he tells what is known, that its people were conquered, and stops there (here, the gap). Being just a program, he would be *"on very thin ice to speculate"*. The one who connects the dots and concludes is Hiro.
 
-When a scene is cited by the name of a section that only inherited it, the librarian checks which section it was actually written in. A chapter it could not read shows up as sealed, never as blank. And the holdings are the notes in the margin that people have checked: what is learned in one question is kept for the next ones.
+That is Librarian's philosophy: deliver everything that is written, and stop where the ice gets thin. The project is the library, and what is written in it, the code, is the source of truth. Each file is a book, each class (in Rust, the type with its `impl`) is a chapter, each function or method is a passage, and each call is a reference from one passage to another. What explains a passage may be one reference away or twenty, and being close is not the same as mattering. The graph is the map of those references.
+
+Agents play the part of Hiro: they ask, interpret and conclude. The librarian finds the starting passage, follows the references, groups what it found and hands it over with honest labels:
+
+- **full line:** "this reference is certain", because the code says so (a written type, an import, the scope);
+- **dashed line:** "it could be this passage or that one". It shows the candidates side by side and does not choose for you;
+- **gap:** "I don't know this one". From there on it is thin ice: it says so and stops, instead of guessing;
+- **out of the project:** "the reference is certain, but it continues in another library", and it stops there.
+
+When a passage is cited by the name of a chapter that only inherited it, the librarian checks which chapter it was actually written in. A book it could not read shows up as sealed, never as blank. And the holdings are the notes of those who researched before, checked by people: what is learned in one question is kept for the next ones.
 
 It does not interpret the content, measure, execute, propose changes, or talk to language models. That is the agents' job. What it guarantees is that everything it delivers points to real bytes of the project. It is built to declare what was left out; the known limits are listed [below](#known-limitations).
  
-The name comes from the Librarian in Neal Stephenson's *Snow Crash*, a program that keeps knowledge and answers from it. The line above adapts one from the same novel.
+The line at the top adapts one from the same novel.
  
 > **Under restructuring (since 2026-11-30).** This README describes the Librarian the project is heading towards. Some parts already exist, others are being built step by step, and what changes in each step is listed under [Restructuring status](#restructuring-status). Earlier versions, with model sending, measurement and the Ladder, are in the [history](docs/historico/).
  
 ## The problem
  
-An agent analyzing a project usually gets too much context, or picks on its own what to read. Either way, the answer may sound right with no way to tell where it came from, and the worst error is not missing information: it is the **false path**, a link stated with certainty that does not exist.
+An agent analyzing a project usually gets too much context, or picks on its own what to read. Either way, the answer may sound right with no way to tell where it came from, and the worst error is not missing information: it is the **false path**, a link stated with certainty that does not exist. It is stepping on thin ice without telling anyone.
  
 Librarian separates two things: **what the code states** and **what someone interprets**. The first is mechanical and checkable, and stays with Librarian. The second stays with agents and people.
  
@@ -68,17 +73,17 @@ _This is the full flow. Today Librarian already builds and checks the links; sto
  
 A dashed line becomes a followed path when a person gives it a **review**: "checked, it is this one". The review lives in a separate, append-only log that never erases what the rule said. If the code changes, the review goes back to "to review". The agent proposes; the person validates.
  
-### Honest signs along the road
+### Honest labels along the way
  
-Each link in the delivery says what the traversal did with it, like road signs:
+Each link in the delivery says what the traversal did with it, like the note the librarian leaves beside each reference:
  
-| Situation | Sign (`traversal`) |
+| Situation | Label (`traversal`) |
 |---|---|
-| Certain link inside the project, or dashed link with a review | `followed` |
-| Dashed link without a review | `not_followed`: "bridge awaiting inspection" |
-| Certain link out of the project (e.g. a library) | `out_of_project`: "end of the road" |
-| Gap | `gap`: "the road disappears from the map" |
-| The traversal hit the limit | `cut`: "the map ends here, continued on sheet 2" |
+| Certain link inside the project, or dashed link with a review | `followed`: "I went there, here it is" |
+| Dashed link without a review | `not_followed`: "there is more than one reading; someone has to check" |
+| Certain link out of the project (e.g. a library) | `out_of_project`: "it continues in another library" |
+| Gap | `gap`: "from here on it is thin ice" |
+| The traversal hit the limit | `cut`: "I stopped here; there are more references ahead" |
  
 Each link also states **what kind of relation** it is (`call`, `field_read`, `field_write`, `control_dependence`). The kinds Librarian does not compute yet are declared in every delivery, so that silence does not read as "does not exist".
  
@@ -155,8 +160,8 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
  
 | Step | What changes | In the analogy | Status |
 |---|---|---|---|
-| 0 | The precision ruler | Calibrate the scale before weighing | done |
-| 1 | What is not the librarian's job leaves: measurement, the Ladder, the Ruler, model sending, prose, skills, the 3D city | Stop running lab experiments at the desk | done |
+| 0 | The precision ruler | Set aside texts already checked by hand, to judge the catalog by them | done |
+| 1 | What is not the librarian's job leaves: measurement, the Ladder, the Ruler, model sending, prose, skills, the 3D city | Give back to Hiro what is Hiro's job | done |
 | 2 | English and a single catalog of notices | Standard labels | done |
 | 3 | Stable identity for every symbol | A permanent call number | done |
 | 4 | "Only one with that name" stops counting as certainty | Stop guessing by the title | done |
@@ -165,14 +170,14 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 5b | What it does not see, declared on the routes: macros, dynamic access, why a call has no link, the node limit; seals on every node and link | Say which pages were left out | done |
 | 5c | The answer by contract | Check the form that comes back | done |
 | 5d | Harden certainty: the five questions left open | Recheck the doubtful labels before inking them | done |
-| 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third collection before inking it | done |
-| 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third collection's labels | done |
-| 5f2 | The new Python reader (Ruff's parser), with the old one kept for older profiles; no new rule | Hire a reader who knows the newer handwriting | done |
-| 5g | Service singletons: the type of a module variable built once from a project class | Read the name written in the scene before guessing by the title | done |
+| 5e | A third test project: the Polar server (Python, FastAPI) | Try the catalog on a third library before inking it | done |
+| 5f | The Polar's truth: a validated sample enters the precision gate | Have the librarian check the third library's labels | done |
+| 5f2 | The new Python reader (Ruff's parser), with the old one kept for older profiles; no new rule | Learn to read the newer script | done |
+| 5g | Service singletons: the type of a module variable built once from a project class | Read the name written in the text before guessing by the title | done |
 | 5h | `TYPE_CHECKING` names and `@overload`: the target is what runs, never a name that only exists for the type checker or a stub without a body | Read the book, not the blurb on the back cover | done |
-| 5i | The `Self` a class method returns: `X.from_session(session)` gives an `X` or a subclass, not the class that writes the method. Before it, possible false full lines are fixed | Whoever is born into a family takes its name, not the chronicler's | planned |
-| (to name) | The whole Python measured, with no new rule: the full lines of the Polar and of Healthchecks compared with a type checker, and a sample of those it cannot judge checked by a person | Take stock of the whole collection before inking the catalog | planned |
-| (to name) | A second, large Rust project, ripgrep: measured, fixed and with its truth validated | Try the catalog on a fourth collection, in another language | planned |
+| 5i | The `Self` a class method returns: `X.from_session(session)` gives an `X` or a subclass, not the class that writes the method. Before it, possible false full lines are fixed | Whoever is born into a family takes its name, not the scribe's | planned |
+| (to name) | The whole Python measured, with no new rule: the full lines of the Polar and of Healthchecks compared with a type checker, and a sample of those it cannot judge checked by a person | Take stock of the whole library before inking the catalog | planned |
+| (to name) | A second, large Rust project, ripgrep: measured, fixed and with its truth validated | Try the catalog on a fourth library, in another language | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
 | 8 | A simple page to search and give reviews | The reference desk | planned |
@@ -211,7 +216,7 @@ cargo run --locked -p librarian-ingest --bin librarian_ingest -- investigate inv
 - **Only what is written.** Librarian reads names and types written in the code and does not infer types. Homonyms stay as candidates (dashed). Calls inside macros are not seen; since step 5b the routes declare each macro that may hide one.
 - **Field relations are not computed** (reads and writes), in either language, and in Python today's extractor does not tell a field write from a field read. The delivery declares this.
 - **Control dependence** ("B only runs if a condition in A allows it") is not computed.
-- **Python syntax the reader does not take.** Since step 5f2 (profile v12) the Python reader is Ruff's parser, which reads the 40 files of the Polar server the old reader could not (`except A, B:` from 3.14, and one f-string). A file with a t-string or with a default on a type parameter is still refused whole, with the diagnostic `python_construct_not_supported` (none in the three test projects). A file that is not read has none of its functions or calls in the graph, and a call to a function in it comes out as a gap that says there is no candidate in the project, without saying the file was not read (to be fixed in step 5g). Editions from profiles v1 to v11 keep the old reader.
+- **Python syntax the reader does not take.** Since step 5f2 (profile v12) the Python reader is Ruff's parser, which reads the 40 files of the Polar server the old reader could not (`except A, B:` from 3.14, and one f-string). A file with a t-string or with a default on a type parameter is still refused whole, with the diagnostic `python_construct_not_supported` (none in the three test projects). A file that is not read has none of its functions or calls in the graph, and a call to a function in it comes out as a gap that says there is no candidate in the project, and, since step 5g, the gap says the file was not read (except when the function arrives through an `__init__.py` that re-exports it). Editions from profiles v1 to v11 keep the old reader.
 - **Rust workspaces with several crates:** a `use other_crate::…` comes out as a full line out of the project even when that crate is analyzed too. This is a known false full line (48 in Librarian's own workspace, none in the ray tracer), to be fixed in the step of the second Rust project.
 - **Absence in a view does not prove nobody uses it.** Librarian says what it saw and what it could not see.
 - **The 26 facts from the Healthchecks pilot** were approved by an agent's review, not by a person. Since step 5a they carry the seal `FACTS_APPROVED_BY_AGENT`; no fact shows as reviewed by a person until there is a field for who reviewed it.
@@ -228,4 +233,3 @@ Mostly in Portuguese: [Vision and method](docs/plano/visao-e-metodo.md) · [Curr
 ## License
  
 [Apache License 2.0](LICENSE).
- 
