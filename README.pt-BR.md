@@ -21,6 +21,8 @@
 
 ---
 
+## Inspiração
+
 O Librarian é um **bibliotecário de evidências para código**, inspirado no Bibliotecário de *Snow Crash*, de Neal Stephenson. No romance, ele é um programa que acha e organiza o que está escrito sobre religiões antigas, mitos e línguas, e é a ele que Hiro recorre na investigação. Ele entrega os fatos (aqui, o que está escrito no código) e conta o que outros pesquisadores já concluíram (o acervo, aprovado por uma pessoa).
 
 Algumas histórias mudam conforme o povo que as conta. A deusa Asherah passa pelos mitos sumérios, babilônios e hebreus, e nem sempre com o mesmo nome: são caminhos diferentes que se cruzam. O Bibliotecário mostra esses caminhos (aqui, a ambiguidade: a linha tracejada).

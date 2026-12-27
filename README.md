@@ -18,6 +18,8 @@
 
 ---
  
+## Inspiration
+
 Librarian is an **evidence librarian for code**, inspired by the Librarian in Neal Stephenson's *Snow Crash*. In the novel, he is a program that finds and organizes what is written about ancient religions, myths and languages, and he is the one Hiro turns to in his investigation. He delivers the facts (here, what is written in the code) and reports what other researchers have already concluded (the holdings, approved by a person).
 
 Some stories change with the people who tell them. The goddess Asherah runs through Sumerian, Babylonian and Hebrew myths, and not always under the same name: different paths that cross. The Librarian shows those paths (here, ambiguity: the dashed line).
