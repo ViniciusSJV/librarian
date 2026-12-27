@@ -41,6 +41,12 @@ The line at the top adapts one from the same novel.
  
 > **Under restructuring (since 2026-11-30).** This README describes the Librarian the project is heading towards. Some parts already exist, others are being built step by step, and what changes in each step is listed under [Restructuring status](#restructuring-status). Earlier versions, with model sending, measurement and the Ladder, are in the [history](docs/historico/).
  
+## Objective
+
+Build a deterministic evidence layer for code analysis, in which every link is traceable to its origin in the project and receives an explicit certainty classification. Librarian reduces false conclusions by separating observed relationships, ambiguous candidates, gaps and limits of the analysis. Agents can interpret this evidence, but hypotheses are not promoted to facts without human verification.
+
+> **Reliability = traceable evidence + deterministic rules + explicit uncertainty classification + human validation + declared limits.**
+
 ## The problem
  
 An agent analyzing a project usually gets too much context, or picks on its own what to read. Either way, the answer may sound right with no way to tell where it came from, and the worst error is not missing information: it is the **false path**, a link stated with certainty that does not exist. It is stepping on thin ice without telling anyone.

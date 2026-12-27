@@ -44,6 +44,12 @@ A frase do topo adapta uma linha do mesmo romance.
 
 > **Em reestruturação (desde 30/11/2026).** Este README descreve o Librarian para onde o projeto está indo. Partes já existem, outras estão sendo construídas passo a passo, e o que muda em cada passo está em [Estado da reestruturação](#estado-da-reestruturação). As versões anteriores, com o envio ao modelo, a medição e a Escada, estão no [histórico](docs/historico/).
 
+## Objetivo
+
+Construir uma camada determinística de evidências para análise de código, em que toda ligação seja rastreável até a sua origem no projeto e receba uma classificação explícita de certeza. O Librarian reduz falsas conclusões ao separar relações observadas, candidatos ambíguos, lacunas e limites da análise. Agentes podem interpretar essa evidência, mas hipóteses não são promovidas a fatos sem verificação humana.
+
+> **Confiabilidade = evidência rastreável + regras determinísticas + classificação explícita da incerteza + validação humana + limites declarados.**
+
 ## O problema
 
 Um agente que analisa um projeto costuma receber contexto demais, ou escolher sozinho o que ler. Nos dois casos, a resposta pode soar correta sem que dê para saber de onde ela veio, e o pior erro não é a falta de informação: é o **caminho falso**, uma ligação afirmada com certeza que não existe. É pisar em gelo fino sem avisar ninguém.
