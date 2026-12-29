@@ -5,7 +5,7 @@
 ## Onde estamos
 
 - **Mapeamento do repositório: fechado.** Relatórios 01 a 09 em [docs/reports/mapeamento/](../reports/mapeamento/), todos validados pelo usuário; o 09 é o inventário das mensagens (`75952f8`).
-- **Decisões: 326**, em [decisoes.md](decisoes.md) (RD-1 a RD-326; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
+- **Decisões: 327**, em [decisoes.md](decisoes.md) (RD-1 a RD-327; validadas). Classificação, visão e desenho copiados para esta pasta (RD-59).
 - **Sessão de documentação: fechada em 30/11/2026.** Plano, decisões, specs dos passos 0 a 8 e o contrato v0 nesta pasta.
 - **Passo 0, preparação: fechado em 30/11/2026** ([spec-00-preparacao.md](spec-00-preparacao.md)). Relatórios [parada-1.md](../reports/passo-00/parada-1.md) e [parada-2.md](../reports/passo-00/parada-2.md), validados; decisões RD-66 a RD-72. `crates/` não mudou (fontes `3aeb2fa7…`).
 
@@ -239,7 +239,7 @@
 
 ## Próximo trabalho
 
-1. **A documentação do 5j** (RD-326): escreve a spec, `docs/plano/spec-05j-python-inteiro.md`, numa sessão própria. A fechar nela: a régua do Healthchecks e o tamanho do sorteio.
+1. **A documentação do 5j** (RD-326): escreve a spec, `docs/plano/spec-05j-python-inteiro.md`, numa sessão própria. A fechar nela: a régua do Healthchecks e o tamanho do sorteio. Ela observa o que o Enki pegou, onde atrapalhou e quanto custou (RD-327).
 2. **O passo 5j, a medição do Python inteiro** (RD-308): sem regra nova, no Polar inteiro e no Healthchecks, com o 5i fechado. Com ela volta a decisão do decorador desconhecido (RD-316), e ela conta os dois casos da RD-325. A condição da RD-243, item 4, continua: a raiz de cada run num clone com o `.git` do projeto. No máximo 12 threads na compilação e no medidor, e uma coisa pesada por vez.
 3. **O ripgrep, o segundo projeto Rust** (RD-210, RD-303, RD-326), em dois passos: o **5k**, a medição e a correção, e o **5l**, a verdade, com a amostra validada pelo usuário e o quarto projeto no portão. A fechar no 5k: o commit, o tamanho e o recorte, se preciso.
 

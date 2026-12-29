@@ -1,6 +1,6 @@
 # Librarian
 
-**Comece por [docs/plano/00-estado.md](docs/plano/00-estado.md)**: onde estamos, o próximo passo e o que está congelado. O plano é [docs/plano/PLANO.md](docs/plano/PLANO.md); as decisões, [docs/plano/decisoes.md](docs/plano/decisoes.md) (RD-1 a RD-326).
+**Comece por [docs/plano/00-estado.md](docs/plano/00-estado.md)**: onde estamos, o próximo passo e o que está congelado. O plano é [docs/plano/PLANO.md](docs/plano/PLANO.md); as decisões, [docs/plano/decisoes.md](docs/plano/decisoes.md) (RD-1 a RD-327).
 
 ## O que o Librarian é
 
@@ -38,6 +38,27 @@ Ele **não interpreta, não mede, não executa, não propõe e não fala com LLM
 5. **Nada de commit sem o usuário escrever "validado".**
 6. **Ao fechar o passo**, atualiza `docs/plano/00-estado.md` (no mesmo commit da documentação do passo). Depois do push, confere que o CI passou em Ubuntu e em Windows (pela API pública do GitHub, com `curl`; linha "CI depois do push" em "Comandos"); só então o passo está fechado (RD-120).
 7. Achou algo que a spec não previu: registra e pergunta. Não decide sozinho nem reabre uma RD.
+
+## Enki (RD-327)
+
+O plugin Enki 0.3.0 conduz os passos a partir da documentação do 5j. O `enki.json` da raiz liga a trava, que evita acidente e não é barreira de segurança.
+
+**Este arquivo vence sempre,** inclusive nas regras que o Enki reserva; onde ele não diz nada, vale o Enki. Na prática: o portão roda em todo passo, também no tamanho leve; linha cheia falsa aceita só caso a caso, com a aprovação do usuário, e a linha de base só se grava com o portão aprovado;
+o estado se atualiza ao fechar o passo; os limites de 150 linhas do Enki não se aplicam agora; nos relatórios, "conferir", nunca "provar".
+
+| No Enki se chama | Aqui fica em |
+|---|---|
+| `docs/plan/status.md` | `docs/plano/00-estado.md` |
+| `docs/plan/plan.md` | `docs/plano/PLANO.md` |
+| `docs/plan/decisions.md`, prefixo `D-` | `docs/plano/decisoes.md`, prefixo `RD-` |
+| `docs/plan/spec-NN-name.md` | `docs/plano/spec-NN-*.md` |
+| `docs/plan/inbox.md` e `handoff.md` | fora do repositório, no Project: `decisoes-a-registrar.md` e `passagem-de-sessao-30-11.md` |
+| `docs/reports/documentation-NN/` | `docs/reports/documentacao-NN/` |
+| `docs/reports/step-NN/stop-N.md` | `docs/reports/passo-NN/parada-N.md` |
+| `gate-run.js` e a linha de base | `tools/precisao/portao.js` e `tools/precisao/linha-de-base.json` |
+| `forecast.json` | `tools/precisao/previsao-passo-NN-pN.json`, com `--previsao` |
+| erro grave | `link_falso`, a linha cheia falsa (RD-232) |
+| `ci-green.js` | o `curl` da linha "CI depois do push", em "Comandos" |
 
 ## Comandos
 
