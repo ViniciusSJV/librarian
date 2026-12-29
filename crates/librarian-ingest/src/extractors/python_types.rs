@@ -939,6 +939,7 @@ fn method_facts(decorators: &[ast::Expr], body: &[ast::Stmt], is_async: bool) ->
     MethodFacts {
         property: decorators.iter().any(|d| matches!(d, ast::Expr::Name(n) if n.id.as_str() == "property")),
         is_static: named("staticmethod"),
+        only_classmethod: matches!(decorators, [ast::Expr::Name(n)] if n.id.as_str() == "classmethod"),
         is_abstract: named("abstractmethod"),
         is_empty: only,
         is_async,

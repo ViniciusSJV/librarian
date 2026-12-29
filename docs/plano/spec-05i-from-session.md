@@ -1,12 +1,12 @@
 # Spec do passo 5i: o `from_session`
 
-**Estado:** escrita em 24/12/2026 e ajustada em 25/12/2026 (documentação do 5i, Parada 2; RD-303 a RD-320). Validada pelo usuário em 25/12/2026 e, no mesmo dia, ajustada pela RD-321, na P1, e pela RD-322, na P1b. A P1 foi validada pelo usuário em 25/12/2026 ([parada-1.md](../reports/passo-05i/parada-1.md)); a P1b, no mesmo dia ([parada-1b.md](../reports/passo-05i/parada-1b.md)); a P2 não começou.
+**Estado:** escrita em 24/12/2026 e ajustada em 25/12/2026 (documentação do 5i, Parada 2; RD-303 a RD-320). Validada pelo usuário em 25/12/2026 e, no mesmo dia, ajustada pela RD-321, na P1, e pela RD-322, na P1b. A P1 foi validada pelo usuário em 25/12/2026 ([parada-1.md](../reports/passo-05i/parada-1.md)); a P1b, no mesmo dia ([parada-1b.md](../reports/passo-05i/parada-1b.md)); a P2, validada pelo usuário em 28/12/2026 ([parada-2.md](../reports/passo-05i/parada-2.md)), com os quatro casos da RD-324.
 
 As citações de `crates/` são do código do `d8b08a6`, fontes `3c6d4bb0…` (251 arquivos).
 
 **Lê junto:**
 - `CLAUDE.md` e [00-estado.md](00-estado.md);
-- as RD-300 e RD-304 a RD-322 em [decisoes.md](decisoes.md); também as RD-57, 155, 190, 224, 226, 227, 232, 243 (item 4), 254, 256, 259, 274, 283, 288, 295 e 299;
+- as RD-300, RD-304 a RD-322 e RD-324 em [decisoes.md](decisoes.md); também as RD-57, 155, 190, 224, 226, 227, 232, 243 (item 4), 254, 256, 259, 274, 283, 288, 295 e 299;
 - a medição: [parada-1a.md](../reports/documentacao-5i/parada-1a.md) (a correção), seções 3 a 8 e 12, e [parada-1b.md](../reports/documentacao-5i/parada-1b.md) (a regra), seções 3 a 8 e 14.
 
 O material está em `C:\Users\beatl\librarian-gabaritos\documentacao-5i\` (com `LEIAME.txt`): o medidor, os protótipos, os projetos fabricados e as medições. O "antes" são os runs de `C:\Users\beatl\librarian-gabaritos\passo-05h\p2b\`, só para leitura.
@@ -23,7 +23,7 @@ Nenhuma outra regra (RD-256).
 ## RD que cumpre
 
 - **A correção:** RD-300 (as três primeiras), RD-304 (o embrulho), RD-305 (o campo anotado), RD-306 (a classe aninhada), RD-307 (as quatro lacunas), RD-314 (o `def m` sob condição), RD-315 (a corrotina), RD-317 (o campo e a classe do receptor), RD-318 (o `del m`), RD-319 (a classe misturada), RD-321 (o `InitVar` e a filha `@dataclass`) e, na P1b, RD-322 (o `__init__` herdado, o slot, a troca na subclasse e as duas lacunas).
-- **A regra:** RD-285 (o passo), RD-310 (`X` ou subclasse), RD-311 (até onde vai), RD-312 (o decorador e a metaclasse) e RD-320 (só os escritos no projeto).
+- **A regra:** RD-285 (o passo), RD-310 (`X` ou subclasse), RD-311 (até onde vai), RD-312 (o decorador e a metaclasse), RD-320 (só os escritos no projeto) e RD-324 (os quatro casos que esta spec não descrevia).
 - **Só limite escrito:** RD-313 (o `cls(…)`) e RD-316 (o decorador desconhecido).
 - **O nome e a ordem:** RD-303, RD-308 e RD-309.
 
@@ -153,10 +153,11 @@ Hoje, o `returned_type` responde com a classe que escreve o método (`resolve.rs
 **As condições:**
 
 - **Só `X.m(…)`,** com `X` o nome da classe ou um apelido dela, e só `classmethod` (RD-311).
-- **O `Self`** é o do `typing` ou do `typing_extensions`, pela origem, escrito `Self`, `typing.Self`, `"Self"` ou `Self | None`.
+- **O `Self`** é o do `typing` ou do `typing_extensions`, pela origem, escrito `Self`, `typing.Self`, `"Self"` ou `Self | None`. Também `Optional[Self]`, `Union[Self, None]` e `Annotated[Self, …]` (RD-324). O `Self` importado de dois lugares, com `try` e `except`, não conta: vale a resposta de antes da regra (RD-324).
 - **O `classmethod`** é o do Python, pela origem, e o único decorador do método que roda. As assinaturas `@overload` já saíram no 5h.
 - **O método não é `async def`.**
-- **Nem `X` nem uma base dela do projeto tem decorador ou metaclasse escritos no projeto** (RD-312, RD-320). Uma base de fora, como o `BaseModel` do Pydantic, não tira a regra. O `ABC` do Python, pela origem, não conta como metaclasse.
+- **Nem `X` nem uma base dela do projeto tem decorador ou metaclasse escritos no projeto** (RD-312, RD-320). Uma base de fora, como o `BaseModel` do Pydantic, não tira a regra. O `ABC` do Python, pela origem, não conta como metaclasse; `metaclass=ABCMeta` escrito no projeto conta (RD-324).
+- **Toda base tem nome conhecido.** Com uma que o Librarian não sabe nomear (`class X(Base, faz())`), vale a resposta de antes da regra (RD-324).
 
 **Se faltar uma condição, vale a resposta de hoje.**
 
@@ -273,6 +274,10 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 | Um `Self` ou um `classmethod` do projeto; outro decorador; `staticmethod` | 311 | a resposta de hoje | não (guarda) |
 | `list[Self]`, `Iterator[Self]`, `async def` | 311, 315 | a resposta de hoje | não (guarda) |
 | A variável ligada a duas classes | 285 | tracejada | não (guarda) |
+| Uma base sem nome conhecido (`class X(Base, faz())`) | 324 | a resposta de antes da regra | não (guarda) |
+| `metaclass=ABCMeta` escrito em `X` e numa base dela | 324 | a resposta de antes da regra | não (guarda) |
+| `Optional[Self]`, `Union[Self, None]` e `Annotated[Self, …]` | 324 | cheia; o teste entra na P3 | sim |
+| O `Self` importado de dois lugares, com `try` e `except` | 324 | a resposta de antes da regra; o teste entra na P3 | não (guarda) |
 
 ## O que não muda
 
@@ -301,6 +306,8 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 - **A classe que uma biblioteca troca** (RD-320, condição 1): se uma biblioteca trocar a classe por outra sem nada escrito no projeto, a linha cheia pode ser falsa. A medição da RD-308 conta quantas linhas cheias dependem disso.
 - **A `property` ou a `cached_property`** chamada pela classe (`K.m()`, `cls.m()`) ou, na `cached_property`, por `super()`. Chamar uma `property` pela classe é erro no Python.
 - **A troca que a regra não vê** (P1, seção 8 do relatório): `setattr`, `K.m = …` escrito fora da classe, e `self.__class__.m = …`.
+
+  **Aqui a regra deste passo também piora uma resposta:** com `X.make = Outra.make` escrito fora da classe, o `x.m()` de `x = X.make()` passa de tracejada a cheia, e a cheia pode ser falsa. Achado do Claude na revisão da P2, com um teste em cópia. São 0 casos no Polar para o `from_session` e o `model_validate_form`, por busca de texto no `d15f7e7`.
 - **O `__init__` escrito à mão que chama, pelo nome, o `__init__` de outra `@dataclass`** (`M2.__init__(self, v)`), com uma `@dataclass` irmã antes dela na ordem (P1b).
 - **O `__slots__` sem o nome escrito** (`__slots__ = nomes()`): a regra só lê os textos escritos na atribuição (P1b).
 - **A troca por `patch`** nos testes (RD-254): 9 das cheias novas do inteiro. A linha aponta o código como está escrito.
@@ -315,6 +322,7 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 - **A classe que só anota o nome** (RD-305), com decorador do projeto ou base de fora, perde a cheia certa. São 0.
 - **O `def m` sob um `if` que sempre roda** (RD-314) perde a cheia certa. São 0.
 - **A `@dataclass` com um `classmethod` que devolve `Self`** fica como hoje (RD-312).
+- **A base sem nome conhecido, o `metaclass=ABCMeta` escrito no projeto e o `Self` importado de dois lugares** ficam com a resposta de antes da regra (RD-324). São 0 respostas nos projetos.
 - **O `del m` em duas classes seguidas, ou com uma base de fora no caminho** (RD-318), sai tracejado, embora às vezes haja um só método possível. São 0.
 - **A troca possível com homônimos** (`m = print` sob `if`, `m = troca(m)`, `self.m = …`, `cls.m = …`, o campo anotado): a tracejada traz todas as declarações do nome, também as de classes alheias, e acima do limite de candidatas sai a lacuna `ABOVE_CANDIDATE_LIMIT`. O mesmo vale para o `del m` sob `if` sem outro `m` que possa rodar depois dele. Nada disso dá linha cheia falsa.
 - **O `K.m()`** continua com a lista tracejada de antes, também com o `m` apagado ou trocado. Isso acontece com homônimos e também sem eles, com só a `Base` e a `K`: a lista ainda traz o `K.m`, que não roda.
@@ -388,6 +396,8 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 | 322, 1 | as duas lacunas viram tracejada | regra 1.1; testes |
 | 322, 2 | a P1b fecha a lista | limites; P1b |
 | 322, 3 | se uma resposta mudar, para | P1b; critério da P1b |
+| 324 | os quatro casos que a spec não descrevia | regra 2; testes; limites |
+| 324, condição | os testes das três formas do `Self` e do `Self` de dois lugares, antes do portão | P3; testes |
 
 ## Paradas
 
@@ -424,6 +434,7 @@ Os resultados não mudam com isso, só o tempo.
     - a tabela de transição da amostra, no recorte e no inteiro, e as marcas.
   - **Pare** para o usuário validar.
 - **P3, o fechamento.**
+  - **Antes do portão,** os testes da RD-324: `Optional[Self]`, `Union[Self, None]` e `Annotated[Self, …]`, e o `Self` importado de dois lugares.
   - A previsão da P3, com hash; a marca da PL-174 e os campos do inteiro das PL-111, 187 e 197, com a aprovação do usuário; o portão contra a `fd3b4e17…`. **Pare antes do `--gravar-base`.**
   - Com a aprovação: a linha de base gravada, e o portão sem previsão contra ela, APROVADO.
   - Depois: as 10 baterias de tela; o `CLAUDE.md` e o `00-estado.md`; os READMEs, perguntando antes; o commit depois do "validado"; o push quando o usuário pedir; o CI verde em Ubuntu e Windows (RD-120).

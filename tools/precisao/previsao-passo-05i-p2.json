@@ -1,0 +1,64 @@
+{
+ "descricao": "Passo 5i, P2 (a regra do from_session; RD-285, RD-310 a RD-313, RD-320; a exceção da DEC-34, como na RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base fd3b4e17… (a da P3 do 5h), com as 21 marcas de artefato de hoje. São as da seção 'O que o portão mede' da spec-05i, medidas na documentação 5i com o protótipo. Escrita antes de escrever, compilar ou rodar a regra (28/12/2026, HEAD 2958fea) e não mexida depois do resultado. A PL-174 também passa a correta, mas é artefato com as marcas de hoje: o portão não a compara, e a mostra como 'MUDOU' na tabela dos artefatos. O que fica fora do portão está em 'fora_do_portao', que o portão não lê.",
+ "hc": {},
+ "rt": {},
+ "polar": {
+  "PL-153": "correta",
+  "PL-160": "correta",
+  "PL-162": "correta",
+  "PL-163": "correta",
+  "PL-166": "correta",
+  "PL-169": "correta"
+ },
+ "fora_do_portao": {
+  "deixa_de_ser_artefato": {
+   "PL-174": "recorte: ambigua -> correta; inteiro: lacuna_acima_do_limite_projeto -> correta. Com as 21 marcas, 'MUDOU' na tabela dos artefatos; com as 20, entra na amostra como correta e não é comparada (não está na amostra da fd3b4e17…)"
+  },
+  "continuam_artefato": {
+   "PL-111": "recorte: sem_candidato, não muda; inteiro: ambigua -> correta",
+   "PL-187": "recorte: candidatos_falsos, não muda; inteiro: lacuna_acima_do_limite_projeto -> correta",
+   "PL-197": "recorte: candidatos_falsos, não muda; inteiro: ambigua -> correta"
+  },
+  "polar_com_21_marcas": {
+   "contam": 180,
+   "correta": 70,
+   "fora_certa": 43,
+   "ambigua": 7,
+   "cheias_certas": 113,
+   "link_falso": 0
+  },
+  "polar_com_20_marcas": {
+   "contam": 181,
+   "correta": 71,
+   "fora_certa": 43,
+   "ambigua": 7,
+   "cheias_certas": 114,
+   "link_falso": 0
+  },
+  "chamadas": {
+   "recorte": {
+    "cheias_novas": 263,
+    "mypy_concorda": 263,
+    "perdidas": 0,
+    "alvo_trocado": 0,
+    "falsas": 0
+   },
+   "inteiro": {
+    "cheias_novas": 3090,
+    "mypy_concorda": 3081,
+    "sem_mypy": 9,
+    "perdidas": 0,
+    "alvo_trocado": 0,
+    "falsas": 0,
+    "tracejada_por_subclasse": [
+     "polar/transaction/export.py:176"
+    ],
+    "segunda_ordem": 0
+   },
+   "healthchecks": "0 respostas diferentes, em todos os campos",
+   "raytracer": "0 respostas diferentes, em todos os campos"
+  },
+  "niveis_sinteticos": "iguais aos da P1b, um a um; contra a linha de base, só o CN-py-religada-objeto",
+  "esperado": "APROVADO; só as 6; 0 link_falso nos três; 20 marcas 'igual à marca' e a PL-174 'MUDOU'"
+ }
+}

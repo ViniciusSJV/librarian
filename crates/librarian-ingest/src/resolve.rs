@@ -364,6 +364,8 @@ pub struct ClassDecorator {
 pub struct MethodFacts {
     pub property: bool,
     pub is_static: bool,
+    /// Step 5i (RD-311): `@classmethod`, and no other decorator.
+    pub only_classmethod: bool,
     /// `@abstractmethod`.
     pub is_abstract: bool,
     /// A body that, without the docstring, only raises `NotImplementedError`, or is `pass` or `...`.
@@ -1618,7 +1620,10 @@ impl<'g> Resolver<'g> {
                         (TypeAt::Outside(name), by_reference) => ByReturn::Outside(name, by_reference),
                         (TypeAt::Unknown, _) => ByReturn::Undecided,
                     },
-                    false => self.returned_type(target)?,
+                    false => match self.self_of_the_class(observer, call, target) {
+                        Some(class) => ByReturn::Class(class),
+                        None => self.returned_type(target)?,
+                    },
                 };
                 match &agreed {
                     None => agreed = Some(returned),
@@ -1644,6 +1649,33 @@ impl<'g> Resolver<'g> {
             Resolution::Linked(how, targets) if targets.len() == 1 && !matches!(how, How::Unique | How::Trait) && (test(observer) || !test(targets[0])) => Some(targets),
             _ => None,
         }
+    }
+
+    /// Step 5i (RD-285, RD-310 to RD-312, RD-320): in `X.m(..)`, with `X` the name of a class (or an alias of it)
+    /// and `target` a `classmethod` that returns the `Self` of `typing`, the object is an `X` or a subclass of it,
+    /// and not of the class that writes the method. None when a condition does not hold: then the written return
+    /// decides as before. A decorator or a metaclass written on `X`, or on a base of it in the project, may put
+    /// another class under the name; what a base from outside does is not read (RD-320), and with a base the rule
+    /// cannot name the condition is not known to hold.
+    fn self_of_the_class(&self, observer: &str, call: &str, target: &str) -> Option<&'g str> {
+        let method = self.method_facts(target);
+        if !method.only_classmethod || method.is_async {
+            return None;
+        }
+        let writer = self.container(target)?;
+        let written = self.call_evidence.get(self.returns_of.get(target)?)?;
+        let Returned::Type { name, .. } = self.file_facts(&written.path)?.returns.get(&(written.start_byte, written.end_byte))?.clone() else { return None };
+        let of_typing = matches!(self.origin(writer, &name, written.start_byte)?.as_str(), "typing.Self" | "typing_extensions.Self");
+        if !of_typing || self.origin(writer, "classmethod", *self.declared_at.get(target)?)? != "builtins.classmethod" {
+            return None;
+        }
+        let class = self.python_receiver(observer, call).filter(|r| r.named)?.class;
+        let as_written = |b: &Base<'g>| match b {
+            Base::Class(c) => self.class_writes(c).is_some_and(|w| w.decorators.is_empty() && !w.metaclass),
+            Base::Outside(_) => true,
+            Base::Unknown => false,
+        };
+        self.mro(class)?.iter().all(as_written).then_some(class)
     }
 
     /// Step 2.3c: what a declaration's written return gives. None for a declaration that is built,

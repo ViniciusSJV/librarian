@@ -5,6 +5,9 @@
 //!
 //! The tests named `guard_` pass without the correction too: they fix what must stay. The ones named `limit_` fix
 //! an answer that is a known limit.
+//!
+//! At the end, the rule (RD-285, RD-310 to RD-312, RD-320): in `X.make()`, a `classmethod` that returns `Self` gives an
+//! `X` or a subclass of it. There, the ones named `guard_` pass without the rule.
 use librarian_ingest::{generate, graph::v2, Catalog, Config};
 use std::{
     collections::BTreeMap,
@@ -843,4 +846,216 @@ fn limit_a_class_in_a_method_writes_as_the_outer_one() {
 fn limit_an_attribute_of_a_subclass_s_object_counts_by_cls() {
     let m = format!("class K:\n{DEF_M}\n    @classmethod\n    def by_cls(cls):\n        return cls.m()\n\n\nclass S(K):\n{INIT}");
     assert_eq!(answer(&project(&[("app/m.py", &m)]), "K.by_cls", "cls.m"), "DISPATCH_BODIES K.m");
+}
+
+// ---- The rule of `from_session` (RD-285, RD-310 to RD-312, RD-320) ----
+
+const RULE_HEAD: &str = "import typing\nimport typing_extensions\nfrom abc import ABC, ABCMeta\nfrom collections import UserList\nfrom typing import Generic, Iterator, Self, TypeVar, overload\nfrom pydantic import BaseModel\n\nT = TypeVar(\"T\")\n\n\ndef change(f):\n    return print\n\n\n";
+/// The body does more than `return cls(..)`.
+const MAKE: &str = "    @classmethod\n    def make(cls) -> Self:\n        new = cls()\n        return new\n\n";
+const X_M: &str = "class X(Base):\n    def m(self):\n        return 2\n\n\n";
+const Y_M: &str = "class Y(X):\n    def m(self):\n        return 3\n\n\n";
+const BY_X: &str = "    x = X.make()\n    return x.m()\n";
+/// The answer when the rule does not apply and the return says the class that writes the method.
+const BY_WRITER: &str = "DISPATCH_BODIES Base.m X.m";
+/// And when the return says nothing: by the name alone.
+const BY_NAME: &str = "SAME_NAME_CANDIDATES Base.m X.m";
+
+/// `Base`, with `make` and its own `m`; then `classes`; and `use`, with `body`.
+fn from_make(base: &str, make: &str, classes: &str, body: &str) -> Setup {
+    let m = format!("{RULE_HEAD}{base}\n{make}{DEF_M}\n\n{classes}def use(q=1):\n{body}");
+    project(&[("app/m.py", &m)])
+}
+
+/// What `x.m()` answers in `use`.
+fn made(base: &str, make: &str, classes: &str, body: &str) -> String {
+    answer(&from_make(base, make, classes, body), "use", "x.m")
+}
+
+#[test]
+fn a_classmethod_that_returns_self_gives_the_class_it_is_called_on() {
+    assert_eq!(made("class Base:", MAKE, X_M, BY_X), "full X.m");
+}
+
+#[test]
+fn the_direct_call_a_field_and_an_alias_give_the_class_too() {
+    assert_eq!(answer(&from_make("class Base:", MAKE, X_M, "    return X.make().m()\n"), "use", "X.make().m"), "full X.m");
+    let holder = "class C:\n    def __init__(self):\n        self.x = X.make()\n\n    def run(self):\n        return self.x.m()\n\n\n";
+    assert_eq!(answer(&from_make("class Base:", MAKE, &format!("{X_M}{holder}"), "    return C()\n"), "C.run", "self.x.m"), "full X.m");
+    assert_eq!(made("class Base:", MAKE, &format!("{X_M}R = X\n\n\n"), "    x = R.make()\n    return x.m()\n"), "full X.m");
+}
+
+#[test]
+fn self_in_each_way_to_write_it() {
+    for written in ["typing.Self", "typing_extensions.Self", "\"Self\"", "Self | None", "None | Self"] {
+        assert_eq!(made("class Base:", &MAKE.replace("-> Self", &format!("-> {written}")), X_M, BY_X), "full X.m", "{written}");
+    }
+}
+
+#[test]
+fn the_overload_signatures_do_not_count() {
+    let signatures = "    @overload\n    @classmethod\n    def make(cls) -> Self: ...\n\n    @overload\n    @classmethod\n    def make(cls, n: int) -> Self: ...\n\n";
+    let body = MAKE.replace("(cls)", "(cls, n=None)");
+    assert_eq!(made("class Base:", &format!("{signatures}{body}"), X_M, BY_X), "full X.m");
+}
+
+#[test]
+fn a_subclass_that_overrides_the_method_is_dashed_without_the_writer_s_class() {
+    assert_eq!(made("class Base:", MAKE, &format!("{X_M}{Y_M}"), BY_X), "DISPATCH_BODIES X.m Y.m");
+}
+
+/// RD-310: `return cls()` would give exactly an `X`; the body is not read.
+#[test]
+fn a_body_that_only_builds_the_class_is_not_read() {
+    let only = "    @classmethod\n    def make(cls) -> Self:\n        return cls()\n\n";
+    assert_eq!(made("class Base:", only, &format!("{X_M}{Y_M}"), BY_X), "DISPATCH_BODIES X.m Y.m");
+}
+
+/// RD-155: two classes named `X`, each call in its own.
+#[test]
+fn two_classes_of_the_same_name_are_told_apart() {
+    let root = format!("from typing import Self\n\n\nclass Base:\n{MAKE}{DEF_M}");
+    let own = format!("from app.root import Base\n\n\n{X_M}");
+    let used = "from app.a import X as A\nfrom app.b import X as B\n\n\ndef one():\n    x = A.make()\n    return x.m()\n\n\ndef two():\n    x = B.make()\n    return x.m()\n";
+    let s = project(&[("app/root.py", &root), ("app/a.py", &own), ("app/b.py", &own), ("app/m.py", used)]);
+    for (caller, file) in [("one", "app/a.py"), ("two", "app/b.py")] {
+        assert_eq!(answer(&s, caller, "x.m"), "full X.m");
+        let id = &s.graph.nodes.values().find(|n| n.category == "symbol" && n.label == caller).unwrap().id;
+        let calls = s.graph.calls_from(id, 1, 90, &s.syntax, &BTreeMap::new()).unwrap();
+        let to = &calls.links.iter().find(|l| l.text.starts_with("x.m")).unwrap().to;
+        let declared = s.graph.edges.iter().find(|e| e.kind == "declares" && e.to == *to).unwrap();
+        assert_eq!(declared.evidence.path, file);
+    }
+}
+
+/// RD-312, condition 1: `ABC` is no metaclass written in the project.
+#[test]
+fn an_abc_is_no_metaclass() {
+    assert_eq!(made("class Base(ABC):", MAKE, X_M, BY_X), "full X.m");
+    assert_eq!(made("class Base:", MAKE, &X_M.replace("(Base)", "(Base, ABC)"), BY_X), "full X.m");
+}
+
+/// RD-320: a base from outside does not take the rule away.
+#[test]
+fn a_class_of_a_library_as_a_base_does_not_count() {
+    assert_eq!(made("class Base(BaseModel):", MAKE, X_M, BY_X), "full X.m");
+}
+
+/// RD-312: another class may be under the name.
+#[test]
+fn guard_a_decorator_or_a_metaclass_on_the_class_or_on_a_base_is_as_before() {
+    for base in ["@change\nclass Base:", "class Base(metaclass=ABCMeta):"] {
+        assert_eq!(made(base, MAKE, X_M, BY_X), BY_WRITER, "{base}");
+    }
+    for class in [format!("@change\n{X_M}"), X_M.replace("(Base)", "(Base, metaclass=ABCMeta)")] {
+        assert_eq!(made("class Base:", MAKE, &class, BY_X), BY_WRITER, "{class}");
+    }
+}
+
+/// A base the rule cannot name may have a decorator or a metaclass.
+#[test]
+fn guard_a_base_without_a_name_is_as_before() {
+    assert_eq!(made("class Base:", MAKE, &X_M.replace("(Base)", "(Base, change(print))"), BY_X), BY_WRITER);
+}
+
+#[test]
+fn guard_a_child_that_makes_another_type_gives_that_type() {
+    let child = "class Other:\n    def m(self):\n        return 4\n\n\nclass Z(X):\n    @classmethod\n    def make(cls) -> Other:\n        return Other()\n\n\n";
+    assert_eq!(made("class Base:", MAKE, &format!("{X_M}{child}"), "    x = Z.make()\n    return x.m()\n"), "full Other.m");
+}
+
+#[test]
+fn guard_a_make_bound_to_something_else_on_the_way_is_dashed() {
+    let class = X_M.replace("class X(Base):\n", "class X(Base):\n    make = change(print)\n\n");
+    assert_eq!(made("class Base:", MAKE, &class, BY_X), "RECEIVER_TYPE_NOT_WRITTEN Base.m X.m");
+}
+
+#[test]
+fn guard_only_the_name_of_a_class_gives_the_class() {
+    let inside = |method: &str| X_M.replace("class X(Base):\n", &format!("class X(Base):\n{method}\n"));
+    let by_cls = inside("    @classmethod\n    def through(cls):\n        x = cls.make()\n        return x.m()\n");
+    let by_super = inside("    @classmethod\n    def through(cls):\n        x = super().make()\n        return x.m()\n");
+    let by_self = inside("    def through(self):\n        x = self.make()\n        return x.m()\n");
+    for (class, expected) in [(by_cls, BY_WRITER), (by_super, BY_NAME), (by_self, BY_WRITER)] {
+        assert_eq!(answer(&from_make("class Base:", MAKE, &class, "    return X\n"), "X.through", "x.m"), expected, "{class}");
+    }
+    let by_object = "    o = X()\n    x = o.make()\n    return x.m()\n";
+    assert_eq!(made("class Base:", MAKE, X_M, by_object), BY_WRITER);
+    let plain = "    def make(self) -> Self:\n        return self\n\n";
+    assert_eq!(made("class Base:", plain, X_M, by_object), BY_WRITER);
+    assert_eq!(made("class Base:", plain, X_M, "    x = X.make(X())\n    return x.m()\n"), BY_WRITER);
+}
+
+#[test]
+fn guard_a_self_or_a_classmethod_of_the_project_and_other_decorators_are_as_before() {
+    let own_self = "Self = change\n\n\nclass Base:";
+    assert_eq!(made(own_self, MAKE, X_M, BY_X), BY_WRITER);
+    let own_classmethod = "def classmethod(f):\n    return staticmethod(print)\n\n\nclass Base:";
+    assert_eq!(made(own_classmethod, MAKE, X_M, BY_X), BY_WRITER);
+    for make in [
+        MAKE.replace("    @classmethod\n", "    @change\n    @classmethod\n"),
+        MAKE.replace("    @classmethod\n", "    @classmethod\n    @change\n"),
+        MAKE.replace("@classmethod", "@staticmethod").replace("(cls)", "(cls=print)"),
+    ] {
+        assert_eq!(made("class Base:", &make, X_M, BY_X), BY_WRITER, "{make}");
+    }
+}
+
+#[test]
+fn guard_a_collection_of_self_and_a_coroutine_are_as_before() {
+    for written in ["list[Self]", "Iterator[Self]"] {
+        assert_eq!(made("class Base:", &MAKE.replace("-> Self", &format!("-> {written}")), X_M, BY_X), BY_NAME, "{written}");
+    }
+    assert_eq!(made("class Base:", &MAKE.replace("def make", "async def make"), X_M, BY_X), BY_NAME);
+}
+
+#[test]
+fn guard_a_variable_bound_to_two_classes_is_dashed() {
+    let w = "class W(Base):\n    def m(self):\n        return 5\n\n\n";
+    let body = "    if q:\n        x = X.make()\n    else:\n        x = W.make()\n    return x.m()\n";
+    let found = made("class Base:", MAKE, &format!("{X_M}{w}"), body);
+    assert!(!found.starts_with("full") && found.ends_with("Base.m W.m X.m"), "{found}");
+}
+
+// ---- The mixed class (RD-319), by `x = X.make()`, with `make` in a class above ----
+
+/// `Root`, with `make`; `X(Root)` and `Mixin`, each with its `m`; then `classes`.
+fn mixed_made(classes: &str) -> String {
+    let m = format!("{RULE_HEAD}def make():\n    return object\n\n\nclass Root:\n{MAKE}\nclass X(Root):\n{DEF_M}\n\nclass Mixin:\n{DEF_M}\n\n{classes}\n\ndef use():\n{BY_X}");
+    answer(&project(&[("app/m.py", &m)]), "use", "x.m")
+}
+
+#[test]
+fn a_mixed_subclass_answers_for_what_make_gives() {
+    for classes in [
+        "class Y(UserList, Mixin, X):\n    pass\n",
+        "class Mixin2(UserList, Mixin):\n    pass\n\n\nclass Y(Mixin2, X):\n    pass\n",
+        "class G(Generic[T]):\n    pass\n\n\nclass Y(G[int], Mixin, X):\n    pass\n",
+        "class Y(make(), Mixin, X):\n    pass\n",
+        "class Y(Mixin, X):\n    pass\n",
+    ] {
+        assert_eq!(mixed_made(classes), BOTH, "{classes}");
+    }
+    assert_eq!(mixed_made("class Y(make(), X):\n    pass\n"), "DISPATCH_BODIES X.m");
+    assert_eq!(mixed_made("class Y(X, Mixin):\n    pass\n"), "full X.m");
+}
+
+#[test]
+fn a_mixin_that_only_writes_the_attribute_answers_for_what_make_gives() {
+    let m = format!("{RULE_HEAD}class Root:\n{MAKE}\nclass X(Root):\n{DEF_M}\n\nclass Mixin:\n{INIT}\nclass Y(Mixin, X):\n    pass\n\n\ndef use():\n{BY_X}");
+    assert_eq!(answer(&project(&[("app/m.py", &m)]), "use", "x.m"), "DISPATCH_BODIES X.m");
+}
+
+/// RD-319, condition 1: here the rule makes the answer worse, from a dashed link to a full one that may be false.
+#[test]
+fn limit_a_mixed_subclass_the_rule_does_not_read_leaves_a_full_link() {
+    for classes in [
+        "def build():\n    class Y(Mixin, X):\n        pass\n\n    return Y\n",
+        "if change:\n    class Y(Mixin, X):\n        pass\nelse:\n    class Y(X):\n        pass\n",
+        "Y = type(\"Y\", (Mixin, X), {})\n",
+    ] {
+        assert_eq!(mixed_made(classes), "full X.m", "{classes}");
+    }
+    let clear = format!("{RULE_HEAD}class Root:\n{MAKE}\nclass X(Root):\n    def clear(self):\n        return 1\n\n\nclass Y(UserList, X):\n    pass\n\n\ndef use():\n    x = X.make()\n    return x.clear()\n");
+    assert_eq!(answer(&project(&[("app/m.py", &clear)]), "use", "x.clear"), "full X.clear");
 }
