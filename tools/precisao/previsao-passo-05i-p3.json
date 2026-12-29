@@ -1,0 +1,35 @@
+{
+ "descricao": "Passo 5i, P3 (o fechamento; RD-285, RD-310 a RD-312, RD-320, RD-324; a exceção da DEC-34, como na RD-130): a categoria nova de cada chamada da amostra que muda contra a linha de base fd3b4e17… (a da P3 do 5h), com as 20 marcas de artefato da P3 do 5i. As mesmas seis da previsão da P2 (9c12ac91…). Nada no Healthchecks e no ray tracer. Escrita antes da rodada da P3 (29/12/2026, sobre o b024c37, fontes 866ce4bd…, com dois testes a mais e crates/*/src igual) e não mexida depois do resultado. O que fica fora do portão está em 'fora_do_portao', que o portão não lê.",
+ "hc": {},
+ "rt": {},
+ "polar": {
+  "PL-153": "correta",
+  "PL-160": "correta",
+  "PL-162": "correta",
+  "PL-163": "correta",
+  "PL-166": "correta",
+  "PL-169": "correta"
+ },
+ "fora_do_portao": {
+  "entra_na_conta": {
+   "PL-174": "deixa de ser artefato: recorte correta, inteiro correta; não é comparada, porque a fd3b4e17… não a tem na amostra"
+  },
+  "continuam_artefato": {
+   "PL-111": "recorte sem_candidato, não muda; na marca, inteiro correta",
+   "PL-187": "recorte candidatos_falsos, não muda; na marca, inteiro correta",
+   "PL-197": "recorte candidatos_falsos, não muda; na marca, inteiro correta"
+  },
+  "polar": {
+   "contam": 181,
+   "correta": 71,
+   "fora_certa": 43,
+   "ambigua": 7,
+   "cheias_certas": 114,
+   "link_falso": 0
+  },
+  "healthchecks_e_ray_tracer": "nenhuma chamada muda de categoria",
+  "niveis_sinteticos": "contra a linha de base, só o CN-py-religada-objeto (da P1)",
+  "used_by_do_polar": "as ligações conferidas vão de 2928 a 2853 (da P2)",
+  "esperado": "APROVADO; só as 6; 0 link_falso nos três; as 20 marcas 'igual à marca'"
+ }
+}

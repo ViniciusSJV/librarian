@@ -5032,8 +5032,8 @@
       "artefato_do_recorte": {
         "grupo": "G2a",
         "recorte": "sem_candidato",
-        "inteiro": "ambigua",
-        "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, e sai tracejada com ele entre as candidatas"
+        "inteiro": "correta",
+        "motivo": "o arquivo do alvo está fora do recorte: lá sai lacuna; no inteiro o alvo existe, a regra do from_session (passo 5i) dá o tipo do objeto, e sai linha cheia para ele"
       },
       "registro_5e": {
         "mypy": {
@@ -7895,12 +7895,7 @@
       "certeza": "alta",
       "justificativa": "repository é um OrderRepository (polar/order/tasks.py:411), que herda get_by_id de RepositorySoftDeletionIDMixin; o corpo está em polar/kit/repository/base.py:343, e :322 e :332 são @overload, sem corpo. O mypy dá a primeira @overload.",
       "verdade_validada_por": "usuário (15/12/2026, lote 4 do 5f; conferido no fonte)",
-      "artefato_do_recorte": {
-        "grupo": "G1",
-        "recorte": "ambigua",
-        "inteiro": "lacuna_acima_do_limite_projeto",
-        "motivo": "o limite de candidatas: no recorte as homônimas cabem, e sai tracejada com o alvo entre as candidatas; no inteiro passam do limite, e sai lacuna acima do limite, com a verdade no projeto (RD-241)"
-      },
+      "artefato_do_recorte": null,
       "registro_5e": {
         "mypy": {
           "alvos": [
@@ -8492,8 +8487,8 @@
       "artefato_do_recorte": {
         "grupo": "G1",
         "recorte": "candidatos_falsos",
-        "inteiro": "lacuna_acima_do_limite_projeto",
-        "motivo": "o arquivo do alvo está fora do recorte: no recorte a tracejada só tem homônimos errados; no inteiro há mais candidatas que o limite, e sai lacuna acima do limite"
+        "inteiro": "correta",
+        "motivo": "o arquivo do alvo está fora do recorte: no recorte a tracejada só tem homônimos errados; no inteiro a regra do from_session (passo 5i) dá o tipo do objeto, e sai linha cheia para o alvo"
       },
       "registro_5e": {
         "mypy": {
@@ -8977,8 +8972,8 @@
       "artefato_do_recorte": {
         "grupo": "G3",
         "recorte": "candidatos_falsos",
-        "inteiro": "ambigua",
-        "motivo": "o arquivo do alvo está fora do recorte: no recorte a tracejada só tem homônimos errados; no inteiro a lista é maior e tem o alvo"
+        "inteiro": "correta",
+        "motivo": "o arquivo do alvo está fora do recorte: no recorte a tracejada só tem homônimos errados; no inteiro a regra do from_session (passo 5i) dá o tipo do objeto, e sai linha cheia para o alvo"
       },
       "registro_5e": {
         "mypy": {

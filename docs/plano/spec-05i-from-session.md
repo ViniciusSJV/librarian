@@ -1,12 +1,12 @@
 # Spec do passo 5i: o `from_session`
 
-**Estado:** escrita em 24/12/2026 e ajustada em 25/12/2026 (documentação do 5i, Parada 2; RD-303 a RD-320). Validada pelo usuário em 25/12/2026 e, no mesmo dia, ajustada pela RD-321, na P1, e pela RD-322, na P1b. A P1 foi validada pelo usuário em 25/12/2026 ([parada-1.md](../reports/passo-05i/parada-1.md)); a P1b, no mesmo dia ([parada-1b.md](../reports/passo-05i/parada-1b.md)); a P2, validada pelo usuário em 28/12/2026 ([parada-2.md](../reports/passo-05i/parada-2.md)), com os quatro casos da RD-324.
+**Estado:** escrita em 24/12/2026 e ajustada em 25/12/2026 (documentação do 5i, Parada 2; RD-303 a RD-320). Validada pelo usuário em 25/12/2026 e, no mesmo dia, ajustada pela RD-321, na P1, e pela RD-322, na P1b. A P1 foi validada pelo usuário em 25/12/2026 ([parada-1.md](../reports/passo-05i/parada-1.md)); a P1b, no mesmo dia ([parada-1b.md](../reports/passo-05i/parada-1b.md)); a P2, validada pelo usuário em 28/12/2026 ([parada-2.md](../reports/passo-05i/parada-2.md)), com os quatro casos da RD-324. A P3, o fechamento, em 29/12/2026 ([parada-3.md](../reports/passo-05i/parada-3.md)), com a RD-325.
 
 As citações de `crates/` são do código do `d8b08a6`, fontes `3c6d4bb0…` (251 arquivos).
 
 **Lê junto:**
 - `CLAUDE.md` e [00-estado.md](00-estado.md);
-- as RD-300, RD-304 a RD-322 e RD-324 em [decisoes.md](decisoes.md); também as RD-57, 155, 190, 224, 226, 227, 232, 243 (item 4), 254, 256, 259, 274, 283, 288, 295 e 299;
+- as RD-300, RD-304 a RD-322, RD-324 e RD-325 em [decisoes.md](decisoes.md); também as RD-57, 155, 190, 224, 226, 227, 232, 243 (item 4), 254, 256, 259, 274, 283, 288, 295 e 299;
 - a medição: [parada-1a.md](../reports/documentacao-5i/parada-1a.md) (a correção), seções 3 a 8 e 12, e [parada-1b.md](../reports/documentacao-5i/parada-1b.md) (a regra), seções 3 a 8 e 14.
 
 O material está em `C:\Users\beatl\librarian-gabaritos\documentacao-5i\` (com `LEIAME.txt`): o medidor, os protótipos, os projetos fabricados e as medições. O "antes" são os runs de `C:\Users\beatl\librarian-gabaritos\passo-05h\p2b\`, só para leitura.
@@ -23,7 +23,7 @@ Nenhuma outra regra (RD-256).
 ## RD que cumpre
 
 - **A correção:** RD-300 (as três primeiras), RD-304 (o embrulho), RD-305 (o campo anotado), RD-306 (a classe aninhada), RD-307 (as quatro lacunas), RD-314 (o `def m` sob condição), RD-315 (a corrotina), RD-317 (o campo e a classe do receptor), RD-318 (o `del m`), RD-319 (a classe misturada), RD-321 (o `InitVar` e a filha `@dataclass`) e, na P1b, RD-322 (o `__init__` herdado, o slot, a troca na subclasse e as duas lacunas).
-- **A regra:** RD-285 (o passo), RD-310 (`X` ou subclasse), RD-311 (até onde vai), RD-312 (o decorador e a metaclasse), RD-320 (só os escritos no projeto) e RD-324 (os quatro casos que esta spec não descrevia).
+- **A regra:** RD-285 (o passo), RD-310 (`X` ou subclasse), RD-311 (até onde vai), RD-312 (o decorador e a metaclasse), RD-320 (só os escritos no projeto), RD-324 (os quatro casos que esta spec não descrevia) e RD-325 (dois deles são limite a corrigir).
 - **Só limite escrito:** RD-313 (o `cls(…)`) e RD-316 (o decorador desconhecido).
 - **O nome e a ordem:** RD-303, RD-308 e RD-309.
 
@@ -163,7 +163,7 @@ Hoje, o `returned_type` responde com a classe que escreve o método (`resolve.rs
 
 **A resposta** (RD-310): se uma subclasse sobrescreve o método chamado, tracejada com os corpos que podem rodar. O corpo do `classmethod` não é lido, e o tipo exato não é usado.
 
-**A RD-312 ainda não foi medida com a regra.** A P2 confirma que as 263 e as 3.090 cheias novas continuam; se alguma cair, a sessão para e mostra. Uma estimativa pela árvore do Python não achou nenhuma classe assim entre as que dão as cheias novas (6 no recorte, 105 no inteiro).
+**A RD-312 foi medida com a regra na P2:** as 263 e as 3.090 cheias novas continuam, e nenhuma caiu ([parada-2.md](../reports/passo-05i/parada-2.md), seção 5.1). Antes, uma estimativa pela árvore do Python não tinha achado nenhuma classe assim entre as que dão as cheias novas (6 no recorte, 105 no inteiro).
 
 **A metaclasse que vem de uma biblioteca não conta** (RD-320). A construção `X()` já é tratada assim (`resolve.rs:2159-2167`, `python_types.rs:315`). O caso real é `form.amount_in_smallest_unit()` (`polar/backoffice/customers/endpoints.py:689`, com o método na `:121`): o `form` vem do `model_validate_form` (`polar/backoffice/forms.py:653`), e a classe herda do `BaseModel` do Pydantic. A linha cheia fica, e está certa.
 
@@ -276,8 +276,8 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 | A variável ligada a duas classes | 285 | tracejada | não (guarda) |
 | Uma base sem nome conhecido (`class X(Base, faz())`) | 324 | a resposta de antes da regra | não (guarda) |
 | `metaclass=ABCMeta` escrito em `X` e numa base dela | 324 | a resposta de antes da regra | não (guarda) |
-| `Optional[Self]`, `Union[Self, None]` e `Annotated[Self, …]` | 324 | cheia; o teste entra na P3 | sim |
-| O `Self` importado de dois lugares, com `try` e `except` | 324 | a resposta de antes da regra; o teste entra na P3 | não (guarda) |
+| `Optional[Self]`, `Union[Self, None]` e `Annotated[Self, …]` | 324 | cheia; o teste entrou na P3 | sim |
+| O `Self` importado de dois lugares, com `try` e `except` | 324 | a resposta de antes da regra; o teste entrou na P3 | não (guarda) |
 
 ## O que não muda
 
@@ -286,7 +286,7 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 - A busca do passo 2.4b.
 - O Healthchecks e o ray tracer: todas as respostas iguais.
 - A verdade e as `occKey` das fixtures (RD-57). Só as marcas de artefato mudam, com a aprovação do usuário.
-- O portão (`tools/precisao/`), fora a previsão, a linha de base e, se o usuário aprovar, a frase do relatório que cita o passo das marcas (`tools/precisao/portao.js:499`; hoje cita o 5h, como na RD-302).
+- O portão (`tools/precisao/`), fora a previsão, a linha de base e, se o usuário aprovar, a frase do relatório que cita o passo das marcas (`tools/precisao/portao.js:499`; desde a P3, cita o 5i, como na RD-302).
 - A `.studio` original: Healthchecks `cbf718d99cc6…`, ray tracer `44c30cc5b50d…`, `polar-d2` `77d5301b…`, `facts.jsonl` `57a5546d…`.
 - O congelado (RD-27).
 
@@ -322,7 +322,8 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 - **A classe que só anota o nome** (RD-305), com decorador do projeto ou base de fora, perde a cheia certa. São 0.
 - **O `def m` sob um `if` que sempre roda** (RD-314) perde a cheia certa. São 0.
 - **A `@dataclass` com um `classmethod` que devolve `Self`** fica como hoje (RD-312).
-- **A base sem nome conhecido, o `metaclass=ABCMeta` escrito no projeto e o `Self` importado de dois lugares** ficam com a resposta de antes da regra (RD-324). São 0 respostas nos projetos.
+- **A base sem nome conhecido** (`class X(Base, faz())`) fica com a resposta de antes da regra (RD-324). É dúvida de verdade: a metaclasse pode vir de `faz()` (RD-325). São 0 respostas nos projetos.
+- **O `metaclass=ABCMeta` escrito no projeto e o `Self` importado de dois lugares** também ficam com a resposta de antes da regra (RD-324), mas são **limite a corrigir** (RD-325): o código decide, e um compilador afirmaria a linha cheia. Hoje a resposta sai tracejada e mostra também o método da classe-mãe, que não roda. Não é linha cheia falsa. São 0 casos no Polar, por busca de texto no `d15f7e7`; um caso real pede um passo próprio, com teste e medição.
 - **O `del m` em duas classes seguidas, ou com uma base de fora no caminho** (RD-318), sai tracejado, embora às vezes haja um só método possível. São 0.
 - **A troca possível com homônimos** (`m = print` sob `if`, `m = troca(m)`, `self.m = …`, `cls.m = …`, o campo anotado): a tracejada traz todas as declarações do nome, também as de classes alheias, e acima do limite de candidatas sai a lacuna `ABOVE_CANDIDATE_LIMIT`. O mesmo vale para o `del m` sob `if` sem outro `m` que possa rodar depois dele. Nada disso dá linha cheia falsa.
 - **O `K.m()`** continua com a lista tracejada de antes, também com o `m` apagado ou trocado. Isso acontece com homônimos e também sem eles, com só a `Base` e a `K`: a lista ainda traz o `K.m`, que não roda.
@@ -343,7 +344,8 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 - as cheias certas perdidas pelo campo anotado (RD-305);
 - o que o tipo exato ganharia (RD-310);
 - os casos reais da classe misturada (RD-319); um caso reabre a opção (c) ou a (d) dela;
-- os casos em que a troca possível lista classes alheias ou vira `ABOVE_CANDIDATE_LIMIT`: hoje, 0.
+- os casos em que a troca possível lista classes alheias ou vira `ABOVE_CANDIDATE_LIMIT`: hoje, 0;
+- o `metaclass=ABCMeta` escrito no projeto e o `Self` importado de dois lugares (RD-325), também na medição da RD-308: hoje, 0 no Polar; um caso real pede um passo próprio.
 
 ## Tabela: RD → onde entrou
 
@@ -398,6 +400,8 @@ Cada variante da RD-319 é testada com o parâmetro `x: X`. A P2 a testa de novo
 | 322, 3 | se uma resposta mudar, para | P1b; critério da P1b |
 | 324 | os quatro casos que a spec não descrevia | regra 2; testes; limites |
 | 324, condição | os testes das três formas do `Self` e do `Self` de dois lugares, antes do portão | P3; testes |
+| 325 | o `metaclass=ABCMeta` e o `Self` de dois lugares são limite a corrigir; a base sem nome, não | limites |
+| 325, condição | contados a cada projeto Python novo e na medição da RD-308 | limites, "As contagens refeitas"; `00-estado.md`; `PLANO.md`, linha da medição |
 
 ## Paradas
 
@@ -478,7 +482,7 @@ O Healthchecks e o ray tracer não mudam. O Polar não tem amostra do "quem usa"
 ## Riscos
 
 - **A previsão é do protótipo,** não do código. A P1 e a P2 conferem chamada a chamada.
-- **Uma condição sem medição:** a RD-312, que a P2 mede, com uma parada própria se mudar uma resposta. A RD-317 e a RD-321 foram medidas na P1, com 0 mudanças.
+- **Nenhuma condição ficou sem medição:** a RD-317 e a RD-321 foram medidas na P1, com 0 mudanças; a RD-312, na P2, com as 263 e as 3.090 cheias novas, e nenhuma caiu.
 - **A P1 junta onze correções num commit.** Se uma delas mudar uma resposta, a sessão tem de dizer qual: por isso o relatório mede cada uma ligada sozinha quando a comparação não sair vazia.
 - **O despacho é usado por quase toda chamada com subclasse.** A RD-319 mexe nele. No protótipo, o tempo por medição não mudou de forma perceptível no Polar inteiro.
 - **O Polar inteiro não passa pelo portão:** a medição dele é pelo medidor, fora do repositório.

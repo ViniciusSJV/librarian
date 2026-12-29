@@ -6,8 +6,8 @@
 //! The tests named `guard_` pass without the correction too: they fix what must stay. The ones named `limit_` fix
 //! an answer that is a known limit.
 //!
-//! At the end, the rule (RD-285, RD-310 to RD-312, RD-320): in `X.make()`, a `classmethod` that returns `Self` gives an
-//! `X` or a subclass of it. There, the ones named `guard_` pass without the rule.
+//! At the end, the rule (RD-285, RD-310 to RD-312, RD-320, RD-324): in `X.make()`, a `classmethod` that returns
+//! `Self` gives an `X` or a subclass of it. There, the ones named `guard_` pass without the rule.
 use librarian_ingest::{generate, graph::v2, Catalog, Config};
 use std::{
     collections::BTreeMap,
@@ -890,6 +890,23 @@ fn self_in_each_way_to_write_it() {
     for written in ["typing.Self", "typing_extensions.Self", "\"Self\"", "Self | None", "None | Self"] {
         assert_eq!(made("class Base:", &MAKE.replace("-> Self", &format!("-> {written}")), X_M, BY_X), "full X.m", "{written}");
     }
+}
+
+/// RD-324: the forms of `typing` that hold one type are read as that type.
+#[test]
+fn self_in_an_optional_a_union_or_an_annotated() {
+    for written in ["Optional[Self]", "Union[Self, None]", "Annotated[Self, \"made\"]"] {
+        let make = MAKE.replace("-> Self", &format!("-> {written}"));
+        assert_eq!(made("from typing import Annotated, Optional, Union\n\n\nclass Base:", &make, X_M, BY_X), "full X.m", "{written}");
+    }
+}
+
+/// RD-324: `Self` imported from two places has no single origin, and the rule does not apply.
+#[test]
+fn guard_a_self_imported_from_two_places_is_as_before() {
+    let head = "try:\n    from typing import Self\nexcept ImportError:\n    from typing_extensions import Self\n\n\n";
+    let m = format!("{head}class Base:\n{MAKE}{DEF_M}\n\n{X_M}def use():\n{BY_X}");
+    assert_eq!(answer(&project(&[("app/m.py", &m)]), "use", "x.m"), BY_WRITER);
 }
 
 #[test]
