@@ -184,8 +184,9 @@ One of the librarian's bad habits at a time, with the precision gate at the end 
 | 5g | Service singletons: the type of a module variable built once from a project class | Read the name written in the text before guessing by the title | done |
 | 5h | `TYPE_CHECKING` names and `@overload`: the target is what runs, never a name that only exists for the type checker or a stub without a body | Read the book, not the blurb on the back cover | done |
 | 5i | The `Self` a class method returns: `X.from_session(session)` gives an `X` or a subclass, not the class that writes the method. Before it, possible false full lines are fixed | Whoever is born into a family takes its name, not the scribe's | done |
-| (to name) | The whole Python measured, with no new rule: the full lines of the Polar and of Healthchecks compared with a type checker, and a sample of those it cannot judge checked by a person | Take stock of the whole library before inking the catalog | planned |
-| (to name) | A second, large Rust project, ripgrep: measured, fixed and with its truth validated | Try the catalog on a fourth library, in another language | planned |
+| 5j | The whole Python measured, with no new rule: the full lines of the Polar and of Healthchecks compared with a type checker, and a sample of those it cannot judge checked by a person | Take stock of the whole library before inking the catalog | planned |
+| 5k | A second, large Rust project, ripgrep: measured and fixed | Try the catalog on a fourth library, in another language | planned |
+| 5l | The truth of ripgrep: a sample validated by a person, and the fourth project at the precision gate | Have the librarian check the fourth library's labels | planned |
 | 6 | Links and reviews stored | The catalog in ink, the stamp in a separate book | planned |
 | 7 | Traversal and delivery by contract | Hand over the package on the form | planned |
 | 8 | A simple page to search and give reviews | The reference desk | planned |

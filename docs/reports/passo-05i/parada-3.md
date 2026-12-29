@@ -1,6 +1,6 @@
 # Passo 5i, Parada 3: o fechamento
 
-**Data:** 29/12/2026. **Estado:** a 3a foi validada pelo usuário em 29/12/2026, com o "pode gravar" e um conserto na PL-174 (seção 9). A 3b está pronta: a linha de base foi gravada (`a66cc47f…`), e o portão está APROVADO contra ela. A 3b foi validada pelo usuário em 29/12/2026.
+**Data:** 29/12/2026. **Estado:** a 3a foi validada pelo usuário em 29/12/2026, com o "pode gravar" e um conserto na PL-174 (seção 9). A 3b está pronta: a linha de base foi gravada (`a66cc47f…`), e o portão está APROVADO contra ela. A 3b foi validada pelo usuário em 29/12/2026. O passo está fechado: commit `893ef5f`, com o CI verde (run 142).
 
 **Escopo:** a P3 da [spec-05i](../../plano/spec-05i-from-session.md), sobre o `b024c37`. Legenda: **[verificado]** (lido ou executado nesta sessão), **[leitura]** (interpretação minha), **[previsão]** (escrito antes de medir). As saídas estão em `C:\Users\beatl\librarian-gabaritos\passo-05i\p3\`.
 
@@ -13,7 +13,7 @@
 - **A linha de base candidata:** 42 diferenças contra a de hoje, todas explicadas (seção 7).
 - **Os testes:** 772 passam, 0 falham, 1 ignorado, e nenhum aviso do compilador.
 - **As marcas:** de 21 para 20, com o texto novo de três delas validado por você (seção 4).
-- **Na 3b:** a linha de base gravada só difere da candidata nos três `run_novo`; o portão sem previsão não acha nenhuma mudança; as 10 baterias passam, com 945 verificações. Falta o CI, depois do push.
+- **Na 3b:** a linha de base gravada só difere da candidata nos três `run_novo`; o portão sem previsão não acha nenhuma mudança; as 10 baterias passam, com 945 verificações. O CI do commit passou em Ubuntu e em Windows (seção 15).
 
 ## 2. O ponto de partida [verificado]
 
@@ -266,7 +266,7 @@ Um script achou cada teste e cada trecho pelo nome (`p3\scripts\tabela-rd.js`) e
 | Os quatro hashes iguais; o grafo, a edição, o catálogo e o contrato sem mudança | cumprido: os hashes na seção 16; o resto, porque `crates/*/src` e o contrato são os do `b024c37` |
 | A linha de base gravada com a sua aprovação, e o portão contra ela | cumprido (seções 10 e 11) |
 | As 10 baterias sem falha | cumprido (seção 12) |
-| O CI sem falha | **falta:** só depois do commit e do push (RD-120) |
+| O CI sem falha | cumprido: commit `893ef5f`, run 142, id `52454582797`; `test (ubuntu-latest)` e `test (windows-latest)` `completed`/`success`, pela API pública, em 29/12/2026 (RD-120) |
 
 ## 16. O que mudou em cada crate e as conferências do fim (RD-91) [verificado]
 
@@ -281,7 +281,7 @@ Um script achou cada teste e cada trecho pelo nome (`p3\scripts\tabela-rd.js`) e
 
 ## 17. As pastas que podem ser apagadas depois do CI, só a lista [verificado]
 
-Nada foi apagado. Em `C:\Users\beatl\librarian-gabaritos\`, salvo indicação.
+**A limpeza foi adiada pelo usuário em 29/12/2026, e nada foi apagado.** As pastas ficam até ele pedir. Em `C:\Users\beatl\librarian-gabaritos\`, salvo indicação.
 
 **Só compilação, que se refaz a partir do código: 8,1 GB**
 
